@@ -10,6 +10,65 @@ export type {
   PaymentSignalKey,
   PaymentWindow,
 } from "./payment-health.js";
+/**
+ * The signed-in product's dark mode in four depths, darkest first, chosen in
+ * Settings → Appearance. All are neutral greys, neither warm nor cool. The UI
+ * reads them as --ra-dark-* CSS variables from the Dashboard's
+ * styles/theme/dark-palette.css, which must hold the same values; this copy
+ * serves index.html's first paint, the browser bar colour and Relay's sign-in
+ * pages.
+ */
+export const DARK_LEVELS = [
+  {
+    sidebar: "#121212",
+    canvas: "#0e0e0e",
+    surface: "#171717",
+    subtle: "#202020",
+    hover: "#292929",
+    line: "#2e2e2e",
+    text: "#ededed",
+    textHover: "#d4d4d4",
+    muted: "#a1a1a1",
+  },
+  {
+    sidebar: "#151515",
+    canvas: "#111111",
+    surface: "#1a1a1a",
+    subtle: "#232323",
+    hover: "#2c2c2c",
+    line: "#323232",
+    text: "#ededed",
+    textHover: "#d6d6d6",
+    muted: "#a3a3a3",
+  },
+  {
+    sidebar: "#1a1a1a",
+    canvas: "#161616",
+    surface: "#1f1f1f",
+    subtle: "#282828",
+    hover: "#313131",
+    line: "#383838",
+    text: "#eeeeee",
+    textHover: "#d8d8d8",
+    muted: "#a8a8a8",
+  },
+  {
+    sidebar: "#202020",
+    canvas: "#1c1c1c",
+    surface: "#252525",
+    subtle: "#2e2e2e",
+    hover: "#373737",
+    line: "#3f3f3f",
+    text: "#efefef",
+    textHover: "#dadada",
+    muted: "#adadad",
+  },
+] as const;
+/** The depth a person gets until they choose: as dark as the old dark mode. */
+export const DARK_LEVEL_DEFAULT = 2;
+export type DarkLevel = 1 | 2 | 3 | 4;
+/** The default depth's palette, for pages without a person's choice (sign-in). */
+export const DARK_PALETTE = DARK_LEVELS[1]; // level 2, DARK_LEVEL_DEFAULT
 /** Bootstrap defaults for migrations, previews and planning. Runtime commercial terms come from versioned D1 configuration. */
 export const ARC_CREDIT_RATE = {
   version: "arc-credits-v1",
@@ -374,6 +433,44 @@ export type SecurityGrant = {
 export type SecurityState = {
   mcpPaused: boolean;
   grants: SecurityGrant[];
+};
+
+export type AiConnectionKind =
+  | "claude"
+  | "claude_code"
+  | "chatgpt"
+  | "codex"
+  | "cursor"
+  | "gemini"
+  | "antigravity"
+  | "remote_arc_app"
+  | "other";
+
+/** One AI connection (an OAuth grant) that can still be used. */
+export type AiConnection = {
+  grantId: string;
+  clientName: string;
+  kind: AiConnectionKind;
+  /** The name a person gave it; null shows a generated name. */
+  name: string | null;
+  /** The client's own name and version from MCP initialize, when it reported one. */
+  mcpClient: string | null;
+  authorizedAt: string;
+  /** "Mac · Chrome" summary of the browser that allowed it. */
+  authorizedUa: string | null;
+  authorizedCountry: string | null;
+  lastUsedAt: string | null;
+  lastDeviceId: string | null;
+  /** Computers this connection may not use. Empty: every computer, including new ones. */
+  excludedDeviceIds: string[];
+  /** Remote Arc's own phone or desktop app: signed in as the person, not an AI. */
+  firstParty: boolean;
+};
+
+export type AiConnectionsState = {
+  connections: AiConnection[];
+  /** Connections that can no longer be used, counted per client and not listed. */
+  retired: { clientName: string; count: number }[];
 };
 
 export type DeviceMetadata = {

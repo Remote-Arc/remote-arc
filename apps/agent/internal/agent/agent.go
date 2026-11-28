@@ -189,7 +189,7 @@ func (a *Agent) hello(ctx context.Context) map[string]any {
 			capabilities = append(capabilities, "one_time_secret_v1")
 		}
 		if a.agentSessionsReady() {
-			capabilities = append(capabilities, "agent_session_v1")
+			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability)
 		}
 		if a.remoteUpdateReady() {
 			capabilities = append(capabilities, "agent_update_v1")

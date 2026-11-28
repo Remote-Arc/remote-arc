@@ -33,7 +33,7 @@ func TestHelperClaude(t *testing.T) {
 			break
 		}
 	}
-	out.Encode(map[string]any{"type": "system", "subtype": "init", "args": args, "cwd": dir})
+	out.Encode(map[string]any{"type": "system", "subtype": "init", "args": args, "cwd": dir, "config_dir": os.Getenv("CLAUDE_CONFIG_DIR")})
 	in := bufio.NewScanner(os.Stdin)
 	for in.Scan() {
 		var line map[string]any
@@ -421,6 +421,54 @@ func TestSessionStartsWithTheChosenModelAndEffort(t *testing.T) {
 	lines := events(t, m, func(l []string, _ Event) bool { return contains(l, `"result":"echo: hello"`) })
 	if !contains(lines[:1], `"--model","opus","--effort","high"`) {
 		t.Fatalf("model and effort missing: %s", lines[0])
+	}
+	m.Call("agent_session_stop", map[string]any{"session": started.(map[string]any)["session"]}, p)
+	events(t, m, func(_ []string, e Event) bool { return e.Exited })
+}
+
+func TestSessionStartsInTheAccountNamed(t *testing.T) {
+	root, home := t.TempDir(), t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(home, "elsewhere"))
+	m := fake(t)
+	p := protocol.Policy{WorkspaceRoots: []string{root}}
+	start := func(account string) (any, error) {
+		return m.Call("agent_session_start", map[string]any{
+			"agent": "claude", "tag": "ar_0123456789ab", "session_ref": ref, "mode": "acceptEdits",
+			"cwd": root, "prompt": "hello", "account": account,
+		}, p)
+	}
+	for _, bad := range []string{"../x", "Work", "a b", "a/b", "-x", strings.Repeat("x", 33)} {
+		if _, err := start(bad); err == nil || !strings.Contains(err.Error(), "account name") {
+			t.Fatalf("account %q: %v", bad, err)
+		}
+	}
+	started, err := start("work")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := filepath.Join(home, ".remote-arc", "accounts", "claude", "work")
+	lines := events(t, m, func(l []string, _ Event) bool { return contains(l, `"result":"echo: hello"`) })
+	encoded, _ := json.Marshal(want)
+	if !contains(lines[:1], `"config_dir":`+string(encoded)) {
+		t.Fatalf("not started in the account's folder %s: %s", want, lines[0])
+	}
+	if info, err := os.Stat(want); err != nil || !info.IsDir() {
+		t.Fatalf("the account's folder was not made: %v", err)
+	}
+	m.Call("agent_session_stop", map[string]any{"session": started.(map[string]any)["session"]}, p)
+	events(t, m, func(_ []string, e Event) bool { return e.Exited })
+
+	// The default account keeps whatever Claude Code would use without Remote Arc.
+	started, err = start("default")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines = events(t, m, func(l []string, _ Event) bool { return contains(l, `"result":"echo: hello"`) })
+	encoded, _ = json.Marshal(filepath.Join(home, "elsewhere"))
+	if !contains(lines[:1], `"config_dir":`+string(encoded)) {
+		t.Fatalf("the default account changed the folder: %s", lines[0])
 	}
 	m.Call("agent_session_stop", map[string]any{"session": started.(map[string]any)["session"]}, p)
 	events(t, m, func(_ []string, e Event) bool { return e.Exited })

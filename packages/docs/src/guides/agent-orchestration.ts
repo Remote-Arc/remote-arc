@@ -4,8 +4,8 @@ export const agentOrchestrationSections: DocSection[] = [
   {
     heading: { en: "What Agent Orchestration does", zh: "Agent 编排能做什么" },
     text: {
-      en: "Agent Orchestration runs the coding agents you already use, Claude Code, Codex and Gemini CLI, on any of your paired computers, from the Dashboard. Each agent works in its own Git worktree and branch, so several can work on the same repository at once without touching your checkout or each other. Agent Orchestration is in beta.",
-      zh: "Agent 编排在 Dashboard 里，把你已经在用的编程 Agent（Claude Code、Codex 和 Gemini CLI）运行在任意一台已配对的电脑上。每个 Agent 都在独立的 Git worktree 和分支中工作，所以多个 Agent 可以同时处理同一个仓库，既不影响你的工作目录，也不会互相干扰。Agent 编排目前处于 Beta 阶段。",
+      en: "Agent Orchestration runs the coding agents you already use, Claude Code, Codex and Antigravity, on any of your paired computers, from the Dashboard. Each agent works in its own Git worktree and branch, so several can work on the same repository at once without touching your checkout or each other. Agent Orchestration is in beta.",
+      zh: "Agent 编排在 Dashboard 里，把你已经在用的编程 Agent（Claude Code、Codex 和 Antigravity）运行在任意一台已配对的电脑上。每个 Agent 都在独立的 Git worktree 和分支中工作，所以多个 Agent 可以同时处理同一个仓库，既不影响你的工作目录，也不会互相干扰。Agent 编排目前处于 Beta 阶段。",
     },
     list: {
       items: [
@@ -50,8 +50,8 @@ export const agentOrchestrationSections: DocSection[] = [
       ordered: true,
       items: [
         {
-          en: "Install Claude Code, Codex or Gemini CLI on the computer and sign in once there, with your own subscription or API key. Remote Arc never sees your agent login.",
-          zh: "在那台电脑上安装 Claude Code、Codex 或 Gemini CLI，并用你自己的订阅或 API Key 登录一次。Remote Arc 不会接触你的 Agent 登录信息。",
+          en: "Install Claude Code, Codex or Antigravity on the computer and sign in once there, with your own subscription or API key. Remote Arc never sees your agent login.",
+          zh: "在那台电脑上安装 Claude Code、Codex 或 Antigravity，并用你自己的订阅或 API Key 登录一次。Remote Arc 不会接触你的 Agent 登录信息。",
         },
         {
           en: "Make sure the repository is inside one of the computer's trusted write locations (Dashboard, Devices).",
@@ -66,8 +66,8 @@ export const agentOrchestrationSections: DocSection[] = [
           zh: "在 Dashboard 中打开“Agent 编排”，点击 +（新建 Agent）打开启动台。在“新建 Agent”中选择 Agent 和模式，写下要做的事，再选择电脑和仓库。在“并行”中给多个 Agent 一个共同目标，并为每个 Agent 设置各自的任务、电脑和模型；它们会一起启动，各自在独立的 worktree 中工作。",
         },
         {
-          en: "Before you start, the workspace preflight checks each computer: that the folder is a Git repository with a commit (or that the agent may work in the folder itself), and that the agent is installed and signed in there. The folder field suggests the repositories inside the computer's trusted folders. An agent that is missing can be installed from the form (Codex and Gemini CLI need Node.js 18 or later), and Claude Code can be signed in from it: open its sign-in page in any browser, even on your phone, and paste the code back. Codex and Gemini CLI are signed in on the computer itself.",
-          zh: "启动前，工作区预检会检查每台电脑：文件夹是否为有提交的 Git 仓库（或允许 Agent 直接在文件夹中工作），以及 Agent 是否已在那台电脑上安装并登录。文件夹一栏会列出这台电脑可信文件夹中的仓库。缺少的 Agent 可以直接在表单里安装（Codex 和 Gemini CLI 需要 Node.js 18 或更高版本）；Claude Code 也可以在表单里登录：在任意浏览器（手机也可以）打开它的登录页，再把代码粘贴回来。Codex 和 Gemini CLI 需要在那台电脑上登录。",
+          en: "Before you start, the workspace preflight checks each computer: that the folder is a Git repository with a commit (or that the agent may work in the folder itself), and that the agent is installed and signed in there. The folder field suggests the repositories inside the computer's trusted folders. An agent that is missing can be installed from the form (Codex needs Node.js 18 or later), and Claude Code can be signed in from it: open its sign-in page in any browser, even on your phone, and paste the code back. Codex and Antigravity are signed in on the computer itself.",
+          zh: "启动前，工作区预检会检查每台电脑：文件夹是否为有提交的 Git 仓库（或允许 Agent 直接在文件夹中工作），以及 Agent 是否已在那台电脑上安装并登录。文件夹一栏会列出这台电脑可信文件夹中的仓库。缺少的 Agent 可以直接在表单里安装（Codex 需要 Node.js 18 或更高版本）；Claude Code 也可以在表单里登录：在任意浏览器（手机也可以）打开它的登录页，再把代码粘贴回来。Codex 和 Antigravity 需要在那台电脑上登录。",
         },
       ],
     },
@@ -92,29 +92,29 @@ export const agentOrchestrationSections: DocSection[] = [
   {
     heading: { en: "Model and reasoning effort", zh: "模型与推理程度" },
     text: {
-      en: "Beside the mode, choose the model and the reasoning effort, when you start an agent or for any message. Claude Code lists its aliases (fable, opus, sonnet, haiku), each named for its newest model. Codex lists the models its account offers, read from the Codex on that computer once it has run there, each with the effort levels it takes. Gemini CLI lists Auto, then Google's current Gemini models, preview models first. You can also type any model name the agent knows. Claude Code takes low, medium, high, extra high or max effort, and Codex low to ultra as its model allows; Gemini CLI has no effort setting. Leave them empty to use the agent's own default.",
-      zh: "在模式旁边可以选择模型和推理程度，启动 Agent 时或每条消息都可以设置。Claude Code 列出它的别名（fable、opus、sonnet、haiku），每个都以其最新模型命名。Codex 列出它的账号可用的模型，从那台电脑上的 Codex 读取（需在那里运行过一次），并带有每个模型支持的推理程度。Gemini CLI 先列出 Auto，再列出 Google 当前的 Gemini 模型，预览版排在前面。也可以输入该 Agent 支持的任意模型名。Claude Code 支持低、中、高、超高和最大推理，Codex 支持低到极致（取决于模型）；Gemini CLI 没有推理程度设置。留空则使用 Agent 自己的默认值。",
+      en: "Beside the mode, choose the model and the reasoning effort, when you start an agent or for any message. Claude Code lists its aliases (fable, opus, sonnet, haiku), each named for its newest model. Codex lists the models its account offers, read from the Codex on that computer once it has run there, each with the effort levels it takes. Antigravity lists the models that Antigravity on that computer offers, with the effort in each name (gemini-4-neon-high). You can also type any model name the agent knows. Claude Code takes low, medium, high, extra high or max effort, and Codex low to ultra as its model allows; Antigravity has no separate effort setting. Leave them empty to use the agent's own default.",
+      zh: "在模式旁边可以选择模型和推理程度，启动 Agent 时或每条消息都可以设置。Claude Code 列出它的别名（fable、opus、sonnet、haiku），每个都以其最新模型命名。Codex 列出它的账号可用的模型，从那台电脑上的 Codex 读取（需在那里运行过一次），并带有每个模型支持的推理程度。Antigravity 列出那台电脑上的 Antigravity 提供的模型，推理程度写在模型名里（如 gemini-4-neon-high）。也可以输入该 Agent 支持的任意模型名。Claude Code 支持低、中、高、超高和最大推理，Codex 支持低到极致（取决于模型）；Antigravity 没有单独的推理程度设置。留空则使用 Agent 自己的默认值。",
     },
   },
   {
     heading: { en: "Modes and approvals", zh: "模式与批准" },
     text: {
-      en: "A mode decides how much an agent may do without asking. Choose it when you start the agent, or under the message box for each message; Shift+Tab moves to the next mode.",
-      zh: "模式决定 Agent 不经询问能做多少事。启动时选择，或在每条消息的输入框下方选择；按 Shift+Tab 切换到下一个模式。",
+      en: "A mode decides how much an agent may do without asking, and each agent's modes are its own. Claude Code and Antigravity start in Auto: the agent goes ahead and stops only for what its own checks find risky. Choose another when you start the agent, or under the message box for each message; Shift+Tab moves to the next mode.",
+      zh: "模式决定 Agent 不经询问能做多少事，每个 Agent 的模式都是它自己的。Claude Code 和 Antigravity 默认是自动：Agent 直接去做，只在它自己的检查认为有风险时才停下。启动时可以换成别的模式，或在每条消息的输入框下方选择；按 Shift+Tab 切换到下一个模式。",
     },
     list: {
       items: [
         {
-          en: "Claude Code: Accept edits (edits files, asks before other actions), Ask before acting, Plan (reads and proposes a plan), or Auto (Claude Code's own safety checks decide).",
-          zh: "Claude Code：自动接受修改（直接修改文件，其他操作先询问）、操作前询问、计划（只阅读并提出计划），或自动（由 Claude Code 自己的安全检查决定）。",
+          en: "Claude Code: Auto (Claude Code's own safety checks decide; where Claude Code does not offer Auto, it starts in Ask before acting), Accept edits (edits files, asks before other actions), Ask before acting, or Plan (reads and proposes a plan).",
+          zh: "Claude Code：自动（由 Claude Code 自己的安全检查决定；Claude Code 不提供自动时，会以操作前询问开始）、自动接受修改（直接修改文件，其他操作先询问）、操作前询问，或计划（只阅读并提出计划）。",
         },
         {
           en: "When Claude Code wants to do something its mode does not allow, it waits for you. Answer from the Dashboard: yes once, yes and don't ask again for that command in this agent, or no with what to do instead. Sending a message while it waits is the same as no, with your message as what to do. In Plan mode, approving the plan switches the agent to accepting edits.",
           zh: "当 Claude Code 想做当前模式不允许的事时，它会等你决定。在 Dashboard 里回答：允许一次、允许并且这个 Agent 不再询问这条命令，或者拒绝并说明怎么做。在它等待时发送消息，等同于拒绝，并把你的消息作为下一步的做法。在计划模式下，批准计划后 Agent 会切换到自动接受修改。",
         },
         {
-          en: "Codex works in its sandbox: Workspace write, or Read only. Gemini CLI accepts edits, or plans. Neither asks for approval from the Dashboard.",
-          zh: "Codex 在自己的沙箱中工作：可写工作区，或只读。Gemini CLI 可以自动接受修改，或只做计划。两者都不会在 Dashboard 里请求批准。",
+          en: "Codex works in its sandbox: Workspace write, or Read only, and never asks from the Dashboard. Antigravity works on its own (Auto: its own always-proceed setting, so commands run without asking except what your ask or deny rules in Antigravity cover), accepts edits, or plans. In Accept edits, a command no rule allows waits for you in the Dashboard as with Claude Code: yes once, yes and don't ask again for commands like it in this agent, or no with what to do instead. A deny rule in Antigravity's own settings on the computer still wins.",
+          zh: "Codex 在自己的沙箱中工作：可写工作区，或只读，从不在 Dashboard 里请求批准。Antigravity 可以自动执行（自动：用它自己的 always-proceed 设置，命令直接执行，只有你在 Antigravity 里设的询问或拒绝规则会拦下）、自动接受修改，或只做计划。在自动接受修改模式下，没有规则允许的命令会像 Claude Code 一样在 Dashboard 里等你决定：允许一次、允许并且这个 Agent 不再询问类似命令，或者拒绝并说明怎么做。电脑上 Antigravity 自己设置里的拒绝规则仍然优先。",
         },
       ],
     },
@@ -180,8 +180,8 @@ export const agentOrchestrationSections: DocSection[] = [
           zh: "受保护路径和安全防护：.ssh、.aws、浏览器配置和 .env 等凭据位置不允许文件工具访问，Claude Code Agent 在任何模式下也会拒绝用它自己的文件工具或 cat 这类命令读取或修改它们；但你设为“始终允许”的、能运行代码的命令（如 python3、node）仍然可以读到，所以这类命令请只按次允许；你在“设备”中允许的路径不受影响。会清空磁盘或系统的命令会被拒绝。",
         },
         {
-          en: "The agent's mode, chosen per agent and per message: Plan for Claude Code and Gemini CLI, or Read only for Codex, to only read and propose. The agent enforces its own mode; Remote Arc never skips its checks.",
-          zh: "Agent 的模式，按 Agent、按消息选择：Claude Code 和 Gemini CLI 选“计划”，Codex 选“只读”，就只阅读和提出方案。模式由 Agent 自己执行；Remote Arc 从不跳过它的检查。",
+          en: "The agent's mode, chosen per agent and per message: Plan for Claude Code and Antigravity, or Read only for Codex, to only read and propose. The agent enforces its own mode; Remote Arc never skips its checks.",
+          zh: "Agent 的模式，按 Agent、按消息选择：Claude Code 和 Antigravity 选“计划”，Codex 选“只读”，就只阅读和提出方案。模式由 Agent 自己执行；Remote Arc 从不跳过它的检查。",
         },
         {
           en: "Review before it counts: in its own worktree, an agent's work is a branch you review against the commit it started from. Nothing reaches your checkout until you merge it or open a pull request.",

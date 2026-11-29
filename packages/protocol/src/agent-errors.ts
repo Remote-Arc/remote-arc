@@ -11,6 +11,7 @@ export type AgentErrorCause =
   | "noAccess"
   | "signedOut"
   | "notInstalled"
+  | "windowsSandbox"
   | AgentRequestCause;
 
 /**
@@ -111,10 +112,18 @@ const RUN_CAUSES: Record<string, AgentErrorCause> = {
   AGENT_NOT_GIT_REPO: "notGitRepo",
   AGENT_TOOL_DISABLED: "toolDisabled",
   AGENT_NO_OUTPUT: "noOutput",
+  AGENT_WINDOWS_SANDBOX_LOGON: "windowsSandbox",
 };
 
 /** "AGENT_X" from "AGENT_X" or "AGENT_X: what happened". */
 const leadingCode = (error: string) => /^([A-Z][A-Z0-9_]+)(?::|$)/.exec(error.trim())?.[1];
+
+/**
+ * Whether the text starts with a Relay code: a message the Relay wrote into a
+ * conversation, which may be put in the person's language. The agent's own
+ * messages are shown as they came.
+ */
+export const hasAgentErrorCode = (error: string) => leadingCode(error) !== undefined;
 
 /** The cause for a Relay error code alone or at the start of its message. */
 export function agentRequestCause(error: string): AgentRequestCause | null {
@@ -134,7 +143,8 @@ export const AGENT_ERROR_WITH_DETAIL: readonly AgentErrorCause[] = [
 export function agentErrorCause(error: string): AgentErrorCause | null {
   const code = leadingCode(error);
   // The folder is no repository; the computer's Devices settings turn off a
-  // tool every run needs; the agent failed and printed nothing.
+  // tool every run needs; the agent failed and printed nothing; Windows kept
+  // Codex's sandbox account from signing in.
   if (code && RUN_CAUSES[code]) return RUN_CAUSES[code];
   const request = agentRequestCause(error);
   if (request) return request;

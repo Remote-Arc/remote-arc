@@ -89,6 +89,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "每台电脑显示自己的 Claude Code 和 Codex 用量，并标明这份数据是多久之前的。",
       },
       {
+        en: "Before an agent starts, the checklist shows whether Codex is signed in on that computer, and a Codex agent's later replies count only their own tokens.",
+        zh: "启动 Agent 前，清单会显示那台电脑上的 Codex 是否已登录；Codex Agent 后续回复的用量只计算它自己用掉的 token。",
+      },
+      {
+        en: "On Windows, Codex agents also run with the Codex desktop app's own Codex, and the conversation says what to change when Windows keeps Codex's sandbox from running commands.",
+        zh: "在 Windows 上，Codex Agent 也可以直接使用 Codex 桌面应用自带的 Codex；当 Windows 阻止 Codex 的沙盒运行命令时，对话里会说明需要改什么。",
+      },
+      {
         en: "Each agent's message box shows its usage as a ring; hover over it, or tap it on the phone, for the details.",
         zh: "每个 Agent 的输入框用圆环显示用量；鼠标悬停（手机上轻点）即可查看详情。",
       },

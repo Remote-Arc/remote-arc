@@ -1,0 +1,137 @@
+// The cloud service's release history: the Dashboard, the website and the
+// hosted service behind the AI clients, which reach production together from
+// master. The Agent and the desktop apps have their own versions in
+// CHANGELOG.md; the website's /releases shows both by date, and the
+// Dashboard's Overview announces the newest cloud release once.
+//
+// A release is named for the day it reached production (UTC): "2026.11.28",
+// and "2026.11.28.2" for a second one that day. Newest first.
+//
+// This page is public, so each line says what people can now see or do, never
+// how it was built:
+// - A security fix is only ever "Security improvements", with no detail.
+// - Nothing internal: no internal addresses or API paths, error codes, table or
+//   other internal names, abuse rules, rate-limit values, infrastructure or
+//   vendors, or business figures.
+// The website's cloud-releases test checks the shape and those words.
+
+export type Localized = { en: string; zh: string };
+
+export type CloudRelease = {
+  /** The day it reached production, YYYY.MM.DD, with .2 and up for a later release that day. */
+  version: string;
+  /** The same day, YYYY-MM-DD. */
+  date: string;
+  /** A few words on the main changes; the Overview banner shows it. */
+  title: Localized;
+  changes: Localized[];
+};
+
+export const CLOUD_RELEASES: CloudRelease[] = [
+  {
+    version: "2026.11.29",
+    date: "2026-11-29",
+    title: {
+      en: "AI connections, Antigravity agents, agent groups and a softer dark mode",
+      zh: "AI 连接、Antigravity Agent、Agent 分组和更柔和的深色模式",
+    },
+    changes: [
+      {
+        en: "AI connections: give each connected AI a name, choose which computers it may use, and see when and where it was last used.",
+        zh: "AI 连接：给每个连接的 AI 起名字，选择它能用哪些电脑，并查看它最近一次在何时、哪台电脑上使用。",
+      },
+      {
+        en: "When you connect an AI, the consent page shows which AI is asking and lets you choose its computers; connecting it again continues the same connection.",
+        zh: "连接 AI 时，授权页会显示是哪个 AI 在请求，并可以选择它能用的电脑；再次连接会接着用原来的连接。",
+      },
+      {
+        en: "Dark mode is softer, with four depths to choose from in Settings → Appearance.",
+        zh: "深色模式更柔和，可以在「设置 → 外观」里从四种深度中选择。",
+      },
+      {
+        en: "Each AI and each computer's system has its logo, and every switch looks the same.",
+        zh: "每个 AI 和每台电脑的系统都有自己的图标，所有开关的样式也统一了。",
+      },
+      {
+        en: "Agent Orchestration: start a new agent from one task box, with a checklist that shows whether the computer, the folder and the agent are ready.",
+        zh: "Agent 编排：在一个任务框里启动新 Agent，启动前的清单会显示电脑、文件夹和 Agent 是否就绪。",
+      },
+      {
+        en: "Agent Orchestration runs Antigravity beside Claude Code and Codex, on your own Google AI subscription.",
+        zh: "Agent 编排新增 Antigravity，与 Claude Code、Codex 并列，使用你自己的 Google AI 订阅。",
+      },
+      {
+        en: "Claude Code and Antigravity agents start in Auto: they carry on without asking at each step, and the agent's own safety checks hold back risky ones.",
+        zh: "Claude Code 和 Antigravity Agent 默认使用 Auto 模式：不再每一步都询问，由 Agent 自己的安全检查拦下有风险的操作。",
+      },
+      {
+        en: "Gemini CLI is not offered for new agents for now; earlier Gemini CLI sessions stay readable.",
+        zh: "新 Agent 暂不提供 Gemini CLI；之前的 Gemini CLI 会话仍可查看。",
+      },
+      {
+        en: "Agents started together, from the Dashboard or the phone, form a group: one message reaches all of them, and they can message each other.",
+        zh: "从 Dashboard 或手机一起启动的 Agent 组成一组：一条消息发给组里所有 Agent，它们之间也能互相发消息。",
+      },
+      {
+        en: "Sign in to more than one Claude Code or Codex account on a computer, and choose which one new agents use. Sign-ins stay on that computer.",
+        zh: "一台电脑上可以登录多个 Claude Code 或 Codex 账号，并选择新 Agent 使用哪一个。登录信息只保存在那台电脑上。",
+      },
+      {
+        en: "Send photos, files, Skills and other agents along with a message to an agent.",
+        zh: "给 Agent 发消息时，可以附上照片、文件、Skill 和其他 Agent。",
+      },
+      {
+        en: "Each computer shows its own Claude Code and Codex usage, and how recent that reading is.",
+        zh: "每台电脑显示自己的 Claude Code 和 Codex 用量，并标明这份数据是多久之前的。",
+      },
+      {
+        en: "Continue a Claude Code or Codex session that was started on a computer, from the Dashboard or the phone.",
+        zh: "在电脑上开始的 Claude Code 或 Codex 会话，可以在 Dashboard 或手机上接着继续。",
+      },
+      {
+        en: "When an agent cannot start or a request fails, the Dashboard says why in plain words.",
+        zh: "Agent 无法启动或请求失败时，Dashboard 会直接说明原因。",
+      },
+      {
+        en: "Codex installs from the Dashboard on a computer without Node.js, which is installed with it.",
+        zh: "在没有 Node.js 的电脑上，也能从 Dashboard 安装 Codex，Node.js 会一起装好。",
+      },
+      {
+        en: "Claude Code agents stay out of the folders a computer protects.",
+        zh: "Claude Code Agent 不会进入电脑设置为受保护的文件夹。",
+      },
+      {
+        en: "Move large files onto a computer, and from one computer to another.",
+        zh: "可以把大文件传到电脑上，也可以在电脑之间传输。",
+      },
+      {
+        en: "Sign in with Apple, beside Google and email.",
+        zh: "新增通过 Apple 登录，与 Google 和邮箱登录并列。",
+      },
+      {
+        en: "Arc keeps working for anyone who has Credits left.",
+        zh: "只要还有 Credits，Arc 就能继续工作。",
+      },
+      {
+        en: "A question mark on Devices explains how access works.",
+        zh: "设备页上的问号会说明访问权限是怎么运作的。",
+      },
+      {
+        en: "Website: a trust center, a guide to connecting Antigravity, and Free is 10,000 calls a month with no separate limit on writes.",
+        zh: "官网：新增信任中心和 Antigravity 连接指南；免费版每月 10,000 次调用，不再单独限制写入次数。",
+      },
+      {
+        en: "Easier to read: secondary text meets 4.5:1 contrast, and focus rings show only when you use the keyboard.",
+        zh: "更易读：次要文字的对比度达到 4.5:1，焦点框只在使用键盘时出现。",
+      },
+      {
+        en: "The sidebar is a little wider, so Agent Orchestration and its Beta label stay on one line.",
+        zh: "侧边栏略微加宽，「Agent 编排」和它的 Beta 标记不再折行。",
+      },
+      { en: "Security and reliability improvements.", zh: "安全性和稳定性改进。" },
+    ],
+  },
+];
+
+/** Where a release is on the website's /releases page. */
+export const cloudReleaseAnchor = (version: string) => "cloud-" + version.replaceAll(".", "-");

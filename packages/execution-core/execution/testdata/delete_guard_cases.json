@@ -40,6 +40,16 @@
       "env": {
         "HOME": "/root"
       }
+    },
+    "win_sync": {
+      "platform": "win32",
+      "cwd": "D:\\work",
+      "home": "C:\\Users\\Ann",
+      "env": {
+        "SystemDrive": "C:",
+        "SystemRoot": "C:\\Windows",
+        "OneDrive": "E:\\Sync\\OneDrive"
+      }
     }
   },
   "cases": [
@@ -1670,6 +1680,128 @@
       "command": "LOG=build.log <<EOF\n$(rm -rf ~)\nEOF",
       "block": true,
       "reason": "protected"
+    },
+    {
+      "context": "win_sync",
+      "command": "rd /s /q E:\\Sync",
+      "block": true,
+      "reason": "would remove protected folder"
+    },
+    {
+      "context": "linux",
+      "command": "echo $(echo \\( ) ; rm -rf /",
+      "block": true,
+      "reason": "root"
+    },
+    {
+      "context": "linux",
+      "command": "echo $(echo ' ) ; rm -rf /",
+      "block": true,
+      "reason": "unbalanced"
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf `echo /",
+      "block": true,
+      "reason": "unbalanced"
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ${HOME",
+      "block": true,
+      "reason": "unbalanced"
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item ${x\"",
+      "block": true,
+      "reason": "unbalanced"
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item (Get-Item x\"",
+      "block": true,
+      "reason": "unbalanced"
+    },
+    {
+      "context": "win",
+      "command": "bash -c \"rm -rf $HOME\"",
+      "block": true,
+      "reason": "would remove protected location"
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"$(echo ')\"",
+      "block": true,
+      "reason": "unexpanded"
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"${HOME\"",
+      "block": true,
+      "reason": "unexpanded"
+    },
+    {
+      "context": "linux",
+      "command": "find '/ -delete",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"./`x\"",
+      "block": true,
+      "reason": "unexpanded"
+    },
+    {
+      "context": "linux",
+      "command": "find `/ -delete",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "if \"a==b\" rd /s /q C:\\ ",
+      "block": true,
+      "reason": "root"
+    },
+    {
+      "context": "win",
+      "command": "for %i in a do rd /s /q C:\\ ",
+      "block": true,
+      "reason": "root"
+    },
+    {
+      "context": "linux",
+      "command": "sudo -u root rm -rf /",
+      "block": true,
+      "reason": "root"
+    },
+    {
+      "context": "win",
+      "command": "powershell Remove-Item C:\\ ",
+      "block": true,
+      "reason": "root"
+    },
+    {
+      "context": "win",
+      "command": "echo rd /s /q C:\\ | powershell -NoProfile",
+      "block": true,
+      "reason": "piped into"
+    },
+    {
+      "context": "linux",
+      "command": "source",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd \"$NOPE\"; source ./setup.sh",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "sudo -E rm -rf /",
+      "block": true,
+      "reason": "root"
     }
   ]
 }

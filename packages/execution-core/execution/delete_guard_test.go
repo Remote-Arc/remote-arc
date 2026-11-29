@@ -220,3 +220,31 @@ func TestDeleteGuardMessageAndBypass(t *testing.T) {
 		t.Fatal("explicit local override was ignored")
 	}
 }
+
+// PowerShell text that only a .ps1 file or a decoded -EncodedCommand reaches:
+// a substitution or ${...} left open inside a double-quoted string, and an
+// unclosed group in a command that deletes nothing.
+func TestDeleteGuardPowerShellOpenExpansions(t *testing.T) {
+	ctx := DeleteGuardContext{Platform: "win32", Cwd: `D:\work`, Home: `C:\Users\Ann`, Env: map[string]string{"SystemDrive": "C:"}}
+	judge := func(script string) (reason string) {
+		st := &guardState{ctx: ctx, cwd: normWin(ctx.Cwd), cwdKnown: true, vars: map[string]*string{}, exported: map[string]bool{}}
+		defer func() {
+			if r := recover(); r != nil {
+				reason = r.(guardRefusal).msg
+			}
+		}()
+		analyzeShell(script, shellPS, st)
+		return ""
+	}
+	for script, want := range map[string]string{
+		`Remove-Item "$(Get-Item ')"`: "unexpanded",
+		`Remove-Item "${x"`:           "unexpanded",
+		`Get-Item (x`:                 "",
+		`& HKLM:\run.ps1`:             "",
+	} {
+		got := judge(script)
+		if (want == "") != (got == "") || !strings.Contains(got, want) {
+			t.Errorf("%s: got %q, want a reason mentioning %q", script, got, want)
+		}
+	}
+}

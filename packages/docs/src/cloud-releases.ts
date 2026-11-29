@@ -85,6 +85,18 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "每台电脑显示自己的 Claude Code 和 Codex 用量，并标明这份数据是多久之前的。",
       },
       {
+        en: "Each agent's message box shows its usage as a ring; hover over it, or tap it on the phone, for the details.",
+        zh: "每个 Agent 的输入框用圆环显示用量；鼠标悬停（手机上轻点）即可查看详情。",
+      },
+      {
+        en: "A message to a whole group of agents opens from a button, and groups carry a Group badge in the agent list.",
+        zh: "给整组 Agent 发消息改为点按钮展开，Agent 列表里的分组带有「群组」标记。",
+      },
+      {
+        en: "Agent conversations read like a chat: your messages on the right, the agent's answers as formatted text.",
+        zh: "Agent 对话按聊天的方式排版：你的消息在右侧，Agent 的回答以排好版的文字显示。",
+      },
+      {
         en: "Continue a Claude Code or Codex session that was started on a computer, from the Dashboard or the phone.",
         zh: "在电脑上开始的 Claude Code 或 Codex 会话，可以在 Dashboard 或手机上接着继续。",
       },
@@ -127,6 +139,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "Website: a trust center, a guide to connecting Antigravity, and Free is 10,000 calls a month with no separate limit on writes.",
         zh: "官网：新增信任中心和 Antigravity 连接指南；免费版每月 10,000 次调用，不再单独限制写入次数。",
+      },
+      {
+        en: "Website: the use cases page shows real screenshots of Arc, Connect, the browser extension, computer use and Agent Orchestration, and which plan suits each role.",
+        zh: "官网：使用场景页换成 Arc、Connect、浏览器扩展、Computer Use 和 Agent 编排的真实截图，并说明每种角色适合哪个套餐。",
       },
       {
         en: "Easier to read: secondary text meets 4.5:1 contrast, and focus rings show only when you use the keyboard.",

@@ -316,6 +316,11 @@ jobs:
     if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/sync/') && vars.EXPORT_APP_ID != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Reads this run's failed jobs and their logs, so the private status says
+    # which step failed and why: the private repository cannot open these logs.
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -335,6 +340,7 @@ jobs:
           # Decides the result and names the failed jobs, so the final status keeps
           # saying what broke after a job already reported its own failure.
           NEEDS: ${{ toJSON(needs) }}
+          RUN_TOKEN: ${{ github.token }}
           PRIVATE_REPOSITORY: ${{ vars.PRIVATE_REPOSITORY }}
           TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >-

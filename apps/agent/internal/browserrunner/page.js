@@ -176,6 +176,32 @@
     return el;
   };
   const describe = (el) => clip(labelText(el), 120);
+  // A control the page made clickable with a script handler alone, such as a
+  // div or span with cursor:pointer and no role (App Store Connect's "Set Up"
+  // cards). Children inherit the cursor, so only the outermost element with it
+  // counts, and one inside or around a real control is that control's. Page-
+  // sized click catchers and elements without a name are left out.
+  const scriptClickable = (controls) => {
+    const cursors = new Map();
+    const pointer = (el) => {
+      if (!el || el.nodeType !== 1) return false;
+      if (!cursors.has(el)) cursors.set(el, getComputedStyle(el).cursor === "pointer");
+      return cursors.get(el);
+    };
+    return (el) => {
+      if (/^(HTML|BODY|LABEL|IMG|SVG|PATH|IFRAME|OPTION)$/i.test(el.tagName)) return false;
+      if (!pointer(el)) return false;
+      const parent =
+        el.parentElement || (el.parentNode instanceof ShadowRoot ? el.parentNode.host : null);
+      if (pointer(parent)) return false;
+      if (el.closest(controls) || el.querySelector(controls)) return false;
+      if (!visible(el)) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4 || r.width * r.height > innerWidth * innerHeight * 0.5)
+        return false;
+      return describe(el).trim() !== "";
+    };
+  };
   // Open shadow roots are part of what the user sees; walk them in document
   // order. Closed roots stay private to the page.
   const walk = (root, visit, budget) => {
@@ -433,13 +459,20 @@
   if (op === "snapshot") {
     const maxElements = Math.max(10, Math.min(400, a.max_elements || 150));
     const selector =
-      "a[href],button,input,select,textarea,[role=button],[role=link],[role=checkbox],[role=radio],[role=combobox],[role=option],[role=tab],[role=menuitem],[role=switch],[contenteditable=true],[contenteditable='']";
+      "a[href],button,input,select,textarea,summary,[role=button],[role=link],[role=checkbox],[role=radio],[role=combobox],[role=option],[role=tab],[role=menuitem],[role=menuitemcheckbox],[role=menuitemradio],[role=switch],[role=treeitem],[role=textbox],[role=searchbox],[role=slider],[role=spinbutton],[contenteditable=true],[contenteditable='']";
+    const scripted = scriptClickable(selector);
     const all = [];
+    const byScript = new Set();
     walk(
       document.documentElement || document,
       (el) => {
-        if (!el.matches(selector) && !(a.captcha_frame && /^(IMG|CANVAS)$/.test(el.tagName)))
+        if (!el.matches(selector) && !(a.captcha_frame && /^(IMG|CANVAS)$/.test(el.tagName))) {
+          if (scripted(el)) {
+            byScript.add(el);
+            all.push(el);
+          }
           return;
+        }
         const type = String(el.type || "").toLowerCase();
         if (type !== "hidden" && visible(el)) all.push(el);
       },
@@ -458,7 +491,7 @@
       const isSensitive = sensitive(el);
       const item = {
         ref,
-        role: roleOf(el),
+        role: byScript.has(el) ? "clickable" : roleOf(el),
         name: describe(el) || (a.captcha_frame ? tag + " " + n : ""),
       };
       if (tag === "input" || tag === "textarea" || tag === "select") {

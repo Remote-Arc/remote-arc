@@ -15,7 +15,18 @@ function run(argv) {
   app.setActivationPolicy(1); // accessory: no Dock icon, no menu bar
 
   var screen = $.NSScreen.screens.objectAtIndex(0).frame;
-  var width = Math.round(screen.size.width * 0.4);
+  var label = $.NSTextField.labelWithString(
+    "Remote Arc: AI is using this computer. Move the mouse to take over.",
+  );
+  label.setFont($.NSFont.boldSystemFontOfSize(13));
+  label.setTextColor($.NSColor.blackColor);
+  // The notice is as wide as its text, with the dot beside it, so a short
+  // message is not centred in a wide bar with an empty gap after the dot.
+  var pad = 16;
+  var dotWidth = 18;
+  var gap = 6;
+  var textWidth = Math.ceil(label.fittingSize.width);
+  var width = Math.min(pad + dotWidth + gap + textWidth + pad, screen.size.width - 40);
   var height = 50;
   var rect = $.NSMakeRect(
     screen.origin.x + (screen.size.width - width) / 2,
@@ -34,16 +45,12 @@ function run(argv) {
   var dot = $.NSTextField.labelWithString("●");
   dot.setFont($.NSFont.boldSystemFontOfSize(16));
   dot.setTextColor($.NSColor.colorWithSRGBRedGreenBlueAlpha(0.85, 0.1, 0.1, 1));
-  dot.setFrame($.NSMakeRect(16, (height - 22) / 2, 20, 22));
+  dot.setFrame($.NSMakeRect(pad, (height - 22) / 2, dotWidth, 22));
   win.contentView.addSubview(dot);
 
-  var label = $.NSTextField.labelWithString(
-    "Remote Arc: AI is using this computer. Move the mouse to take over.",
+  label.setFrame(
+    $.NSMakeRect(pad + dotWidth + gap, (height - 18) / 2, width - pad * 2 - dotWidth - gap, 18),
   );
-  label.setFont($.NSFont.boldSystemFontOfSize(13));
-  label.setTextColor($.NSColor.blackColor);
-  label.setAlignment(2); // centred
-  label.setFrame($.NSMakeRect(40, (height - 18) / 2, width - 56, 18));
   win.contentView.addSubview(label);
 
   // A plain loop rather than an NSTimer with an ObjC.registerSubclass target:

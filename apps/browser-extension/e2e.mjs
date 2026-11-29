@@ -107,6 +107,31 @@ document.getElementById("post").onclick = async () => {
       ),
     );
   }
+  if (url.pathname === "/console") {
+    // Like App Store Connect: "Set Up" cards that a script makes clickable
+    // (cursor:pointer, no role), next to a long table whose rows and cells
+    // carry structural roles, and a dialog's buttons after all of it.
+    const rows = Array.from(
+      { length: 300 },
+      (_, i) => `<div role="row"><span role="gridcell">Country ${i}</span></div>`,
+    ).join("");
+    return send(
+      page(
+        "Console",
+        `<h1>App Privacy</h1>
+        <div class="card" id="name-card" style="cursor:pointer;padding:12px"><span>Set Up Name</span></div>
+        <div class="card" id="email-card" style="cursor:pointer;padding:12px"><button>Edit email</button></div>
+        <p id="opened">nothing opened</p>
+        <div role="grid">${rows}</div>
+        <div role="dialog"><button>Next</button></div>
+        <script>
+          document.getElementById("name-card").addEventListener("click", () => {
+            document.getElementById("opened").textContent = "Name dialog open";
+          });
+        </script>`,
+      ),
+    );
+  }
   if (url.pathname === "/late")
     return send(
       page(
@@ -287,6 +312,35 @@ try {
     snapshot_id: snap.snapshotId,
     ref: ref(snap, "checkbox", "popcorn"),
   });
+
+  // A control a script made clickable is listed and can be clicked; layout
+  // roles do not fill the element cap before the dialog's own button.
+  {
+    const console_ = await ok("browser_open_tab", { url: BASE + "/console" });
+    const page_ = console_.snapshot;
+    const names = page_.interactiveElements.map((e) => e.role + ":" + e.name);
+    assert.ok(names.includes("clickable:Set Up Name"), JSON.stringify(names));
+    assert.ok(names.includes("button:Next"), "the dialog's button is listed");
+    assert.ok(names.includes("button:Edit email"), "a real control inside a card stands for it");
+    assert.equal(
+      names.filter((n) => /Edit email/.test(n)).length,
+      1,
+      "a card around a real control is not listed again",
+    );
+    assert.equal(
+      page_.interactiveElements.some((e) => e.role === "row" || e.role === "gridcell"),
+      false,
+      "structural roles are not listed",
+    );
+    await ok("browser_act", {
+      tab_id: console_.tabId,
+      action: "click",
+      snapshot_id: page_.snapshotId,
+      ref: ref(page_, "clickable", "Set Up Name"),
+    });
+    await ok("browser_act", { tab_id: console_.tabId, action: "wait", text: "Name dialog open" });
+    await ok("browser_act", { tab_id: console_.tabId, action: "close" });
+  }
 
   // A purchase is never sent without effect=submit and a key.
   await fails(

@@ -190,24 +190,95 @@
   const regionRank = { dialog: 0, "": 1, navigation: 2 };
   const MAX_ELEMENTS = 250;
   const MAX_SCANNED = 5000;
+  const MAX_SCANNED_FOR_SCRIPT = 20000;
+
+  // Roles a person can act on. Structural roles (row, cell, list, group,
+  // presentation, document...) only describe layout; listing them used up the
+  // element cap on long tables before the dialog's own buttons.
+  const CONTROL_ROLES = [
+    "button",
+    "link",
+    "checkbox",
+    "radio",
+    "switch",
+    "tab",
+    "menuitem",
+    "menuitemcheckbox",
+    "menuitemradio",
+    "option",
+    "combobox",
+    "textbox",
+    "searchbox",
+    "slider",
+    "spinbutton",
+    "treeitem",
+  ];
+  const CONTROLS =
+    "a[href],button,input,textarea,select,summary,[contenteditable]:not([contenteditable='false']),[tabindex]:not([tabindex='-1']),[onclick]," +
+    CONTROL_ROLES.map((role) => "[role='" + role + "']").join(",");
+
+  // Controls a page made clickable with a script handler alone: a div or span
+  // with cursor:pointer and no role or tabindex (App Store Connect's "Set Up"
+  // cards). Children inherit the cursor, so only the outermost element with it
+  // counts, and one inside or around a real control is that control's.
+  // Page-sized click catchers and elements without a name are left out.
+  function scriptClickables() {
+    if (typeof document.createTreeWalker !== "function") return [];
+    const cursors = new Map();
+    const pointer = (element) => {
+      if (!(element instanceof HTMLElement)) return false;
+      if (!cursors.has(element))
+        cursors.set(element, getComputedStyle(element).cursor === "pointer");
+      return cursors.get(element);
+    };
+    const found = [];
+    const walker = document.createTreeWalker(document.body || document.documentElement, 1);
+    let scanned = 0;
+    for (let element = walker.nextNode(); element; element = walker.nextNode()) {
+      if (++scanned > MAX_SCANNED_FOR_SCRIPT) break;
+      try {
+        if (/^(LABEL|IMG|SVG|PATH|IFRAME|OPTION)$/i.test(element.tagName)) continue;
+        if (!pointer(element) || pointer(element.parentElement)) continue;
+        if (element.closest(CONTROLS) || element.querySelector(CONTROLS)) continue;
+        if (!visible(element) || !accessibleName(element)) continue;
+        const rect = element.getBoundingClientRect();
+        if (rect.width * rect.height > innerWidth * innerHeight * 0.5) continue;
+        found.push(element);
+      } catch {
+        // an unusual element is skipped
+      }
+    }
+    return found;
+  }
+
+  // Document order, where the browser can tell it; otherwise the order found.
+  const documentOrder = (a, b) => {
+    if (typeof a.element.compareDocumentPosition === "function") {
+      const position = a.element.compareDocumentPosition(b.element);
+      if (position & 4) return -1; // b follows a
+      if (position & 2) return 1;
+    }
+    return a.order - b.order;
+  };
 
   function snapshot() {
     const snapshotId = nextSnapshotId();
     activeSnapshotId = snapshotId;
     snapshotElements.clear();
 
-    const selector =
-      "a[href],button,input,textarea,select,[contenteditable]:not([contenteditable='false']),[role],[tabindex],[onclick]";
     const candidates = [];
     let scanned = 0;
-    for (const element of document.querySelectorAll(selector)) {
+    for (const element of document.querySelectorAll(CONTROLS)) {
       if (++scanned > MAX_SCANNED) break;
       if (!(element instanceof HTMLElement) || !visible(element)) continue;
       if (element instanceof HTMLInputElement && (element.type || "").toLowerCase() === "hidden")
         continue;
       candidates.push({ element, region: regionOf(element), order: candidates.length });
     }
-    candidates.sort((a, b) => regionRank[a.region] - regionRank[b.region] || a.order - b.order);
+    const byScript = new Set(scriptClickables());
+    for (const element of byScript)
+      candidates.push({ element, region: regionOf(element), order: candidates.length });
+    candidates.sort((a, b) => regionRank[a.region] - regionRank[b.region] || documentOrder(a, b));
 
     const interactiveElements = candidates
       .slice(0, MAX_ELEMENTS)
@@ -217,7 +288,7 @@
         snapshotElements.set(ref, element);
         return {
           ref,
-          role: roleFor(element),
+          role: byScript.has(element) ? "clickable" : roleFor(element),
           name: accessibleName(element),
           ...(type ? { type } : {}),
           ...(region ? { region } : {}),

@@ -27,6 +27,7 @@ export type AgentRequestCause =
   | "awaitingAnswer"
   | "sessionUnknown"
   | "sessionNoFolder"
+  | "sessionUnreadable"
   | "noWorktree"
   | "inFolder"
   | "tooManyRuns"
@@ -75,6 +76,7 @@ const REQUEST_CAUSES: Record<string, AgentRequestCause> = {
   AGENT_AWAITING_ANSWER: "awaitingAnswer",
   AGENT_SESSION_UNKNOWN: "sessionUnknown",
   INVALID_SESSION: "sessionNoFolder",
+  SESSION_HISTORY_UNREADABLE: "sessionUnreadable",
   AGENT_RUN_NO_WORKTREE: "noWorktree",
   AGENT_RUN_IN_FOLDER: "inFolder",
   AGENT_RUNS_BUSY: "tooManyRuns",

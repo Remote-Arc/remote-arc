@@ -149,6 +149,18 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "在电脑上开始的 Claude Code 或 Codex 会话，可以在 Dashboard 或手机上接着继续。",
       },
       {
+        en: "Codex agents also work in a folder that is not a Git repository, so a continued Codex session answers your next message instead of failing.",
+        zh: "Codex Agent 也能在不是 Git 仓库的文件夹里工作，接着继续的 Codex 会话会回复你的下一条消息，不再直接失败。",
+      },
+      {
+        en: "Hand a session from a computer to another agent: choose Claude Code, Codex or Antigravity beside it, and that agent reads the earlier conversation before it answers your next message.",
+        zh: "电脑上的会话可以交给另一个 Agent 接手：在会话旁选择 Claude Code、Codex 或 Antigravity，它会先读之前的对话，再回复你的下一条消息。",
+      },
+      {
+        en: "The list of sessions on a computer leaves out the ones Codex starts for itself, such as reviewing its own approval requests.",
+        zh: "电脑上的会话列表不再显示 Codex 自己启动的会话，比如它审查自身审批请求时开的会话。",
+      },
+      {
         en: "When an agent cannot start or a request fails, the Dashboard says why in plain words.",
         zh: "Agent 无法启动或请求失败时，Dashboard 会直接说明原因。",
       },

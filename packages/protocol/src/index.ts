@@ -145,7 +145,8 @@ export const FREE_BACKGROUND_TASKS = 1;
  * (`arc_commercial_versions`, current one per product in `arc_commercial_heads`),
  * with other prices, Credits and computer limits. Customers see
  * `connect-unlimited-v1` as "Pro" and `arc-pro-v1` as "Max"; `arc-plus-v1` (Plus)
- * is no longer sold. Read current terms from `GET /api/billing/catalog` or Admin >
+ * is no longer sold. agentsPerLaunch is the Relay's default for a version that
+ * does not set the term (AGENTS_PER_LAUNCH); Free has no Agent Orchestration. Read current terms from `GET /api/billing/catalog` or Admin >
  * Payments, never from this list. */
 export const ARC_PLANS = [
   {
@@ -161,6 +162,7 @@ export const ARC_PLANS = [
     backgroundTasks: 1,
     computerUse: false,
     agentOrchestration: false,
+    agentsPerLaunch: 5,
     routines: 3,
     maxSteps: 8,
     maxTokens: 24000,
@@ -179,6 +181,7 @@ export const ARC_PLANS = [
     backgroundTasks: null,
     computerUse: true,
     agentOrchestration: true,
+    agentsPerLaunch: 5,
     routines: 3,
     maxSteps: 8,
     maxTokens: 24000,
@@ -197,6 +200,7 @@ export const ARC_PLANS = [
     backgroundTasks: null,
     computerUse: true,
     agentOrchestration: true,
+    agentsPerLaunch: 5,
     routines: 20,
     maxSteps: 16,
     maxTokens: 48000,
@@ -215,6 +219,7 @@ export const ARC_PLANS = [
     backgroundTasks: null,
     computerUse: true,
     agentOrchestration: true,
+    agentsPerLaunch: 10,
     routines: 100,
     maxSteps: 32,
     maxTokens: 96000,

@@ -73,6 +73,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "从 Dashboard 或手机一起启动的 Agent 组成一组：一条消息发给组里所有 Agent，它们之间也能互相发消息。",
       },
       {
+        en: "Max starts up to ten agents in one launch; Pro starts up to five.",
+        zh: "Max 一次最多启动 10 个 Agent；Pro 最多 5 个。",
+      },
+      {
         en: "Sign in to more than one Claude Code or Codex account on a computer, and choose which one new agents use. Sign-ins stay on that computer.",
         zh: "一台电脑上可以登录多个 Claude Code 或 Codex 账号，并选择新 Agent 使用哪一个。登录信息只保存在那台电脑上。",
       },

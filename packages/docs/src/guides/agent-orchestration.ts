@@ -213,8 +213,8 @@ export const agentOrchestrationSections: DocSection[] = [
     list: {
       items: [
         {
-          en: "Pro and Max: start up to five agents in one go, on one computer or across several, and run as many at once as the plan's background commands allow.",
-          zh: "Pro 和 Max：一次最多启动 5 个 Agent，可以在一台电脑上，也可以分布到多台电脑；同时运行的数量以套餐的后台命令数为上限。",
+          en: "Pro starts up to five agents in one go and Max up to ten, on one computer or across several. They run as many at once as the plan's background commands allow.",
+          zh: "Pro 一次最多启动 5 个 Agent，Max 最多 10 个，可以在一台电脑上，也可以分布到多台电脑；同时运行的数量以套餐的后台命令数为上限。",
         },
         {
           en: "Remote Arc charges nothing per run: the agents use your own Claude, ChatGPT or Google subscription.",

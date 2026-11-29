@@ -116,6 +116,26 @@ export const planName = (id: string | null | undefined): PlanName | null =>
 export const CONNECT_UNLIMITED_PLAN_ID = PLAN_IDS.pro;
 /** The checkout link slug customers see for the paid plan: /checkout?product=pro. */
 export const PRO_CHECKOUT_SLUG = "pro";
+/** Computers Pro and Max can add beyond their plan, each billed monthly. They are
+ * their own Stripe subscription (product `sku`), separate from the plan's, and
+ * count only while the account is on Pro or Max. Free cannot add computers. */
+export const EXTRA_COMPUTERS = {
+  sku: "extra-computer-v1",
+  monthlyPriceCents: 400,
+  maxPerAccount: 100,
+} as const;
+/** Invite a friend: once an account that signed up through someone's link has
+ * connected a computer no other account has used and made a successful tool
+ * call, both accounts get `rewardCalls` extra Connect calls for the month (the
+ * next month in a month's last `lateMonthDays`). A person earns at most
+ * `rewardsPerMonth` rewards a month; an invite must qualify within
+ * `qualifyWithinDays` of signing up. */
+export const REFERRALS = {
+  rewardCalls: 5000,
+  rewardsPerMonth: 10,
+  qualifyWithinDays: 30,
+  lateMonthDays: 7,
+} as const;
 /** Published fair-use guards for plans whose calls/devices are unlimited.
  * These are rate limits, never hidden monthly quotas. */
 export const CONNECT_FAIR_USE = {

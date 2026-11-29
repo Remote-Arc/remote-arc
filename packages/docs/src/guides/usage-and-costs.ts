@@ -83,6 +83,56 @@ export const usageAndCostsSections: DocSection[] = [
     },
   },
   {
+    heading: { en: "Computers on your plan", zh: "套餐里的电脑数量" },
+    text: {
+      en: "Each plan connects a number of computers; the pricing page lists them. Browser extensions do not count.",
+      zh: "每个套餐可以连接一定数量的电脑，具体数量见价格页。浏览器扩展不计入。",
+    },
+    list: {
+      items: [
+        {
+          en: "Pro and Max can add computers for $4 each a month, from Devices or Settings → Plan & usage. Adding charges today for the rest of the month; from then on extra computers renew monthly.",
+          zh: "Pro 和 Max 可以加电脑，每台每月 $4，在「设备」或「设置 → 套餐与用量」里添加。加电脑时今天按本月剩余天数扣款，之后每月续费。",
+        },
+        {
+          en: "Fewer extra computers, or none, take effect at the next renewal: the ones paid for stay until then. Extra computers stop renewing when your plan stops renewing.",
+          zh: "减少或取消额外电脑从下次续费起生效，已付费的名额保留到那时。套餐不再续订时，额外电脑也会一起停止续费。",
+        },
+        {
+          en: "Free connects 2 computers and cannot add more; Pro connects more and can add computers.",
+          zh: "Free 可以连接 2 台电脑，不能加电脑；Pro 可以连接更多，也可以再加。",
+        },
+        {
+          en: "Above the limit, extra computers stay paired but paused. Choose which ones stay active on the Devices page.",
+          zh: "超过上限的电脑仍保持配对，但会暂停。可以在「设备」页选择保留哪几台。",
+        },
+      ],
+    },
+  },
+  {
+    heading: { en: "Invite friends", zh: "邀请好友" },
+    text: {
+      en: "Share your link from Settings → Invite friends. When a friend signs up through it, connects a computer and their AI uses it successfully once, you both get 5,000 extra Connect calls.",
+      zh: "在「设置 → 邀请好友」里分享你的链接。好友通过它注册、连上电脑，并让 AI 成功用它调用一次后，你们各得 5,000 次额外 Connect 调用。",
+    },
+    list: {
+      items: [
+        {
+          en: "The extra calls are added to that month, or to the next month when the reward comes in a month's last 7 days.",
+          zh: "额外调用加到当月；如果奖励在月底最后 7 天内发放，则加到下个月。",
+        },
+        {
+          en: "The friend's computer must not have been used by another Remote Arc account, and the invite must qualify within 30 days of signing up.",
+          zh: "好友的电脑不能被其他 Remote Arc 账号用过，并且要在注册后 30 天内完成。",
+        },
+        {
+          en: "You can earn up to 10 rewards a month.",
+          zh: "每月最多获得 10 次奖励。",
+        },
+      ],
+    },
+  },
+  {
     heading: { en: "Who pays for a connected App", zh: "连接的应用由谁付费" },
     text: {
       en: "A connected App bills whatever account you connected, under that account’s own arrangement. Some examples:",

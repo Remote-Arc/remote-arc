@@ -37,6 +37,22 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
+        en: "Pro and Max can add computers beyond their plan, each billed monthly, from Devices or Settings → Plan & usage. Fewer computers take effect at the next renewal.",
+        zh: "Pro 和 Max 可以在套餐之外加电脑，每台按月计费，在「设备」或「设置 → 套餐与用量」里添加。减少电脑数量从下次续费起生效。",
+      },
+      {
+        en: "When an account's computers are full, pairing now offers the right next step: Pro for Free accounts, and more computers for Pro and Max.",
+        zh: "电脑数量已满时，配对页会给出对应的下一步：免费账号升级 Pro，Pro 和 Max 直接加电脑。",
+      },
+      {
+        en: "Invite friends from Settings: once a friend who signed up through your link connects a computer and their AI uses it, you both get 5,000 extra calls that month.",
+        zh: "可以在「设置 → 邀请好友」里邀请好友：好友通过你的链接注册、连上电脑并让 AI 用过一次后，你们当月各多得 5,000 次调用。",
+      },
+      {
+        en: "The pricing page and checkout lead Pro and Max with agent groups: several AI agents working on one project at once, each on its own part.",
+        zh: "定价页和结账页把 Agent 群组放在 Pro 和 Max 的第一条：多个 AI Agent 同时做一个项目，各做其中一部分。",
+      },
+      {
         en: "AI connections: give each connected AI a name, choose which computers it may use, and see when and where it was last used.",
         zh: "AI 连接：给每个连接的 AI 起名字，选择它能用哪些电脑，并查看它最近一次在何时、哪台电脑上使用。",
       },

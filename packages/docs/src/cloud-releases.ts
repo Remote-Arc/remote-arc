@@ -105,6 +105,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "可以把大文件传到电脑上，也可以在电脑之间传输。",
       },
       {
+        en: "When you pair a computer, each permission has its own switch, all on to start. Reading files and the background connection stay on; file editing and the terminal can be turned off.",
+        zh: "配对电脑时，每项权限都有自己的开关，默认全部开启。读取文件和后台连接始终开启；编辑文件和终端可以关闭。",
+      },
+      {
         en: "Sign in with Apple, beside Google and email.",
         zh: "新增通过 Apple 登录，与 Google 和邮箱登录并列。",
       },

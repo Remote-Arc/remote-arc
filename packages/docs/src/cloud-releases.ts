@@ -125,6 +125,26 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Agent 对话按聊天的方式排版：你的消息在右侧，Agent 的回答以排好版的文字显示。",
       },
       {
+        en: "Name a group of agents, for example after its project, add a new agent to it, take one out, and rename any agent.",
+        zh: "可以给 Agent 群组起名字（例如用项目名），往群组里添加新的 Agent、把某个 Agent 移出群组，也可以给任何 Agent 重命名。",
+      },
+      {
+        en: "Type to an agent while it works: the message waits and goes out when the agent finishes its step, or stops it and goes out at once.",
+        zh: "Agent 工作时也可以输入：消息会排队，等 Agent 这一步结束后自动发出，也可以停下它立即发出。",
+      },
+      {
+        en: "What an agent's commands print is folded under each command until you open it.",
+        zh: "Agent 运行命令的输出默认收起在每条命令下面，点开才显示。",
+      },
+      {
+        en: "AI connections that have not been used for 30 days fold away, and can be disconnected together; each connection shows where and with what it was last used, and a computer's AI connections have their own tab.",
+        zh: "30 天没用过的 AI 连接会收起，可以一起断开；每条连接会显示它最近在哪台电脑、用什么客户端使用；每台电脑的 AI 连接有了单独的标签页。",
+      },
+      {
+        en: "Claude connections that were first seen when used now show Claude's logo, and the model menu no longer overlaps its entries.",
+        zh: "首次使用时才记录的 Claude 连接现在会显示 Claude 图标；模型菜单里的选项也不再重叠。",
+      },
+      {
         en: "Continue a Claude Code or Codex session that was started on a computer, from the Dashboard or the phone.",
         zh: "在电脑上开始的 Claude Code 或 Codex 会话，可以在 Dashboard 或手机上接着继续。",
       },

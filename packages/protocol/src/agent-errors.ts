@@ -44,6 +44,10 @@ export type AgentRequestCause =
   | "tooManyTrustedFolders"
   | "safetyGuard"
   | "groupGone"
+  | "groupFull"
+  | "notInGroup"
+  | "groupName"
+  | "agentName"
   | "messageFailed"
   | "computerGone"
   | "nothingToApprove"
@@ -89,6 +93,10 @@ const REQUEST_CAUSES: Record<string, AgentRequestCause> = {
   TOO_MANY_TRUSTED_FOLDERS: "tooManyTrustedFolders",
   SAFETY_GUARD_BLOCKED: "safetyGuard",
   AGENT_GROUP_NOT_FOUND: "groupGone",
+  AGENT_GROUP_FULL: "groupFull",
+  AGENT_NOT_IN_GROUP: "notInGroup",
+  INVALID_GROUP_NAME: "groupName",
+  INVALID_AGENT_TITLE: "agentName",
   AGENT_MESSAGE_FAILED: "messageFailed",
   DEVICE_NOT_FOUND: "computerGone",
   NO_APPROVAL_PENDING: "nothingToApprove",

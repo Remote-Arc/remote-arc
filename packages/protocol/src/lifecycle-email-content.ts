@@ -30,6 +30,9 @@ export type LifecycleContent = {
   locale: "en" | "zh";
   freeCalls: number | null;
   slowLaneCallsPerMinute: number;
+  /** False from December 2026: past the Free allowance every call pauses until the
+   * monthly reset, with no slow lane. */
+  slowLane: boolean;
   /** The paid plan's monthly price (Pro, PLAN_IDS.pro), when the catalog has one. */
   unlimitedCents: number | null;
   trialEndsAt?: string;
@@ -137,8 +140,12 @@ function copy(content: LifecycleContent): Copy {
           day: "numeric",
         }).format(value);
   };
-  const checkout = { href: content.links.checkout, label: tr("Keep full speed", "保持全速") };
+  const checkout = content.slowLane
+    ? { href: content.links.checkout, label: tr("Keep full speed", "保持全速") }
+    : { href: content.links.checkout, label: tr("Keep your agents working", "让 agent 继续工作") };
   const slowLane = tr(`Slow lane, ${perMinute} calls a minute`, `慢速通道，每分钟 ${perMinute} 次`);
+  // Pro and its trial no longer contrast with a slow lane once Free has none.
+  const noSlowLane = content.slowLane ? tr(" and no slow lane", "，也没有慢速通道") : "";
   const proPrice =
     price === null
       ? null
@@ -299,10 +306,15 @@ function copy(content: LifecycleContent): Copy {
                     `Free 每月包含 ${calls} 次 Connect 调用。`,
                   )
                 : "") +
-              tr(
-                `If you run out, tools that only read keep working at ${perMinute} calls a minute until the monthly reset; calls that change files, run commands or act in an App pause.`,
-                `用完后，只读取的工具会以每分钟 ${perMinute} 次继续运行，直到月度重置；修改文件、运行命令或在应用中操作的调用会暂停。`,
-              ) +
+              (content.slowLane
+                ? tr(
+                    `If you run out, tools that only read keep working at ${perMinute} calls a minute until the monthly reset; calls that change files, run commands or act in an App pause.`,
+                    `用完后，只读取的工具会以每分钟 ${perMinute} 次继续运行，直到月度重置；修改文件、运行命令或在应用中操作的调用会暂停。`,
+                  )
+                : tr(
+                    "If you run out, your AI's Remote Arc calls pause until the monthly reset.",
+                    "用完后，AI 的 Remote Arc 调用会暂停，直到月度重置。",
+                  )) +
               (content.proTrial
                 ? tr(
                     ` To stay at full speed, try Pro free for ${content.proTrial.days} days.`,
@@ -327,10 +339,9 @@ function copy(content: LifecycleContent): Copy {
                 : []),
               {
                 label: tr("If you run out", "用完后"),
-                value: tr(
-                  `Read-only, ${perMinute} calls a minute`,
-                  `仅读取，每分钟 ${perMinute} 次`,
-                ),
+                value: content.slowLane
+                  ? tr(`Read-only, ${perMinute} calls a minute`, `仅读取，每分钟 ${perMinute} 次`)
+                  : tr("Calls pause", "调用暂停"),
                 state: "next",
               },
               {
@@ -448,8 +459,8 @@ function copy(content: LifecycleContent): Copy {
         hero: "trial-started-hero.png",
         paragraphs: [
           tr(
-            `Your agents now run at full speed: no monthly Connect call cap and no slow lane.${credits > 0 ? ` ${credits.toLocaleString("en")} Arc Credits are yours to use during the trial.` : ""}`,
-            `你的 agent 现在可以全速运行：不限每月 Connect 调用次数，也没有慢速通道。${credits > 0 ? `试用期间另有 ${credits.toLocaleString("en")} Arc Credits 可用。` : ""}`,
+            `Your agents now run at full speed: no monthly Connect call cap${noSlowLane}.${credits > 0 ? ` ${credits.toLocaleString("en")} Arc Credits are yours to use during the trial.` : ""}`,
+            `你的 agent 现在可以全速运行：不限每月 Connect 调用次数${noSlowLane}。${credits > 0 ? `试用期间另有 ${credits.toLocaleString("en")} Arc Credits 可用。` : ""}`,
           ),
         ],
         sections: [
@@ -501,20 +512,28 @@ function copy(content: LifecycleContent): Copy {
     }
     case "free_allowance_used": {
       // Sent once a month, when a Free account uses the last call of its allowance.
-      // Past it, reads continue in the slow lane and calls that change something pause.
+      // Past it, through November 2026, reads continue in the slow lane and calls that
+      // change something pause; from December every call pauses until the reset.
       const trial = content.proTrial,
         reset = content.allowanceResetsAt ? date(content.allowanceResetsAt) : null;
       return {
         subject: tr("You have used this month’s Free calls", "本月 Free 调用额度已用完"),
         preheader: trial
-          ? tr(
-              `Start a ${trial.days}-day Pro trial to keep your agents at full speed.`,
-              `开始 ${trial.days} 天 Pro 试用，让你的 agent 继续全速运行。`,
-            )
-          : tr(
-              "Choose Pro to keep your agents at full speed.",
-              "升级 Pro，让你的 agent 继续全速运行。",
-            ),
+          ? content.slowLane
+            ? tr(
+                `Start a ${trial.days}-day Pro trial to keep your agents at full speed.`,
+                `开始 ${trial.days} 天 Pro 试用，让你的 agent 继续全速运行。`,
+              )
+            : tr(
+                `Start a ${trial.days}-day Pro trial to keep your agents working.`,
+                `开始 ${trial.days} 天 Pro 试用，让你的 agent 继续工作。`,
+              )
+          : content.slowLane
+            ? tr(
+                "Choose Pro to keep your agents at full speed.",
+                "升级 Pro，让你的 agent 继续全速运行。",
+              )
+            : tr("Choose Pro to keep your agents working.", "升级 Pro，让你的 agent 继续工作。"),
         eyebrow: tr("Allowance used", "额度已用完"),
         headline: calls
           ? tr(`All ${calls} Free calls are used`, `本月 ${calls} 次免费调用已用完`)
@@ -524,10 +543,15 @@ function copy(content: LifecycleContent): Copy {
           : tr("Your allowance comes back at the monthly reset.", "你的额度将在月度重置后恢复。"),
         hero: "trial-ending-hero.png",
         paragraphs: [
-          tr(
-            `Until the reset, tools that only read keep working in the slow lane at ${perMinute} calls a minute. Calls that change files, run commands or act in an App pause.`,
-            `在月度重置前，只读取的工具会以每分钟 ${perMinute} 次的慢速通道继续运行；修改文件、运行命令或在应用中操作的调用会暂停。`,
-          ),
+          content.slowLane
+            ? tr(
+                `Until the reset, tools that only read keep working in the slow lane at ${perMinute} calls a minute. Calls that change files, run commands or act in an App pause.`,
+                `在月度重置前，只读取的工具会以每分钟 ${perMinute} 次的慢速通道继续运行；修改文件、运行命令或在应用中操作的调用会暂停。`,
+              )
+            : tr(
+                "Until the reset, your AI's Remote Arc calls are paused: it cannot read or change files, run commands or act in an App.",
+                "在月度重置前，AI 的 Remote Arc 调用会暂停：无法读取或修改文件、运行命令，也不能在应用中操作。",
+              ),
         ],
         sections: [
           {
@@ -537,11 +561,16 @@ function copy(content: LifecycleContent): Copy {
               {
                 name: "Free",
                 price: "US$0",
-                items: [
-                  slowLane,
-                  tr("Read-only tools until the reset", "重置前只能使用读取类工具"),
-                  tr("Back to full speed at the monthly reset", "月度重置后恢复"),
-                ],
+                items: content.slowLane
+                  ? [
+                      slowLane,
+                      tr("Read-only tools until the reset", "重置前只能使用读取类工具"),
+                      tr("Back to full speed at the monthly reset", "月度重置后恢复"),
+                    ]
+                  : [
+                      tr("Calls paused until the reset", "重置前调用暂停"),
+                      tr("Back at the monthly reset", "月度重置后恢复"),
+                    ],
               },
               {
                 name: "Pro",
@@ -552,7 +581,7 @@ function copy(content: LifecycleContent): Copy {
                 highlight: true,
                 items: [
                   tr("No call cap", "不限调用次数"),
-                  tr("No slow lane", "没有慢速通道"),
+                  ...(content.slowLane ? [tr("No slow lane", "没有慢速通道")] : []),
                   tr("Change files, run commands and use Apps", "可修改文件、运行命令和使用应用"),
                   tr("Cancel any time", "随时可以取消"),
                 ],
@@ -566,10 +595,15 @@ function copy(content: LifecycleContent): Copy {
                   `Try Pro free for ${trial.days} days: save a payment method to start, nothing is charged during the trial, and you can cancel any time before it ends.`,
                   `Pro 可免费试用 ${trial.days} 天：绑定付款方式即可开始，试用期间不扣费，结束前可随时取消。`,
                 )
-              : tr(
-                  "Choose Pro to keep your agents at full speed, with no call cap and no slow lane.",
-                  "选择 Pro，让你的 agent 保持全速：不限调用次数，也没有慢速通道。",
-                ),
+              : content.slowLane
+                ? tr(
+                    "Choose Pro to keep your agents at full speed, with no call cap and no slow lane.",
+                    "选择 Pro，让你的 agent 保持全速：不限调用次数，也没有慢速通道。",
+                  )
+                : tr(
+                    "Choose Pro to keep your agents working, with no call cap.",
+                    "选择 Pro，让你的 agent 继续工作，不限调用次数。",
+                  ),
           },
         ],
         cta: trial
@@ -596,13 +630,13 @@ function copy(content: LifecycleContent): Copy {
         paragraphs: [
           unlimited && credits > 0
             ? tr(
-                `Your agents now run at full speed: no monthly call cap and no slow lane. ${credits.toLocaleString("en")} Arc Credits are ready for each month you have paid for.`,
-                `你的 agent 现在可以全速运行：不限每月调用次数，也没有慢速通道。每个已付费月份都有 ${credits.toLocaleString("en")} Arc Credits 可用。`,
+                `Your agents now run at full speed: no monthly call cap${noSlowLane}. ${credits.toLocaleString("en")} Arc Credits are ready for each month you have paid for.`,
+                `你的 agent 现在可以全速运行：不限每月调用次数${noSlowLane}。每个已付费月份都有 ${credits.toLocaleString("en")} Arc Credits 可用。`,
               )
             : unlimited
               ? tr(
-                  "Your agents now run at full speed: no monthly call cap and no slow lane.",
-                  "你的 agent 现在可以全速运行：不限每月调用次数，也没有慢速通道。",
+                  `Your agents now run at full speed: no monthly call cap${noSlowLane}.`,
+                  `你的 agent 现在可以全速运行：不限每月调用次数${noSlowLane}。`,
                 )
               : tr(
                   "Your monthly Credits are ready for Arc, along with unlimited Connect calls.",
@@ -616,7 +650,9 @@ function copy(content: LifecycleContent): Copy {
             items: unlimited
               ? [
                   tr("No monthly Connect call cap", "不限每月 Connect 调用次数"),
-                  tr("No slow lane: agents run at full speed", "没有慢速通道，agent 全速运行"),
+                  ...(content.slowLane
+                    ? [tr("No slow lane: agents run at full speed", "没有慢速通道，agent 全速运行")]
+                    : []),
                   ...(credits > 0
                     ? [
                         tr(

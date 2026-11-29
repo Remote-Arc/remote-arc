@@ -145,6 +145,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "官网：新增信任中心和 Antigravity 连接指南；免费版每月 10,000 次调用，不再单独限制写入次数。",
       },
       {
+        en: "From December 1, once Free's monthly calls are used up, your AI's calls pause until the monthly reset instead of slowing down; start the Pro trial or upgrade to keep going.",
+        zh: "从 12 月 1 日起，免费版当月调用用完后，AI 的调用会暂停到月度重置，不再降速继续；想继续使用，可以开始 Pro 试用或升级。",
+      },
+      {
         en: "Website: the use cases page shows real screenshots of Arc, Connect, the browser extension, computer use and Agent Orchestration, and which plan suits each role.",
         zh: "官网：使用场景页换成 Arc、Connect、浏览器扩展、Computer Use 和 Agent 编排的真实截图，并说明每种角色适合哪个套餐。",
       },

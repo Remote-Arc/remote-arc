@@ -122,13 +122,21 @@ export const CONNECT_FAIR_USE = {
   computerRegistrationsPerDay: 20,
   browserInstallations: 20,
 } as const;
-/** What Free gets after its monthly Connect calls run out: a one-off reverse
- * trial of unlimited calls, then a published slow-lane rate until the monthly
- * reset. Calls are never cut off outright for an eligible Free account. */
+/** What Free gets after its monthly Connect calls run out. Through November
+ * 2026 calls continue in a read-only slow lane until the monthly reset. From
+ * slowLaneEndsMonth (UTC) there is no slow lane: every call waits for the
+ * monthly reset, a paid plan or its trial. An account that started the old
+ * one-off trial keeps it for its trialDays. */
 export const CONNECT_FREE_OVERFLOW = {
   trialDays: 7,
   slowLaneCallsPerMinute: 2,
+  slowLaneEndsMonth: "2026-12",
 } as const;
+/** True while Free still has the slow lane in this UTC month ("YYYY-MM"). */
+export const freeSlowLaneOpen = (
+  month: string,
+  endsMonth: string = CONNECT_FREE_OVERFLOW.slowLaneEndsMonth,
+) => month < endsMonth;
 /** Published monthly binary transfer allowance for Free accounts, shared by
  * read_binary_file and temporary file links. Paid plans have no transfer cap. */
 export const FREE_BINARY_BYTES_PER_MONTH = 2 * 1024 ** 3;

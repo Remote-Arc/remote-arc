@@ -1,4 +1,5 @@
 import { AI_CLIENT_NAME_MATCH } from "./ai-client-names.js";
+import { PLAN_IDS } from "./index.js";
 import {
   AGENT_INSTALL_COMMANDS,
   EMAIL_ACCENT,
@@ -29,7 +30,7 @@ export type LifecycleContent = {
   locale: "en" | "zh";
   freeCalls: number | null;
   slowLaneCallsPerMinute: number;
-  /** The paid plan's monthly price (Pro, product id connect-unlimited-v1), when the catalog has one. */
+  /** The paid plan's monthly price (Pro, PLAN_IDS.pro), when the catalog has one. */
   unlimitedCents: number | null;
   trialEndsAt?: string;
   /** Pro trial started: the trial's own terms. Welcome and Free allowance used: the
@@ -582,7 +583,7 @@ function copy(content: LifecycleContent): Copy {
     case "plan_started": {
       const plan = content.plan;
       if (!plan) throw Error("plan_details_required");
-      const unlimited = plan.id === "connect-unlimited-v1",
+      const unlimited = plan.id === PLAN_IDS.pro,
         credits = plan.credits ?? 0,
         yearly = plan.interval === "year";
       return {

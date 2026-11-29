@@ -91,11 +91,29 @@ export const ARC_MEMORY_LIMITS = {
   contextBytes: 4000,
 } as const;
 export const ARC_PLATFORM_APP_BUDGETS_MICROS = { free: 10000, paid: 500000 } as const;
-export type ArcPlanId = "free" | "connect-unlimited-v1" | "arc-plus-v1" | "arc-pro-v1";
-/** The paid plan, sold as Pro. Its internal id predates the name and stays, since
- * Stripe prices, receipts and commercial versions refer to it. The seed version is
+/** The one place that maps the plans customers see to their internal ids. The ids
+ * predate the names and never change: D1 rows (plan assignments, commercial
+ * versions and heads, receipts, promotions, triggers), Stripe products, prices,
+ * lookup keys and metadata, and checkout links already sent all store them.
+ * Compare and look up plans through these names, never through the id strings.
+ * See docs/business/plan-ids.md. */
+export const PLAN_IDS = {
+  free: "free",
+  /** Sold as Pro. */
+  pro: "connect-unlimited-v1",
+  /** Plus: no longer sold, still held by older subscriptions and records. */
+  plus: "arc-plus-v1",
+  /** Sold as Max. */
+  max: "arc-pro-v1",
+} as const;
+export type PlanName = keyof typeof PLAN_IDS;
+export type ArcPlanId = (typeof PLAN_IDS)[PlanName];
+/** The name customers know a plan id by, or null for an id that is not a plan. */
+export const planName = (id: string | null | undefined): PlanName | null =>
+  (Object.keys(PLAN_IDS) as PlanName[]).find((name) => PLAN_IDS[name] === id) ?? null;
+/** The paid plan, sold as Pro; the same id as PLAN_IDS.pro. The seed version is
  * Connect-only; a published version may also include monthly Arc Credits. */
-export const CONNECT_UNLIMITED_PLAN_ID = "connect-unlimited-v1";
+export const CONNECT_UNLIMITED_PLAN_ID = PLAN_IDS.pro;
 /** The checkout link slug customers see for the paid plan: /checkout?product=pro. */
 export const PRO_CHECKOUT_SLUG = "pro";
 /** Published fair-use guards for plans whose calls/devices are unlimited.
@@ -131,7 +149,7 @@ export const FREE_BACKGROUND_TASKS = 1;
  * Payments, never from this list. */
 export const ARC_PLANS = [
   {
-    id: "free",
+    id: PLAN_IDS.free,
     label: "Free",
     monthlyPriceCents: 0,
     monthlyCredits: 0,
@@ -149,7 +167,7 @@ export const ARC_PLANS = [
     maxSeconds: 180,
   },
   {
-    id: "connect-unlimited-v1",
+    id: PLAN_IDS.pro,
     label: "Connect Unlimited",
     monthlyPriceCents: 1900,
     monthlyCredits: 0,
@@ -167,7 +185,7 @@ export const ARC_PLANS = [
     maxSeconds: 180,
   },
   {
-    id: "arc-plus-v1",
+    id: PLAN_IDS.plus,
     label: "Plus",
     monthlyPriceCents: 3900,
     monthlyCredits: 1500,
@@ -185,7 +203,7 @@ export const ARC_PLANS = [
     maxSeconds: 600,
   },
   {
-    id: "arc-pro-v1",
+    id: PLAN_IDS.max,
     label: "Pro",
     monthlyPriceCents: 7900,
     monthlyCredits: 5000,

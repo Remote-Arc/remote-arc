@@ -121,6 +121,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "设备页上的问号会说明访问权限是怎么运作的。",
       },
       {
+        en: "Website: the computer use, Agent Orchestration and browser extension pages open with a short header and say plainly what each one does.",
+        zh: "官网：Computer Use、Agent 编排和浏览器扩展的产品页改用简洁的页头，直接说明各自能做什么。",
+      },
+      {
         en: "Website: a trust center, a guide to connecting Antigravity, and Free is 10,000 calls a month with no separate limit on writes.",
         zh: "官网：新增信任中心和 Antigravity 连接指南；免费版每月 10,000 次调用，不再单独限制写入次数。",
       },

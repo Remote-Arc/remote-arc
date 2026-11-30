@@ -29,6 +29,24 @@ export type CloudRelease = {
 
 export const CLOUD_RELEASES: CloudRelease[] = [
   {
+    version: "2026.11.30.3",
+    date: "2026-11-30",
+    title: {
+      en: "Group messages that wait their turn",
+      zh: "群组消息自动排队",
+    },
+    changes: [
+      {
+        en: "A message to a group of agents now waits for each agent that is still working and reaches it when its current step ends, instead of being turned away. That agent's conversation shows the message waiting.",
+        zh: "发给 Agent 群组的消息，遇到还在工作的 Agent 不再被拒，而是排队，等它这一步结束后自动发给它。它的对话里会显示这条消息正在排队。",
+      },
+      {
+        en: "Messages between agents fold to one line in their conversations, like the steps, so each agent's own answer comes first. Open one to read all of it.",
+        zh: "Agent 之间的消息在对话里折叠成一行，和步骤一样，让每个 Agent 自己的回答更突出；点开即可看全文。",
+      },
+    ],
+  },
+  {
     version: "2026.11.30.2",
     date: "2026-11-30",
     title: {

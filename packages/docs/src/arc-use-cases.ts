@@ -491,9 +491,14 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
   },
 };
 
-export function arcChatHref(prompt: string, source: string) {
+/** An Arc chat link that opens with the prompt drafted. `origin` is the Dashboard's. */
+export function arcChatHref(
+  prompt: string,
+  source: string,
+  origin = "https://agent.remotearc.app",
+) {
   if (!prompt.trim() || prompt.length > 6000) throw new Error("Invalid Arc draft");
-  const url = new URL("https://agent.remotearc.app/dashboard/agent/chat");
+  const url = new URL("/dashboard/agent/chat", origin);
   url.searchParams.set("source", source);
   url.searchParams.set("prompt", prompt);
   return url.href;

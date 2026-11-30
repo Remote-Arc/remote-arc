@@ -62,6 +62,18 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: 'AI connections list browsers alongside computers under "Devices it can use", and the phone app uses the same blue switch as the Dashboard.',
         zh: "AI 连接里电脑和浏览器一起列在「可以使用的设备」下，手机 App 的开关也换成了和 Dashboard 一样的蓝色开关。",
       },
+      {
+        en: "Overview's getting-started card now shows the whole pairing guide, with the install command for macOS, Windows and Linux, instead of a button that opened it.",
+        zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令，不用再点按钮打开。",
+      },
+      {
+        en: "Connect a new AI offers Antigravity: one click copies its MCP config and opens Antigravity's guide. The Dashboard and the phone app both list it.",
+        zh: "「连接新的 AI」新增 Antigravity：一键复制 MCP 配置并打开 Antigravity 的说明。Dashboard 和手机 App 都已加入。",
+      },
+      {
+        en: "The rows of App logos on the home page stay full on wide screens.",
+        zh: "首页的 App 图标在宽屏上也始终铺满两行。",
+      },
     ],
   },
   {

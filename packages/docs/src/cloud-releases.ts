@@ -29,6 +29,28 @@ export type CloudRelease = {
 
 export const CLOUD_RELEASES: CloudRelease[] = [
   {
+    version: "2026.11.30",
+    date: "2026-11-30",
+    title: {
+      en: "Tell AI connections apart by code",
+      zh: "用识别码认出 AI 连接",
+    },
+    changes: [
+      {
+        en: "Each AI connection shows a short code. Ask your AI which connection it is and it gives the same code, so you can name the right one.",
+        zh: "每条 AI 连接都显示一个短识别码。问 AI「你是哪条连接」，它会回答同一个识别码，方便给对的那条起名。",
+      },
+      {
+        en: "An AI connection no longer shows a device you turned off for it as the one it last used.",
+        zh: "AI 连接不再把已经对它关闭的设备显示为最近使用的设备。",
+      },
+      {
+        en: 'AI connections list browsers alongside computers under "Devices it can use", and the phone app uses the same blue switch as the Dashboard.',
+        zh: "AI 连接里电脑和浏览器一起列在「可以使用的设备」下，手机 App 的开关也换成了和 Dashboard 一样的蓝色开关。",
+      },
+    ],
+  },
+  {
     version: "2026.11.29",
     date: "2026-11-29",
     title: {

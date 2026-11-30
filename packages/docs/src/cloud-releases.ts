@@ -29,6 +29,20 @@ export type CloudRelease = {
 
 export const CLOUD_RELEASES: CloudRelease[] = [
   {
+    version: "2026.11.30.2",
+    date: "2026-11-30",
+    title: {
+      en: "A clearer home page",
+      zh: "更清楚的首页",
+    },
+    changes: [
+      {
+        en: "The home page now says plainly what Remote Arc does: your AI and coding agents work on your own computers and your connected apps.",
+        zh: "首页现在直接说明 Remote Arc 能做什么：你的 AI 和编程 Agent 在你自己的电脑和已连接的应用上工作。",
+      },
+    ],
+  },
+  {
     version: "2026.11.30",
     date: "2026-11-30",
     title: {

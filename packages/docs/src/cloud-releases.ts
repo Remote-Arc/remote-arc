@@ -42,8 +42,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
-        en: "Remote Arc for iPhone and iPad is on the App Store. The downloads page, the home page and the product pages link to it.",
-        zh: "Remote Arc 的 iPhone 和 iPad 应用已在 App Store 上架，下载页、首页和产品页都可以直接前往。",
+        en: "Remote Arc for iPhone and iPad is on the App Store. The home page shows what it does with real screens of the app, and the downloads and product pages link to it.",
+        zh: "Remote Arc 的 iPhone 和 iPad 应用已在 App Store 上架。首页用 App 的真实截图展示它能做什么，下载页和产品页也可以直接前往。",
       },
       {
         en: "A new home page says plainly what Remote Arc does, then walks through its five products at work, with Agent Orchestration shown as a recording of the real product. Plan cards list what each plan includes by product.",
@@ -68,6 +68,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "Overview's getting-started card shows the whole pairing guide, with the install command for macOS, Windows and Linux.",
         zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令。",
+      },
+      {
+        en: "Switching plans at checkout replaces your unfinished checkout at once. You also get an email when a checkout is left unfinished, your Free calls run low, a trial ends without a plan, or a plan payment is declined.",
+        zh: "结账时改选其他套餐，会直接替换未完成的结账。结账未完成、Free 调用快用完、试用结束未开通套餐，或套餐扣款被拒时，你都会收到邮件。",
       },
     ],
   },

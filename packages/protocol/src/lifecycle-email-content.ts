@@ -23,7 +23,15 @@ import {
  * account's locale, or English when it is unknown. Every dynamic value is
  * escaped; links are fixed product routes. */
 export type LifecycleKind =
-  "welcome" | "setup_reminder" | "pro_trial_started" | "free_allowance_used" | "plan_started";
+  | "welcome"
+  | "setup_reminder"
+  | "pro_trial_started"
+  | "free_allowance_near"
+  | "free_allowance_used"
+  | "checkout_reminder"
+  | "trial_ended"
+  | "payment_failed"
+  | "plan_started";
 
 export type LifecycleContent = {
   kind: LifecycleKind;
@@ -36,11 +44,17 @@ export type LifecycleContent = {
   /** The paid plan's monthly price (Pro, PLAN_IDS.pro), when the catalog has one. */
   unlimitedCents: number | null;
   trialEndsAt?: string;
-  /** Pro trial started: the trial's own terms. Welcome and Free allowance used: the
-   * trial this account can start now, absent when it cannot. */
+  /** Pro trial started: the trial's own terms. Welcome, Free allowance used and the
+   * checkout reminder: the trial this account can start now, absent when it cannot. */
   proTrial?: { days: number; credits: number };
-  /** Free allowance used: when this month's allowance comes back. */
+  /** Free allowance near and used: when this month's allowance comes back. */
   allowanceResetsAt?: string;
+  /** Free allowance near: the calls used so far this month, out of `freeCalls`. */
+  allowanceUsedCalls?: number;
+  /** Trial ended: what Arc did during the trial. `credits` is already formatted. */
+  trialUsage?: { runs: number; credits: string };
+  /** Payment failed: the amount declined, and how long the plan stays while it is retried. */
+  payment?: { amountCents: number; graceDays: number };
   plan?: {
     id: string;
     label: string;
@@ -510,6 +524,76 @@ function copy(content: LifecycleContent): Copy {
         cta: { href: content.links.billing, label: tr("View plan & usage", "查看套餐与用量") },
       };
     }
+    case "free_allowance_near": {
+      // Sent once a month, when a Free account has used 80% of its allowance.
+      const trial = content.proTrial,
+        reset = content.allowanceResetsAt ? date(content.allowanceResetsAt) : null,
+        used =
+          content.allowanceUsedCalls === undefined
+            ? null
+            : content.allowanceUsedCalls.toLocaleString("en-US");
+      return {
+        subject: tr(
+          "You have used most of this month’s Free calls",
+          "本月 Free 调用额度已用掉大部分",
+        ),
+        preheader: trial
+          ? tr(
+              `Try Pro free for ${trial.days} days before you run out.`,
+              `额度用完之前，可以先免费试用 ${trial.days} 天 Pro。`,
+            )
+          : tr("Choose Pro before you run out.", "额度用完之前，可以升级 Pro。"),
+        eyebrow: tr("80% of Free calls used", "Free 额度已用 80%"),
+        headline:
+          used && calls
+            ? tr(`${used} of ${calls} Free calls used`, `本月已用 ${used} / ${calls} 次免费调用`)
+            : tr("Most of this month’s Free calls are used", "本月免费调用已用掉大部分"),
+        intro: reset
+          ? tr(`Your allowance comes back on ${reset} (UTC).`, `你的额度将于 ${reset}（UTC）恢复。`)
+          : tr("Your allowance comes back at the monthly reset.", "你的额度将在月度重置后恢复。"),
+        hero: "trial-ending-hero.png",
+        paragraphs: [
+          content.slowLane
+            ? tr(
+                `When the rest is used, tools that only read keep working in the slow lane at ${perMinute} calls a minute, and calls that change files, run commands or act in an App pause until the reset.`,
+                `剩余额度用完后，只读取的工具会以每分钟 ${perMinute} 次的慢速通道继续运行；修改文件、运行命令或在应用中操作的调用会暂停，直到月度重置。`,
+              )
+            : tr(
+                "When the rest is used, your AI's Remote Arc calls pause until the reset: it cannot read or change files, run commands or act in an App.",
+                "剩余额度用完后，AI 的 Remote Arc 调用会暂停到月度重置：无法读取或修改文件、运行命令，也不能在应用中操作。",
+              ),
+        ],
+        sections: [
+          {
+            label: tr("With Pro", "升级 Pro 后"),
+            type: "checklist",
+            items: [
+              tr("No call cap", "不限调用次数"),
+              ...(content.slowLane ? [tr("No slow lane", "没有慢速通道")] : []),
+              tr("Change files, run commands and use Apps", "可修改文件、运行命令和使用应用"),
+              tr("Cancel any time", "随时可以取消"),
+            ],
+          },
+          {
+            type: "paragraph",
+            text: trial
+              ? tr(
+                  `Try Pro free for ${trial.days} days: save a payment method to start, nothing is charged during the trial, and you can cancel any time before it ends.`,
+                  `Pro 可免费试用 ${trial.days} 天：绑定付款方式即可开始，试用期间不扣费，结束前可随时取消。`,
+                )
+              : proPrice
+                ? tr(`Pro is ${proPrice}.`, `Pro 价格为 ${proPrice}。`)
+                : tr("Pro has no call cap.", "Pro 不限调用次数。"),
+          },
+        ],
+        cta: trial
+          ? {
+              href: content.links.checkout,
+              label: tr(`Start ${trial.days}-day free trial`, `开始 ${trial.days} 天免费试用`),
+            }
+          : { href: content.links.checkout, label: tr("Choose Pro", "升级 Pro") },
+      };
+    }
     case "free_allowance_used": {
       // Sent once a month, when a Free account uses the last call of its allowance.
       // Past it, through November 2026, reads continue in the slow lane and calls that
@@ -612,6 +696,215 @@ function copy(content: LifecycleContent): Copy {
               label: tr(`Start ${trial.days}-day free trial`, `开始 ${trial.days} 天免费试用`),
             }
           : checkout,
+      };
+    }
+    case "checkout_reminder": {
+      // Sent once, a day after someone opened a plan checkout and did not finish it.
+      // `plan` is the offer they chose; links.checkout reopens checkout with it selected.
+      const plan = content.plan;
+      if (!plan) throw Error("plan_details_required");
+      const trial = content.proTrial,
+        credits = plan.credits ?? 0,
+        yearly = plan.interval === "year";
+      return {
+        subject: tr(
+          `Your ${plan.label} checkout isn't finished`,
+          `你的 ${plan.label} 订阅还没有完成`,
+        ),
+        preheader: trial
+          ? tr(
+              `Your ${trial.days}-day free trial of ${plan.label} is still available.`,
+              `${plan.label} 的 ${trial.days} 天免费试用仍然可以开始。`,
+            )
+          : tr(
+              `${plan.label} is one step away. Nothing has been charged.`,
+              `只差一步就能开通 ${plan.label}，目前没有任何扣费。`,
+            ),
+        eyebrow: tr("Checkout not finished", "订阅未完成"),
+        headline: tr(`Still thinking about ${plan.label}?`, `还在考虑 ${plan.label} 吗？`),
+        intro: tr(
+          "You opened checkout but didn't finish. Nothing has been charged.",
+          "你打开了结账页面，但还没有完成，目前没有任何扣费。",
+        ),
+        hero: "trial-started-hero.png",
+        paragraphs: [
+          trial
+            ? tr(
+                `You can still try ${plan.label} free for ${trial.days} days: save a payment method to start, nothing is charged during the trial, and you can cancel any time before it ends.`,
+                `${plan.label} 仍可免费试用 ${trial.days} 天：绑定付款方式即可开始，试用期间不扣费，结束前可随时取消。`,
+              )
+            : tr(
+                `The button below opens checkout with ${plan.label} already selected, so finishing takes about a minute.`,
+                `点击下方按钮会打开已选好 ${plan.label} 的结账页面，大约一分钟就能完成。`,
+              ),
+        ],
+        sections: [
+          {
+            label: tr(`What ${plan.label} includes`, `${plan.label} 包含`),
+            type: "checklist",
+            items: [
+              tr("No monthly Connect call cap", "不限每月 Connect 调用次数"),
+              ...(credits > 0
+                ? [
+                    tr(
+                      `${credits.toLocaleString("en")} Arc Credits each month`,
+                      `每月 ${credits.toLocaleString("en")} Arc Credits`,
+                    ),
+                  ]
+                : []),
+              tr("Change files, run commands and use Apps", "可修改文件、运行命令和使用应用"),
+              tr("Cancel any time", "随时可以取消"),
+            ],
+          },
+          {
+            label: tr("Your choice", "你选择的套餐"),
+            type: "facts",
+            rows: [
+              { label: tr("Plan", "套餐"), value: plan.label },
+              {
+                label: tr("Price", "价格"),
+                value: yearly
+                  ? tr(`${dollars(plan.cents)}/year`, `${dollars(plan.cents)}/年`)
+                  : tr(`${dollars(plan.cents)}/month`, `${dollars(plan.cents)}/月`),
+              },
+            ],
+          },
+        ],
+        cta: trial
+          ? {
+              href: content.links.checkout,
+              label: tr(`Start ${trial.days}-day free trial`, `开始 ${trial.days} 天免费试用`),
+            }
+          : { href: content.links.checkout, label: tr("Finish checkout", "完成订阅") },
+      };
+    }
+    case "trial_ended": {
+      // Sent once, when a Pro or Max trial ends without a plan. `plan` is the plan
+      // trialled, at today's price; links.checkout opens checkout on it.
+      const plan = content.plan;
+      if (!plan) throw Error("plan_details_required");
+      const usage = content.trialUsage ?? { runs: 0, credits: "0" },
+        tried = usage.runs > 0,
+        credits = plan.credits ?? 0,
+        yearly = plan.interval === "year";
+      return {
+        subject: tr(`Your ${plan.label} trial has ended`, `你的 ${plan.label} 试用已结束`),
+        preheader: tr(
+          `You are back on Free. Choose ${plan.label} to pick up where you left off.`,
+          `你的账号已回到 Free，开通 ${plan.label} 即可继续。`,
+        ),
+        eyebrow: tr("Trial ended", "试用已结束"),
+        headline: tried
+          ? tr(`Thanks for trying ${plan.label}`, `感谢试用 ${plan.label}`)
+          : tr(`Your ${plan.label} trial has ended`, `你的 ${plan.label} 试用已结束`),
+        intro: tr(
+          "Your account is back on Free. Nothing has been charged.",
+          "你的账号已回到 Free，没有产生任何扣费。",
+        ),
+        hero: "trial-ending-hero.png",
+        paragraphs: [
+          tried
+            ? tr(
+                `During the trial, Arc ran ${usage.runs} ${usage.runs === 1 ? "task" : "tasks"} for you and used ${usage.credits} Credits.`,
+                `试用期间，Arc 为你运行了 ${usage.runs} 个任务，使用了 ${usage.credits} Credits。`,
+              )
+            : tr(
+                `It looks like you did not get to run Arc during the trial. With ${plan.label}, your agents have no call cap and you get Arc Credits every month to hand work to Arc.`,
+                `看起来试用期间你还没来得及使用 Arc。开通 ${plan.label} 后，agent 不受调用次数限制，每月还有 Arc Credits 可以把工作交给 Arc。`,
+              ),
+          ...(calls
+            ? [
+                tr(
+                  `Free still includes ${calls} calls a month.`,
+                  `Free 每月仍包含 ${calls} 次调用。`,
+                ),
+              ]
+            : []),
+        ],
+        sections: [
+          {
+            label: tr(`What ${plan.label} includes`, `${plan.label} 包含`),
+            type: "checklist",
+            items: [
+              tr("No monthly Connect call cap", "不限每月 Connect 调用次数"),
+              ...(credits > 0
+                ? [
+                    tr(
+                      `${credits.toLocaleString("en")} Arc Credits each month`,
+                      `每月 ${credits.toLocaleString("en")} Arc Credits`,
+                    ),
+                  ]
+                : []),
+              tr("Cancel any time", "随时可以取消"),
+            ],
+          },
+          {
+            label: tr("The plan you tried", "你试用的套餐"),
+            type: "facts",
+            rows: [
+              { label: tr("Plan", "套餐"), value: plan.label },
+              {
+                label: tr("Price", "价格"),
+                value: yearly
+                  ? tr(`${dollars(plan.cents)}/year`, `${dollars(plan.cents)}/年`)
+                  : tr(`${dollars(plan.cents)}/month`, `${dollars(plan.cents)}/月`),
+              },
+            ],
+          },
+        ],
+        cta: {
+          href: content.links.checkout,
+          label: tr(`Choose ${plan.label}`, `开通 ${plan.label}`),
+        },
+      };
+    }
+    case "payment_failed": {
+      // A transactional notice: a subscription payment was declined. Stripe retries
+      // it, and a payment method saved in Settings is used for the next attempt.
+      const payment = content.payment;
+      if (!payment) throw Error("payment_details_required");
+      const amount = dollars(payment.amountCents);
+      return {
+        subject: tr("Your Remote Arc payment didn't go through", "你的 Remote Arc 付款未成功"),
+        preheader: tr(
+          "Update your payment method to keep your plan.",
+          "更新付款方式，即可保留你的套餐。",
+        ),
+        eyebrow: tr("Payment failed", "付款失败"),
+        headline: tr("We couldn't take your payment", "这次扣款没有成功"),
+        intro: tr(
+          `Your plan stays active for about ${payment.graceDays} days while we try again.`,
+          `重试期间，你的套餐会继续保留约 ${payment.graceDays} 天。`,
+        ),
+        // Time running out, not the plan-started artwork with its success check.
+        hero: "trial-ending-hero.png",
+        paragraphs: [
+          tr(
+            `A payment of ${amount} for your Remote Arc subscription was declined. Update your payment method in Settings → Plan & usage, and the next automatic attempt will use it.`,
+            `你的 Remote Arc 订阅有一笔 ${amount} 的扣款被拒绝。请在“设置 → 套餐与用量”中更新付款方式，下一次自动扣款会使用新的付款方式。`,
+          ),
+        ],
+        sections: [
+          {
+            label: tr("Payment", "付款"),
+            type: "facts",
+            rows: [
+              { label: tr("Amount due", "应付金额"), value: amount },
+              {
+                label: tr("Plan stays active for", "套餐保留"),
+                value: tr(`About ${payment.graceDays} days`, `约 ${payment.graceDays} 天`),
+              },
+            ],
+          },
+          {
+            type: "paragraph",
+            text: tr(
+              "If the payment still fails after that, your account moves to Free.",
+              "如果之后扣款仍然失败，你的账号会转为 Free。",
+            ),
+          },
+        ],
+        cta: { href: content.links.billing, label: tr("Update payment method", "更新付款方式") },
       };
     }
     case "plan_started": {
@@ -752,10 +1045,15 @@ export function lifecycleEmail(content: LifecycleContent) {
           "You are receiving this because you have a Remote Arc account.",
           "你收到这封邮件，是因为你注册了 Remote Arc 账号。",
         )
-      : tr(
-          "This is a confirmation for your Remote Arc account.",
-          "这是你的 Remote Arc 账号确认邮件。",
-        )) +
+      : content.kind === "payment_failed"
+        ? tr(
+            "This is a billing notice for your Remote Arc account.",
+            "这是关于你 Remote Arc 账号付款的通知。",
+          )
+        : tr(
+            "This is a confirmation for your Remote Arc account.",
+            "这是你的 Remote Arc 账号确认邮件。",
+          )) +
     "<br>" +
     (unsubscribe
       ? `<a href="${escapeHtml(unsubscribe)}" style="color:#71717a;text-decoration:underline">${tr("Unsubscribe", "退订")}</a> &nbsp;·&nbsp; `

@@ -29,6 +29,32 @@ export type CloudRelease = {
 
 export const CLOUD_RELEASES: CloudRelease[] = [
   {
+    version: "2026.12.01",
+    date: "2026-12-01",
+    title: {
+      en: "A home page tour of the products",
+      zh: "首页产品导览",
+    },
+    changes: [
+      {
+        en: "The home page walks through Remote Arc's five products in one place: Agent Orchestration, your computers, Apps, browser and computer control, and Arc, each shown at work.",
+        zh: "首页在同一处依次展示 Remote Arc 的五个产品：Agent 编排、你的电脑、应用、浏览器与电脑操控、Arc，每个都演示它在干活。",
+      },
+      {
+        en: "Agent Orchestration on the home page plays like a screen recording of the real product: agents splitting the work, messaging each other and handing work over, ending on buttons you can click.",
+        zh: "首页的 Agent 编排像录屏一样演示真实产品：Agent 分工、互相发消息、交接任务，最后停在可以点击的按钮上。",
+      },
+      {
+        en: "In Agent Orchestration, Resume shows each session on its own card, and you choose the agent that continues it from the same choices as a new launch.",
+        zh: "Agent 编排的“继续会话”里，每个会话单独一张卡片，选择由哪个 Agent 接手和新建时一样直观。",
+      },
+      {
+        en: "The plan cards on the home page group what each plan includes by product.",
+        zh: "首页的套餐卡片按产品列出每个套餐包含的内容。",
+      },
+    ],
+  },
+  {
     version: "2026.11.30.3",
     date: "2026-11-30",
     title: {

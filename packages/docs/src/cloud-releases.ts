@@ -4,8 +4,13 @@
 // CHANGELOG.md; the website's /releases shows both by date, and the
 // Dashboard's Overview announces the newest cloud release once.
 //
-// A release is named for the day it reached production (UTC): "2026.11.28",
-// and "2026.11.28.2" for a second one that day. Newest first.
+// A release is named for its day (UTC), "2026.11.30", newest first. We ship
+// several times a day, but this page groups about a week of changes into one
+// release (from 2026.11.30 on; earlier ones keep their old names):
+// - While the newest release is under 7 days old, add a change to it, merging
+//   lines on the same topic, and update its title when the main news changes.
+// - After that, start a new release named for the day it reaches production.
+// - No ".2" releases, at most 8 changes each, at least 7 days apart.
 //
 // This page is public, so each line says what people can now see or do, never
 // how it was built:
@@ -18,7 +23,7 @@
 export type Localized = { en: string; zh: string };
 
 export type CloudRelease = {
-  /** The day it reached production, YYYY.MM.DD, with .2 and up for a later release that day. */
+  /** Its day, YYYY.MM.DD. Releases before 2026.11.30 may carry .2 and up for a later release that day. */
   version: string;
   /** The same day, YYYY-MM-DD. */
   date: string;
@@ -29,94 +34,40 @@ export type CloudRelease = {
 
 export const CLOUD_RELEASES: CloudRelease[] = [
   {
-    version: "2026.12.01",
-    date: "2026-12-01",
+    version: "2026.11.30",
+    date: "2026-11-30",
     title: {
-      en: "A home page tour of the products",
-      zh: "首页产品导览",
+      en: "The iPhone app on the App Store, a new home page, and agents that work as a group",
+      zh: "iPhone 应用上架 App Store、全新首页、Agent 群组协作",
     },
     changes: [
       {
-        en: "The home page walks through Remote Arc's five products in one place: Agent Orchestration, your computers, Apps, browser and computer control, and Arc, each shown at work.",
-        zh: "首页在同一处依次展示 Remote Arc 的五个产品：Agent 编排、你的电脑、应用、浏览器与电脑操控、Arc，每个都演示它在干活。",
+        en: "Remote Arc for iPhone and iPad is on the App Store. The downloads page, the home page and the product pages link to it.",
+        zh: "Remote Arc 的 iPhone 和 iPad 应用已在 App Store 上架，下载页、首页和产品页都可以直接前往。",
       },
       {
-        en: "Agent Orchestration on the home page plays like a screen recording of the real product: agents splitting the work, messaging each other and handing work over, ending on buttons you can click.",
-        zh: "首页的 Agent 编排像录屏一样演示真实产品：Agent 分工、互相发消息、交接任务，最后停在可以点击的按钮上。",
+        en: "A new home page says plainly what Remote Arc does, then walks through its five products at work, with Agent Orchestration shown as a recording of the real product. Plan cards list what each plan includes by product.",
+        zh: "全新首页直接说明 Remote Arc 能做什么，再依次演示五个产品如何工作，其中 Agent 编排以真实产品的录屏呈现；套餐卡片按产品列出每个套餐包含的内容。",
+      },
+      {
+        en: "A message to a group of agents waits for each agent that is still working and reaches it when its current step ends, instead of being turned away. Messages between agents fold to one line, so each agent's own answer comes first.",
+        zh: "发给 Agent 群组的消息，遇到还在工作的 Agent 会排队，等它这一步结束后自动送达，不再被拒；Agent 之间的消息折叠成一行，让每个 Agent 自己的回答更突出。",
       },
       {
         en: "In Agent Orchestration, Resume shows each session on its own card, and you choose the agent that continues it from the same choices as a new launch.",
         zh: "Agent 编排的“继续会话”里，每个会话单独一张卡片，选择由哪个 Agent 接手和新建时一样直观。",
       },
       {
-        en: "The plan cards on the home page group what each plan includes by product.",
-        zh: "首页的套餐卡片按产品列出每个套餐包含的内容。",
-      },
-    ],
-  },
-  {
-    version: "2026.11.30.3",
-    date: "2026-11-30",
-    title: {
-      en: "Group messages that wait their turn",
-      zh: "群组消息自动排队",
-    },
-    changes: [
-      {
-        en: "A message to a group of agents now waits for each agent that is still working and reaches it when its current step ends, instead of being turned away. That agent's conversation shows the message waiting.",
-        zh: "发给 Agent 群组的消息，遇到还在工作的 Agent 不再被拒，而是排队，等它这一步结束后自动发给它。它的对话里会显示这条消息正在排队。",
+        en: "Each AI connection shows a short code, and your AI gives the same code when you ask which connection it is. Connections list browsers alongside computers, and no longer show a device you turned off as the one last used.",
+        zh: "每条 AI 连接都显示一个短识别码，问 AI「你是哪条连接」，它会回答同一个识别码；连接里电脑和浏览器一起列出，也不再把已关闭的设备显示为最近使用。",
       },
       {
-        en: "Messages between agents fold to one line in their conversations, like the steps, so each agent's own answer comes first. Open one to read all of it.",
-        zh: "Agent 之间的消息在对话里折叠成一行，和步骤一样，让每个 Agent 自己的回答更突出；点开即可看全文。",
-      },
-    ],
-  },
-  {
-    version: "2026.11.30.2",
-    date: "2026-11-30",
-    title: {
-      en: "A clearer home page",
-      zh: "更清楚的首页",
-    },
-    changes: [
-      {
-        en: "The home page now says plainly what Remote Arc does: your AI and coding agents work on your own computers and your connected apps.",
-        zh: "首页现在直接说明 Remote Arc 能做什么：你的 AI 和编程 Agent 在你自己的电脑和已连接的应用上工作。",
-      },
-    ],
-  },
-  {
-    version: "2026.11.30",
-    date: "2026-11-30",
-    title: {
-      en: "Tell AI connections apart by code",
-      zh: "用识别码认出 AI 连接",
-    },
-    changes: [
-      {
-        en: "Each AI connection shows a short code. Ask your AI which connection it is and it gives the same code, so you can name the right one.",
-        zh: "每条 AI 连接都显示一个短识别码。问 AI「你是哪条连接」，它会回答同一个识别码，方便给对的那条起名。",
+        en: "Connect a new AI offers Antigravity, in the Dashboard and the phone app: one click copies its MCP config and opens its guide.",
+        zh: "「连接新的 AI」新增 Antigravity，Dashboard 和手机 App 都已加入：一键复制 MCP 配置并打开说明。",
       },
       {
-        en: "An AI connection no longer shows a device you turned off for it as the one it last used.",
-        zh: "AI 连接不再把已经对它关闭的设备显示为最近使用的设备。",
-      },
-      {
-        en: 'AI connections list browsers alongside computers under "Devices it can use", and the phone app uses the same blue switch as the Dashboard.',
-        zh: "AI 连接里电脑和浏览器一起列在「可以使用的设备」下，手机 App 的开关也换成了和 Dashboard 一样的蓝色开关。",
-      },
-      {
-        en: "Overview's getting-started card now shows the whole pairing guide, with the install command for macOS, Windows and Linux, instead of a button that opened it.",
-        zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令，不用再点按钮打开。",
-      },
-      {
-        en: "Connect a new AI offers Antigravity: one click copies its MCP config and opens Antigravity's guide. The Dashboard and the phone app both list it.",
-        zh: "「连接新的 AI」新增 Antigravity：一键复制 MCP 配置并打开 Antigravity 的说明。Dashboard 和手机 App 都已加入。",
-      },
-      {
-        en: "The rows of App logos on the home page stay full on wide screens.",
-        zh: "首页的 App 图标在宽屏上也始终铺满两行。",
+        en: "Overview's getting-started card shows the whole pairing guide, with the install command for macOS, Windows and Linux.",
+        zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令。",
       },
     ],
   },

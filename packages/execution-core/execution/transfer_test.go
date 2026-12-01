@@ -28,6 +28,40 @@ type fakeRelay struct {
 	// cutAfter makes the first download stop after this many bytes, like a dropped connection.
 	cutAfter  int
 	downloads []int64
+	// downloadErrs fail the next downloads in turn, before any byte is sent.
+	downloadErrs []error
+	infoErr      error
+	// stallAfter makes the next download hang after this many bytes, and
+	// stallPart makes that part's upload hang, until the Agent stops; stalled
+	// is closed when either begins.
+	stallAfter int
+	stallPart  int
+	stalled    chan struct{}
+	uploads    []int
+	// gate makes each upload wait until this many are in flight at once.
+	gate, inflight, mostInflight int
+	gateOpen                     bool
+}
+
+type stallReader struct {
+	ctx     context.Context
+	r       io.Reader
+	left    int
+	stalled chan struct{}
+}
+
+func (s *stallReader) Read(p []byte) (int, error) {
+	if s.left <= 0 {
+		close(s.stalled)
+		<-s.ctx.Done()
+		return 0, s.ctx.Err()
+	}
+	if len(p) > s.left {
+		p = p[:s.left]
+	}
+	n, e := s.r.Read(p)
+	s.left -= n
+	return n, e
 }
 
 type cutReader struct {
@@ -50,19 +84,40 @@ func (c *cutReader) Read(p []byte) (int, error) {
 func (f *fakeRelay) Info(context.Context, string) (TransferInfo, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return f.info, nil
+	return f.info, f.infoErr
 }
-func (f *fakeRelay) Download(_ context.Context, _ string, offset int64) (io.ReadCloser, error) {
+func (f *fakeRelay) Download(ctx context.Context, _ string, offset int64) (io.ReadCloser, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.downloads = append(f.downloads, offset)
+	if len(f.downloadErrs) > 0 {
+		e := f.downloadErrs[0]
+		f.downloadErrs = f.downloadErrs[1:]
+		return nil, e
+	}
 	r := io.Reader(bytes.NewReader(f.staged[offset:]))
 	if f.cutAfter > 0 {
 		r, f.cutAfter = &cutReader{r: r, left: f.cutAfter}, 0
 	}
+	if f.stallAfter > 0 {
+		r, f.stallAfter = &stallReader{ctx: ctx, r: r, left: f.stallAfter, stalled: f.stalled}, 0
+	}
 	return io.NopCloser(r), nil
 }
-func (f *fakeRelay) UploadPart(_ context.Context, _ string, part int, body io.Reader, length int64) error {
+func (f *fakeRelay) UploadPart(ctx context.Context, _ string, part int, body io.Reader, length int64) error {
+	f.mu.Lock()
+	f.uploads = append(f.uploads, part)
+	stall := part == f.stallPart
+	if stall {
+		f.stallPart = 0
+	}
+	f.mu.Unlock()
+	if stall {
+		close(f.stalled)
+		<-ctx.Done()
+		return errors.New("connection closed")
+	}
+	f.arrive()
 	b, e := io.ReadAll(body)
 	if e != nil {
 		return e
@@ -77,6 +132,27 @@ func (f *fakeRelay) UploadPart(_ context.Context, _ string, part int, body io.Re
 	}
 	f.parts[part] = b
 	return nil
+}
+
+// arrive counts an upload in flight and, with a gate, waits for the others.
+func (f *fakeRelay) arrive() {
+	f.mu.Lock()
+	f.inflight++
+	f.mostInflight = max(f.mostInflight, f.inflight)
+	gate := f.gate
+	f.mu.Unlock()
+	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+		f.mu.Lock()
+		f.gateOpen = f.gateOpen || f.inflight >= gate
+		reached := f.gateOpen
+		f.mu.Unlock()
+		if reached {
+			break
+		}
+	}
+	f.mu.Lock()
+	f.inflight--
+	f.mu.Unlock()
 }
 func (f *fakeRelay) SourceComplete(_ context.Context, _ string, sum string, size int64) error {
 	f.mu.Lock()
@@ -104,9 +180,11 @@ func hexSum(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(
 
 func fastTransfers(t *testing.T) {
 	t.Helper()
-	old := []time.Duration{transferPollMin, transferPollMax, transferRetryDelay}
-	transferPollMin, transferPollMax, transferRetryDelay = time.Millisecond, 2*time.Millisecond, time.Millisecond
-	t.Cleanup(func() { transferPollMin, transferPollMax, transferRetryDelay = old[0], old[1], old[2] })
+	old := []time.Duration{transferPollMin, transferPollMax, transferRetryDelay, transferRetryMax}
+	transferPollMin, transferPollMax, transferRetryDelay, transferRetryMax = time.Millisecond, 2*time.Millisecond, time.Millisecond, 2*time.Millisecond
+	t.Cleanup(func() {
+		transferPollMin, transferPollMax, transferRetryDelay, transferRetryMax = old[0], old[1], old[2], old[3]
+	})
 }
 
 func staged(data []byte) *fakeRelay {

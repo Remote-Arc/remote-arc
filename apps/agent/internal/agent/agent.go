@@ -75,7 +75,6 @@ func New(cfg config.Config, version string, background bool, log *journal.Journa
 		mode = "safe"
 	}
 	a := &Agent{Config: cfg, Version: version, BackgroundProcess: background, Client: NewClient(), Core: execution.New(mode), Browser: browserrunner.New(), Desktop: desktop.New(), Sessions: codingagent.New(), Journal: log, Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}
-	// receive_file and send_file move bytes over HTTPS with this device's credential.
 	a.Core.Transfers = newRelayTransfers(a)
 	return a
 }
@@ -461,6 +460,7 @@ func (a *Agent) dispatch(ctx context.Context, call protocol.Call, awake *power.M
 func (a *Agent) Run(ctx context.Context) error {
 	if a.Core != nil {
 		defer a.Core.Close()
+		a.resumeTransfers()
 	}
 	if a.Browser != nil {
 		// Stop task browsers but keep their checkpoints for a later resume.

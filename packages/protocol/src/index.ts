@@ -159,7 +159,7 @@ export const freeSlowLaneOpen = (
 ) => month < endsMonth;
 /** Published monthly binary transfer allowance for Free accounts, shared by
  * read_binary_file and temporary file links. Paid plans have no transfer cap. */
-export const FREE_BINARY_BYTES_PER_MONTH = 2 * 1024 ** 3;
+export const FREE_BINARY_BYTES_PER_MONTH = 1024 ** 3;
 /** Background commands a Free account may run at once when its published version
  * predates the term. Paid versions published before it keep no limit (null in
  * ARC_PLANS); a newly published version sets its own number. */

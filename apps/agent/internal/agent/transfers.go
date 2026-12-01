@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -33,6 +32,14 @@ func newRelayTransfers(a *Agent) *relayTransfers {
 }
 
 var _ execution.TransferClient = (*relayTransfers)(nil)
+
+// resumeTransfers carries on, in the background, the file transfers an
+// earlier Agent run left unfinished (docs/file-transfer.md).
+func (a *Agent) resumeTransfers() {
+	if n := a.Core.ResumeTransfers(); n > 0 {
+		a.log("info", "Resuming "+strconv.Itoa(n)+" unfinished file transfer(s).")
+	}
+}
 
 func (r *relayTransfers) do(ctx context.Context, method, path string, body io.Reader, length int64, header http.Header) (*http.Response, error) {
 	cfg := r.agent.cfg()
@@ -64,7 +71,8 @@ func (r *relayTransfers) do(ctx context.Context, method, path string, body io.Re
 		if problem.Error == "" {
 			problem.Error = "no detail"
 		}
-		return nil, fmt.Errorf("Remote Arc returned HTTP %d for the transfer: %s", resp.StatusCode, problem.Error)
+		// The status tells the job whether waiting can help (5xx) or not (a refusal).
+		return nil, &execution.TransferStatusError{Status: resp.StatusCode, Message: problem.Error}
 	}
 	return resp, nil
 }
@@ -111,7 +119,7 @@ func (r *relayTransfers) Download(ctx context.Context, id string, offset int64) 
 	// A Relay that ignored the range would resend the file from the start.
 	if offset > 0 && resp.StatusCode != http.StatusPartialContent {
 		resp.Body.Close()
-		return nil, errors.New("Remote Arc did not resume the download from the requested offset.")
+		return nil, &execution.TransferStatusError{Status: resp.StatusCode, Message: "the download did not resume from the requested offset"}
 	}
 	return resp.Body, nil
 }

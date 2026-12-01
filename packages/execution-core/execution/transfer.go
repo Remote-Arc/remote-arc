@@ -25,7 +25,7 @@ import (
 // connection, and the job reports its outcome to the Relay itself.
 
 // MaxTransferBytes matches the Relay's per-transfer limit.
-const MaxTransferBytes int64 = 5 * 1024 * 1024 * 1024
+const MaxTransferBytes int64 = 50 * 1024 * 1024 * 1024
 
 // TransferInfo is the Relay's view of one transfer, as the target polls it.
 type TransferInfo struct {
@@ -55,7 +55,7 @@ var (
 	transferPollMin      = 2 * time.Second
 	transferPollMax      = 10 * time.Second
 	transferRetryDelay   = 2 * time.Second
-	transferAttempts     = 8
+	transferRetryMax     = time.Minute
 	transferWaitFallback = 6 * time.Hour
 )
 
@@ -125,7 +125,7 @@ func parseTransferArgs(args map[string]any) (transferArgs, error) {
 	}
 	size, ok := args["size"].(float64)
 	if !ok || size < 1 || size != float64(int64(size)) || int64(size) > MaxTransferBytes {
-		return transferArgs{}, errors.New("size must be a whole number of bytes from 1 to 5 GiB.")
+		return transferArgs{}, errors.New("size must be a whole number of bytes from 1 to 50 GiB.")
 	}
 	sum := strings.ToLower(protocol.OptionalString(args, "sha256"))
 	if sum != "" && !hexSHA256.MatchString(sum) {
@@ -144,11 +144,7 @@ func (c *Core) receiveFile(target string, args map[string]any, p protocol.Policy
 	if e = checkDestination(target, t.overwrite); e != nil {
 		return nil, e
 	}
-	started := c.startTransferJob(t.id, func(ctx context.Context) {
-		report := c.runReceive(ctx, target, t, p)
-		report["path"] = target
-		_ = c.Transfers.Report(context.Background(), t.id, report)
-	})
+	started := c.startSaved(savedTransfer{Kind: "receive", ID: t.id, Path: target, Size: t.size, SHA256: t.sha256, Overwrite: t.overwrite, Policy: writePolicy(p)})
 	return map[string]any{"transfer_id": t.id, "path": target, "accepted": true, "already_running": !started}, nil
 }
 
@@ -177,131 +173,157 @@ func partialPath(target, id string) string {
 	return filepath.Join(filepath.Dir(target), "."+filepath.Base(target)+".ra-"+id[:8]+".part")
 }
 
-func (c *Core) runReceive(ctx context.Context, target string, t transferArgs, p protocol.Policy) map[string]any {
-	info, report := c.waitForStaged(ctx, t)
+// runReceive keeps the partial file only when the Agent stopped the job, so
+// the next run can continue from it.
+func (c *Core) runReceive(ctx context.Context, s savedTransfer) map[string]any {
+	part := partialPath(s.Path, s.ID)
+	report := c.receive(ctx, s, part)
+	if report["status"] != "interrupted" {
+		_ = os.Remove(part)
+	}
+	report["path"] = s.Path
+	return report
+}
+
+func (c *Core) receive(ctx context.Context, s savedTransfer, part string) map[string]any {
+	info, report := c.waitForStaged(ctx, s)
 	if report != nil {
 		return report
 	}
-	expected := t.sha256
+	expected := s.SHA256
 	if expected == "" {
 		expected = strings.ToLower(info.SHA256)
 	}
-	if !hexSHA256.MatchString(expected) || (t.sha256 != "" && info.SHA256 != "" && !strings.EqualFold(info.SHA256, t.sha256)) {
+	if !hexSHA256.MatchString(expected) || (s.SHA256 != "" && info.SHA256 != "" && !strings.EqualFold(info.SHA256, s.SHA256)) {
 		return failure("TRANSFER_SHA256_MISMATCH", "The staged file's SHA-256 is missing or does not match the requested one. Nothing was written.")
 	}
-	if info.Size != t.size {
+	if info.Size != s.Size {
 		return failure("TRANSFER_SIZE_MISMATCH", "The staged file's size does not match the requested size. Nothing was written.")
 	}
-	if e := os.MkdirAll(filepath.Dir(target), 0755); e != nil {
+	if e := os.MkdirAll(filepath.Dir(s.Path), 0755); e != nil {
 		return failure("TRANSFER_WRITE_FAILED", readableError(e))
 	}
-	part := partialPath(target, t.id)
-	sum, e := c.download(ctx, t.id, part, t.size)
+	deadline := transferDeadline(info, time.Now().Add(transferWaitFallback))
+	sum, resumed, e := c.download(ctx, s.ID, part, s.Size, deadline)
+	if e == nil && sum != expected && resumed > 0 {
+		// Bytes an earlier run wrote may not have reached the disk intact
+		// before it stopped, so fetch the whole file once more.
+		if e = os.Truncate(part, 0); e == nil {
+			sum, _, e = c.download(ctx, s.ID, part, s.Size, deadline)
+		}
+	}
 	if e != nil {
-		_ = os.Remove(part)
-		if ctx.Err() != nil {
-			return failure("TRANSFER_INTERRUPTED", "The Remote Arc Agent stopped during the download. Nothing was written; start a new transfer.")
+		var disk *localWriteError
+		switch {
+		case ctx.Err() != nil:
+			return interrupted()
+		case errors.As(e, &disk):
+			return failure("TRANSFER_WRITE_FAILED", readableError(disk.err))
 		}
 		return failure("TRANSFER_DOWNLOAD_FAILED", e.Error())
 	}
 	if sum != expected {
-		_ = os.Remove(part)
 		return failure("TRANSFER_SHA256_MISMATCH", "The downloaded bytes' SHA-256 ("+sum+") does not match "+expected+". Nothing was written.")
 	}
-	result, e := c.commitTransfer(ctx, part, target, t.overwrite, p)
+	result, e := c.commitTransfer(ctx, part, s.Path, s.Overwrite, s.Policy)
 	if e != nil {
-		_ = os.Remove(part)
+		if ctx.Err() != nil {
+			return interrupted()
+		}
 		return failure("TRANSFER_WRITE_FAILED", e.Error())
 	}
 	result["status"] = "delivered"
 	result["sha256"] = sum
-	result["bytes"] = t.size
+	result["bytes"] = s.Size
 	return result
 }
 
-func (c *Core) waitForStaged(ctx context.Context, t transferArgs) (TransferInfo, map[string]any) {
+func (c *Core) waitForStaged(ctx context.Context, s savedTransfer) (TransferInfo, map[string]any) {
 	deadline := time.Now().Add(transferWaitFallback)
 	delay := transferPollMin
-	failures := 0
 	for {
-		info, e := c.Transfers.Info(ctx, t.id)
-		if e == nil {
-			failures = 0
-			if at, err := time.Parse(time.RFC3339Nano, info.ExpiresAt); err == nil {
-				deadline = at
-			}
-			switch info.Status {
-			case "staged", "delivering":
+		info, e := c.Transfers.Info(ctx, s.ID)
+		switch {
+		case e == nil:
+			deadline = transferDeadline(info, deadline)
+			if info.Status == "staged" || info.Status == "delivering" {
 				return info, nil
-			case "failed", "expired", "delivered", "cancelled":
-				// The Relay already holds the outcome; nothing to report.
-				return info, map[string]any{"status": "skipped", "relay_status": info.Status}
 			}
-		} else if failures++; failures >= transferAttempts {
-			return info, failure("TRANSFER_RELAY_UNREACHABLE", "The Agent could not reach Remote Arc to check the transfer: "+e.Error())
+			if transferEnded(info.Status) {
+				return info, skipped(info.Status)
+			}
+		case !transient(e):
+			// The transfer is gone, or is not this computer's.
+			return info, skipped("")
 		}
 		if time.Now().After(deadline) {
 			return info, failure("TRANSFER_EXPIRED", "The file was not uploaded before the transfer expired. Nothing was written.")
 		}
 		select {
 		case <-ctx.Done():
-			return info, failure("TRANSFER_INTERRUPTED", "The Remote Arc Agent stopped before the file was uploaded. Nothing was written; start a new transfer.")
+			return info, interrupted()
 		case <-time.After(delay):
 		}
 		delay = min(transferPollMax, delay*2)
 	}
 }
 
-// download fetches the staged bytes into part, resuming from what an earlier
-// attempt left there, and returns the SHA-256 of the whole file.
-func (c *Core) download(ctx context.Context, id, part string, size int64) (string, error) {
-	f, e := os.OpenFile(part, os.O_CREATE|os.O_RDWR|os.O_TRUNC, 0644)
+// download fetches the staged bytes into part, continuing after what an
+// earlier attempt or Agent run left there. It returns the SHA-256 of the
+// whole file and how many bytes were already there.
+func (c *Core) download(ctx context.Context, id, part string, size int64, deadline time.Time) (string, int64, error) {
+	f, e := os.OpenFile(part, os.O_CREATE|os.O_RDWR, 0644)
 	if e != nil {
-		return "", e
+		return "", 0, &localWriteError{e}
 	}
 	defer f.Close()
 	hash := sha256.New()
-	var written int64
-	var last error
-	for attempt := 0; attempt < transferAttempts && written < size; attempt++ {
-		if attempt > 0 {
-			select {
-			case <-ctx.Done():
-				return "", ctx.Err()
-			case <-time.After(transferRetryDelay):
-			}
+	written, e := io.Copy(hash, io.LimitReader(f, size+1))
+	if e != nil {
+		return "", 0, &localWriteError{e}
+	}
+	if written > size {
+		// Longer than this transfer: not its bytes.
+		hash.Reset()
+		if written, e = 0, f.Truncate(0); e == nil {
+			_, e = f.Seek(0, io.SeekStart)
 		}
-		body, err := c.Transfers.Download(ctx, id, written)
-		if err != nil {
-			last = err
-			continue
-		}
-		n, err := io.Copy(io.MultiWriter(f, hash), io.LimitReader(body, size-written+1))
-		body.Close()
-		written += n
-		if written > size {
-			return "", errors.New("Remote Arc sent more bytes than the transfer's size.")
-		}
-		if err != nil {
-			last = err
-			continue
-		}
-		if written < size {
-			last = fmt.Errorf("download ended after %d of %d bytes", written, size)
+		if e != nil {
+			return "", 0, &localWriteError{e}
 		}
 	}
-	if written != size {
-		if last == nil {
-			last = errors.New("download did not complete")
+	resumed := written
+	retry := retrier{ctx: ctx, deadline: deadline}
+	for written < size {
+		body, err := c.Transfers.Download(ctx, id, written)
+		if err == nil {
+			var n int64
+			n, err = io.Copy(io.MultiWriter(diskWriter{f}, hash), io.LimitReader(body, size-written+1))
+			body.Close()
+			written += n
+			if written > size {
+				return "", resumed, errors.New("Remote Arc sent more bytes than the transfer's size.")
+			}
+			if n > 0 {
+				retry.progress()
+			}
+			if err == nil && written < size {
+				err = fmt.Errorf("download ended after %d of %d bytes", written, size)
+			}
 		}
-		return "", last
+		if err == nil {
+			break
+		}
+		if err = retry.wait(err); err != nil {
+			return "", resumed, err
+		}
 	}
 	if config.FileDurability() == "durable" {
 		if e = f.Sync(); e != nil {
-			return "", e
+			return "", resumed, &localWriteError{e}
 		}
 	}
-	return hex.EncodeToString(hash.Sum(nil)), nil
+	return hex.EncodeToString(hash.Sum(nil)), resumed, nil
 }
 
 // commitTransfer moves a verified file into place under the file-change lock,
@@ -350,75 +372,4 @@ func replaceWithRetry(from, to string) error {
 		time.Sleep(delay)
 	}
 	return e
-}
-
-// sendFile checks the source now and uploads it in the background.
-// source has already passed policy.Enforce for a read.
-func (c *Core) sendFile(source string, args map[string]any) (map[string]any, error) {
-	t, e := parseTransferArgs(args)
-	if e != nil {
-		return nil, e
-	}
-	partSize, e := protocol.Integer(args, "part_size", 32*1024*1024, 5*1024*1024, 64*1024*1024)
-	if e != nil {
-		return nil, e
-	}
-	s, e := os.Stat(source)
-	if e != nil {
-		return nil, e
-	}
-	if !s.Mode().IsRegular() {
-		return nil, errors.New("Path is not a file: " + source)
-	}
-	if s.Size() != t.size {
-		return nil, fmt.Errorf("FILE_CHANGED_DURING_READ: %s is now %d bytes, not %d. Start the copy again.", source, s.Size(), t.size)
-	}
-	started := c.startTransferJob(t.id, func(ctx context.Context) {
-		if report := c.runSend(ctx, source, t.id, s, int64(partSize)); report != nil {
-			_ = c.Transfers.Report(context.Background(), t.id, report)
-		}
-	})
-	return map[string]any{"transfer_id": t.id, "path": source, "size": s.Size(), "accepted": true, "already_running": !started}, nil
-}
-
-// runSend returns a failure report, or nil once the Relay has the whole file.
-func (c *Core) runSend(ctx context.Context, source, id string, before os.FileInfo, partSize int64) map[string]any {
-	revision := fileRevision(before)
-	sum, e := hashFile(source)
-	if e != nil {
-		return failure("TRANSFER_SOURCE_READ_FAILED", readableError(e))
-	}
-	f, e := os.Open(source)
-	if e != nil {
-		return failure("TRANSFER_SOURCE_READ_FAILED", readableError(e))
-	}
-	defer f.Close()
-	size := before.Size()
-	for part, offset := 1, int64(0); offset < size; part, offset = part+1, offset+partSize {
-		length := min(partSize, size-offset)
-		var last error
-		for attempt := 0; attempt < transferAttempts; attempt++ {
-			if attempt > 0 {
-				select {
-				case <-ctx.Done():
-					return failure("TRANSFER_INTERRUPTED", "The Remote Arc Agent stopped during the upload.")
-				case <-time.After(transferRetryDelay):
-				}
-			}
-			if last = c.Transfers.UploadPart(ctx, id, part, io.NewSectionReader(f, offset, length), length); last == nil {
-				break
-			}
-		}
-		if last != nil {
-			return failure("TRANSFER_UPLOAD_FAILED", last.Error())
-		}
-	}
-	after, e := os.Stat(source)
-	if e != nil || fileRevision(after) != revision {
-		return failure("FILE_CHANGED_DURING_READ", "The source file changed while it was being copied. Start the copy again.")
-	}
-	if e = c.Transfers.SourceComplete(ctx, id, sum, size); e != nil {
-		return failure("TRANSFER_UPLOAD_FAILED", e.Error())
-	}
-	return nil
 }

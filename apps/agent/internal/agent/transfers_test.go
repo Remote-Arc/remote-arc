@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
 )
 
@@ -142,13 +143,15 @@ func TestAgentAdvertisesAndRunsFileTransfers(t *testing.T) {
 }
 
 // A refused transfer request is an error about that transfer, not a revoked
-// device credential, and keeps the Relay's code.
+// device credential, and keeps the Relay's code and HTTP status, which tell
+// a transfer job not to retry it.
 func TestTransferRefusalIsNotRevocation(t *testing.T) {
 	server := httptest.NewServer(&transferRelay{parts: map[string][]byte{}})
 	defer server.Close()
 	a := transferAgent(t, server.URL)
 	_, err := newRelayTransfers(a).Info(context.Background(), "other-transfer")
-	if err == nil || errors.Is(err, ErrRevoked) || !strings.Contains(err.Error(), "TRANSFER_FORBIDDEN") {
+	var refused *execution.TransferStatusError
+	if err == nil || errors.Is(err, ErrRevoked) || !strings.Contains(err.Error(), "TRANSFER_FORBIDDEN") || !errors.As(err, &refused) || refused.Status != http.StatusForbidden {
 		t.Fatalf("err %v", err)
 	}
 }

@@ -58,12 +58,12 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Agent 编排的“继续会话”里，每个会话单独一张卡片，选择由哪个 Agent 接手和新建时一样直观。",
       },
       {
-        en: "Each AI connection shows a short code, and your AI gives the same code when you ask which connection it is. Connections list browsers alongside computers, and no longer show a device you turned off as the one last used.",
-        zh: "每条 AI 连接都显示一个短识别码，问 AI「你是哪条连接」，它会回答同一个识别码；连接里电脑和浏览器一起列出，也不再把已关闭的设备显示为最近使用。",
+        en: "Each AI connection shows a short code your AI repeats when asked which it is. Connections list browsers with computers and no longer show a device you turned off as last used. Connect a new AI adds Antigravity, its MCP config a click away.",
+        zh: "每条 AI 连接都显示一个短识别码，问 AI「你是哪条连接」，它会回答同一个识别码；连接里电脑和浏览器一起列出，也不再把已关闭的设备显示为最近使用；「连接新的 AI」新增 Antigravity，Dashboard 和手机 App 都已加入，一键复制 MCP 配置并打开说明。",
       },
       {
-        en: "Connect a new AI offers Antigravity, in the Dashboard and the phone app: one click copies its MCP config and opens its guide.",
-        zh: "「连接新的 AI」新增 Antigravity，Dashboard 和手机 App 都已加入：一键复制 MCP 配置并打开说明。",
+        en: "Your AI can move files of up to 50 GiB onto your computers and between them, uploading four parts of a file at a time. Free now includes 1 GB of data transfer a month, which coding and commands barely use.",
+        zh: "AI 现在可以把最大 50 GiB 的文件传到你的电脑上，或在电脑之间传输，上传时同时发送四个分块。Free 每月的数据传输额度调整为 1 GB，写代码和执行命令几乎不占用。",
       },
       {
         en: "Overview's getting-started card shows the whole pairing guide, with the install command for macOS, Windows and Linux.",

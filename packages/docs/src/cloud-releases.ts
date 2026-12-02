@@ -42,8 +42,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
-        en: "Remote Arc for iPhone and iPad is on the App Store. The home page shows what it does with real screens of the app, and the downloads and product pages link to it.",
-        zh: "Remote Arc 的 iPhone 和 iPad 应用已在 App Store 上架。首页用 App 的真实截图展示它能做什么，下载页和产品页也可以直接前往。",
+        en: "Remote Arc for iPhone and iPad is on the App Store. The home page shows what it does with real screens of the app, and the downloads and product pages link to it. The app now tells you when an agent waits for your approval.",
+        zh: "Remote Arc 的 iPhone 和 iPad 应用已在 App Store 上架。首页用 App 的真实截图展示它能做什么，下载页和产品页也可以直接前往。Agent 等你批准时，App 会发通知提醒你。",
       },
       {
         en: "A new home page says what Remote Arc does, shows its monthly tool calls and walks through its five products at work, with Agent Orchestration as a real recording. Plan cards list what each plan includes, and one call to connect ends it.",
@@ -54,20 +54,20 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "发给 Agent 群组的消息，遇到还在工作的 Agent 会排队，等它这一步结束后自动送达，不再被拒；Agent 之间的消息折叠成一行，让每个 Agent 自己的回答更突出。",
       },
       {
-        en: "In Agent Orchestration, Resume shows each session on its own card, and you choose the agent that continues it from the same choices as a new launch.",
-        zh: "Agent 编排的“继续会话”里，每个会话单独一张卡片，选择由哪个 Agent 接手和新建时一样直观。",
+        en: "In Agent Orchestration, Resume shows each session on its own card with the same agent choices as a new launch. Always allowing a chain of commands now allows each command in it, and the phone answers agents without Face ID.",
+        zh: "Agent 编排的“继续会话”里，每个会话单独一张卡片，选择由哪个 Agent 接手和新建时一样直观。对一串组合命令选择“总是允许”，现在会分别允许其中每条命令，Agent 之后遇到类似的命令不会再问；在手机 App 里回答 Agent 也不再需要 Face ID。",
       },
       {
         en: "Each AI connection shows a short code your AI repeats when asked which it is. Connections list browsers with computers and no longer show a device you turned off as last used. Connect a new AI adds Antigravity, its MCP config a click away.",
         zh: "每条 AI 连接都显示一个短识别码，问 AI「你是哪条连接」，它会回答同一个识别码；连接里电脑和浏览器一起列出，也不再把已关闭的设备显示为最近使用；「连接新的 AI」新增 Antigravity，Dashboard 和手机 App 都已加入，一键复制 MCP 配置并打开说明。",
       },
       {
-        en: "Your AI can move files of up to 50 GiB onto your computers and between them, uploading four parts of a file at a time. Free now includes 1 GB of data transfer a month, which coding and commands barely use.",
-        zh: "AI 现在可以把最大 50 GiB 的文件传到你的电脑上，或在电脑之间传输，上传时同时发送四个分块。Free 每月的数据传输额度调整为 1 GB，写代码和执行命令几乎不占用。",
+        en: "Your AI can move files of up to 50 GiB onto your computers and between them. Files you attach for an agent can be up to 90 MB, and documents for Arc up to 20 MB. Free includes 1 GB of data transfer a month.",
+        zh: "AI 现在可以把最大 50 GiB 的文件传到你的电脑上，或在电脑之间传输；发给 Agent 的附件最大 90 MB，给 Arc 的文档最大 20 MB。Free 每月包含 1 GB 数据传输额度。",
       },
       {
-        en: "Overview's getting-started card shows the whole pairing guide, with the install command for macOS, Windows and Linux.",
-        zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令。",
+        en: "Overview's getting-started card shows the whole pairing guide, with the install command for macOS, Windows and Linux. When you change several settings for a computer quickly, each saves independently.",
+        zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令。连续修改同一台电脑的多项设置时，每项改动都会独立保存。",
       },
       {
         en: "In mainland China, Pro and Max can be paid once with Alipay for a month or a year, without renewal. Switching plans replaces an unfinished checkout, and emails follow unfinished checkouts, low Free calls, ended trials and declined payments.",

@@ -707,10 +707,19 @@ export type {
 } from "./arc-teams.js";
 export type { ArcDelegationProgress } from "./arc-teams.js";
 export type { ArcAttachment, ArcLocation } from "./arc-inputs.js";
+/** What a message to Arc or to a coding agent may carry (a runtime value, so it lives here). */
 export const ARC_INPUT_LIMITS = {
   filesPerMessage: 3,
+  /** An image Arc looks at, and any file kept inline in the database. */
   fileBytes: 2 * 1024 * 1024,
+  /** A document Arc reads (PDF, Word, text): larger ones are kept in file storage. */
+  documentBytes: 20 * 1024 * 1024,
+  /** Any file for a coding agent, which reaches its computer as a file transfer. */
+  agentFileBytes: 90 * 1024 * 1024,
+  /** Inline files per person, kept a day unless a chat keeps them. */
   userBytes: 32 * 1024 * 1024,
+  /** Files in file storage per person, unexpired. */
+  largeUserBytes: 2 * 1024 * 1024 * 1024,
   imageEdge: 2048,
   textChars: 16000,
 } as const;

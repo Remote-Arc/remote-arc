@@ -230,8 +230,8 @@ const rules: readonly [readonly string[], BillingRecovery][] = [
     ["BILLING_PREPAID_HIGHER_PLAN"],
     recovery(
       [
-        "A higher prepaid plan is still running. Choose that plan to add more time, or buy this plan after it ends.",
-        "你当前预付的更高档套餐仍在有效期内。可以选择该套餐续期，或等它到期后再购买此套餐。",
+        "A higher prepaid plan is still running, so this plan cannot start until it ends. Plan & usage shows when it ends.",
+        "你当前预付的更高档套餐仍在有效期内，此套餐要等它到期后才能开通。到期日见“套餐与用量”。",
       ],
       [billing],
     ),

@@ -53,6 +53,11 @@ export type AgentRequestCause =
   | "computerGone"
   | "nothingToApprove"
   | "upgradeRequired"
+  | "githubRequired"
+  | "gitNoChanges"
+  | "prNotCreated"
+  | "remoteMergePending"
+  | "gitBaseStale"
   | "pushFailed"
   | "commitFailed"
   | "diffFailed"
@@ -103,6 +108,11 @@ const REQUEST_CAUSES: Record<string, AgentRequestCause> = {
   DEVICE_NOT_FOUND: "computerGone",
   NO_APPROVAL_PENDING: "nothingToApprove",
   PLAN_UPGRADE_REQUIRED: "upgradeRequired",
+  AGENT_GITHUB_REQUIRED: "githubRequired",
+  AGENT_GIT_NO_CHANGES: "gitNoChanges",
+  AGENT_PR_NOT_CREATED: "prNotCreated",
+  AGENT_REMOTE_MERGE_PENDING: "remoteMergePending",
+  AGENT_GIT_BASE_STALE: "gitBaseStale",
   AGENT_PUSH_FAILED: "pushFailed",
   AGENT_COMMIT_FAILED: "commitFailed",
   AGENT_DIFF_FAILED: "diffFailed",

@@ -70,8 +70,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令。",
       },
       {
-        en: "Switching plans at checkout replaces your unfinished checkout at once. You also get an email when a checkout is left unfinished, your Free calls run low, a trial ends without a plan, or a plan payment is declined.",
-        zh: "结账时改选其他套餐，会直接替换未完成的结账。结账未完成、Free 调用快用完、试用结束未开通套餐，或套餐扣款被拒时，你都会收到邮件。",
+        en: "In mainland China, Pro and Max can be paid once with Alipay for a month or a year, without renewal. Switching plans replaces an unfinished checkout, and emails follow unfinished checkouts, low Free calls, ended trials and declined payments.",
+        zh: "在中国大陆，Pro 和 Max 可以用支付宝一次性购买 1 个月或 1 年，不自动续费。结账时改选其他套餐会直接替换未完成的结账；结账未完成、Free 调用快用完、试用结束未开通套餐或套餐扣款被拒时，你都会收到邮件。",
       },
     ],
   },

@@ -227,6 +227,16 @@ const rules: readonly [readonly string[], BillingRecovery][] = [
     ),
   ],
   [
+    ["BILLING_PREPAID_HIGHER_PLAN"],
+    recovery(
+      [
+        "A higher prepaid plan is still running. Choose that plan to add more time, or buy this plan after it ends.",
+        "你当前预付的更高档套餐仍在有效期内。可以选择该套餐续期，或等它到期后再购买此套餐。",
+      ],
+      [billing],
+    ),
+  ],
+  [
     ["BILLING_SUBSCRIPTION_REQUIRED", "BILLING_SUBSCRIPTION_NOT_ACTIVE"],
     recovery(
       [

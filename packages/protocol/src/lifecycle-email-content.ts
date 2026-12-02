@@ -64,6 +64,8 @@ export type LifecycleContent = {
     interval?: "month" | "year";
     /** Monthly Credits the plan includes; 0 for Connect-only versions. */
     credits?: number;
+    /** Paid once for one period; it ends instead of renewing. */
+    prepaid?: boolean;
   };
   /** Welcome and setup reminder: how far setup has got when it is sent. Absent means nothing is done yet. */
   setup?: LifecycleSetup;
@@ -961,27 +963,41 @@ function copy(content: LifecycleContent): Copy {
                 ],
           },
           {
-            label: tr("Your subscription", "订阅详情"),
+            label: plan.prepaid ? tr("Your plan", "套餐详情") : tr("Your subscription", "订阅详情"),
             type: "facts",
             rows: [
               { label: tr("Plan", "套餐"), value: plan.label },
               {
                 label: tr("Price", "价格"),
-                value: yearly
-                  ? tr(`${dollars(plan.cents)}/year`, `${dollars(plan.cents)}/年`)
-                  : tr(`${dollars(plan.cents)}/month`, `${dollars(plan.cents)}/月`),
+                value: plan.prepaid
+                  ? yearly
+                    ? tr(`${dollars(plan.cents)} for 1 year`, `${dollars(plan.cents)}，1 年`)
+                    : tr(`${dollars(plan.cents)} for 1 month`, `${dollars(plan.cents)}，1 个月`)
+                  : yearly
+                    ? tr(`${dollars(plan.cents)}/year`, `${dollars(plan.cents)}/年`)
+                    : tr(`${dollars(plan.cents)}/month`, `${dollars(plan.cents)}/月`),
               },
               ...(plan.periodEnd
-                ? [{ label: tr("Renews on", "续费日期"), value: date(plan.periodEnd) }]
+                ? [
+                    {
+                      label: plan.prepaid ? tr("Ends on", "到期日期") : tr("Renews on", "续费日期"),
+                      value: date(plan.periodEnd),
+                    },
+                  ]
                 : []),
             ],
           },
           {
             type: "paragraph",
-            text: tr(
-              "You can review usage, change or cancel your plan at any time in Settings → Plan & usage. Stripe sends your payment receipt separately.",
-              "你可以随时在“设置 → 套餐与用量”中查看用量、变更或取消套餐。Stripe 会另外发送付款收据。",
-            ),
+            text: plan.prepaid
+              ? tr(
+                  "This plan was paid once and does not renew. To keep it after it ends, buy another period in Settings → Plan & usage. Stripe sends your payment receipt separately.",
+                  "此套餐为一次性付款，不会自动续费。到期后如需继续使用，请在“设置 → 套餐与用量”中再购买一期。Stripe 会另外发送付款收据。",
+                )
+              : tr(
+                  "You can review usage, change or cancel your plan at any time in Settings → Plan & usage. Stripe sends your payment receipt separately.",
+                  "你可以随时在“设置 → 套餐与用量”中查看用量、变更或取消套餐。Stripe 会另外发送付款收据。",
+                ),
           },
         ],
         cta: { href: content.links.billing, label: tr("View plan & usage", "查看套餐与用量") },

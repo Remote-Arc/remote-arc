@@ -64,16 +64,14 @@ download), see [Downloads](https://remotearc.app/downloads).
 <!-- latest-release:start -->
 ## Latest release
 
-**remotelink 0.8.1 — Agent: a signed Remote Arc.app on the Mac**
+**remotelink 0.8.2 — Agent: resumable file transfers and coding sessions**
 
-Published 2026-11-25
+Published 2026-12-03
 
-- On a Mac, the Agent's background service runs as Remote Arc.app, signed with Remote Arc's Developer ID and notarized by Apple. System Settings (Screen Recording, Accessibility, Login Items) shows it as Remote Arc with its icon instead of `remotelink`, and permissions given to one release carry over to the next.
-- Agents installed with Homebrew, npm or the curl installer fetch the signed Remote Arc.app of their own version on a Mac and run their background service and updates from it. The app is used only when its archive matches the checksum published on GitHub, its signature is Remote Arc's and it reports the same version; otherwise the Agent runs as before.
-- The Agent records why it stopped (the operating system, a Dashboard stop, pause or update, a local stop, or another process taking over), so a computer that went offline can be explained without the system log.
-- Remote Arc for Mac: the desktop app, now for macOS, signed and notarized. `Remote-Arc-macos-universal.dmg` is attached to this release and runs on Apple silicon and Intel Macs. The Agent inside it is the signed Remote Arc.app.
-- Agent Orchestration (Beta): choose the model and reasoning effort for Claude Code, Codex and Gemini CLI. Before an agent starts, each computer and folder is checked (Git repository and branch, agent installed, version, signed in), with what to fix.
-- The desktop and mobile apps report their version when they sign in, and Admin shows them beside each person's Agent version.
+- Large uploads and transfers between paired computers can resume after the Agent restarts. Transfers upload parts in parallel and support files up to 50 GiB, subject to access and usage limits.
+- Agent Orchestration supports Antigravity and lets Claude Code keep a live session in an additional signed-in account. Claude Code also honors the computer's protected-path rules when running in an orchestrated workspace.
+- Browser Runner snapshots now include controls that handle clicks through scripts. On macOS, the Computer Use notice fits its message.
+- The Windows Agent looks for the Codex CLI included with the Codex desktop app and reports when Codex refuses to start its sandbox.
 
 See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

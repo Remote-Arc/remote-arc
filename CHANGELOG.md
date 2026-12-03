@@ -2,6 +2,15 @@
 
 All notable changes to Remote Arc are documented here.
 
+## 0.8.2 - 2026-12-03
+
+### Agent: resumable file transfers and coding sessions
+
+- Large uploads and transfers between paired computers can resume after the Agent restarts. Transfers upload parts in parallel and support files up to 50 GiB, subject to access and usage limits.
+- Agent Orchestration supports Antigravity and lets Claude Code keep a live session in an additional signed-in account. Claude Code also honors the computer's protected-path rules when running in an orchestrated workspace.
+- Browser Runner snapshots now include controls that handle clicks through scripts. On macOS, the Computer Use notice fits its message.
+- The Windows Agent looks for the Codex CLI included with the Codex desktop app and reports when Codex refuses to start its sandbox.
+
 ## 0.8.1 - 2026-11-25
 
 ### Agent: a signed Remote Arc.app on the Mac

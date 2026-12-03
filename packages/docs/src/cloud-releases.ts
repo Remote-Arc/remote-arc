@@ -46,8 +46,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Remote Arc 的 iPhone 和 iPad 应用已在 App Store 上架。首页用 App 的真实截图展示它能做什么，下载页和产品页也可以直接前往。Agent 等你批准时，App 会发通知提醒你。",
       },
       {
-        en: "A new home page says what Remote Arc does, shows its monthly tool calls and walks through its five products at work, with Agent Orchestration as a real recording. Plan cards list what each plan includes, and one call to connect ends it.",
-        zh: "全新首页直接说明 Remote Arc 能做什么，展示每月的工具调用次数，再依次演示五个产品如何工作，其中 Agent 编排以真实产品的录屏呈现；套餐卡片按产品列出每个套餐包含的内容，页面最后以“连接你的 AI”入口收尾。",
+        en: "The new homepage shows tool call volume, five product demos, an Agent Orchestration recording, and what each plan includes. The ChatGPT + Dot card links to the refreshed ChatGPT product page.",
+        zh: "全新首页直接说明 Remote Arc 能做什么，展示每月的工具调用次数，再依次演示五个产品如何工作，其中 Agent 编排以真实产品的录屏呈现；套餐卡片按产品列出每个套餐包含的内容，页面最后以“连接你的 AI”入口收尾。“ChatGPT + Dot”卡片通往重做后的 ChatGPT 产品页。",
       },
       {
         en: "A message to a group of agents waits for each agent that is still working and reaches it when its current step ends, instead of being turned away. Messages between agents fold to one line, so each agent's own answer comes first.",

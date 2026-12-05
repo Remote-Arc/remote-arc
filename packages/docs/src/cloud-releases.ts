@@ -46,12 +46,12 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "实时桌面，你电脑的远程桌面：在 Pro 和 Max 上，可以在 Dashboard 或手机 App 里查看电脑屏幕，Remote Arc 的指针和你的指针颜色不同；你可以暂停 AI，也可以亲自使用鼠标和键盘。",
       },
       {
-        en: "Remote Arc for iPhone and iPad is on the App Store, with real screens on the home, downloads and product pages. The app alerts you when an agent awaits approval, answers need no Face ID, and Settings adds Agent Orchestration and Devices.",
-        zh: "Remote Arc 的 iPhone 和 iPad 应用已在 App Store 上架，首页、下载页和产品页都用 App 的真实截图展示它。Agent 等你批准时，App 会发通知提醒你；在 App 里回答 Agent 也不再需要 Face ID。App 的设置里也新增了“Agent 编排”和“设备”。",
+        en: "Remote Arc for iPhone and iPad is on the App Store. It alerts you when an agent awaits approval, answers without Face ID, and adds Agent Orchestration and Devices settings. The new home page shows real app screens, five demos and each plan.",
+        zh: "Remote Arc 的 iPhone 和 iPad 应用已在 App Store 上架，首页、下载页和产品页都用 App 的真实截图展示它。Agent 等你批准时，App 会发通知提醒你；在 App 里回答 Agent 也不再需要 Face ID。App 的设置里也新增了“Agent 编排”和“设备”。全新首页依次演示五个产品，并按产品列出每个套餐包含的内容。",
       },
       {
-        en: "The new homepage shows tool call volume, five product demos, an Agent Orchestration recording, and what each plan includes. The ChatGPT + Dot card links to the refreshed ChatGPT product page.",
-        zh: "全新首页直接说明 Remote Arc 能做什么，展示每月的工具调用次数，再依次演示五个产品如何工作，其中 Agent 编排以真实产品的录屏呈现；套餐卡片按产品列出每个套餐包含的内容，页面最后以“连接你的 AI”入口收尾。“ChatGPT + Dot”卡片通往重做后的 ChatGPT 产品页。",
+        en: "Share a computer with another account from its ⋮ menu on Devices: view only, edit files, or edit and run commands. Once they accept, their AI can use it, and its calls count toward both accounts' allowances.",
+        zh: "在「设备」页电脑卡片的 ⋮ 菜单里，可以把电脑共享给另一个账户，并选择只读、读写文件或读写和终端。对方接受邀请后，对方的 AI 就能使用这台电脑，标明你是主人；这些调用同时计入双方的额度。",
       },
       {
         en: "Agent Orchestration: group messages wait for busy agents and fold to one line; groups go in projects; pin, archive or delete agents; Resume shows each session on a card; Settings sets defaults for new agents, drafts and merging.",
@@ -66,8 +66,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "AI 现在可以把最大 50 GiB 的文件传到你的电脑上，或在电脑之间传输；发给 Agent 的附件最大 90 MB，给 Arc 的文档最大 20 MB。Free 每月包含 1 GB 数据传输额度。Arc Credits 更名为 AI 模型 Credits。",
       },
       {
-        en: "Overview's getting-started card shows the full pairing guide with install commands; the Pro trial banner says what Pro unlocks. Sign-in pages match the Dashboard and can reopen the desktop app. Quick setting changes on a computer each save.",
-        zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令；Pro 试用横幅直接说明 Pro 能解锁什么。配对电脑或连接 AI 时弹出的登录窗口，样式和 Dashboard 其他页面保持一致；登录桌面应用后，如果应用没有打开，页面上可以再次打开它。连续修改同一台电脑的多项设置时，每项改动都会独立保存。",
+        en: "Overview's getting-started card shows the full pairing guide, and the Pro trial says what it unlocks. Sign-in pages match the Dashboard and reopen the desktop app. A computer's settings each save, and its current preset lights up.",
+        zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令；Pro 试用横幅直接说明 Pro 能解锁什么。配对电脑或连接 AI 时弹出的登录窗口，样式和 Dashboard 其他页面保持一致；登录桌面应用后，如果应用没有打开，页面上可以再次打开它。连续修改同一台电脑的多项设置时，每项改动都会独立保存；「权限与文件」里当前生效的预设会以动效高亮，电脑离线时也能正确显示。",
       },
       {
         en: "In mainland China, pay for Pro or Max once with Alipay, for a month or a year. Switching plans replaces an unfinished checkout. Emails follow unfinished checkouts, low Free calls, ended trials and failed payments, and say what plans add.",

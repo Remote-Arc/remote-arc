@@ -34,6 +34,44 @@ export type CloudRelease = {
 
 export const CLOUD_RELEASES: CloudRelease[] = [
   {
+    version: "2026.12.07",
+    date: "2026-12-07",
+    title: {
+      en: "Routines that report every run, pick up after a restart and ask before acting outside your computer",
+      zh: "Routine 每次运行都有报告，重启后接着做，在电脑之外动手前先问你",
+    },
+    changes: [
+      {
+        en: "Each routine run shows a report: every step's result, what stopped it (computer offline, a failed check, a time limit) and whether Arc repaired it. A routine pauses for you only after three failures of the same kind in a row.",
+        zh: "每次 routine 运行都有一份报告：每一步的结果、因为哪类问题停下（电脑离线、检查没通过、超出时间上限），以及 Arc 是否修复过。只有同一类问题连续失败三次，routine 才会停下等你；每次运行也可以设置时间上限。",
+      },
+      {
+        en: "Notification settings add a daily summary of your routines: what ran, what failed and what is waiting for you.",
+        zh: "通知设置新增每日 routine 摘要：哪些运行了、哪些失败了、哪些在等你处理。",
+      },
+      {
+        en: "Your AI can change a routine's steps once you approve them. Each change is saved as a version that says what changed and who changed it, and the routine's page can put an earlier version back.",
+        zh: "经你同意后，你的 AI 可以修改 routine 的步骤。每次修改都存成一个版本，写明改了什么、由谁改的；在 routine 页面可以随时换回之前的版本。",
+      },
+      {
+        en: "A routine waiting for your decision shows the step it stopped at. If nobody decides in time, a routine can skip the run or first undo it with its cleanup steps, and the run's report says how the decision was made.",
+        zh: "等你决定的 routine 会显示它停在哪一步。如果没人按时决定，routine 可以跳过这次运行，或者先用清理步骤撤回再跳过；运行报告里会写明最后是怎么决定的。",
+      },
+      {
+        en: "After the computer restarts or reconnects, a routine carries on from the unfinished step. A step marked as acting outside the computer, such as sending, publishing or paying, is never repeated by itself: you decide.",
+        zh: "电脑重启或重新连上后，routine 从没做完的那一步接着做。标记为会在电脑之外产生影响的步骤（例如发送、发布、付款）不会自己重做，由你决定。",
+      },
+      {
+        en: "A routine can be limited to the folders you choose, and can wait for your confirmation in the Dashboard before every step that acts outside the computer. Your AI cannot confirm for you.",
+        zh: "Routine 可以只在你指定的文件夹里运行，也可以在每一步会在电脑之外产生影响的操作前，等你在 Dashboard 里确认。你的 AI 不能替你确认。",
+      },
+      {
+        en: "When your plan does not include something you asked for, your AI is told what you can still do, in English and Chinese.",
+        zh: "当你的套餐不包含所请求的功能时，你的 AI 会收到中英文说明，告诉你还能做什么。",
+      },
+    ],
+  },
+  {
     version: "2026.11.30",
     date: "2026-11-30",
     title: {

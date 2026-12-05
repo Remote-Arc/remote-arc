@@ -209,7 +209,40 @@ if (publicReadme !== undefined && !publicReadme.includes(installStart))
   throw new Error("Public README native install markers are missing");
 const expectedPublicReadme = publicReadme === undefined ? undefined : withNativeBlock(publicReadme);
 
+// The desktop app's version follows the Agent's: its installers are published
+// to the same release, and publish-desktop-*.yml refuse to build when these
+// differ (docs/desktop-app.md). A release candidate leaves them on the stable
+// version. The public repository has no desktop source (export/public-paths.txt).
+const readText = (path) => readFileSync(new URL(path, root), "utf8");
+const hasDesktop = existsSync(new URL("apps/desktop/package.json", root));
+const desktopVersions = () => [
+  ["apps/desktop/package.json", JSON.parse(readText("apps/desktop/package.json")).version],
+  [
+    "apps/desktop/src-tauri/tauri.conf.json",
+    JSON.parse(readText("apps/desktop/src-tauri/tauri.conf.json")).version,
+  ],
+  [
+    "apps/desktop/src-tauri/Cargo.toml",
+    /^\[package\][^[]*?^version = "([^"]+)"$/m.exec(
+      readText("apps/desktop/src-tauri/Cargo.toml"),
+    )?.[1],
+  ],
+];
+const staleDesktop =
+  candidateMatch || !hasDesktop
+    ? []
+    : desktopVersions().filter(([, version]) => version !== cliPackage.version);
+
 if (mode === "--check") {
+  if (staleDesktop.length) {
+    console.error(
+      "The desktop app must have the remotelink version " +
+        cliPackage.version +
+        ": " +
+        staleDesktop.map(([path, version]) => path + " is " + version).join(", "),
+    );
+    process.exit(1);
+  }
   if (
     expected !== readme ||
     expectedRootReadme !== rootReadme ||

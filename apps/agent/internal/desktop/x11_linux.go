@@ -32,7 +32,6 @@ type x11Platform struct {
 	root    xproto.Window
 	atoms   map[string]xproto.Atom
 	keymap  keymap
-	notice  *x11Notice
 	randrOK bool
 
 	// lastInjected is when the Agent last sent input, in unix nanoseconds.
@@ -51,14 +50,33 @@ func newPlatform() platform { return &x11Platform{} }
 const injectionGrace = 250 * time.Millisecond
 
 func (p *x11Platform) Ready() error {
-	if strings.EqualFold(os.Getenv("XDG_SESSION_TYPE"), "wayland") {
-		return errors.New("desktop control needs an X11 (Xorg) session; Wayland sessions are not supported yet")
+	// WSL's X server shows only Linux windows, never the Windows desktop.
+	if runningInWSL() {
+		return &Unavailable{UnavailableWSL, "this Agent runs inside WSL, which cannot see the Windows desktop; install the Windows Agent on this computer for desktop control"}
+	}
+	// Under Wayland an X11 client sees only other X11 windows (XWayland), so
+	// a Wayland desktop is refused even when DISPLAY is set.
+	if strings.EqualFold(os.Getenv("XDG_SESSION_TYPE"), "wayland") || os.Getenv("WAYLAND_DISPLAY") != "" {
+		return &Unavailable{UnavailableWayland, "desktop control needs an X11 (Xorg) session; Wayland sessions are not supported yet"}
 	}
 	if os.Getenv("DISPLAY") == "" {
-		return errors.New("no X11 display is available to this Agent (DISPLAY is not set)")
+		return &Unavailable{UnavailableNoDisplay, "no X11 display is available to this Agent (DISPLAY is not set)"}
 	}
-	_, err := p.connect()
-	return err
+	if _, err := p.connect(); err != nil {
+		return &Unavailable{UnavailableX11, err.Error()}
+	}
+	return nil
+}
+
+// osRelease is the kernel release; WSL 1 and 2 name Microsoft in it.
+var osRelease = func() ([]byte, error) { return os.ReadFile("/proc/sys/kernel/osrelease") }
+
+func runningInWSL() bool {
+	if os.Getenv("WSL_DISTRO_NAME") != "" || os.Getenv("WSL_INTEROP") != "" {
+		return true
+	}
+	release, err := osRelease()
+	return err == nil && strings.Contains(strings.ToLower(string(release)), "microsoft")
 }
 
 func (p *x11Platform) connect() (*xgb.Conn, error) {
@@ -162,7 +180,7 @@ func (p *x11Platform) Displays() ([]Display, error) {
 
 func (p *x11Platform) Capture(r Rect) (*image.RGBA, error) {
 	var img *image.RGBA
-	err := p.aroundNotice(func() error {
+	err := func() error {
 		reply, err := xproto.GetImage(p.conn, xproto.ImageFormatZPixmap, xproto.Drawable(p.root), int16(r.X), int16(r.Y), uint16(r.W), uint16(r.H), 0xffffffff).Reply()
 		if err != nil {
 			return fmt.Errorf("the X server refused the screenshot: %v", err)
@@ -175,21 +193,8 @@ func (p *x11Platform) Capture(r Rect) (*image.RGBA, error) {
 			img.Pix[i*4], img.Pix[i*4+1], img.Pix[i*4+2], img.Pix[i*4+3] = reply.Data[i*4+2], reply.Data[i*4+1], reply.Data[i*4], 255
 		}
 		return nil
-	})
+	}()
 	return img, err
-}
-
-// aroundNotice hides the notice while a screenshot is taken: X11 has no way
-// to leave one window out of a capture.
-func (p *x11Platform) aroundNotice(capture func() error) error {
-	n := p.noticeWindow()
-	if n == nil || !n.shown.Load() {
-		return capture()
-	}
-	n.hide()
-	defer n.show()
-	time.Sleep(60 * time.Millisecond)
-	return capture()
 }
 
 func (p *x11Platform) Windows() ([]Window, error) {
@@ -331,25 +336,4 @@ func (p *x11Platform) Focus(w Window) error {
 		return errors.New("the window manager kept another window in front. Click the window's title bar instead")
 	}
 	return nil
-}
-
-func (p *x11Platform) Indicate(active bool) {
-	n := p.noticeWindow()
-	if n == nil {
-		return
-	}
-	if active {
-		n.show()
-	} else {
-		n.hide()
-	}
-}
-
-func (p *x11Platform) noticeWindow() *x11Notice {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if p.notice == nil && p.conn != nil {
-		p.notice = newX11Notice(p.conn)
-	}
-	return p.notice
 }

@@ -64,12 +64,6 @@ func TestMacRealSession(t *testing.T) {
 	if err != nil || shot.Bounds().Dx() != main.W || shot.Bounds().Dy() != main.H {
 		t.Fatalf("capture %v %v", shot.Bounds(), err)
 	}
-	p.Indicate(true)
-	defer p.Indicate(false)
-	time.Sleep(time.Second)
-	if !noticeOnScreen(t, p) {
-		t.Fatal("the notice is not on screen a second after Indicate(true)")
-	}
 	x, y := main.X+main.W/2, main.Y+main.H/2
 	sent, err := p.Send([]Step{{Kind: StepMove, X: x, Y: y}, {Kind: StepPause, Pause: 50 * time.Millisecond}}, func() bool { return false })
 	if err != nil || sent != 2 {
@@ -85,34 +79,5 @@ func TestMacRealSession(t *testing.T) {
 	if err != nil || len(windows) == 0 {
 		t.Fatalf("windows %v", err)
 	}
-	t.Logf("%d windows, front %+v; the notice is at the top of the screen", len(windows), windows[0])
-	p.Indicate(false)
-	time.Sleep(time.Second)
-	if noticeOnScreen(t, p) {
-		t.Fatal("the notice is still on screen a second after Indicate(false)")
-	}
-}
-
-// noticeOnScreen reports whether the notice process has a screen-saver-level
-// window on screen. windows.js lists every on-screen window with its owner's
-// PID and layer, the notice's included.
-func noticeOnScreen(t *testing.T, p *macPlatform) bool {
-	t.Helper()
-	p.mu.Lock()
-	notice := p.notice
-	p.mu.Unlock()
-	if notice == nil || notice.Process == nil {
-		return false
-	}
-	out, err := jxa("windows.js", 10*time.Second)
-	var windows []struct{ PID, Layer int }
-	if err != nil || json.Unmarshal(out, &windows) != nil {
-		t.Fatalf("windows %s %v", out, err)
-	}
-	for _, w := range windows {
-		if w.PID == notice.Process.Pid && w.Layer == 1000 {
-			return true
-		}
-	}
-	return false
+	t.Logf("%d windows, front %+v", len(windows), windows[0])
 }

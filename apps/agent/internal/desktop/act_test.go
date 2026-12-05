@@ -67,7 +67,7 @@ func TestPointerActionsAndButtons(t *testing.T) {
 	}
 	// A drag that would drop onto a protected window is refused before any input.
 	f.sent = nil
-	f.at = f.windows[1]
+	f.at, f.atOverride = f.windows[1], true
 	_, err := act(m, map[string]any{"snapshot_id": "d1", "action": "drag", "x": 1.0, "y": 1.0, "to_x": 700.0, "to_y": 100.0})
 	wantCode(t, err, ErrAppBlocked)
 	if len(f.sent) != 0 {

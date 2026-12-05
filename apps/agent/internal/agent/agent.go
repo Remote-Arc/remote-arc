@@ -116,7 +116,7 @@ func (a *Agent) Status() map[string]any {
 	work["browserRunnerSessions"] = work["browser_runner_sessions"]
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return map[string]any{"activeWork": work, "executionPaused": a.WakeOnly || a.Config.ExecutionPaused, "engine": "go", "version": a.Version, "pid": os.Getpid(), "deviceId": a.Config.DeviceID, "mode": a.Config.Mode, "connected": a.connected, "connectedAt": a.connectedAt, "connectionSequence": a.connectionSequence, "fileDurability": config.FileDurability(), "undoDurability": config.UndoDurability(), "backgroundProcess": a.BackgroundProcess}
+	return map[string]any{"activeWork": work, "executionPaused": a.WakeOnly || a.Config.ExecutionPaused, "engine": "go", "version": a.Version, "pid": os.Getpid(), "deviceId": a.Config.DeviceID, "mode": a.Config.Mode, "connected": a.connected, "connectedAt": a.connectedAt, "connectionSequence": a.connectionSequence, "fileDurability": config.FileDurability(), "undoDurability": config.UndoDurability(), "backgroundProcess": a.BackgroundProcess, "desktop": a.DesktopStatus()}
 }
 func (a *Agent) identityValid() bool {
 	saved, e := a.Load()
@@ -129,23 +129,6 @@ func (a *Agent) identityValid() bool {
 		a.mu.Unlock()
 	}
 	return valid
-}
-
-// Fleet capacity does not reveal managed commands, paths or their outputs.
-func (a *Agent) fleetCapacity(ctx context.Context) map[string]any {
-	raw := a.capacity.sample(ctx)
-	if raw == nil {
-		return nil
-	}
-	result := make(map[string]any, len(raw)+1)
-	for key, value := range raw {
-		result[key] = value
-	}
-	if a.Core != nil && a.Core.Processes != nil {
-		result["managedProcesses"] = a.Core.Processes.ActiveCount()
-		result["backgroundProcesses"] = a.Core.Processes.BackgroundCount()
-	}
-	return result
 }
 
 func (a *Agent) hello(ctx context.Context) map[string]any {
@@ -199,11 +182,12 @@ func (a *Agent) hello(ctx context.Context) map[string]any {
 				capabilities = append(capabilities, "runner_video_v1")
 			}
 		}
-		if a.desktopReady() {
-			capabilities = append(capabilities, "desktop_control_v1")
-		}
+		capabilities = append(capabilities, a.desktopCapabilities()...)
 	}
 	device := map[string]any{"id": cfg.DeviceID, "name": cfg.DeviceName, "platform": protocol.Platform(runtime.GOOS), "arch": Arch(), "hostname": hostname, "agentVersion": a.Version, "pid": os.Getpid(), "backgroundProcess": a.BackgroundProcess, "executionPaused": a.WakeOnly || cfg.ExecutionPaused, "connectedAt": connectedAt, "connectionSequence": sequence, "recoveryEnabled": cfg.BackgroundEnabled != nil && *cfg.BackgroundEnabled && status.Enabled && status.Active, "supervisorActive": status.Active, "supervisorPid": status.PID, "supervisorService": status.Service, "recoveryVersion": status.Version, "capacity": a.fleetCapacity(ctx), "system": systemFacts()}
+	if reason := a.desktopUnavailable(); reason != "" {
+		device["desktopUnavailable"] = reason // Wayland, WSL, ...: the Dashboard says why
+	}
 	// One-way hash of the OS machine identifier; Relay grants the Free trial once per computer.
 	if hash := machineid.Hash(); hash != "" {
 		device["machineHash"] = hash
@@ -236,13 +220,6 @@ func (a *Agent) browserRunnerReady() bool {
 	return a.Browser != nil && a.Core != nil && a.Core.Mode != "safe" && a.Core.Mode != "developer" && a.Browser.Available()
 }
 
-// desktopReady advertises desktop control where the operating system
-// supports it (Windows, or Linux with an X11 display), on an execution Agent in terminal mode: seeing the screen and
-// using the mouse and keyboard reach as far as the terminal does. The Relay
-// still requires the owner to enable it for this computer.
-func (a *Agent) desktopReady() bool {
-	return a.Desktop != nil && a.Core != nil && a.Core.Mode != "safe" && a.Core.Mode != "developer" && a.Desktop.Available()
-}
 func (a *Agent) heartbeat(ctx context.Context) error {
 	cfg := a.cfg()
 	status := a.Background.Status(ctx)
@@ -595,6 +572,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 		frames = a.Browser.Frames()
 		videoSignals = a.Browser.VideoSignals()
 	}
+	a.forwardDesktop(ctx, send, cancel)
 	var workers sync.WaitGroup
 	slots := make(chan struct{}, 32)
 	finished := make(chan struct{})
@@ -670,6 +648,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 		if a.Browser != nil {
 			a.Browser.StopViews()
 		}
+		a.stopDesktop()
 		<-finished
 		workers.Wait()
 	}()
@@ -705,6 +684,9 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 			if a.Browser != nil && (control.Action == "watch" || control.Action == "stop") {
 				a.Browser.ViewHeartbeatMode(control.SessionID, control.Action == "watch", control.JPEG == nil || *control.JPEG)
 			}
+			continue
+		}
+		if a.desktopMessage(control.Type, data) {
 			continue
 		}
 		if control.Type == "clock" {

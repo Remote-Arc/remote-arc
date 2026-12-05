@@ -25,7 +25,7 @@ func newPlatform() platform { return &windowsPlatform{} }
 
 func (p *windowsPlatform) Ready() error {
 	if procSetThreadDpiAwarenessContext.Find() != nil || procSendInput.Find() != nil {
-		return errors.New("desktop control needs Windows 10 version 1607 or later")
+		return &Unavailable{UnavailableOSTooOld, "desktop control needs Windows 10 version 1607 or later"}
 	}
 	return nil
 }
@@ -86,11 +86,9 @@ func (p *windowsPlatform) Displays() ([]Display, error) {
 func (p *windowsPlatform) Capture(r Rect) (*image.RGBA, error) {
 	var img *image.RGBA
 	err := p.w.do(func() error {
-		return theWatcher.aroundCapture(func() error {
-			var err error
-			img, err = captureRect(r)
-			return err
-		})
+		var err error
+		img, err = captureRect(r)
+		return err
 	})
 	return img, err
 }
@@ -134,13 +132,9 @@ func captureRect(r Rect) (*image.RGBA, error) {
 func (p *windowsPlatform) Windows() ([]Window, error) {
 	var windows []Window
 	err := p.w.do(func() error {
-		notice := theWatcher.notice.Load()
 		foreground := rootOf(foregroundWindow())
 		names := map[uint32]string{}
 		for _, hwnd := range enumerate(procEnumWindows, windowCallback, 0, false) {
-			if hwnd == notice {
-				continue
-			}
 			if visible, _, _ := procIsWindowVisible.Call(hwnd); visible == 0 {
 				continue
 			}
@@ -305,8 +299,37 @@ var extendedKeys = map[string]bool{"pageup": true, "pagedown": true, "end": true
 func (p *windowsPlatform) Send(steps []Step, abort func() bool) (int, error) {
 	sent := 0
 	err := p.w.do(func() error {
+		// The pointer stays where this action put it: if the person moves it
+		// away, the action stops so the AI never clicks where it did not mean to.
+		placed, at := false, winPoint{}
+		near := func(a, b winPoint) bool {
+			dx, dy := a.X-b.X, a.Y-b.Y
+			return dx >= -2 && dx <= 2 && dy >= -2 && dy <= 2
+		}
+		cursor := func() (winPoint, bool) {
+			var now winPoint
+			ok, _, _ := procGetCursorPos.Call(uintptr(unsafe.Pointer(&now)))
+			return now, ok != 0
+		}
+		moved := func() bool {
+			now, ok := cursor()
+			return placed && ok && !near(now, at)
+		}
+		// An injected move reaches the pointer shortly after SendInput returns;
+		// wait for it so it is not mistaken for the person moving the mouse.
+		settle := func(target winPoint) {
+			now := target
+			for i := 0; i < 10; i++ {
+				var ok bool
+				if now, ok = cursor(); !ok || near(now, target) {
+					break
+				}
+				time.Sleep(5 * time.Millisecond)
+			}
+			placed, at = true, now
+		}
 		for _, step := range steps {
-			if abort() {
+			if abort() || moved() {
 				return nil
 			}
 			if step.Kind == StepPause {
@@ -321,6 +344,9 @@ func (p *windowsPlatform) Send(steps []Step, abort func() bool) (int, error) {
 			n, _, callErr := procSendInput.Call(uintptr(len(inputs)), uintptr(unsafe.Pointer(&inputs[0])), unsafe.Sizeof(inputs[0]))
 			if int(n) != len(inputs) {
 				return fmt.Errorf("Windows blocked the input (%v). An app running as administrator does not accept input from the Agent", callErr)
+			}
+			if step.Kind == StepMove {
+				settle(winPoint{X: int32(step.X), Y: int32(step.Y)})
 			}
 			sent++
 		}
@@ -404,5 +430,3 @@ func (p *windowsPlatform) Focus(w Window) error {
 		return nil
 	})
 }
-
-func (p *windowsPlatform) Indicate(active bool) { theWatcher.indicate(active) }

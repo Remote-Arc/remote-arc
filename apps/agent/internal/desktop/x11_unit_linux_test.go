@@ -3,7 +3,6 @@
 package desktop
 
 import (
-	"bytes"
 	"os"
 	"strings"
 	"testing"
@@ -13,21 +12,64 @@ import (
 )
 
 func TestX11RefusesWaylandAndMissingDisplays(t *testing.T) {
+	release := osRelease
+	t.Cleanup(func() { osRelease = release })
+	osRelease = func() ([]byte, error) { return []byte("6.8.0-45-generic\n"), nil }
+	t.Setenv("WSL_DISTRO_NAME", "")
+	t.Setenv("WSL_INTEROP", "")
+	t.Setenv("WAYLAND_DISPLAY", "")
+	code := func() string { return newManager(&x11Platform{}, nil).UnavailableCode() }
+
 	t.Setenv("XDG_SESSION_TYPE", "wayland")
 	if err := (&x11Platform{}).Ready(); err == nil || !strings.Contains(err.Error(), "Wayland") {
 		t.Fatalf("a Wayland session is refused: %v", err)
 	}
+	if code() != UnavailableWayland {
+		t.Fatalf("Wayland code: %q", code())
+	}
+	// XWayland: DISPLAY is set but X11 sees only other X11 windows.
+	t.Setenv("XDG_SESSION_TYPE", "")
+	t.Setenv("DISPLAY", ":0")
+	t.Setenv("WAYLAND_DISPLAY", "wayland-0")
+	if code() != UnavailableWayland {
+		t.Fatalf("a Wayland desktop with XWayland is refused: %q", code())
+	}
+	t.Setenv("WAYLAND_DISPLAY", "")
 	t.Setenv("XDG_SESSION_TYPE", "x11")
 	t.Setenv("DISPLAY", "")
 	if err := (&x11Platform{}).Ready(); err == nil || !strings.Contains(err.Error(), "DISPLAY") {
 		t.Fatalf("no display is refused: %v", err)
 	}
+	if code() != UnavailableNoDisplay {
+		t.Fatalf("headless code: %q", code())
+	}
 	t.Setenv("DISPLAY", ":4242")
 	if err := (&x11Platform{}).Ready(); err == nil || !strings.Contains(err.Error(), "could not connect") {
 		t.Fatalf("an unreachable display is refused: %v", err)
 	}
+	if code() != UnavailableX11 {
+		t.Fatalf("unreachable display code: %q", code())
+	}
 	if New().Available() && os.Getenv("DISPLAY") == ":4242" {
 		t.Fatal("not available without a display")
+	}
+
+	// WSL comes first: its X server never shows the Windows desktop.
+	for _, wsl := range []func(){
+		func() { t.Setenv("WSL_DISTRO_NAME", "Ubuntu") },
+		func() { t.Setenv("WSL_INTEROP", "/run/WSL/1_interop") },
+		func() {
+			osRelease = func() ([]byte, error) { return []byte("5.15.153.1-microsoft-standard-WSL2\n"), nil }
+		},
+	} {
+		t.Setenv("WSL_DISTRO_NAME", "")
+		t.Setenv("WSL_INTEROP", "")
+		osRelease = func() ([]byte, error) { return []byte("6.8.0-45-generic\n"), nil }
+		wsl()
+		t.Setenv("DISPLAY", ":0")
+		if err := (&x11Platform{}).Ready(); err == nil || !strings.Contains(err.Error(), "WSL") || code() != UnavailableWSL {
+			t.Fatalf("WSL is refused with its own code: %v %q", err, code())
+		}
 	}
 }
 
@@ -78,29 +120,6 @@ func TestX11KeysymsAndCharacters(t *testing.T) {
 	}
 	if x11Keysyms["f12"] != 0xffc9 || x11Keysyms["enter"] != 0xff0d {
 		t.Fatal("function and named keys")
-	}
-}
-
-func TestX11NoticePixels(t *testing.T) {
-	pixels := renderNotice(960, 50)
-	if len(pixels) != 960*50*4 {
-		t.Fatalf("BGRX bytes: %d", len(pixels))
-	}
-	at := func(x, y int) []byte { return pixels[(y*960+x)*4 : (y*960+x)*4+3] }
-	if !bytes.Equal(at(1, 1), []byte{0x00, 0xc4, 0xff}) || !bytes.Equal(at(10, 10), []byte{0xd9, 0x28, 0x6d}) || !bytes.Equal(at(26, 25), []byte{0x3b, 0x3b, 0xff}) {
-		t.Fatalf("frame, bar and dot colours: %v %v %v", at(1, 1), at(10, 10), at(26, 25))
-	}
-	white := 0
-	for i := 0; i < len(pixels); i += 4 {
-		if pixels[i] == 0xff && pixels[i+1] == 0xff && pixels[i+2] == 0xff {
-			white++
-		}
-	}
-	if white < 1000 {
-		t.Fatalf("the notice text is drawn: %d white pixels", white)
-	}
-	if len(x11NoticeText) > 62 {
-		t.Fatal("the X11 notice text fits a 960 px bar at twice the bitmap font's size")
 	}
 }
 

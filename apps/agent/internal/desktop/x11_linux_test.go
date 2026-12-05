@@ -176,9 +176,7 @@ func TestX11DesktopAgainstARealWindow(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// The screenshot sees the red window, but never the notice.
-	p.Indicate(true)
-	defer p.Indicate(false)
+	// The screenshot sees the red window.
 	var cx, cy int
 	// A window another test opened a moment ago may still be on top, and on a
 	// busy machine the window manager may still be placing the fixture: raise
@@ -203,12 +201,6 @@ func TestX11DesktopAgainstARealWindow(t *testing.T) {
 		} else if time.Now().After(deadline) {
 			t.Fatalf("pixel inside the fixture is %+v", c)
 		}
-	}
-	if c := img.RGBAAt(displays[0].Bounds.W/2, 30); c.R == 0x6d && c.G == 0x28 && c.B == 0xd9 {
-		t.Fatal("the notice must be hidden while the screen is captured")
-	}
-	if !p.noticeWindow().shown.Load() {
-		t.Fatal("the notice is shown again after the screenshot")
 	}
 	if at, err := p.WindowAt(cx, cy); err != nil || at.Handle != uintptr(window) {
 		t.Fatalf("window at the fixture's centre: %+v %v", at, err)

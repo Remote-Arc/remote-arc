@@ -1,6 +1,7 @@
 // The computer record GET /api/devices and /api/status return, shared by the
 // Dashboard and the mobile app, and what a computer's Agent says about itself
 // when it connects (DeviceMetadata).
+import type { DesktopUnavailable } from "./desktop-view.js";
 
 /** The platform a paired Chrome extension reports. */
 export const BROWSER_PLATFORM = "browser";
@@ -73,6 +74,17 @@ export type Device = {
   pause_agent_available?: boolean;
   /** A Linux Agent running as its background service can install a newer release itself. */
   agent_update_available?: boolean;
+  /** Live Desktop is on and this Agent can stream its screen to the owner. */
+  live_view_available?: boolean;
+  /** The owner allowed using this computer's mouse and keyboard from Live Desktop. */
+  allow_live_control?: boolean;
+  /** The owner lets Arc, routines and Agent Orchestration use this computer's
+   * desktop when nobody is watching, without asking each time. Off by default. */
+  allow_unattended_desktop?: boolean;
+  /** Live Desktop is on and this Agent takes input from it and can pause its AI. */
+  live_control_available?: boolean;
+  /** Why this online computer offers no desktop control (Wayland, WSL, ...); null when it does or is not known. */
+  desktop_unavailable?: DesktopUnavailable | null;
   execution_paused?: boolean;
   background_guard_active?: boolean;
   background_guard_pid?: number | null;

@@ -145,9 +145,6 @@ func (m *Manager) actLocked(ctx context.Context, args map[string]any) (any, erro
 	if err != nil {
 		return nil, err
 	}
-	if err := m.userQuietLocked(snap.taken); err != nil {
-		return nil, err
-	}
 	var steps []Step
 	var pointX, pointY int
 	pointer := pointerActions[action]
@@ -216,10 +213,8 @@ func (m *Manager) actLocked(ctx context.Context, args map[string]any) (any, erro
 		if err != nil {
 			return nil, fail(ErrInvalidRequest, err.Error())
 		}
-		select {
-		case <-ctx.Done():
-			return nil, ctx.Err()
-		case <-time.After(time.Duration(ms) * time.Millisecond):
+		if err := m.waitLocked(ctx, time.Duration(ms)*time.Millisecond); err != nil {
+			return nil, err
 		}
 		return m.afterLocked(action, 0, 0, args)
 	default:
@@ -229,36 +224,141 @@ func (m *Manager) actLocked(ctx context.Context, args map[string]any) (any, erro
 		if err := m.allowedAt(pointX, pointY); err != nil {
 			return nil, err
 		}
+		if err := m.sameWindowLocked(snap, pointX, pointY); err != nil {
+			return nil, err
+		}
 	} else if err := m.keyboardTargetLocked(snap); err != nil {
 		return nil, err
 	}
-	started := m.now()
-	sent, err := m.p.Send(steps, func() bool {
-		return ctx.Err() != nil || m.p.LastUserInput().After(started)
-	})
-	if err != nil {
-		return nil, fmt.Errorf("could not send input after %d of %d steps: %v", sent, len(steps), err)
-	}
-	if sent < len(steps) {
-		if ctx.Err() != nil {
-			return nil, ctx.Err()
+	if pointer {
+		endX, endY := pointX, pointY
+		if last := lastMove(steps); last != nil {
+			endX, endY = last.X, last.Y
 		}
-		return nil, fail(ErrUserTookOver, fmt.Sprintf("the user used the mouse or keyboard, so the action stopped after %d of %d steps. Wait for the user, then take a new desktop_snapshot before continuing.", sent, len(steps)))
+		m.noteAIPointer(action, endX, endY)
+	} else {
+		m.noteAIKeys(action)
 	}
-	return m.afterLocked(action, sent, len(steps), args)
+	// A click borrows the system pointer: when the person has been using the
+	// computer, here or from Live Desktop, it goes back to where they had it.
+	backX, backY, cursorErr := m.p.Cursor()
+	putBack := pointer && action != "move" && cursorErr == nil && m.personRecent()
+	sent, err := m.p.Send(steps, func() bool {
+		return ctx.Err() != nil || m.ctl.pausing.Load()
+	})
+	complete := err == nil && sent == len(steps)
+	if !complete {
+		m.releaseHeld(steps[:sent])
+	}
+	// The platforms stop an action when the pointer leaves where it put it: the
+	// person took the pointer, so it is theirs now.
+	moved := !complete && err == nil && ctx.Err() == nil && !m.ctl.pausing.Load()
+	if putBack && sent > 0 && !moved {
+		_, _ = m.p.Send([]Step{{Kind: StepMove, X: backX, Y: backY}}, func() bool { return false })
+	}
+	m.noteAIDone(pointer, complete)
+	switch {
+	case err != nil:
+		return nil, fmt.Errorf("could not send input after %d of %d steps: %v", sent, len(steps), err)
+	case complete:
+		return m.afterLocked(action, sent, len(steps), args)
+	case ctx.Err() != nil:
+		return nil, ctx.Err()
+	case moved:
+		return nil, fail(ErrScreenChanged, fmt.Sprintf("the person moved the pointer while you were acting, so the action stopped after %d of %d steps. Take a new desktop_snapshot before you continue.", sent, len(steps)))
+	}
+	return nil, fail(ErrAIPaused, fmt.Sprintf("the owner paused Remote Arc in Live Desktop, so the action stopped after %d of %d steps. Wait until they resume it, then take a new desktop_snapshot.", sent, len(steps)))
 }
 
-// userQuietLocked refuses input while, or since, the person used the computer.
-func (m *Manager) userQuietLocked(since time.Time) error {
-	last := m.p.LastUserInput()
-	if last.IsZero() {
-		return nil
+// personRecent reports whether the person used the computer in the last
+// pointerReturn, at the computer or from Live Desktop.
+func (m *Manager) personRecent() bool {
+	if last := m.p.LastUserInput(); !last.IsZero() && m.now().Sub(last) < pointerReturn {
+		return true
 	}
-	if wait := userQuiet - m.now().Sub(last); wait > 0 {
-		return fail(ErrUserActive, fmt.Sprintf("the user is using the mouse or keyboard. Wait at least %d seconds, take a new desktop_snapshot, and do not take over from them.", int(wait.Seconds())+1))
+	m.ctl.mu.Lock()
+	defer m.ctl.mu.Unlock()
+	return !m.ctl.lastRemote.IsZero() && m.now().Sub(m.ctl.lastRemote) < pointerReturn
+}
+
+// releaseHeld lets go of the buttons and keys a stopped action left down, so
+// a drag cut short never leaves a button held.
+func (m *Manager) releaseHeld(sent []Step) {
+	buttons, keys := map[string]bool{}, map[string]bool{}
+	for _, s := range sent {
+		switch s.Kind {
+		case StepButtonDown:
+			buttons[s.Button] = true
+		case StepButtonUp:
+			delete(buttons, s.Button)
+		case StepKeyDown:
+			keys[s.Key] = true
+		case StepKeyUp:
+			delete(keys, s.Key)
+		}
 	}
-	if last.After(since) {
-		return fail(ErrUserTookOver, "the user used the computer after this snapshot. Take a new desktop_snapshot before acting.")
+	up := []Step{}
+	for b := range buttons {
+		up = append(up, Step{Kind: StepButtonUp, Button: b})
+	}
+	for k := range keys {
+		up = append(up, Step{Kind: StepKeyUp, Key: k})
+	}
+	if len(up) > 0 {
+		_, _ = m.p.Send(up, func() bool { return false })
+	}
+}
+
+// waitLocked pauses for d, ending early when the call is cancelled or the
+// owner pauses the AI, so a pause never waits for an AI's wait action.
+func (m *Manager) waitLocked(ctx context.Context, d time.Duration) error {
+	deadline := time.NewTimer(d)
+	defer deadline.Stop()
+	poll := time.NewTicker(50 * time.Millisecond)
+	defer poll.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-deadline.C:
+			return nil
+		case <-poll.C:
+			if m.ctl.pausing.Load() {
+				return fail(ErrAIPaused, "the owner paused Remote Arc in Live Desktop. Wait until they resume it, then take a new desktop_snapshot.")
+			}
+		}
+	}
+}
+
+// lastMove is the final pointer move of an input, where the pointer ends.
+func lastMove(steps []Step) *Step {
+	for i := len(steps) - 1; i >= 0; i-- {
+		if steps[i].Kind == StepMove {
+			return &steps[i]
+		}
+	}
+	return nil
+}
+
+// sameWindowLocked refuses a click whose target is now in a different window
+// than the snapshot showed there: the person (or an app) changed the screen,
+// so the AI must look again rather than click something it has not seen.
+func (m *Manager) sameWindowLocked(snap *snapshot, x, y int) error {
+	now, err := m.p.WindowAt(x, y)
+	if err != nil {
+		return fmt.Errorf("could not identify the window at that point: %v", err)
+	}
+	var then uintptr
+	for _, w := range snap.windows {
+		if !w.Minimized && w.Bounds.contains(x, y) {
+			then = w.Handle
+			break
+		}
+	}
+	// A snapshot lists at most maxWindows windows; past that, an empty spot
+	// may just be a window it left out.
+	if (then != 0 || len(snap.windows) < maxWindows) && now.Handle != then {
+		return fail(ErrScreenChanged, "a different window is at that point than in snapshot "+snap.id+": the screen changed. Take a new desktop_snapshot and act on what it shows.")
 	}
 	return nil
 }

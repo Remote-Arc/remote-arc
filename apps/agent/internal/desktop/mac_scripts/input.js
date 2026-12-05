@@ -1,7 +1,8 @@
 // Sends one batch of input operations through CoreGraphics. argv[0] is the
 // JSON operations, argv[1] where the previous batch left the pointer (or "").
 // Before each operation the pointer is compared with where this action put
-// it: if the person moved it, the batch stops so the person always wins.
+// it: if the person moved it, the batch stops, so the AI never clicks where
+// it did not mean to, and lets go of any button it held.
 // Prints {done, moved, x, y}.
 ObjC.import("CoreGraphics");
 ObjC.import("AppKit");
@@ -98,8 +99,13 @@ function run(argv) {
   var ops = JSON.parse(argv[0]);
   var placed = argv[1] ? JSON.parse(argv[1]) : null;
   var done = 0;
+  var held = {};
   for (var i = 0; i < ops.length; i++) {
     if (placed && !near(where(), placed)) {
+      for (var b in held) {
+        var at = where();
+        mouse(UP[b], { x: at.x, y: at.y, button: b });
+      }
       return JSON.stringify({ done: done, moved: true });
     }
     var op = ops[i];
@@ -111,10 +117,12 @@ function run(argv) {
         break;
       case "down":
         mouse(DOWN[op.button], op);
+        held[op.button] = true;
         wait(8);
         break;
       case "up":
         mouse(UP[op.button], op);
+        delete held[op.button];
         wait(8);
         break;
       case "wheel":

@@ -16,7 +16,9 @@ func newPlatform() platform { return unsupported{} }
 
 var errUnsupported = errors.New("desktop control is available on Windows, macOS and Linux (X11) computers for now")
 
-func (unsupported) Ready() error                                  { return errUnsupported }
+func (unsupported) Ready() error {
+	return &Unavailable{UnavailableUnsupported, errUnsupported.Error()}
+}
 func (unsupported) Start() error                                  { return errUnsupported }
 func (unsupported) Displays() ([]Display, error)                  { return nil, errUnsupported }
 func (unsupported) Capture(Rect) (*image.RGBA, error)             { return nil, errUnsupported }
@@ -28,4 +30,3 @@ func (unsupported) Locked() bool                                  { return false
 func (unsupported) LastUserInput() time.Time                      { return time.Time{} }
 func (unsupported) Send([]Step, func() bool) (int, error)         { return 0, errUnsupported }
 func (unsupported) Focus(Window) error                            { return errUnsupported }
-func (unsupported) Indicate(bool)                                 {}

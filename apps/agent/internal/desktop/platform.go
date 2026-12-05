@@ -80,6 +80,32 @@ type Step struct {
 	Typed bool
 }
 
+// Unavailable says why this computer cannot serve desktop control. The Agent
+// sends Code to the Relay, and the Dashboard and phone app explain it; Reason
+// is the plain-English detail for logs and refusals.
+type Unavailable struct {
+	Code   string
+	Reason string
+}
+
+func (u *Unavailable) Error() string { return u.Reason }
+
+// Codes for Unavailable. Keep in step with DESKTOP_UNAVAILABLE in
+// packages/protocol/src/desktop-view.ts.
+const (
+	UnavailableWSL         = "wsl"
+	UnavailableWayland     = "wayland"
+	UnavailableNoDisplay   = "no_display"
+	UnavailableX11         = "x11_unavailable"
+	UnavailableNotConsole  = "not_console_user"
+	UnavailableOSTooOld    = "os_too_old"
+	UnavailableUnsupported = "unsupported_os"
+	// UnavailableAgentMode: the Agent's mode serves no desktop control.
+	UnavailableAgentMode = "agent_mode"
+	// UnavailableOther covers a reason without its own code.
+	UnavailableOther = "unavailable"
+)
+
 // platform is the operating-system side. Every method may block briefly and
 // must be safe to call from any goroutine.
 type platform interface {
@@ -105,7 +131,4 @@ type platform interface {
 	// It returns how many steps were sent.
 	Send(steps []Step, abort func() bool) (int, error)
 	Focus(w Window) error
-	// Indicate shows or hides the on-screen notice that AI is using the
-	// computer. The notice never appears in Capture.
-	Indicate(active bool)
 }

@@ -534,7 +534,7 @@ func runOwned(parent context.Context, o Options, cfg config.Config, version stri
 	if cfg.BackgroundEnabled == nil {
 		log.Log("info", "Background connection is not configured yet · finish setup in Dashboard → Devices.")
 	}
-	local, e := control.Start(filepath.Join(config.Dir(), "agent"), version, func() any { return a.Status() }, func() { cancelCause(stopreason.LocalRequest) })
+	local, e := control.Start(filepath.Join(config.Dir(), "agent"), version, func() any { return a.Status() }, func() { cancelCause(stopreason.LocalRequest) }, a.SetAIPaused)
 	if e != nil {
 		if a.Core != nil {
 			a.Core.Close()

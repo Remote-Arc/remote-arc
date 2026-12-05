@@ -37,10 +37,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     version: "2026.11.30",
     date: "2026-11-30",
     title: {
-      en: "The iPhone app on the App Store, a new home page, and agents that work as a group",
-      zh: "iPhone 应用上架 App Store、全新首页、Agent 群组协作",
+      en: "Live Desktop, the iPhone app on the App Store, and a new home page",
+      zh: "实时桌面、iPhone 应用上架 App Store、全新首页",
     },
     changes: [
+      {
+        en: "Live Desktop, a remote desktop for your computers: on Pro and Max, watch a screen from the Dashboard or the phone app with Remote Arc's pointer and yours in their own colours, pause the AI, or use the mouse and keyboard yourself.",
+        zh: "实时桌面，你电脑的远程桌面：在 Pro 和 Max 上，可以在 Dashboard 或手机 App 里查看电脑屏幕，Remote Arc 的指针和你的指针颜色不同；你可以暂停 AI，也可以亲自使用鼠标和键盘。",
+      },
       {
         en: "Remote Arc for iPhone and iPad is on the App Store, with real screens on the home, downloads and product pages. The app alerts you when an agent awaits approval, answers need no Face ID, and Settings adds Agent Orchestration and Devices.",
         zh: "Remote Arc 的 iPhone 和 iPad 应用已在 App Store 上架，首页、下载页和产品页都用 App 的真实截图展示它。Agent 等你批准时，App 会发通知提醒你；在 App 里回答 Agent 也不再需要 Face ID。App 的设置里也新增了“Agent 编排”和“设备”。",
@@ -50,12 +54,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "全新首页直接说明 Remote Arc 能做什么，展示每月的工具调用次数，再依次演示五个产品如何工作，其中 Agent 编排以真实产品的录屏呈现；套餐卡片按产品列出每个套餐包含的内容，页面最后以“连接你的 AI”入口收尾。“ChatGPT + Dot”卡片通往重做后的 ChatGPT 产品页。",
       },
       {
-        en: "Group messages wait for agents still working, and messages between agents fold to one line. Put groups in projects; pin, archive or delete agents. Settings > Agent Orchestration sets defaults for new agents, draft pull requests and merging.",
-        zh: "发给 Agent 群组的消息会等还在工作的 Agent 做完这一步再送达，Agent 之间的消息折叠成一行。Agent 列表新增项目，可以把群组放进项目，还能置顶、归档或删除会话。设置里新增“Agent 编排”：新 Agent 的默认设置、以草稿创建 PR、合并方式等。",
-      },
-      {
-        en: "Resume in Agent Orchestration shows each session on its own card, with a new launch's agent choices. Always allowing a chain of commands allows each one. Agents name their task, and their pull requests get a proper title and description.",
-        zh: "Agent 编排的“继续会话”里，每个会话单独一张卡片，选择由哪个 Agent 接手和新建时一样直观。对一串组合命令选择“总是允许”，会分别允许其中每条命令。Agent 会按任务给会话起简短标题，开的 Pull Request 也有规范的标题和说明。",
+        en: "Agent Orchestration: group messages wait for busy agents and fold to one line; groups go in projects; pin, archive or delete agents; Resume shows each session on a card; Settings sets defaults for new agents, drafts and merging.",
+        zh: "Agent 编排：发给群组的消息会等还在工作的 Agent 做完这一步再送达，Agent 之间的消息折叠成一行；可以把群组放进项目，置顶、归档或删除会话；“继续会话”里每个会话单独一张卡片；设置里新增“Agent 编排”：新 Agent 的默认设置、以草稿创建 PR、合并方式等。",
       },
       {
         en: "Each AI connection shows a short code your AI repeats when asked which it is. Connect a new AI adds Antigravity. Devices lists computers and browsers apart; a computer's page shows its disks, battery and system, set in Settings > Devices.",

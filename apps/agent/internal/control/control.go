@@ -35,7 +35,10 @@ type Server struct {
 	path     string
 }
 
-func Start(dir, version string, status func() any, stop func()) (*Server, error) {
+// Start serves status and stop. pauseAI, when given, also serves POST
+// /desktop/pause and /desktop/resume: the desktop app's menu pauses Remote
+// Arc's AI on this computer as Live Desktop does.
+func Start(dir, version string, status func() any, stop func(), pauseAI ...func(paused bool)) (*Server, error) {
 	l, e := net.Listen("tcp4", "127.0.0.1:0")
 	if e != nil {
 		return nil, e
@@ -57,6 +60,14 @@ func Start(dir, version string, status func() any, stop func()) (*Server, error)
 		if r.Method == "GET" && r.URL.Path == "/status" {
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(status())
+			return
+		}
+		if r.Method == "POST" && (r.URL.Path == "/desktop/pause" || r.URL.Path == "/desktop/resume") && len(pauseAI) == 1 {
+			paused := r.URL.Path == "/desktop/pause"
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]bool{"ai_paused": paused})
+			// A pause waits for the AI's current step; the reply does not.
+			go pauseAI[0](paused)
 			return
 		}
 		if r.Method == "POST" && r.URL.Path == "/stop" {

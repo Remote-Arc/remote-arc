@@ -250,18 +250,11 @@ func TestMacIdleAndLockFromIoreg(t *testing.T) {
 	}
 }
 
-func TestMacNoticeState(t *testing.T) {
-	at := time.UnixMilli(1700000000123)
-	if macNoticeState(true, at) != "show 1700000000123" || macNoticeState(false, at) != "hide 1700000000123" {
-		t.Fatal(macNoticeState(true, at))
-	}
-}
-
 // The JXA programs are JavaScript; check that each parses where Node is
 // available. Whether they work needs a Mac.
 func TestMacScriptsParse(t *testing.T) {
 	names, err := fs.Glob(macScripts, "mac_scripts/*.js")
-	if err != nil || len(names) != 6 {
+	if err != nil || len(names) != 5 {
 		t.Fatalf("scripts %v %v", names, err)
 	}
 	node, err := exec.LookPath("node")

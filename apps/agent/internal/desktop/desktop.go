@@ -2,12 +2,14 @@
 // desktop: a screenshot with the foreground window's accessibility tree
 // (desktop_snapshot) and mouse and keyboard input (desktop_act).
 //
-// The person at the computer always wins. Any physical mouse or keyboard
-// input stops the current action and blocks the next one until the computer
-// has been quiet for a moment and the AI has looked again. A notice on screen
-// says when AI is viewing or using the computer. Windows of password managers
-// and system security prompts are masked in screenshots and never receive
-// input. Nothing here is stored: snapshots live in memory for two minutes.
+// The person and the AI can use the computer at the same time. The AI acts
+// only on what its latest snapshot showed: a click whose window changed, or
+// typing whose window is no longer in front, is refused until it looks again.
+// An AI click borrows the system pointer for a moment and puts it back where
+// the person had it. The owner can pause the AI from Live Desktop. Windows
+// of password managers and system security prompts are masked in screenshots
+// and never receive input. Nothing here is stored: snapshots live in memory
+// for two minutes.
 package desktop
 
 import (
@@ -46,12 +48,13 @@ const (
 	maxScreenshotSize = 1_500_000
 )
 
-// noticeText is shown on the computer's screen while AI views or uses it.
-const noticeText = "Remote Arc · AI is using this computer — move the mouse or press any key to take over"
-
-// userQuiet is how long the person must leave mouse and keyboard alone
-// before AI input starts again.
+// userQuiet is how long after their last input the person counts as using
+// the computer, for the live view's status line.
 var userQuiet = 5 * time.Second
+
+// pointerReturn is how recently the person must have used the computer for an
+// AI click to put the system pointer back where they had it.
+var pointerReturn = 30 * time.Second
 
 // blockedApps never receive input, and their windows are masked in
 // screenshots: password managers and the system's own credential and
@@ -113,12 +116,11 @@ const (
 	ErrDisabled       = "DESKTOP_CONTROL_DISABLED"
 	ErrUnsupported    = "DESKTOP_UNSUPPORTED"
 	ErrLocked         = "DESKTOP_LOCKED"
-	ErrUserActive     = "DESKTOP_USER_ACTIVE"
 	ErrStaleSnapshot  = "DESKTOP_STALE_SNAPSHOT"
 	ErrAppBlocked     = "DESKTOP_APP_BLOCKED"
 	ErrFocusChanged   = "DESKTOP_FOCUS_CHANGED"
-	ErrUserTookOver   = "DESKTOP_USER_TOOK_OVER"
 	ErrInvalidRequest = "DESKTOP_INVALID_REQUEST"
+	ErrScreenChanged  = "DESKTOP_SCREEN_CHANGED"
 )
 
 func fail(code, message string) error { return errors.New(code + ": " + message) }
@@ -142,7 +144,11 @@ type Manager struct {
 	now       func() time.Time
 	seq       int
 	snapshots []*snapshot
-	indicator *time.Timer
+	// live is the owner's live view; it has its own lock so watching never
+	// waits for an AI action that holds mu.
+	live liveState
+	// ctl is the owner's shared control: remote input and pausing the AI.
+	ctl controlState
 }
 
 // New returns a Manager for this operating system.
@@ -154,6 +160,23 @@ func newManager(p platform, now func() time.Time) *Manager {
 
 // Available reports whether this computer can serve desktop control at all.
 func (m *Manager) Available() bool { return m != nil && m.p.Ready() == nil }
+
+// UnavailableCode is empty when this computer can serve desktop control, or
+// says why it cannot (an Unavailable code).
+func (m *Manager) UnavailableCode() string {
+	if m == nil {
+		return ""
+	}
+	err := m.p.Ready()
+	if err == nil {
+		return ""
+	}
+	var reason *Unavailable
+	if errors.As(err, &reason) {
+		return reason.Code
+	}
+	return UnavailableOther
+}
 
 // Call runs one desktop tool. policy is the owner's per-computer setting,
 // sent by the Relay with every call.
@@ -169,28 +192,21 @@ func (m *Manager) Call(ctx context.Context, tool string, args map[string]any, po
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if err := m.aiPausedErr(); err != nil {
+		return nil, err
+	}
 	if m.p.Locked() {
 		return nil, fail(ErrLocked, "the computer is locked or showing a secure system prompt. Ask the user to unlock it.")
 	}
 	switch tool {
 	case "desktop_snapshot":
-		m.indicateLocked()
+		m.noteAICall()
 		return m.snapshotLocked(args)
 	case "desktop_act":
-		m.indicateLocked()
+		m.noteAICall()
 		return m.actLocked(ctx, args)
 	}
 	return nil, fail(ErrInvalidRequest, "unknown desktop tool "+tool)
-}
-
-// indicateLocked shows the on-screen notice and hides it once AI has been
-// idle for a while.
-func (m *Manager) indicateLocked() {
-	m.p.Indicate(true)
-	if m.indicator != nil {
-		m.indicator.Stop()
-	}
-	m.indicator = time.AfterFunc(indicatorLinger, func() { m.p.Indicate(false) })
 }
 
 func (m *Manager) snapshotLocked(args map[string]any) (any, error) {
@@ -240,11 +256,13 @@ func (m *Manager) snapshotLocked(args map[string]any) (any, error) {
 	}
 	result := map[string]any{}
 	if includeImage {
-		pixels, err := m.p.Capture(display)
-		if err != nil {
-			return nil, fmt.Errorf("could not capture the screen: %v", err)
+		pixels, masked, err := m.captureMasked(display, windows)
+		if errors.Is(err, errCaptureLocked) {
+			return nil, fail(ErrLocked, "the computer locked while the screenshot was taken. Ask the user to unlock it.")
 		}
-		masked := maskBlocked(pixels, display, windows)
+		if err != nil {
+			return nil, err
+		}
 		data, err := encodeJPEG(pixels, snap.imageW, snap.imageH)
 		if err != nil {
 			return nil, err

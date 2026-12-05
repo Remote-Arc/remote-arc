@@ -16,7 +16,6 @@ var (
 	dwmapi   = syscall.NewLazyDLL("dwmapi.dll")
 
 	procSetThreadDpiAwarenessContext = user32.NewProc("SetThreadDpiAwarenessContext")
-	procGetDpiForWindow              = user32.NewProc("GetDpiForWindow")
 	procGetSystemMetrics             = user32.NewProc("GetSystemMetrics")
 	procEnumDisplayMonitors          = user32.NewProc("EnumDisplayMonitors")
 	procGetMonitorInfoW              = user32.NewProc("GetMonitorInfoW")
@@ -42,18 +41,7 @@ var (
 	procGetMessageW                  = user32.NewProc("GetMessageW")
 	procTranslateMessage             = user32.NewProc("TranslateMessage")
 	procDispatchMessageW             = user32.NewProc("DispatchMessageW")
-	procPostMessageW                 = user32.NewProc("PostMessageW")
-	procDefWindowProcW               = user32.NewProc("DefWindowProcW")
-	procRegisterClassExW             = user32.NewProc("RegisterClassExW")
 	procCreateWindowExW              = user32.NewProc("CreateWindowExW")
-	procSetLayeredWindowAttributes   = user32.NewProc("SetLayeredWindowAttributes")
-	procSetWindowDisplayAffinity     = user32.NewProc("SetWindowDisplayAffinity")
-	procSetWindowPos                 = user32.NewProc("SetWindowPos")
-	procBeginPaint                   = user32.NewProc("BeginPaint")
-	procEndPaint                     = user32.NewProc("EndPaint")
-	procGetClientRect                = user32.NewProc("GetClientRect")
-	procFillRect                     = user32.NewProc("FillRect")
-	procDrawTextW                    = user32.NewProc("DrawTextW")
 	procGetDC                        = user32.NewProc("GetDC")
 	procReleaseDC                    = user32.NewProc("ReleaseDC")
 
@@ -64,18 +52,11 @@ var (
 	procGetDIBits              = gdi32.NewProc("GetDIBits")
 	procDeleteObject           = gdi32.NewProc("DeleteObject")
 	procDeleteDC               = gdi32.NewProc("DeleteDC")
-	procCreateSolidBrush       = gdi32.NewProc("CreateSolidBrush")
-	procCreateFontW            = gdi32.NewProc("CreateFontW")
-	procSetBkMode              = gdi32.NewProc("SetBkMode")
-	procSetTextColor           = gdi32.NewProc("SetTextColor")
-	procEllipse                = gdi32.NewProc("Ellipse")
-	procGetStockObject         = gdi32.NewProc("GetStockObject")
 
 	procGetModuleHandleW           = kernel32.NewProc("GetModuleHandleW")
 	procOpenProcess                = kernel32.NewProc("OpenProcess")
 	procQueryFullProcessImageNameW = kernel32.NewProc("QueryFullProcessImageNameW")
 	procCloseHandle                = kernel32.NewProc("CloseHandle")
-	procGetCurrentThreadId         = kernel32.NewProc("GetCurrentThreadId")
 
 	procCoInitializeEx   = ole32.NewProc("CoInitializeEx")
 	procCoCreateInstance = ole32.NewProc("CoCreateInstance")
@@ -92,22 +73,13 @@ const (
 	smCXVirtualScreen = 78
 	smCYVirtualScreen = 79
 
-	gaRoot            = 2
-	gwlExStyle        = ^uintptr(19) // -20
-	wsExToolWindow    = 0x80
-	wsExTopmost       = 0x8
-	wsExLayered       = 0x80000
-	wsExTransparent   = 0x20
-	wsExNoActivate    = 0x08000000
-	wsPopup           = 0x80000000
-	swHide            = 0
-	swShowNoActivate  = 4
-	swRestore         = 9
-	swpNoActivate     = 0x10
-	lwaAlpha          = 2
-	wdaExcludeCapture = 0x11
-	dwmaCloaked       = 14
-	dwmaFrameBounds   = 9
+	gaRoot          = 2
+	gwlExStyle      = ^uintptr(19) // -20
+	wsExToolWindow  = 0x80
+	wsExTopmost     = 0x8
+	swRestore       = 9
+	dwmaCloaked     = 14
+	dwmaFrameBounds = 9
 
 	whKeyboardLL       = 13
 	whMouseLL          = 14
@@ -115,11 +87,6 @@ const (
 	llkhfLowerInjected = 0x02
 	llmhfInjected      = 0x01
 	llmhfLowerInjected = 0x02
-
-	wmPaint      = 0x000F
-	wmNCHitTest  = 0x0084
-	wmApp        = 0x8000
-	wmShowNotice = wmApp + 1
 
 	inputMouse    = 0
 	inputKeyboard = 1
@@ -214,30 +181,6 @@ type winMsg struct {
 	Time    uint32
 	Point   winPoint
 	Private uint32
-}
-
-type wndClassEx struct {
-	Size       uint32
-	Style      uint32
-	WndProc    uintptr
-	ClsExtra   int32
-	WndExtra   int32
-	Instance   uintptr
-	Icon       uintptr
-	Cursor     uintptr
-	Background uintptr
-	MenuName   *uint16
-	ClassName  *uint16
-	IconSm     uintptr
-}
-
-type paintStruct struct {
-	HDC       uintptr
-	Erase     int32
-	Paint     winRect
-	Restore   int32
-	IncUpdate int32
-	Reserved  [32]byte
 }
 
 type bitmapInfoHeader struct {

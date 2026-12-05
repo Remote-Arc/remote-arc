@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -44,6 +45,59 @@ func TestAuthenticatedStatusStopAndEndpointValidation(t *testing.T) {
 		os.WriteFile(filepath.Join(dir, "control.json"), b, 0600)
 		if _, e := Request(context.Background(), dir, "GET", "/status"); e == nil {
 			t.Fatalf("unsafe endpoint accepted: %s", u)
+		}
+	}
+}
+
+func TestDesktopPauseNeedsTheTokenAndTheHook(t *testing.T) {
+	post := func(s *Server, path, token string) int {
+		req, _ := http.NewRequest("POST", s.endpoint.URL+path, nil)
+		if token != "" {
+			req.Header.Set("Authorization", "Bearer "+token)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp.StatusCode
+	}
+	without, err := Start(t.TempDir(), "test", func() any { return nil }, func() {})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer without.Close()
+	if code := post(without, "/desktop/pause", without.endpoint.Token); code != 404 {
+		t.Fatalf("an Agent without desktop control serves no pause: %d", code)
+	}
+	calls := make(chan bool, 2)
+	s, err := Start(t.TempDir(), "test", func() any { return nil }, func() {}, func(paused bool) { calls <- paused })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	if code := post(s, "/desktop/pause", ""); code != 401 {
+		t.Fatalf("pause without the token: %d", code)
+	}
+	if code := post(s, "/desktop/pause", strings.Repeat("a", 64)); code != 401 {
+		t.Fatalf("pause with a wrong token: %d", code)
+	}
+	select {
+	case <-calls:
+		t.Fatal("an unauthenticated request reached the hook")
+	default:
+	}
+	for path, want := range map[string]bool{"/desktop/pause": true, "/desktop/resume": false} {
+		if code := post(s, path, s.endpoint.Token); code != 200 {
+			t.Fatalf("%s: %d", path, code)
+		}
+		select {
+		case got := <-calls:
+			if got != want {
+				t.Fatalf("%s paused=%v", path, got)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("%s never reached the hook", path)
 		}
 	}
 }

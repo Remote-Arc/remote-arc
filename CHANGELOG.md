@@ -2,6 +2,22 @@
 
 All notable changes to Remote Arc are documented here.
 
+## 0.9.0 - Unreleased
+
+### Agent: Live Desktop
+
+- Live Desktop, a remote desktop built into Remote Arc: watch a computer's screen as it happens from the Dashboard or the phone app, with Remote Arc's pointer and your own in different colours and a ripple where the AI clicks. Protected windows stay masked, a locked screen is never shown, and capture stops when nobody watches or a view goes unused.
+- With the owner's "Use from Live Desktop" switch on, the owner can use the computer's mouse and keyboard from the view and pause or resume the AI. The person always wins. Typing goes straight to the computer, including input methods such as pinyin and a phone's keyboard, and touch screens get a row of Esc, Tab, Enter, Backspace and arrow keys.
+- Live Desktop sends only the parts of the screen that changed and paces frames to the computer and the connection. Data saver sends a smaller picture, on its own when the connection is slow, or always or never as chosen in Settings.
+- On a Mac, the picture can play as H.264 video encoded by macOS itself, with nothing else to install. Where video is not offered or fails, Live Desktop goes back to pictures.
+- Every kind of AI (a conversation, Arc, a routine or an Agent Orchestration agent) uses the desktop with its own consent and one at a time, viewers see which kind is working, and an AI on the desktop can ask the owner for help.
+- A computer that cannot offer desktop control says why (Wayland, WSL, no display and others).
+
+### Desktop and phone apps
+
+- Remote Arc for Mac and for Windows include this Agent, so Live Desktop works once the app is installed and desktop control is turned on for the computer.
+- The phone app opens Live Desktop from each computer, and its Settings lists desktop control for each computer with Live Desktop's data saver and first screen.
+
 ## 0.8.2 - 2026-12-03
 
 ### Agent: resumable file transfers and coding sessions

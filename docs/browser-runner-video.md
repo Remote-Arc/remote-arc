@@ -19,6 +19,11 @@ Relay secrets with Wrangler:
 - `RUNNER_VIDEO_APP_SECRET`
 - `RUNNER_VIDEO_ENABLED=1` only when enabling the experiment
 
+The same SFU application serves Live Desktop's video (`docs/live-computer.md`),
+which needs no FFmpeg: `DESKTOP_VIDEO_ENABLED=1` turns that on separately. Both
+keep tracks still to close under the same storage prefix, and the SFU calls are
+shared in `apps/relay/src/platform/realtime-sfu.ts`.
+
 The backend alone uses the App Secret. Viewer sockets are scoped to their
 authenticated owner, device, and Runner session. A viewer cannot provide SFU
 resource IDs or publish a track. The backend selects the publication and retains

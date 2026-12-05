@@ -299,9 +299,3 @@ func macSessionLocked(data []byte, uid int) bool {
 	}
 	return true
 }
-
-// macNoticeState is the line the notice process reads: whether to show, and
-// when the Agent last wrote it. A notice whose Agent has gone stops showing.
-func macNoticeState(show bool, now time.Time) string {
-	return fmt.Sprintf("%s %d", map[bool]string{true: "show", false: "hide"}[show], now.UnixMilli())
-}

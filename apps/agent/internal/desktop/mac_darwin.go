@@ -13,13 +13,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"sync"
 	"sync/atomic"
 	"syscall"
 	"time"
-
-	"golang.org/x/image/draw"
 )
 
 // macPlatform serves desktop control on macOS through the system's own
@@ -28,11 +25,8 @@ import (
 // without cgo. Coordinates are points, the unit CoreGraphics events use;
 // screenshots are scaled from Retina pixels to points.
 type macPlatform struct {
-	mu        sync.Mutex
-	checked   time.Time
-	notice    *exec.Cmd
-	noticeOn  bool
-	stateFile string
+	mu      sync.Mutex
+	checked time.Time
 
 	// lastInjected and lastUser are unix nanoseconds, as on Linux: the HID
 	// idle timer cannot tell posted input from a person's.
@@ -62,7 +56,7 @@ func (p *macPlatform) Ready() error {
 			return nil
 		}
 	}
-	return errors.New("desktop control needs the Agent to run as the user signed in at this Mac's screen")
+	return &Unavailable{UnavailableNotConsole, "desktop control needs the Agent to run as the user signed in at this Mac's screen"}
 }
 
 // Start checks the two privacy permissions macOS asks the person to grant,
@@ -137,17 +131,10 @@ func (p *macPlatform) Capture(r Rect) (*image.RGBA, error) {
 	file.Close()
 	defer os.Remove(path)
 	region := fmt.Sprintf("%d,%d,%d,%d", r.X, r.Y, r.W, r.H)
-	err = p.withoutNotice(func() error {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		out, err := exec.CommandContext(ctx, screencapture, "-x", "-t", "png", "-R", region, path).CombinedOutput()
-		if err != nil {
-			return fmt.Errorf("screencapture failed: %v %s", err, clip(string(out), 300))
-		}
-		return nil
-	})
-	if err != nil {
-		return nil, err
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if out, err := exec.CommandContext(ctx, screencapture, "-x", "-t", "png", "-R", region, path).CombinedOutput(); err != nil {
+		return nil, fmt.Errorf("screencapture failed: %v %s", err, clip(string(out), 300))
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -157,10 +144,7 @@ func (p *macPlatform) Capture(r Rect) (*image.RGBA, error) {
 	if err != nil {
 		return nil, fmt.Errorf("could not read the screenshot: %v", err)
 	}
-	// One image pixel per point, so masks and coordinates line up.
-	out := image.NewRGBA(image.Rect(0, 0, r.W, r.H))
-	draw.BiLinear.Scale(out, out.Bounds(), shot, shot.Bounds(), draw.Src, nil)
-	return out, nil
+	return pointImage(shot, r.W, r.H), nil
 }
 
 func (p *macPlatform) Windows() ([]Window, error) {
@@ -296,88 +280,4 @@ func (p *macPlatform) Focus(w Window) error {
 		}
 	}
 	return errors.New("another app stayed in front. Click the window's title bar instead")
-}
-
-// Indicate shows or hides the notice, which runs as its own osascript
-// process with an AppKit window and follows a state file.
-func (p *macPlatform) Indicate(active bool) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	p.noticeOn = active
-	p.writeNoticeLocked(active)
-	if active {
-		p.startNoticeLocked()
-	}
-}
-
-func (p *macPlatform) writeNoticeLocked(show bool) {
-	if p.stateFile == "" {
-		p.stateFile = filepath.Join(os.TempDir(), "remote-arc-desktop-notice-"+strconv.Itoa(os.Getpid()))
-	}
-	_ = os.WriteFile(p.stateFile, []byte(macNoticeState(show, time.Now())), 0o600)
-}
-
-func (p *macPlatform) startNoticeLocked() {
-	if p.notice != nil {
-		return
-	}
-	script, err := macScripts.ReadFile("mac_scripts/notice.js")
-	if err != nil {
-		return
-	}
-	cmd := exec.Command(osascript, "-l", "JavaScript", "-e", string(script), p.stateFile)
-	if cmd.Start() != nil {
-		return
-	}
-	p.notice = cmd
-	go func() {
-		_ = cmd.Wait()
-		p.mu.Lock()
-		p.notice = nil
-		p.mu.Unlock()
-	}()
-	// Keep the state fresh while the notice process runs; once it has been
-	// hidden a while, stop, and the process quits by itself.
-	go func() {
-		hiddenSince := time.Time{}
-		for range time.Tick(time.Second) {
-			p.mu.Lock()
-			if p.notice != cmd {
-				p.mu.Unlock()
-				return
-			}
-			on := p.noticeOn
-			if on {
-				hiddenSince = time.Time{}
-			} else if hiddenSince.IsZero() {
-				hiddenSince = time.Now()
-			}
-			if !on && time.Since(hiddenSince) > time.Minute {
-				p.mu.Unlock()
-				return
-			}
-			p.writeNoticeLocked(on)
-			p.mu.Unlock()
-		}
-	}()
-}
-
-// withoutNotice hides the notice for a capture. The window is also marked
-// not to be captured, which recent macOS versions do not always honour.
-func (p *macPlatform) withoutNotice(capture func() error) error {
-	p.mu.Lock()
-	shown := p.noticeOn && p.notice != nil
-	if shown {
-		p.writeNoticeLocked(false)
-	}
-	p.mu.Unlock()
-	if shown {
-		time.Sleep(120 * time.Millisecond)
-		defer func() {
-			p.mu.Lock()
-			p.writeNoticeLocked(p.noticeOn)
-			p.mu.Unlock()
-		}()
-	}
-	return capture()
 }

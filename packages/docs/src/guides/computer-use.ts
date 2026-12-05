@@ -21,6 +21,10 @@ export const computerUseSections: DocSection[] = [
           en: "It works with ChatGPT, Claude, Gemini, Cursor and any MCP client that shows images, on the computers you pair, wherever you are.",
           zh: "它适用于 ChatGPT、Claude、Gemini、Cursor 以及任何能显示图片的 MCP 客户端，可以操作你配对的任意一台电脑，不论你人在哪里。",
         },
+        {
+          en: "Arc, routines and Agent Orchestration can use it too. They ask you on your phone and in the Dashboard first, and you allow them for an hour, unless you let them use that computer when nobody is watching.",
+          zh: "Arc、例行任务和 Agent 编排也能使用。它们会先在手机和 Dashboard 上问你，你允许后可以用一小时；除非你允许它们在没人看着时使用那台电脑。",
+        },
       ],
     },
     paragraphs: [
@@ -65,18 +69,26 @@ export const computerUseSections: DocSection[] = [
   {
     heading: { en: "You stay in control", zh: "控制权始终在你" },
     text: {
-      en: "The person at the computer always wins. Remote Arc enforces these rules on the computer itself, whatever the AI asks for.",
-      zh: "坐在电脑前的人永远优先。这些规则由电脑上的 Agent 强制执行，不管 AI 请求什么。",
+      en: "You and the AI can use the computer at the same time, and you can stop it whenever you like. Remote Arc enforces these rules on the computer itself, whatever the AI asks for.",
+      zh: "你和 AI 可以同时使用这台电脑，你也可以随时让它停下。这些规则由电脑上的 Agent 强制执行，不管 AI 请求什么。",
     },
     list: {
       items: [
         {
-          en: "A bar at the top of the screen says when AI is viewing or using the computer. It never appears in the screenshots.",
-          zh: "AI 查看或使用电脑时，屏幕顶部会显示一条提示，提示条本身不会出现在截图里。",
+          en: "Open Live Desktop from the small screen icon on the computer's card, in the Dashboard or the phone app, to watch it live: Remote Arc's pointer is orange and yours is blue. On the Dashboard, Settings > Desktop control has every computer's switches in one place, with Live Desktop's data saver and first screen; the phone's Settings has those two as well.",
+          zh: "在 Dashboard 或手机 App 的电脑卡片上点小屏幕图标打开实时桌面，就能实时看到这台电脑：Remote Arc 的光标是橙色，你的是蓝色。在 Dashboard 的“设置”>“桌面控制”中可以集中管理每台电脑的开关，并设置实时桌面的省流量和打开时显示的屏幕；手机 App 的“设置”里也有这两项。",
         },
         {
-          en: "Move the mouse or press any key and the AI stops at once. It waits until the computer has been quiet for a few seconds and takes a new screenshot before it continues.",
-          zh: "你一动鼠标或按任意键，AI 会立刻停下，等电脑安静几秒并重新截图后才会继续。",
+          en: "Keep working while the AI works. When it clicks, it borrows the pointer for a moment and puts it back where you left it. If a different window is now where it meant to click, the click is refused and it looks again.",
+          zh: "AI 工作时你可以继续用电脑。它点击时会短暂借用鼠标，点完放回你原来的位置；如果它要点的地方已经换成了别的窗口，这次点击会被拒绝，它会重新截图。",
+        },
+        {
+          en: "Turn on Use from Live Desktop for a computer, under its Desktop control in the Dashboard, to click and type on it from Live Desktop wherever you are. It is off until you turn it on.",
+          zh: "在 Dashboard 里这台电脑的“桌面控制”下打开“从实时桌面使用”，你在哪里都能在实时桌面里直接点击和输入。默认关闭。",
+        },
+        {
+          en: "Pause AI in Live Desktop stops it at its next step. It stays paused until you resume it, and then it takes a new screenshot before it continues.",
+          zh: "在实时桌面里点「暂停 AI」，它会在下一步之前停下，一直暂停到你恢复为止；恢复后它会先重新截图再继续。",
         },
         {
           en: "Typing is refused when a different window came to the front since the screenshot, so keys never land in a window the AI has not seen.",
@@ -91,8 +103,12 @@ export const computerUseSections: DocSection[] = [
           zh: "电脑锁定、显示锁屏或 UAC 提示时会拒绝操作。每张截图的有效期是两分钟。",
         },
         {
-          en: "Computer use runs only in a conversation with your own AI client. Routines, Arc runs and file links cannot use it, because nobody would be there to take over.",
-          zh: "Computer Use 只能在你自己的 AI 客户端对话中使用。例行任务、Arc 运行和文件链接都不能使用，因为那时没有人能随时接管。",
+          en: "When a step needs a person, such as signing in or entering a code, the AI can ask you: your phone and the Dashboard get a notification that opens Live Desktop, and it carries on once you say it is done.",
+          zh: "遇到需要人来做的步骤（比如登录或输入验证码），AI 可以请你帮忙：手机和 Dashboard 会收到通知，点开就是实时桌面；你说做完了，它就接着做。",
+        },
+        {
+          en: "One AI uses a computer's desktop at a time, until it has been idle for a minute. You are not counted: you can always use the computer alongside it.",
+          zh: "同一时间只有一个 AI 使用一台电脑的桌面，直到它空闲一分钟。你不算在内：你随时都可以和它一起用这台电脑。",
         },
       ],
     },
@@ -160,8 +176,20 @@ export const computerUseSections: DocSection[] = [
           zh: "PLAN_UPGRADE_REQUIRED：账号当前套餐不包含 Computer Use。它属于 Pro 和 Max 套餐，拒绝信息中附有升级链接。",
         },
         {
-          en: "DESKTOP_USER_ACTIVE and DESKTOP_USER_TOOK_OVER: the person is using the computer. The AI waits, then takes a new screenshot.",
-          zh: "DESKTOP_USER_ACTIVE 和 DESKTOP_USER_TOOK_OVER：有人正在使用这台电脑，AI 会等待，然后重新截图。",
+          en: "DESKTOP_AI_PAUSED: you paused the AI in Live Desktop. It waits until you resume it.",
+          zh: "DESKTOP_AI_PAUSED：你在实时桌面里暂停了 AI，它会一直等到你恢复。",
+        },
+        {
+          en: "DESKTOP_SCREEN_CHANGED: a different window is now where the AI meant to click. It takes a new screenshot.",
+          zh: "DESKTOP_SCREEN_CHANGED：AI 要点击的位置已经换成了别的窗口，它会重新截图。",
+        },
+        {
+          en: "DESKTOP_BUSY: another AI is using this computer's desktop. The AI waits a minute, then takes a new screenshot.",
+          zh: "DESKTOP_BUSY：另一个 AI 正在使用这台电脑的桌面，AI 会等一分钟再重新截图。",
+        },
+        {
+          en: "DESKTOP_APPROVAL_REQUIRED: Arc, a routine or an agent is waiting for you to allow it, on your phone or in the Dashboard.",
+          zh: "DESKTOP_APPROVAL_REQUIRED：Arc、例行任务或 Agent 正在等你在手机或 Dashboard 上允许。",
         },
         {
           en: "DESKTOP_FOCUS_CHANGED and DESKTOP_STALE_SNAPSHOT: the screen changed. The AI takes a new screenshot.",

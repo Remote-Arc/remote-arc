@@ -428,8 +428,8 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
       "电脑已开机且配对、Agent 在线，并已授权所需诊断工具。",
     ),
     boundary: copy(
-      "Remote Arc cannot wake a powered-off or unreachable computer. Diagnosis is not permission to restart, and this is not a full remote-desktop stream.",
-      "Remote Arc 无法唤醒已关机或不可达的电脑。诊断不代表获得重启授权，也不提供完整远程桌面画面。",
+      "Remote Arc cannot wake a powered-off or unreachable computer, and diagnosis is not permission to restart. To see the screen yourself, open Live Desktop (Pro and Max).",
+      "Remote Arc 无法唤醒已关机或不可达的电脑，诊断也不代表获得重启授权。想亲自查看屏幕，可打开实时桌面（Pro 和 Max）。",
     ),
   },
   "server-troubleshooting": {
@@ -466,8 +466,8 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
       "远端电脑须开机、已配对且在线；文件或终端权限由你按需授权。",
     ),
     boundary: copy(
-      "This is AI access to approved tools and files, not live screen sharing, unattended wake-on-LAN or a promise that an offline device can be reached.",
-      "这通过 AI 访问获授权工具和文件，不是实时屏幕共享，也不保证远程唤醒或连接离线设备。",
+      "Your AI reaches approved tools and files, and Live Desktop shows you the screen (Pro and Max). Neither wakes a sleeping computer or reaches an offline one.",
+      "AI 访问获授权的工具和文件，实时桌面让你亲自查看屏幕（Pro 和 Max）；两者都不能唤醒休眠的电脑或连接离线设备。",
     ),
   },
   "job-applications": {

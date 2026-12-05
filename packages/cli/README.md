@@ -112,11 +112,13 @@ each call. `--safe` adds a local read-only cap that the Dashboard cannot lift.
 With the computer's **Computer use** switch on, your AI can see the screen and
 use the mouse and keyboard:
 
-- **You always win.** Moving the mouse or typing stops the AI's action, and
-  new actions are refused while you are using the computer. A locked screen or
-  a running screen saver is refused.
-- An **"AI is using this computer"** notice stays on screen while it works. It
-  is left out of the AI's screenshots.
+- **You and the AI share the computer.** Keep working while it works: its
+  clicks borrow the pointer for a moment and put it back, and a click is
+  refused when a different window is now where it meant to click. A locked
+  screen or a running screen saver is refused.
+- **Live Desktop** in the Dashboard and the phone app shows the screen live,
+  with Remote Arc's pointer in orange and yours in blue. **Pause AI** there
+  stops it at its next step until you resume it.
 - **Password managers and system sign-in prompts** (Keychain Access,
   Passwords, 1Password, the Windows credential prompt and others) are masked in
   screenshots and never receive input.

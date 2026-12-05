@@ -1,0 +1,181 @@
+<!doctype html>
+<!--
+  The viewer page of the live SFU check (sfu_live_test.go). It pulls the
+  published track from the Realtime SFU with receive-only WebRTC, as the
+  Dashboard does, reads the drawing time each frame carries and reports what
+  it decoded. It never sees the app's ID or secret.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Live Desktop video: SFU check</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        background: #111;
+        color: #eee;
+        font:
+          16px system-ui,
+          sans-serif;
+      }
+      video {
+        display: block;
+        width: 640px;
+        margin-top: 12px;
+        background: #000;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="status">Connecting…</p>
+    <video muted autoplay playsinline></video>
+    <script type="module">
+      // Where the drawing time is (the same constants as sfu_live_test.go).
+      const BITS = 24;
+      const X = 32;
+      const STEP = 40;
+      const SIZE = 32;
+      const ROW = 40;
+      const CHECK = 88;
+      const FIRST_FRAME_LIMIT = 30_000;
+
+      const status = document.getElementById("status");
+      const video = document.querySelector("video");
+      const canvas = new OffscreenCanvas(1, 1);
+      const context = canvas.getContext("2d", { willReadFrequently: true });
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }] });
+      const result = { browser: navigator.userAgent, frames: 0, latency_ms: [] };
+      let base = 0;
+      let answeredAt = 0;
+      let firstAt = 0;
+      let finished = false;
+
+      // The drawing time in a frame, or null if a block reads wrong.
+      function readStamp(source, width, height) {
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        context.drawImage(source, 0, 0, width, height);
+        const pixels = context.getImageData(0, 0, width, CHECK + SIZE).data;
+        const bright = (x, y) => {
+          const i = (y * width + x) * 4;
+          return (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3 > 128;
+        };
+        let value = 0;
+        for (let i = 0; i < BITS; i++) {
+          const x = X + i * STEP + SIZE / 2;
+          const bit = bright(x, ROW + SIZE / 2);
+          if (bit === bright(x, CHECK + SIZE / 2)) return null;
+          if (bit) value += 2 ** i;
+        }
+        return value;
+      }
+
+      function seen(source, width, height) {
+        const now = Date.now();
+        if (!firstAt) firstAt = now;
+        result.frames++;
+        result.width = width;
+        result.height = height;
+        const stamp = readStamp(source, width, height);
+        if (stamp !== null) result.latency_ms.push(now - base - stamp);
+        status.textContent = `Playing: ${result.frames} frames`;
+      }
+
+      async function frames(track) {
+        video.srcObject = new MediaStream([track]);
+        // Frames as they are decoded, whether or not the page is drawn.
+        if ("MediaStreamTrackProcessor" in window) {
+          result.method = "track processor";
+          const reader = new MediaStreamTrackProcessor({
+            track: track.clone(),
+          }).readable.getReader();
+          while (!finished) {
+            const { value, done } = await reader.read();
+            if (done) return;
+            seen(value, value.displayWidth, value.displayHeight);
+            value.close();
+          }
+          return reader.cancel();
+        }
+        result.method = "video frame callback";
+        const next = () => {
+          if (finished) return;
+          seen(video, video.videoWidth, video.videoHeight);
+          video.requestVideoFrameCallback(next);
+        };
+        video.requestVideoFrameCallback(next);
+      }
+
+      async function finish(error) {
+        if (finished) return;
+        finished = true;
+        if (error) result.error = String(error);
+        result.first_frame_ms = firstAt ? firstAt - answeredAt : 0;
+        result.connection_state = pc.connectionState;
+        const stats = await pc.getStats().catch(() => new Map());
+        stats.forEach((report) => {
+          if (report.type !== "inbound-rtp" || report.kind !== "video") return;
+          result.frames_decoded = report.framesDecoded || 0;
+          result.frames_dropped = report.framesDropped || 0;
+          result.key_frames_decoded = report.keyFramesDecoded || 0;
+          result.packets_lost = report.packetsLost || 0;
+          result.jitter_s = report.jitter || 0;
+          result.freeze_count = report.freezeCount || 0;
+          result.decoder = report.decoderImplementation || "";
+          result.codec = stats.get(report.codecId)?.mimeType || "";
+        });
+        await fetch("/report", { method: "POST", body: JSON.stringify(result) });
+        pc.close();
+        status.textContent = result.error
+          ? `Failed: ${result.error}`
+          : "Done: reported to the check.";
+      }
+
+      function gathered() {
+        return new Promise((resolve) => {
+          if (pc.iceGatheringState === "complete") return resolve();
+          pc.addEventListener("icegatheringstatechange", () => {
+            if (pc.iceGatheringState === "complete") resolve();
+          });
+          setTimeout(resolve, 5000);
+        });
+      }
+
+      try {
+        const offer = await (await fetch("/offer")).json();
+        base = offer.base;
+        result.seconds = offer.seconds;
+        pc.onconnectionstatechange = () => {
+          if (pc.connectionState === "failed") finish("connection failed");
+        };
+        pc.ontrack = (event) => {
+          if (event.track.kind !== "video") return finish("a track that is not video");
+          frames(event.track).catch(finish);
+        };
+        await pc.setRemoteDescription({ type: "offer", sdp: offer.sdp });
+        await pc.setLocalDescription(await pc.createAnswer());
+        await gathered();
+        answeredAt = Date.now();
+        const answered = await fetch("/answer", {
+          method: "POST",
+          body: JSON.stringify({ type: "answer", sdp: pc.localDescription.sdp }),
+        });
+        if (!answered.ok) throw new Error(`answer refused: ${answered.status}`);
+        setTimeout(() => {
+          if (!firstAt) finish("no frame within 30 seconds");
+        }, FIRST_FRAME_LIMIT);
+        const timer = setInterval(() => {
+          if (firstAt && Date.now() - firstAt >= offer.seconds * 1000) {
+            clearInterval(timer);
+            finish();
+          }
+        }, 250);
+      } catch (error) {
+        finish(error);
+      }
+    </script>
+  </body>
+</html>

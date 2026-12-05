@@ -205,3 +205,20 @@ func parseWindowsCapacity(raw string) (float64, uint64, uint64, bool) {
 	}
 	return cpu, total * 1024, available * 1024, true
 }
+
+// Fleet capacity does not reveal managed commands, paths or their outputs.
+func (a *Agent) fleetCapacity(ctx context.Context) map[string]any {
+	raw := a.capacity.sample(ctx)
+	if raw == nil {
+		return nil
+	}
+	result := make(map[string]any, len(raw)+1)
+	for key, value := range raw {
+		result[key] = value
+	}
+	if a.Core != nil && a.Core.Processes != nil {
+		result["managedProcesses"] = a.Core.Processes.ActiveCount()
+		result["backgroundProcesses"] = a.Core.Processes.BackgroundCount()
+	}
+	return result
+}

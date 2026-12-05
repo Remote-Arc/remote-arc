@@ -2,31 +2,31 @@
   "version": 1,
   "repository": "Remote-Arc/remote-arc",
   "source": {
-    "runId": 47494337223,
-    "sha": "e79fea7d1f674bc6e7b1616dbff5da6d2d7bea07",
-    "url": "https://github.com/Remote-Arc/remote-arc/actions/runs/47494337223",
-    "measuredAt": "2026-12-05T07:43:57Z"
+    "runId": 47506696088,
+    "sha": "6ca05cd63c87ddab669c470e681cb0c30080d4c4",
+    "url": "https://github.com/Remote-Arc/remote-arc/actions/runs/47506696088",
+    "measuredAt": "2026-12-05T10:09:33Z"
   },
   "scope": "Linux Go module statements of the device Agent and Execution Core.",
   "target": 90,
   "overall": {
-    "covered": 11424,
-    "total": 12571,
-    "pct": 90.88
+    "covered": 11624,
+    "total": 12779,
+    "pct": 90.96
   },
   "scopes": {
     "agent": {
       "statements": {
-        "covered": 8529,
-        "total": 9465,
-        "pct": 90.11
+        "covered": 8728,
+        "total": 9673,
+        "pct": 90.23
       }
     },
     "core": {
       "statements": {
-        "covered": 2895,
+        "covered": 2896,
         "total": 3106,
-        "pct": 93.21
+        "pct": 93.24
       }
     }
   }

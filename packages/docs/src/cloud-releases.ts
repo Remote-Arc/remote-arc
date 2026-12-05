@@ -66,8 +66,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "AI 现在可以把最大 50 GiB 的文件传到你的电脑上，或在电脑之间传输；发给 Agent 的附件最大 90 MB，给 Arc 的文档最大 20 MB。Free 每月包含 1 GB 数据传输额度。",
       },
       {
-        en: "Overview's getting-started card shows the whole pairing guide, with the install command for macOS, Windows and Linux. When you change several settings for a computer quickly, each saves independently.",
-        zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令。连续修改同一台电脑的多项设置时，每项改动都会独立保存。",
+        en: "Overview's getting-started card shows the whole pairing guide, with install commands for macOS, Windows and Linux. Signing in to pair a computer or connect an AI matches the Dashboard. Quick setting changes on a computer each save.",
+        zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令。配对电脑或连接 AI 时弹出的登录窗口，样式和 Dashboard 其他页面保持一致。连续修改同一台电脑的多项设置时，每项改动都会独立保存。",
       },
       {
         en: "In mainland China, Pro and Max can be paid once with Alipay for a month or a year, without renewal. Switching plans replaces an unfinished checkout, and emails follow unfinished checkouts, low Free calls, ended trials and declined payments.",

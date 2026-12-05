@@ -112,6 +112,41 @@ func TestSystemEncoderRunsSeveralEncoders(t *testing.T) {
 	}
 }
 
+// Live Desktop's probe (live_video.go) encodes 64×64. On an Intel Mac that
+// size gets VideoToolbox's software encoder, which takes only Baseline: when
+// it was refused, the Mac offered no video at all.
+func TestSystemEncoderTakesTheProbeSize(t *testing.T) {
+	full, err := New(Config{Width: 1280, Height: 800})
+	if errors.Is(err, ErrUnsupported) {
+		t.Skip("no system H.264 encoder starts here:", err)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	full.Close()
+	enc, err := New(Config{Width: 64, Height: 64})
+	if err != nil {
+		t.Fatal("an encoder of the probe's size:", err)
+	}
+	defer enc.Close()
+	first, err := enc.Encode(screen(64, 64, 0), true)
+	if err != nil || !first.Key {
+		t.Fatalf("the probe's key frame: key=%v err=%v", first.Key, err)
+	}
+	if w, h, ok := spsSize(paramsBeforeIDR(t, first.Data)); !ok || w != 64 || h != 64 {
+		t.Fatalf("the SPS describes Baseline %dx%d (ok=%v), want 64x64", w, h, ok)
+	}
+	for n := 1; n <= 3; n++ {
+		frame, err := enc.Encode(screen(64, 64, n), false)
+		if err != nil {
+			t.Fatalf("frame %d: %v", n, err)
+		}
+		if frame.Key {
+			t.Fatalf("frame %d is another key frame: %v", n, nalTypes(frame.Data))
+		}
+	}
+}
+
 func hasType(stream []byte, want int) bool {
 	for _, kind := range nalTypes(stream) {
 		if kind == want {

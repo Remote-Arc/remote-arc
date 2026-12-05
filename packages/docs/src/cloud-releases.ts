@@ -69,6 +69,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "When your plan does not include something you asked for, your AI is told what you can still do, in English and Chinese.",
         zh: "当你的套餐不包含所请求的功能时，你的 AI 会收到中英文说明，告诉你还能做什么。",
       },
+      {
+        en: "A new Remote desktop page presents Live Desktop. Plan cards show Free runs one background command at a time, Pro and Max run at full speed with remote desktop, and the home page cards open checkout directly.",
+        zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。",
+      },
     ],
   },
   {

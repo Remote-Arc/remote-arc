@@ -57,23 +57,28 @@ var vt struct {
 	blockCopy        func(block, offset, length uintptr, dest []byte) int32
 	h264ParameterSet func(desc, index uintptr, set *unsafe.Pointer, size, count *uintptr, lengthSize *int32) int32
 
-	sessionCreate   func(alloc uintptr, width, height int32, codec uint32, spec, attrs, dataAlloc, callback, refcon uintptr, out *uintptr) int32
-	setProperty     func(session, key, value uintptr) int32
-	prepare         func(session uintptr) int32
-	pool            func(session uintptr) uintptr
-	encodeFrame     func(session, image uintptr, pts, duration cmTime, props, refcon uintptr, info *uint32) int32
-	completeFrames  func(session uintptr, until cmTime) int32
-	invalidate      func(session uintptr)
-	callback        uintptr
-	boolTrue        uintptr
-	boolFalse       uintptr
-	keyCallbacks    uintptr
-	valueCallbacks  uintptr
-	keys            map[string]uintptr
-	encoders        map[uintptr]*vtEncoder
-	encodersMu      sync.Mutex
-	nextEncoderID   uintptr
-	constrainedBase bool
+	sessionCreate  func(alloc uintptr, width, height int32, codec uint32, spec, attrs, dataAlloc, callback, refcon uintptr, out *uintptr) int32
+	setProperty    func(session, key, value uintptr) int32
+	prepare        func(session uintptr) int32
+	pool           func(session uintptr) uintptr
+	encodeFrame    func(session, image uintptr, pts, duration cmTime, props, refcon uintptr, info *uint32) int32
+	completeFrames func(session uintptr, until cmTime) int32
+	invalidate     func(session uintptr)
+	callback       uintptr
+	boolTrue       uintptr
+	boolFalse      uintptr
+	keyCallbacks   uintptr
+	valueCallbacks uintptr
+	keys           map[string]uintptr
+	encoders       map[uintptr]*vtEncoder
+	encodersMu     sync.Mutex
+	nextEncoderID  uintptr
+	// constrainedProfile is Constrained Baseline, which browsers ask for;
+	// zero on macOS that has only Baseline.
+	constrainedProfile uintptr
+	// lowLatency is the encoder specification key for low-latency rate
+	// control (macOS 11.3 and later); zero where it is missing.
+	lowLatency uintptr
 }
 
 func loadVT() error {
@@ -163,10 +168,12 @@ func loadVTOnce() (err error) {
 	if err != nil {
 		return err
 	}
-	// Constrained Baseline is what browsers ask for; older macOS has only Baseline.
+	// Optional: older macOS has neither.
 	if addr, e := purego.Dlsym(libs["VideoToolbox"], "kVTProfileLevel_H264_ConstrainedBaseline_AutoLevel"); e == nil && addr != 0 {
-		vt.keys["kVTProfileLevel_H264_Baseline_AutoLevel"] = deref(addr)
-		vt.constrainedBase = true
+		vt.constrainedProfile = deref(addr)
+	}
+	if addr, e := purego.Dlsym(libs["VideoToolbox"], "kVTVideoEncoderSpecification_EnableLowLatencyRateControl"); e == nil && addr != 0 {
+		vt.lowLatency = deref(addr)
 	}
 	vt.encoders = map[uintptr]*vtEncoder{}
 	vt.callback = purego.NewCallback(vtOutput)
@@ -276,14 +283,34 @@ func set(dict uintptr, key string, value uintptr) {
 	vt.cfRelease(value)
 }
 
+// open starts the session with low-latency rate control, VideoToolbox's mode
+// for real-time video, and without it where it is missing or refused (on an
+// Intel Mac, a picture too small for the hardware encoder). Intel's hardware
+// encoder starts a new key frame after every VTCompressionSessionCompleteFrames
+// unless it runs in that mode, so every frame would be a key frame.
 func (e *vtEncoder) open() error {
+	if vt.lowLatency != 0 {
+		spec := dictionary()
+		vt.cfDictionarySetValue(spec, vt.lowLatency, vt.boolTrue)
+		err := e.openSession(spec)
+		vt.cfRelease(spec)
+		if err == nil {
+			return nil
+		}
+	}
+	return e.openSession(0)
+}
+
+// openSession starts and configures a session for spec (0 for none), or
+// leaves none behind and returns ErrUnsupported.
+func (e *vtEncoder) openSession(spec uintptr) error {
 	attrs := dictionary()
 	defer vt.cfRelease(attrs)
 	set(attrs, "kCVPixelBufferPixelFormatTypeKey", number32(pixelBGRA))
 	set(attrs, "kCVPixelBufferWidthKey", number32(int32(e.cfg.Width)))
 	set(attrs, "kCVPixelBufferHeightKey", number32(int32(e.cfg.Height)))
 	set(attrs, "kCVPixelBufferIOSurfacePropertiesKey", dictionary())
-	if vt.sessionCreate(0, int32(e.cfg.Width), int32(e.cfg.Height), codecH264, 0, attrs, 0, vt.callback, e.id, &e.session) != 0 || e.session == 0 {
+	if vt.sessionCreate(0, int32(e.cfg.Width), int32(e.cfg.Height), codecH264, spec, attrs, 0, vt.callback, e.id, &e.session) != 0 || e.session == 0 {
 		e.session = 0
 		return ErrUnsupported
 	}
@@ -294,22 +321,41 @@ func (e *vtEncoder) open() error {
 		}
 		return status
 	}
+	// Constrained Baseline where the encoder takes it; Intel's software
+	// encoder takes only Baseline.
+	profile := func() bool {
+		if vt.constrainedProfile != 0 && prop("kVTCompressionPropertyKey_ProfileLevel", vt.constrainedProfile, false) == 0 {
+			return true
+		}
+		return prop("kVTCompressionPropertyKey_ProfileLevel", vt.keys["kVTProfileLevel_H264_Baseline_AutoLevel"], false) == 0
+	}
 	keySeconds := e.cfg.KeyEvery.Seconds()
 	if prop("kVTCompressionPropertyKey_RealTime", vt.boolTrue, false) != 0 ||
 		prop("kVTCompressionPropertyKey_AllowFrameReordering", vt.boolFalse, false) != 0 ||
-		prop("kVTCompressionPropertyKey_ProfileLevel", vt.keys["kVTProfileLevel_H264_Baseline_AutoLevel"], false) != 0 ||
+		!profile() ||
 		prop("kVTCompressionPropertyKey_AverageBitRate", number32(int32(e.cfg.Bitrate)), true) != 0 ||
 		prop("kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration", number64f(keySeconds), true) != 0 {
+		e.closeSession()
 		return ErrUnsupported
 	}
 	// Only a hint to rate control; not every encoder takes it.
 	prop("kVTCompressionPropertyKey_ExpectedFrameRate", number32(int32(e.cfg.FPS)), true)
 	if vt.prepare(e.session) != 0 {
+		e.closeSession()
 		return ErrUnsupported
 	}
 	e.force = dictionary()
 	vt.cfDictionarySetValue(e.force, vt.keys["kVTEncodeFrameOptionKey_ForceKeyFrame"], vt.boolTrue)
 	return nil
+}
+
+// closeSession ends the session, if there is one.
+func (e *vtEncoder) closeSession() {
+	if e.session != 0 {
+		vt.invalidate(e.session)
+		vt.cfRelease(e.session)
+		e.session = 0
+	}
 }
 
 // pixelBuffer returns a BGRA buffer holding img, from the session's pool when
@@ -384,11 +430,7 @@ func (e *vtEncoder) Close() {
 		return
 	}
 	e.closed = true
-	if e.session != 0 {
-		vt.invalidate(e.session)
-		vt.cfRelease(e.session)
-		e.session = 0
-	}
+	e.closeSession()
 	if e.force != 0 {
 		vt.cfRelease(e.force)
 		e.force = 0

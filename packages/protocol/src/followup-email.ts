@@ -1,3 +1,4 @@
+import { FEEDBACK_INTERVIEW_QUESTIONS } from "./feedback-interview.js";
 import { FOLLOWUP_UPGRADE_URL } from "./followup-templates.js";
 import { followupPresentation } from "./followup-email-content.js";
 import {
@@ -43,7 +44,8 @@ type FollowupEmail = {
   feedbackUrl: string;
   unsubscribeUrl: string;
   replyTo: string;
-  rewardAvailable?: boolean;
+  /** Calls one approved feedback earns while the offer is live; absent when it is not. */
+  rewardCalls?: number | null;
   design?: Partial<FollowupDesign>;
 };
 export function renderFollowupEmail(value: FollowupEmail) {
@@ -107,11 +109,15 @@ export function renderFollowupEmail(value: FollowupEmail) {
         return /^https?:\/\//.test(part) ? "" : escape(part).replaceAll("\n", "<br>");
       })
       .join("");
+  const rewardCalls =
+    value.rewardCalls && value.rewardCalls > 0
+      ? value.rewardCalls.toLocaleString(zh ? "zh-CN" : "en-US")
+      : "";
   const rewardNote =
-    view.asksForFeedback && value.rewardAvailable
+    view.asksForFeedback && rewardCalls
       ? tr(
-          "Feedback rewards are available. Sign in on the feedback page to see the current offer and eligibility. Approved feedback can earn extra Connect calls.",
-          "反馈奖励现已开放。登录反馈页面查看当前奖励规则与资格，有效反馈经审核后可获得额外 Connect 调用次数。",
+          `Feedback rewards: sign in on the feedback page and answer ${FEEDBACK_INTERVIEW_QUESTIONS.length} short questions about how you use Remote Arc. Once we approve your answers, you get ${rewardCalls} extra Connect calls.`,
+          `反馈奖励：登录后在反馈页回答 ${FEEDBACK_INTERVIEW_QUESTIONS.length} 个关于你使用情况的问题，审核通过即可获得 ${rewardCalls} 次额外 Connect 调用。`,
         )
       : "";
   const highlights = (design.highlights || []).slice(0, 3);

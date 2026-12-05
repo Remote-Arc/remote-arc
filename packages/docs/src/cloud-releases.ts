@@ -66,8 +66,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "当你的套餐不包含所请求的功能时，你的 AI 会收到中英文说明，告诉你还能做什么；Slack 里的 Arc 和 Dashboard 也不再提旧的 Arc 试用，改为指向 Pro、Max 和 Pro 试用。",
       },
       {
-        en: "A new Remote desktop page presents Live Desktop. Plan cards show Free runs one background command at a time, Pro and Max run at full speed with remote desktop, and the home page cards open checkout directly.",
-        zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。",
+        en: "A new Remote desktop page presents Live Desktop. Plan cards show Free runs one background command at a time, Pro and Max run at full speed with remote desktop, and home page cards open checkout. The name is now one word: RemoteArc.",
+        zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。品牌名现在写成一个词：RemoteArc。",
       },
       {
         en: "Arc in the Dashboard shows the model's thought process when the model shares one: a folded summary under each step and above the answer, opened with a click.",

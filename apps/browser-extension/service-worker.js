@@ -197,7 +197,7 @@ async function connectSocket() {
         type: "hello",
         device: {
           id: creds.deviceId,
-          name: creds.deviceName || "Remote Arc Browser",
+          name: creds.deviceName || "RemoteArc Browser",
           platform: "browser",
           arch: "chrome",
           hostname: "chrome-extension",
@@ -271,7 +271,7 @@ async function resolveSharedTab(tabId) {
 
   if (!grant) {
     throw new Error(
-      "No matching shared tab. A shared tab stops being shared when it moves to another site. Ask the user to choose Share this tab or Allow AI on this site in the Remote Arc Browser popup, or open one with shared_tab_open, then call this again. Do not switch to remote debugging for this page: it asks the user to approve every step.",
+      "No matching shared tab. A shared tab stops being shared when it moves to another site. Ask the user to choose Share this tab or Allow AI on this site in the RemoteArc Browser popup, or open one with shared_tab_open, then call this again. Do not switch to remote debugging for this page: it asks the user to approve every step.",
     );
   }
 
@@ -287,7 +287,7 @@ async function resolveSharedTab(tabId) {
     // even tell Remote Arc its address.
     if (!origin) {
       throw new Error(
-        "SITE_NOT_ALLOWED: this tab moved to a site that is not allowed for AI. Ask the user to open the Remote Arc Browser popup on that tab and choose Allow AI on this site, then call this again.",
+        "SITE_NOT_ALLOWED: this tab moved to a site that is not allowed for AI. Ask the user to open the RemoteArc Browser popup on that tab and choose Allow AI on this site, then call this again.",
       );
     }
     if (!(await siteAllowed(origin))) await askForSite(origin);
@@ -302,7 +302,7 @@ async function resolveSharedTab(tabId) {
     const current = await followTab(grant, tab.url, tab.title);
     if (!current) {
       throw new Error(
-        "SITE_NOT_ALLOWED: this tab moved to another site, so it is no longer shared. Ask the user to open the Remote Arc Browser popup on that tab and choose Share this tab or Allow AI on this site, then call this again. Do not switch to remote debugging for this page: it asks the user to approve every step.",
+        "SITE_NOT_ALLOWED: this tab moved to another site, so it is no longer shared. Ask the user to open the RemoteArc Browser popup on that tab and choose Share this tab or Allow AI on this site, then call this again. Do not switch to remote debugging for this page: it asks the user to approve every step.",
       );
     }
     return { tab, grant: current };
@@ -757,7 +757,7 @@ async function act(args) {
   const { tab, grant } = await resolveSharedTab(args.tab_id);
   if (!grant.permissions?.includes("interact")) {
     throw new Error(
-      "Click & fill is not enabled for this tab. Ask the user to enable it in the Remote Arc Browser popup, or to allow the site.",
+      "Click & fill is not enabled for this tab. Ask the user to enable it in the RemoteArc Browser popup, or to allow the site.",
     );
   }
   const tabId = tab.id;
@@ -905,7 +905,7 @@ async function executeTool(tool, args, policy = {}) {
   if (!TOOLS.includes(tool)) throw new Error("Unsupported browser tool: " + tool);
   if (INTERACT_TOOLS.includes(tool) && !grant.permissions?.includes("interact")) {
     throw new Error(
-      "Click/fill is not enabled for this tab. Enable Browser Interact in the Remote Arc Browser popup.",
+      "Click/fill is not enabled for this tab. Enable Browser Interact in the RemoteArc Browser popup.",
     );
   }
 

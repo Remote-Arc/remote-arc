@@ -1,4 +1,4 @@
-# Remote Arc Browser
+# RemoteArc Browser
 
 Chrome companion for Remote Arc (0.4.4). It lets an AI work in the user's own
 browser, on sites the user allowed, or on single tabs the user shares.
@@ -58,7 +58,7 @@ browser, on sites the user allowed, or on single tabs the user shares.
 - Interaction uses element refs from the latest snapshot; stale refs are
   rejected instead of being re-targeted. Snapshots never include field values.
 - Clicks and keys are page events. A few sites that accept only real input
-  may ignore them; Remote Arc Browser Runner (`browser_runner_*`) covers those.
+  may ignore them; RemoteArc Browser Runner (`browser_runner_*`) covers those.
 - WebSocket device credentials are sent as a WebSocket subprotocol, not in
   the URL.
 

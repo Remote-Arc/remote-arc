@@ -1,6 +1,6 @@
 (function (op, a) {
   "use strict";
-  // Remote Arc Browser Runner page helper. The local Agent evaluates it in an
+  // RemoteArc Browser Runner page helper. The local Agent evaluates it in an
   // isolated world (only "install" runs in the page's main world). It never
   // reads cookies, storage or credentials and never returns values of
   // sensitive fields.

@@ -108,7 +108,7 @@ async function render() {
       }
     </div>
     <label class="permission"><span>Let your AI fill one-time codes</span><input type="checkbox" id="allow-codes" ${state.allowCodes ? "checked" : ""}></label>
-    <p class="hint">Remote Arc Browser ${escapeHtml(state.version || "")}</p>`;
+    <p class="hint">RemoteArc Browser ${escapeHtml(state.version || "")}</p>`;
 
   document.querySelector("#allow-codes")?.addEventListener("change", async (event) => {
     await send("set-allow-codes", { enabled: event.target.checked });

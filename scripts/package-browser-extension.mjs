@@ -57,7 +57,7 @@ try {
   }
 
   const manifest = JSON.parse(fs.readFileSync(path.join(source, "manifest.json"), "utf8"));
-  console.log(`Packaged Remote Arc Browser ${manifest.version} → ${path.relative(root, output)}`);
+  console.log(`Packaged RemoteArc Browser ${manifest.version} → ${path.relative(root, output)}`);
 } finally {
   fs.rmSync(staging, { recursive: true, force: true });
 }

@@ -17,6 +17,7 @@ All notable changes to Remote Arc are documented here.
 
 - Remote Arc for Mac and for Windows include this Agent, so Live Desktop works once the app is installed and desktop control is turned on for the computer.
 - The phone app opens Live Desktop from each computer, and its Settings lists desktop control for each computer with Live Desktop's data saver and first screen.
+- The phone app's Arc conversations show the model's thought process, folded under a step or above an answer, and open it with a tap.
 
 ## 0.8.2 - 2026-12-03
 

@@ -42,12 +42,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
-        en: "Each routine run shows a report: every step's result, what stopped it (computer offline, a failed check, a time limit) and whether Arc repaired it. A routine pauses for you only after three failures of the same kind in a row.",
-        zh: "每次 routine 运行都有一份报告：每一步的结果、因为哪类问题停下（电脑离线、检查没通过、超出时间上限），以及 Arc 是否修复过。只有同一类问题连续失败三次，routine 才会停下等你；每次运行也可以设置时间上限。",
-      },
-      {
-        en: "Notification settings add a daily summary of your routines: what ran, what failed and what is waiting for you.",
-        zh: "通知设置新增每日 routine 摘要：哪些运行了、哪些失败了、哪些在等你处理。",
+        en: "Each routine run shows a report: every step's result, what stopped it and whether Arc repaired it, and Notification settings add a daily routine summary. A routine pauses for you only after three failures of the same kind in a row.",
+        zh: "每次 routine 运行都有一份报告：每一步的结果、因为什么停下、Arc 是否修复过；通知设置也新增每日 routine 摘要。只有同一类问题连续失败三次，routine 才会停下等你；每次运行也可以设置时间上限。",
       },
       {
         en: "Your AI can change a routine's steps once you approve them. Each change is saved as a version that says what changed and who changed it, and the routine's page can put an earlier version back.",
@@ -72,6 +68,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "A new Remote desktop page presents Live Desktop. Plan cards show Free runs one background command at a time, Pro and Max run at full speed with remote desktop, and the home page cards open checkout directly.",
         zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。",
+      },
+      {
+        en: "Arc in the Dashboard shows the model's thought process when the model shares one: a folded summary under each step and above the answer, opened with a click.",
+        zh: "Dashboard 里的 Arc 会显示模型的思考过程（模型提供时）：每一步下面和回答上方各有一段折叠的思考摘要，点开即可查看。",
       },
     ],
   },

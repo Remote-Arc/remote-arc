@@ -1,12 +1,12 @@
 # Latest measured coverage
 
-Source: [c82813b](https://github.com/Remote-Arc/remote-arc/commit/c82813b05061ae2ea4ada8c59aa9b6995c398553) · [CI run](https://github.com/Remote-Arc/remote-arc/actions/runs/47487950728) · 2026-12-05T06:29:37Z
+Source: [e79fea7](https://github.com/Remote-Arc/remote-arc/commit/e79fea7d1f674bc6e7b1616dbff5da6d2d7bea07) · [CI run](https://github.com/Remote-Arc/remote-arc/actions/runs/47494337223) · 2026-12-05T07:43:57Z
 
-**Go statement coverage: 90.87% (11423/12571). Target: ≥90%.**
+**Go statement coverage: 90.88% (11424/12571). Target: ≥90%.**
 
 | Scope | Statements |
 | --- | ---: |
-| Go Agent | 90.09% |
-| Go Execution Core | 93.24% |
+| Go Agent | 90.11% |
+| Go Execution Core | 93.21% |
 
 Measured on Linux by the go-coverage job of this repository's CI on master.

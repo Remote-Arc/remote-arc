@@ -66,8 +66,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Routine 可以只在你指定的文件夹里运行，也可以在每一步会在电脑之外产生影响的操作前，等你在 Dashboard 里确认。你的 AI 不能替你确认。",
       },
       {
-        en: "When your plan does not include something you asked for, your AI is told what you can still do, in English and Chinese.",
-        zh: "当你的套餐不包含所请求的功能时，你的 AI 会收到中英文说明，告诉你还能做什么。",
+        en: "When your plan does not include something you asked for, your AI is told what you can still do, in English and Chinese, and Arc in Slack and the Dashboard point to Pro, Max and the Pro trial instead of the older Arc trial.",
+        zh: "当你的套餐不包含所请求的功能时，你的 AI 会收到中英文说明，告诉你还能做什么；Slack 里的 Arc 和 Dashboard 也不再提旧的 Arc 试用，改为指向 Pro、Max 和 Pro 试用。",
       },
       {
         en: "A new Remote desktop page presents Live Desktop. Plan cards show Free runs one background command at a time, Pro and Max run at full speed with remote desktop, and the home page cards open checkout directly.",

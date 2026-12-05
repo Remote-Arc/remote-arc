@@ -18,6 +18,7 @@ import {
   renderEmailShell,
   type EmailStep,
 } from "./email-layout.js";
+import { planPerkItems, type PlanPerksView } from "./lifecycle-email-perks.js";
 
 /** Lifecycle emails on the shared layout, in one language per email: the
  * account's locale, or English when it is unknown. Every dynamic value is
@@ -67,6 +68,11 @@ export type LifecycleContent = {
     /** Paid once for one period; it ends instead of renewing. */
     prepaid?: boolean;
   };
+  /** What the plan includes, from the published catalog when the email is sent. Plan
+   * confirmations, the trial confirmation, the checkout reminder and trial ended: the
+   * plan itself, compared with the plan below it. Welcome and the Free allowance
+   * emails: Pro, compared with Free. Absent when the catalog could not be read. */
+  perks?: PlanPerksView;
   /** Welcome and setup reminder: how far setup has got when it is sent. Absent means nothing is done yet. */
   setup?: LifecycleSetup;
   /** `site` is the website origin; guides are linked from it in the email's language. */
@@ -158,7 +164,7 @@ function copy(content: LifecycleContent): Copy {
   };
   const checkout = content.slowLane
     ? { href: content.links.checkout, label: tr("Keep full speed", "保持全速") }
-    : { href: content.links.checkout, label: tr("Keep your agents working", "让 agent 继续工作") };
+    : { href: content.links.checkout, label: tr("Keep your agents working", "让 Agent 继续工作") };
   const slowLane = tr(`Slow lane, ${perMinute} calls a minute`, `慢速通道，每分钟 ${perMinute} 次`);
   // Pro and its trial no longer contrast with a slow lane once Free has none.
   const noSlowLane = content.slowLane ? tr(" and no slow lane", "，也没有慢速通道") : "";
@@ -170,6 +176,11 @@ function copy(content: LifecycleContent): Copy {
           `${dollars(price)}/月，约每天 ${dollars(Math.round(price / 30))}`,
         );
   const trialEnd = content.trialEndsAt ? date(content.trialEndsAt) : null;
+  // Published terms, when the catalog was read: everything the plan includes, or
+  // only what Pro adds over Free for an email that offers it.
+  const included = content.perks ? planPerkItems(content.perks, tr, "all", content.slowLane) : [],
+    proAdds = content.perks ? planPerkItems(content.perks, tr, "upgrade", content.slowLane) : [];
+  const creditsName = tr("AI model credits", "AI 模型 Credits");
   // Website pages in the email's language: every page linked here has a /zh version.
   const page = (path: string) => content.links.site + (zh ? "/zh" : "") + path;
 
@@ -338,7 +349,7 @@ function copy(content: LifecycleContent): Copy {
                   )
                 : tr(
                     " Pro keeps your agents at full speed all month.",
-                    "Pro 可让你的 agent 整月保持全速。",
+                    "Pro 可让你的 Agent 整月保持全速。",
                   )),
           },
           {
@@ -367,6 +378,22 @@ function copy(content: LifecycleContent): Copy {
               },
             ],
           },
+          // What Pro adds over Free, from the published terms; the setup steps above
+          // stay the email's purpose and its button.
+          ...(proAdds.length
+            ? [
+                {
+                  label: content.proTrial
+                    ? tr(
+                        `What Pro adds, free for ${content.proTrial.days} days`,
+                        `Pro 还能做什么（可免费试用 ${content.proTrial.days} 天）`,
+                      )
+                    : tr("What Pro adds", "Pro 还能做什么"),
+                  type: "checklist" as const,
+                  items: proAdds,
+                },
+              ]
+            : []),
         ],
         // The button is the next step left: connect, install, or ideas once both are done.
         cta: ready
@@ -475,11 +502,25 @@ function copy(content: LifecycleContent): Copy {
         hero: "trial-started-hero.png",
         paragraphs: [
           tr(
-            `Your agents now run at full speed: no monthly Connect call cap${noSlowLane}.${credits > 0 ? ` ${credits.toLocaleString("en")} Arc Credits are yours to use during the trial.` : ""}`,
-            `你的 agent 现在可以全速运行：不限每月 Connect 调用次数${noSlowLane}。${credits > 0 ? `试用期间另有 ${credits.toLocaleString("en")} Arc Credits 可用。` : ""}`,
+            `Your agents now run at full speed: no monthly Connect call cap${noSlowLane}.${credits > 0 ? ` ${credits.toLocaleString("en")} ${creditsName} are yours to use during the trial.` : ""}`,
+            `你的 Agent 现在可以全速运行：不限每月 Connect 调用次数${noSlowLane}。${credits > 0 ? `试用期间另有 ${credits.toLocaleString("en")} ${creditsName} 可用。` : ""}`,
           ),
         ],
         sections: [
+          // Everything the trial unlocks; its Credits are the trial's own, said above.
+          ...(included.length
+            ? [
+                {
+                  label: tr("Unlocked for your trial", "试用期间已解锁"),
+                  type: "checklist" as const,
+                  items: planPerkItems(
+                    { ...content.perks!, plan: { ...content.perks!.plan, credits: 0 } },
+                    tr,
+                    "all",
+                  ),
+                },
+              ]
+            : []),
           {
             label: tr("What happens next", "接下来会怎样"),
             type: "timeline",
@@ -569,12 +610,14 @@ function copy(content: LifecycleContent): Copy {
           {
             label: tr("With Pro", "升级 Pro 后"),
             type: "checklist",
-            items: [
-              tr("No call cap", "不限调用次数"),
-              ...(content.slowLane ? [tr("No slow lane", "没有慢速通道")] : []),
-              tr("Change files, run commands and use Apps", "可修改文件、运行命令和使用应用"),
-              tr("Cancel any time", "随时可以取消"),
-            ],
+            items: proAdds.length
+              ? [...proAdds, tr("Cancel any time", "随时可以取消")]
+              : [
+                  tr("No call cap", "不限调用次数"),
+                  ...(content.slowLane ? [tr("No slow lane", "没有慢速通道")] : []),
+                  tr("Change files, run commands and use Apps", "可修改文件、运行命令和使用应用"),
+                  tr("Cancel any time", "随时可以取消"),
+                ],
           },
           {
             type: "paragraph",
@@ -608,18 +651,18 @@ function copy(content: LifecycleContent): Copy {
           ? content.slowLane
             ? tr(
                 `Start a ${trial.days}-day Pro trial to keep your agents at full speed.`,
-                `开始 ${trial.days} 天 Pro 试用，让你的 agent 继续全速运行。`,
+                `开始 ${trial.days} 天 Pro 试用，让你的 Agent 继续全速运行。`,
               )
             : tr(
                 `Start a ${trial.days}-day Pro trial to keep your agents working.`,
-                `开始 ${trial.days} 天 Pro 试用，让你的 agent 继续工作。`,
+                `开始 ${trial.days} 天 Pro 试用，让你的 Agent 继续工作。`,
               )
           : content.slowLane
             ? tr(
                 "Choose Pro to keep your agents at full speed.",
-                "升级 Pro，让你的 agent 继续全速运行。",
+                "升级 Pro，让你的 Agent 继续全速运行。",
               )
-            : tr("Choose Pro to keep your agents working.", "升级 Pro，让你的 agent 继续工作。"),
+            : tr("Choose Pro to keep your agents working.", "升级 Pro，让你的 Agent 继续工作。"),
         eyebrow: tr("Allowance used", "额度已用完"),
         headline: calls
           ? tr(`All ${calls} Free calls are used`, `本月 ${calls} 次免费调用已用完`)
@@ -665,12 +708,17 @@ function copy(content: LifecycleContent): Copy {
                   ? tr(`${trial.days}-day free trial`, `${trial.days} 天免费试用`)
                   : tr("Recommended", "推荐"),
                 highlight: true,
-                items: [
-                  tr("No call cap", "不限调用次数"),
-                  ...(content.slowLane ? [tr("No slow lane", "没有慢速通道")] : []),
-                  tr("Change files, run commands and use Apps", "可修改文件、运行命令和使用应用"),
-                  tr("Cancel any time", "随时可以取消"),
-                ],
+                items: proAdds.length
+                  ? [...proAdds, tr("Cancel any time", "随时可以取消")]
+                  : [
+                      tr("No call cap", "不限调用次数"),
+                      ...(content.slowLane ? [tr("No slow lane", "没有慢速通道")] : []),
+                      tr(
+                        "Change files, run commands and use Apps",
+                        "可修改文件、运行命令和使用应用",
+                      ),
+                      tr("Cancel any time", "随时可以取消"),
+                    ],
               },
             ],
           },
@@ -684,11 +732,11 @@ function copy(content: LifecycleContent): Copy {
               : content.slowLane
                 ? tr(
                     "Choose Pro to keep your agents at full speed, with no call cap and no slow lane.",
-                    "选择 Pro，让你的 agent 保持全速：不限调用次数，也没有慢速通道。",
+                    "选择 Pro，让你的 Agent 保持全速：不限调用次数，也没有慢速通道。",
                   )
                 : tr(
                     "Choose Pro to keep your agents working, with no call cap.",
-                    "选择 Pro，让你的 agent 继续工作，不限调用次数。",
+                    "选择 Pro，让你的 Agent 继续工作，不限调用次数。",
                   ),
           },
         ],
@@ -744,19 +792,21 @@ function copy(content: LifecycleContent): Copy {
           {
             label: tr(`What ${plan.label} includes`, `${plan.label} 包含`),
             type: "checklist",
-            items: [
-              tr("No monthly Connect call cap", "不限每月 Connect 调用次数"),
-              ...(credits > 0
-                ? [
-                    tr(
-                      `${credits.toLocaleString("en")} Arc Credits each month`,
-                      `每月 ${credits.toLocaleString("en")} Arc Credits`,
-                    ),
-                  ]
-                : []),
-              tr("Change files, run commands and use Apps", "可修改文件、运行命令和使用应用"),
-              tr("Cancel any time", "随时可以取消"),
-            ],
+            items: included.length
+              ? [...included, tr("Cancel any time", "随时可以取消")]
+              : [
+                  tr("No monthly Connect call cap", "不限每月 Connect 调用次数"),
+                  ...(credits > 0
+                    ? [
+                        tr(
+                          `${credits.toLocaleString("en")} ${creditsName} each month`,
+                          `每月 ${credits.toLocaleString("en")} ${creditsName}`,
+                        ),
+                      ]
+                    : []),
+                  tr("Change files, run commands and use Apps", "可修改文件、运行命令和使用应用"),
+                  tr("Cancel any time", "随时可以取消"),
+                ],
           },
           {
             label: tr("Your choice", "你选择的套餐"),
@@ -807,12 +857,12 @@ function copy(content: LifecycleContent): Copy {
         paragraphs: [
           tried
             ? tr(
-                `During the trial, Arc ran ${usage.runs} ${usage.runs === 1 ? "task" : "tasks"} for you and used ${usage.credits} Credits.`,
-                `试用期间，Arc 为你运行了 ${usage.runs} 个任务，使用了 ${usage.credits} Credits。`,
+                `During the trial, Arc ran ${usage.runs} ${usage.runs === 1 ? "task" : "tasks"} for you and used ${usage.credits} ${creditsName}.`,
+                `试用期间，Arc 为你运行了 ${usage.runs} 个任务，使用了 ${usage.credits} ${creditsName}。`,
               )
             : tr(
-                `It looks like you did not get to run Arc during the trial. With ${plan.label}, your agents have no call cap and you get Arc Credits every month to hand work to Arc.`,
-                `看起来试用期间你还没来得及使用 Arc。开通 ${plan.label} 后，agent 不受调用次数限制，每月还有 Arc Credits 可以把工作交给 Arc。`,
+                `It looks like you did not get to run Arc during the trial. With ${plan.label}, your agents have no call cap and you get ${creditsName} every month to hand work to Arc.`,
+                `看起来试用期间你还没来得及使用 Arc。开通 ${plan.label} 后，Agent 不受调用次数限制，每月还有 ${creditsName} 可以把工作交给 Arc。`,
               ),
           ...(calls
             ? [
@@ -827,18 +877,20 @@ function copy(content: LifecycleContent): Copy {
           {
             label: tr(`What ${plan.label} includes`, `${plan.label} 包含`),
             type: "checklist",
-            items: [
-              tr("No monthly Connect call cap", "不限每月 Connect 调用次数"),
-              ...(credits > 0
-                ? [
-                    tr(
-                      `${credits.toLocaleString("en")} Arc Credits each month`,
-                      `每月 ${credits.toLocaleString("en")} Arc Credits`,
-                    ),
-                  ]
-                : []),
-              tr("Cancel any time", "随时可以取消"),
-            ],
+            items: included.length
+              ? [...included, tr("Cancel any time", "随时可以取消")]
+              : [
+                  tr("No monthly Connect call cap", "不限每月 Connect 调用次数"),
+                  ...(credits > 0
+                    ? [
+                        tr(
+                          `${credits.toLocaleString("en")} ${creditsName} each month`,
+                          `每月 ${credits.toLocaleString("en")} ${creditsName}`,
+                        ),
+                      ]
+                    : []),
+                  tr("Cancel any time", "随时可以取消"),
+                ],
           },
           {
             label: tr("The plan you tried", "你试用的套餐"),
@@ -912,9 +964,16 @@ function copy(content: LifecycleContent): Copy {
     case "plan_started": {
       const plan = content.plan;
       if (!plan) throw Error("plan_details_required");
-      const unlimited = plan.id === PLAN_IDS.pro,
+      // No call cap: as published when the catalog was read, else Pro's own terms.
+      const unlimited = content.perks
+          ? content.perks.plan.callCap === null
+          : plan.id === PLAN_IDS.pro,
         credits = plan.credits ?? 0,
-        yearly = plan.interval === "year";
+        yearly = plan.interval === "year",
+        monthlyCredits = tr(
+          `${credits.toLocaleString("en")} ${creditsName} are ready for each month you have paid for.`,
+          `每个已付费月份都有 ${credits.toLocaleString("en")} ${creditsName} 可用。`,
+        );
       return {
         subject: tr(`Your ${plan.label} plan is active`, `你的 ${plan.label} 套餐已开通`),
         preheader: tr(`Thanks for choosing ${plan.label}.`, `感谢选择 ${plan.label}。`),
@@ -923,44 +982,50 @@ function copy(content: LifecycleContent): Copy {
         intro: tr("Everything below is ready to use right now.", "下面这些现在就可以使用。"),
         hero: "plan-started-hero.png",
         paragraphs: [
-          unlimited && credits > 0
+          unlimited
             ? tr(
-                `Your agents now run at full speed: no monthly call cap${noSlowLane}. ${credits.toLocaleString("en")} Arc Credits are ready for each month you have paid for.`,
-                `你的 agent 现在可以全速运行：不限每月调用次数${noSlowLane}。每个已付费月份都有 ${credits.toLocaleString("en")} Arc Credits 可用。`,
-              )
-            : unlimited
-              ? tr(
-                  `Your agents now run at full speed: no monthly call cap${noSlowLane}.`,
-                  `你的 agent 现在可以全速运行：不限每月调用次数${noSlowLane}。`,
-                )
-              : tr(
-                  "Your monthly Credits are ready for Arc, along with unlimited Connect calls.",
-                  "本月 Credits 已可用于 Arc，Connect 调用也不限次数。",
-                ),
+                `Your agents now run at full speed: no monthly call cap${noSlowLane}.`,
+                `你的 Agent 现在可以全速运行：不限每月调用次数${noSlowLane}。`,
+              ) + (credits > 0 ? tr(" ", "") + monthlyCredits : "")
+            : tr(
+                `Your monthly ${creditsName} are ready for Arc, along with unlimited Connect calls.`,
+                `本月 ${creditsName} 已可用于 Arc，Connect 调用也不限次数。`,
+              ),
         ],
         sections: [
           {
-            label: tr("Included now", "现在可以使用"),
+            // Everything the plan includes; numbers it raises over the plan below
+            // (Free for Pro, Pro for Max) show what that was, so what is new stands out.
+            label: included.length
+              ? tr(`What ${plan.label} unlocks`, `${plan.label} 已为你解锁`)
+              : tr("Included now", "现在可以使用"),
             type: "checklist",
-            items: unlimited
-              ? [
-                  tr("No monthly Connect call cap", "不限每月 Connect 调用次数"),
-                  ...(content.slowLane
-                    ? [tr("No slow lane: agents run at full speed", "没有慢速通道，agent 全速运行")]
-                    : []),
-                  ...(credits > 0
-                    ? [
-                        tr(
-                          `${credits.toLocaleString("en")} Arc Credits each month`,
-                          `每月 ${credits.toLocaleString("en")} Arc Credits`,
-                        ),
-                      ]
-                    : []),
-                ]
-              : [
-                  tr("Monthly Credits for Arc", "每月 Arc Credits"),
-                  tr("Unlimited Connect calls", "不限次数的 Connect 调用"),
-                ],
+            items: included.length
+              ? included
+              : unlimited
+                ? [
+                    tr("No monthly Connect call cap", "不限每月 Connect 调用次数"),
+                    ...(content.slowLane
+                      ? [
+                          tr(
+                            "No slow lane: agents run at full speed",
+                            "没有慢速通道，Agent 全速运行",
+                          ),
+                        ]
+                      : []),
+                    ...(credits > 0
+                      ? [
+                          tr(
+                            `${credits.toLocaleString("en")} ${creditsName} each month`,
+                            `每月 ${credits.toLocaleString("en")} ${creditsName}`,
+                          ),
+                        ]
+                      : []),
+                  ]
+                : [
+                    tr(`Monthly ${creditsName} for Arc`, `每月 ${creditsName}，可用于 Arc`),
+                    tr("Unlimited Connect calls", "不限次数的 Connect 调用"),
+                  ],
           },
           {
             label: plan.prepaid ? tr("Your plan", "套餐详情") : tr("Your subscription", "订阅详情"),

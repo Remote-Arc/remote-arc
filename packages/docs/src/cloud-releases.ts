@@ -42,36 +42,36 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
-        en: "Remote Arc for iPhone and iPad is on the App Store. The home page shows what it does with real screens of the app, and the downloads and product pages link to it. The app now tells you when an agent waits for your approval.",
-        zh: "Remote Arc 的 iPhone 和 iPad 应用已在 App Store 上架。首页用 App 的真实截图展示它能做什么，下载页和产品页也可以直接前往。Agent 等你批准时，App 会发通知提醒你。",
+        en: "Remote Arc for iPhone and iPad is on the App Store, with real screens on the home, downloads and product pages. The app alerts you when an agent awaits approval, answers need no Face ID, and Settings adds Agent Orchestration and Devices.",
+        zh: "Remote Arc 的 iPhone 和 iPad 应用已在 App Store 上架，首页、下载页和产品页都用 App 的真实截图展示它。Agent 等你批准时，App 会发通知提醒你；在 App 里回答 Agent 也不再需要 Face ID。App 的设置里也新增了“Agent 编排”和“设备”。",
       },
       {
         en: "The new homepage shows tool call volume, five product demos, an Agent Orchestration recording, and what each plan includes. The ChatGPT + Dot card links to the refreshed ChatGPT product page.",
         zh: "全新首页直接说明 Remote Arc 能做什么，展示每月的工具调用次数，再依次演示五个产品如何工作，其中 Agent 编排以真实产品的录屏呈现；套餐卡片按产品列出每个套餐包含的内容，页面最后以“连接你的 AI”入口收尾。“ChatGPT + Dot”卡片通往重做后的 ChatGPT 产品页。",
       },
       {
-        en: "A message to a group of agents waits for each agent that is still working and reaches it when its current step ends, instead of being turned away. Messages between agents fold to one line, so each agent's own answer comes first.",
-        zh: "发给 Agent 群组的消息，遇到还在工作的 Agent 会排队，等它这一步结束后自动送达，不再被拒；Agent 之间的消息折叠成一行，让每个 Agent 自己的回答更突出。",
+        en: "Group messages wait for agents still working, and messages between agents fold to one line. Put groups in projects; pin, archive or delete agents. Settings > Agent Orchestration sets defaults for new agents, draft pull requests and merging.",
+        zh: "发给 Agent 群组的消息会等还在工作的 Agent 做完这一步再送达，Agent 之间的消息折叠成一行。Agent 列表新增项目，可以把群组放进项目，还能置顶、归档或删除会话。设置里新增“Agent 编排”：新 Agent 的默认设置、以草稿创建 PR、合并方式等。",
       },
       {
-        en: "In Agent Orchestration, Resume shows each session on its own card with the same agent choices as a new launch. Always allowing a chain of commands now allows each command in it, and the phone answers agents without Face ID.",
-        zh: "Agent 编排的“继续会话”里，每个会话单独一张卡片，选择由哪个 Agent 接手和新建时一样直观。对一串组合命令选择“总是允许”，现在会分别允许其中每条命令，Agent 之后遇到类似的命令不会再问；在手机 App 里回答 Agent 也不再需要 Face ID。",
+        en: "Resume in Agent Orchestration shows each session on its own card, with a new launch's agent choices. Always allowing a chain of commands allows each one. Agents name their task, and their pull requests get a proper title and description.",
+        zh: "Agent 编排的“继续会话”里，每个会话单独一张卡片，选择由哪个 Agent 接手和新建时一样直观。对一串组合命令选择“总是允许”，会分别允许其中每条命令。Agent 会按任务给会话起简短标题，开的 Pull Request 也有规范的标题和说明。",
       },
       {
-        en: "Each AI connection shows a short code your AI repeats when asked which it is. Connections list browsers with computers and no longer show a device you turned off as last used. Connect a new AI adds Antigravity, its MCP config a click away.",
-        zh: "每条 AI 连接都显示一个短识别码，问 AI「你是哪条连接」，它会回答同一个识别码；连接里电脑和浏览器一起列出，也不再把已关闭的设备显示为最近使用；「连接新的 AI」新增 Antigravity，Dashboard 和手机 App 都已加入，一键复制 MCP 配置并打开说明。",
+        en: "Each AI connection shows a short code your AI repeats when asked which it is. Connect a new AI adds Antigravity. Devices lists computers and browsers apart; a computer's page shows its disks, battery and system, set in Settings > Devices.",
+        zh: "每条 AI 连接都显示一个短识别码，问 AI「你是哪条连接」，它会回答同一个识别码，也不再把已关闭的设备显示为最近使用。设备页把电脑和浏览器分开列出；每台电脑的详情里能看到磁盘剩余空间、电池、系统和处理器，快满的磁盘会标出来，显示哪些可以在设置的“设备”里选。「连接新的 AI」新增 Antigravity，Dashboard 和手机 App 都已加入，一键复制 MCP 配置并打开说明。",
       },
       {
-        en: "Your AI can move files of up to 50 GiB onto your computers and between them. Files you attach for an agent can be up to 90 MB, and documents for Arc up to 20 MB. Free includes 1 GB of data transfer a month.",
-        zh: "AI 现在可以把最大 50 GiB 的文件传到你的电脑上，或在电脑之间传输；发给 Agent 的附件最大 90 MB，给 Arc 的文档最大 20 MB。Free 每月包含 1 GB 数据传输额度。",
+        en: "Your AI can move files of up to 50 GiB onto and between your computers. Agents take attachments up to 90 MB and Arc documents up to 20 MB. Free includes 1 GB of data transfer a month, and Arc credits are now called AI model credits.",
+        zh: "AI 现在可以把最大 50 GiB 的文件传到你的电脑上，或在电脑之间传输；发给 Agent 的附件最大 90 MB，给 Arc 的文档最大 20 MB。Free 每月包含 1 GB 数据传输额度。Arc Credits 更名为 AI 模型 Credits。",
       },
       {
-        en: "Overview's getting-started card shows the whole pairing guide and install commands for macOS, Windows and Linux. Sign-in pages match the Dashboard and can reopen the desktop app. Quick setting changes on a computer each save.",
-        zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令。配对电脑或连接 AI 时弹出的登录窗口，样式和 Dashboard 其他页面保持一致；登录桌面应用后，如果应用没有打开，页面上可以再次打开它。连续修改同一台电脑的多项设置时，每项改动都会独立保存。",
+        en: "Overview's getting-started card shows the full pairing guide with install commands; the Pro trial banner says what Pro unlocks. Sign-in pages match the Dashboard and can reopen the desktop app. Quick setting changes on a computer each save.",
+        zh: "Overview 的「开始使用」卡片直接展示完整的配对向导，包括 macOS、Windows 和 Linux 的安装命令；Pro 试用横幅直接说明 Pro 能解锁什么。配对电脑或连接 AI 时弹出的登录窗口，样式和 Dashboard 其他页面保持一致；登录桌面应用后，如果应用没有打开，页面上可以再次打开它。连续修改同一台电脑的多项设置时，每项改动都会独立保存。",
       },
       {
-        en: "In mainland China, Pro and Max can be paid once with Alipay for a month or a year, without renewal. Switching plans replaces an unfinished checkout, and emails follow unfinished checkouts, low Free calls, ended trials and declined payments.",
-        zh: "在中国大陆，Pro 和 Max 可以用支付宝一次性购买 1 个月或 1 年，不自动续费。结账时改选其他套餐会直接替换未完成的结账；结账未完成、Free 调用快用完、试用结束未开通套餐或套餐扣款被拒时，你都会收到邮件。",
+        en: "In mainland China, pay for Pro or Max once with Alipay, for a month or a year. Switching plans replaces an unfinished checkout. Emails follow unfinished checkouts, low Free calls, ended trials and failed payments, and say what plans add.",
+        zh: "在中国大陆，Pro 和 Max 可以用支付宝一次性购买 1 个月或 1 年，不自动续费。结账时改选其他套餐会直接替换未完成的结账。结账未完成、Free 调用快用完、试用结束或扣款被拒时，你都会收到邮件；欢迎邮件和付款确认邮件会说明套餐带来的能力。",
       },
     ],
   },

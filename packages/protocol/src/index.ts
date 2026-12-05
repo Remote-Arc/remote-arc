@@ -10,6 +10,8 @@ export type {
   PaymentSignalKey,
   PaymentWindow,
 } from "./payment-health.js";
+import type { DeviceMetadata } from "./devices.js";
+export type { DeviceMetadata } from "./devices.js";
 /**
  * The signed-in product's dark mode in four depths, darkest first, chosen in
  * Settings → Appearance. All are neutral greys, neither warm nor cool. The UI
@@ -522,36 +524,6 @@ export type AiConnectionsState = {
   connections: AiConnection[];
   /** Connections that can no longer be used, counted per client and not listed. */
   retired: { clientName: string; count: number }[];
-};
-
-export type DeviceMetadata = {
-  id: string;
-  name: string;
-  platform: string;
-  arch?: string;
-  hostname?: string;
-  agentVersion: string;
-  /** One-way hash of the computer's OS identifier; absent from older Agents. */
-  machineHash?: string;
-  pid?: number;
-  backgroundProcess?: boolean;
-  executionPaused?: boolean;
-  recoveryEnabled?: boolean;
-  supervisorActive?: boolean;
-  supervisorPid?: number | null;
-  supervisorService?: string;
-  recoveryVersion?: string | null;
-  connectedAt?: string;
-  lastSeen?: string;
-  capacity?: {
-    observedAt: string;
-    memoryTotalMB: number;
-    memoryAvailableMB: number;
-    cpuPercent?: number;
-    managedProcesses?: number;
-    /** Background tasks only (start_process background=true), from Agents that report it. */
-    backgroundProcesses?: number;
-  } | null;
 };
 
 export type AgentHelloMessage = {

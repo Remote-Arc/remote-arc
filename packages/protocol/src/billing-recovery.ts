@@ -44,7 +44,7 @@ const rules: readonly [readonly string[], BillingRecovery][] = [
     recovery(
       [
         "This month’s Free Connect calls are used up, so calls continue in the slow lane. Wait for the retry time before the next call, or choose Pro to keep your agent at full speed.",
-        "本月 Free Connect 调用额度已用完，调用会继续在慢速通道运行。请等到重试时间后再调用，或选择 Pro，让你的 agent 恢复全速。",
+        "本月 Free Connect 调用额度已用完，调用会继续在慢速通道运行。请等到重试时间后再调用，或选择 Pro，让你的 Agent 恢复全速。",
       ],
       [plans, billing],
       "later",
@@ -55,7 +55,7 @@ const rules: readonly [readonly string[], BillingRecovery][] = [
     recovery(
       [
         "This month’s Free calls that change files, run commands or act in Apps are used up. Until the monthly reset, only read tools run; changing files, running commands and App actions are paused. Choose Pro to keep your agents working.",
-        "本月 Free 的修改类调用（改文件、执行命令和应用操作）已用完。月度重置前只运行读取类工具，修改文件、执行命令和应用操作会暂停。选择 Pro 可让你的 agent 继续工作。",
+        "本月 Free 的修改类调用（改文件、执行命令和应用操作）已用完。月度重置前只运行读取类工具，修改文件、执行命令和应用操作会暂停。选择 Pro 可让你的 Agent 继续工作。",
       ],
       [plans, billing],
       "later",
@@ -148,8 +148,8 @@ const rules: readonly [readonly string[], BillingRecovery][] = [
     ["ARC_CREDITS_EXHAUSTED", "BILLING_CREDITS_EXHAUSTED"],
     recovery(
       [
-        "Available Arc Credits are insufficient for this work. Review your balance, reserved Credits and eligible top-ups or plans. Monthly Connect calls are a separate allowance.",
-        "可用 Arc Credits 不足以执行本次工作。请查看余额、预留额度及适用的充值或套餐；每月 Connect 调用次数单独计算。",
+        "Available AI model credits are insufficient for this work. Review your balance, reserved Credits and eligible top-ups or plans. Monthly Connect calls are a separate allowance.",
+        "可用 AI 模型 Credits 不足以执行本次工作。请查看余额、预留额度及适用的充值或套餐；每月 Connect 调用次数单独计算。",
       ],
       [billing],
     ),

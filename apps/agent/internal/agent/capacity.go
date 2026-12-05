@@ -56,6 +56,13 @@ func (p *capacityProbe) sample(ctx context.Context) map[string]any {
 	if cpu >= 0 && cpu <= 100 {
 		p.value["cpuPercent"] = float64(int(cpu*10+0.5)) / 10
 	}
+	// Each local disk's size and free space, and a laptop's battery.
+	if disks := diskValues(listDisks()); disks != nil {
+		p.value["disks"] = disks
+	}
+	if battery := readBattery(probeCtx).value(); battery != nil {
+		p.value["battery"] = battery
+	}
 	return p.value
 }
 

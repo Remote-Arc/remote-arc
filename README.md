@@ -45,7 +45,7 @@ Remote Arc lets ChatGPT, Claude, Codex, Cursor and other MCP clients work on Win
 
 Arc keeps a delegated responsibility together: its sources, instructions, conversation and run history, with fresh bounded judgment when scheduled and checks against actual results. Start with a daily work brief, project check-in, delivery verification or change follow-up. The [use-case catalog](https://remotearc.app/use-cases) also keeps Arc and Connect paths for all 15 concrete workflows.
 
-**Free** has monthly Connect call and data-transfer allowances and up to 2 computers. **Pro** and **Max** add computer use, more computers, Arc-hosted AI and monthly Arc Credits, and either can be tried for 7 days. Existing subscriptions keep their purchased terms until changed. Users never supply a model API key. Current prices and allowances are on the [pricing page](https://remotearc.app/pricing); third-party App charges are separate. Preview environments use simulated data.
+**Free** has monthly Connect call and data-transfer allowances and up to 2 computers. **Pro** and **Max** add computer use, more computers, Arc-hosted AI and monthly AI model credits, and either can be tried for 7 days. Existing subscriptions keep their purchased terms until changed. Users never supply a model API key. Current prices and allowances are on the [pricing page](https://remotearc.app/pricing); third-party App charges are separate. Preview environments use simulated data.
 <!-- product-overview:end -->
 
 ## Add Remote Arc to your AI client

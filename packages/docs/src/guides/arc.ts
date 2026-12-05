@@ -9,8 +9,8 @@ export const arcSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "With Arc you do not supply a model API key; Remote Arc runs the model and measures use in Arc Credits. With Connect, your AI client does the reasoning and Remote Arc counts tool calls instead. Connect calls have their own allowance on Free and are unlimited on paid plans.",
-        zh: "使用 Arc 时，你不需要提供模型 API Key：模型由 Remote Arc 运行，用量以 Arc Credits 计量。使用 Connect 时，推理由你的 AI 客户端完成，Remote Arc 计算的是工具调用次数。Free 的 Connect 调用有独立额度，付费套餐不限次数。",
+        en: "With Arc you do not supply a model API key; Remote Arc runs the model and measures use in AI model credits. With Connect, your AI client does the reasoning and Remote Arc counts tool calls instead. Connect calls have their own allowance on Free and are unlimited on paid plans.",
+        zh: "使用 Arc 时，你不需要提供模型 API Key：模型由 Remote Arc 运行，用量以 AI 模型 Credits 计量。使用 Connect 时，推理由你的 AI 客户端完成，Remote Arc 计算的是工具调用次数。Free 的 Connect 调用有独立额度，付费套餐不限次数。",
       },
     ],
   },

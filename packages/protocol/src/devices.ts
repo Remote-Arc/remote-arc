@@ -1,5 +1,20 @@
 // The computer record GET /api/devices and /api/status return, shared by the
-// Dashboard and the mobile app.
+// Dashboard and the mobile app, and what a computer's Agent says about itself
+// when it connects (DeviceMetadata).
+
+/** The platform a paired Chrome extension reports. */
+export const BROWSER_PLATFORM = "browser";
+/**
+ * What a paired device is. A computer runs the Agent: commands, files, coding
+ * agents and routines, and it counts toward the plan's computers. A browser is
+ * the Chrome extension: shared tabs and allowed sites only, and it never counts
+ * as a computer. Every device that is not a browser is a computer.
+ */
+export type DeviceKind = "computer" | "browser";
+export const deviceKind = (device: { platform?: string | null }): DeviceKind =>
+  device.platform === BROWSER_PLATFORM ? "browser" : "computer";
+export const isComputer = (device: { platform?: string | null }) =>
+  deviceKind(device) === "computer";
 export type DeviceTaskPermissions = {
   background_tasks: boolean;
   scheduled_tasks: boolean;
@@ -7,6 +22,12 @@ export type DeviceTaskPermissions = {
   source_agent: boolean;
   keep_awake: boolean;
 };
+/** One local disk a computer's Agent reports: its mount point or drive letter. */
+export type DeviceDisk = { name: string; totalMB: number; availableMB: number; system?: boolean };
+/** A laptop's battery. */
+export type DeviceBattery = { percent: number; pluggedIn: boolean };
+/** What a computer is, as its Agent reports it. */
+export type DeviceSystem = { os?: string; cpu?: string; cpuCores?: number; bootedAt?: string };
 export type Device = {
   connection_state?: "connected" | "stale" | null;
   execution_health?: "response_unknown" | "observed" | "unknown";
@@ -18,9 +39,14 @@ export type Device = {
     memoryAvailableMB: number;
     memoryTotalMB: number;
     managedProcesses?: number;
+    disks?: DeviceDisk[];
+    battery?: DeviceBattery;
   };
+  system?: DeviceSystem | null;
   id: string;
   name: string;
+  /** computer or browser, from the platform (deviceKind). */
+  kind?: DeviceKind;
   platform: string;
   arch: string | null;
   hostname: string | null;
@@ -75,4 +101,39 @@ export type Device = {
   /** Place in the order that decides which computers stay active. */
   plan_position?: number | null;
   computer_limit?: number | null;
+};
+
+/** What a computer's Agent says about itself in its hello and status updates. */
+export type DeviceMetadata = {
+  id: string;
+  name: string;
+  platform: string;
+  arch?: string;
+  hostname?: string;
+  agentVersion: string;
+  /** One-way hash of the computer's OS identifier; absent from older Agents. */
+  machineHash?: string;
+  pid?: number;
+  backgroundProcess?: boolean;
+  executionPaused?: boolean;
+  recoveryEnabled?: boolean;
+  supervisorActive?: boolean;
+  supervisorPid?: number | null;
+  supervisorService?: string;
+  recoveryVersion?: string | null;
+  connectedAt?: string;
+  lastSeen?: string;
+  capacity?: {
+    observedAt: string;
+    memoryTotalMB: number;
+    memoryAvailableMB: number;
+    cpuPercent?: number;
+    managedProcesses?: number;
+    /** Background tasks only (start_process background=true), from Agents that report it. */
+    backgroundProcesses?: number;
+    disks?: DeviceDisk[];
+    /** Absent on a computer without a battery. */
+    battery?: DeviceBattery;
+  } | null;
+  system?: DeviceSystem | null;
 };

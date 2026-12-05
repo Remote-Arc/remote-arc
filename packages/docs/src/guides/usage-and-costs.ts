@@ -10,8 +10,8 @@ export const usageAndCostsSections: DocSection[] = [
     list: {
       items: [
         {
-          en: "Remote Arc: your plan, Arc Credits and Connect tool-call allowance.",
-          zh: "Remote Arc：你的套餐、Arc Credits 和 Connect 工具调用额度。",
+          en: "Remote Arc: your plan, AI model credits and Connect tool-call allowance.",
+          zh: "Remote Arc：你的套餐、AI 模型 Credits 和 Connect 工具调用额度。",
         },
         {
           en: "Your AI client: for example a ChatGPT or Claude subscription, when you use Connect.",
@@ -31,7 +31,10 @@ export const usageAndCostsSections: DocSection[] = [
     ],
   },
   {
-    heading: { en: "Arc Credits and the Connect allowance", zh: "Arc Credits 与 Connect 额度" },
+    heading: {
+      en: "AI model credits and the Connect allowance",
+      zh: "AI 模型 Credits 与 Connect 额度",
+    },
     text: {
       en: "Arc and Connect are measured differently because the model runs in different places.",
       zh: "Arc 和 Connect 的计量方式不同，因为模型运行的位置不同。",
@@ -39,8 +42,8 @@ export const usageAndCostsSections: DocSection[] = [
     list: {
       items: [
         {
-          en: "Arc Chat, Slack bot requests, hosted Tasks, Routines and AI teams use your Arc Credits and per-run limits.",
-          zh: "Arc 聊天、Slack Bot 请求、托管 Task、Routine 和 AI 团队，使用 Arc Credits 并受单次运行限制。",
+          en: "Arc Chat, Slack bot requests, hosted Tasks, Routines and AI teams use your AI model credits and per-run limits.",
+          zh: "Arc 聊天、Slack Bot 请求、托管 Task、Routine 和 AI 团队，使用 AI 模型 Credits 并受单次运行限制。",
         },
         {
           en: "Connect counts tool calls. Your external AI client does the reasoning, under its own subscription.",

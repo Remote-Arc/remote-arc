@@ -177,7 +177,7 @@ func atomicWrite(path string, b []byte, mode os.FileMode, durability string, ops
 	if e := os.MkdirAll(filepath.Dir(path), 0700); e != nil {
 		return e
 	}
-	f, e := os.CreateTemp(filepath.Dir(path), ".remotearc-*.tmp")
+	f, e := atomicTemp(path, mode)
 	if e != nil {
 		return e
 	}

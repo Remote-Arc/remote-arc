@@ -9,6 +9,10 @@ All notable changes to Remote Arc are documented here.
 - On Windows, Live Desktop's picture plays as H.264 video encoded by Windows itself (Media Foundation), as it already does on a Mac, with nothing else to install. A computer whose Windows cannot encode keeps sending pictures.
 - The phone app plays Live Desktop as video, as the Dashboard does, and goes back to pictures when the video cannot connect or stalls.
 
+### Security
+
+- Security improvements.
+
 ## 0.9.0 - 2026-12-06
 
 ### Agent: Live Desktop

@@ -335,7 +335,8 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 			return protocol.Result{}, err
 		}
 		var snap *snapshot
-		if protocol.Enabled(p.UndoEnabled) {
+		private := name == "write_file" && args["mode"] == "private"
+		if protocol.Enabled(p.UndoEnabled) && !private {
 			snap, e = createSnapshot(name, target)
 			if e != nil {
 				return protocol.Result{}, e
@@ -349,7 +350,9 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 				return protocol.Result{}, err
 			}
 			mode := "rewrite"
-			if args["mode"] == "append" {
+			if private {
+				mode = "private"
+			} else if args["mode"] == "append" {
 				mode = "append"
 			}
 			data, e = writeText(target, content, mode)

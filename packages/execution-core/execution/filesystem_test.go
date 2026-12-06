@@ -1,9 +1,48 @@
 package execution
 
 import (
+	"os"
+	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 )
+
+func TestTextFileModes(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("POSIX permission bits")
+	}
+	target := filepath.Join(t.TempDir(), "document")
+	check := func(want os.FileMode) {
+		t.Helper()
+		info, err := os.Stat(target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := info.Mode().Perm(); got != want {
+			t.Fatalf("mode %o, want %o", got, want)
+		}
+	}
+	if _, err := writeText(target, "hello", "rewrite"); err != nil {
+		t.Fatal(err)
+	}
+	check(0600)
+	if err := os.Chmod(target, 0750); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := editBlock(target, "hello", "edited", 1); err != nil {
+		t.Fatal(err)
+	}
+	check(0750)
+	if _, err := writeText(target, "saved", "rewrite"); err != nil {
+		t.Fatal(err)
+	}
+	check(0750)
+	if _, err := writeText(target, "private", "private"); err != nil {
+		t.Fatal(err)
+	}
+	check(0600)
+}
 
 func TestStatTimestampMatchesNodeMillisecondRounding(t *testing.T) {
 	for _, test := range []struct {

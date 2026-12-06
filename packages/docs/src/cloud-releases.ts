@@ -43,16 +43,12 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
-        en: "Each routine run shows a report: every step's result and output, what stopped it and whether Arc repaired it, and Notification settings add a daily routine summary. A routine pauses for you only after three same-kind failures in a row.",
-        zh: "每次 routine 运行都有一份报告：每一步的结果和输出、因为什么停下、Arc 是否修复过；通知设置也新增每日 routine 摘要。只有同一类问题连续失败三次，routine 才会停下等你；每次运行也可以设置时间上限。",
+        en: "Reports show each step's output, stops and repairs. Set a daily summary or a run time limit. Three same-kind failures in a row pause a routine. A pending decision names its step; on timeout the report says if it skipped or cleaned up.",
+        zh: "运行报告列出每一步的结果和输出、停止原因和修复情况。设置里可开启每日摘要，也可限制单次运行时间。同类问题连续失败三次会暂停 routine。等待你决定时会标明步骤，超时可跳过或先清理再跳过，报告会记录处理结果。",
       },
       {
         en: "Your AI can change a routine's steps once you approve them. Each change is saved as a version that says what changed and who changed it, and the routine's page can put an earlier version back.",
         zh: "经你同意后，你的 AI 可以修改 routine 的步骤。每次修改都存成一个版本，写明改了什么、由谁改的；在 routine 页面可以随时换回之前的版本。",
-      },
-      {
-        en: "A routine waiting for your decision shows the step it stopped at. If nobody decides in time, a routine can skip the run or first undo it with its cleanup steps, and the run's report says how the decision was made.",
-        zh: "等你决定的 routine 会显示它停在哪一步。如果没人按时决定，routine 可以跳过这次运行，或者先用清理步骤撤回再跳过；运行报告里会写明最后是怎么决定的。",
       },
       {
         en: "After a restart or reconnect, a routine resumes where it stopped, never repeating a step that sends, publishes or pays without you. It can stay in chosen folders and wait for you, not your AI, to approve such steps in the Dashboard.",
@@ -82,6 +78,7 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "Apps adds 20 services you connect with your own API key or access token, among them GitLab, Netlify, Figma, ClickUp, monday.com, Todoist, Calendly, Discord, Mailchimp, Stripe and Hugging Face. Keys are encrypted and deleted on disconnect.",
         zh: "Apps 新增 20 个用你自己的 API 密钥或访问令牌连接的服务，包括 GitLab、Netlify、Figma、ClickUp、monday.com、Todoist、Calendly、Discord、Mailchimp、Stripe 和 Hugging Face。密钥加密保存，断开连接即删除。",
       },
+      { en: "Security improvements.", zh: "安全性改进。" },
     ],
   },
   {

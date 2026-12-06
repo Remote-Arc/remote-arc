@@ -25,7 +25,7 @@ func (a *Agent) desktopCapabilities() []string {
 	if !a.desktopReady() {
 		return nil
 	}
-	capabilities := []string{"desktop_control_v1", "desktop_view_v1", "desktop_input_v1"}
+	capabilities := []string{"desktop_control_v1", "desktop_view_v1", "desktop_input_v1", "private_file_v1"}
 	if a.Desktop.VideoAvailable() {
 		capabilities = append(capabilities, "desktop_video_v1")
 	}

@@ -261,12 +261,28 @@ func fileInfo(target string) (map[string]any, error) {
 	created, accessed, mode := statDetails(target, s)
 	return map[string]any{"path": target, "type": kind, "size": s.Size(), "size_human": sizeString(s.Size()), "mode": mode, "created_at": statTimestamp(created), "modified_at": statTimestamp(s.ModTime()), "accessed_at": statTimestamp(accessed)}, nil
 }
+
+// Replacements keep the target's owner-selected permissions, including executable
+// bits. A new text file and any explicitly private replacement start owner-only.
+func replaceText(target string, content []byte, private bool) error {
+	mode := os.FileMode(0600)
+	if !private {
+		info, err := os.Stat(target)
+		if err == nil {
+			mode = info.Mode().Perm()
+		} else if !os.IsNotExist(err) {
+			return err
+		}
+	}
+	return config.AtomicWrite(target, content, mode)
+}
+
 func writeText(target, content, mode string) (map[string]any, error) {
 	if e := os.MkdirAll(filepath.Dir(target), 0755); e != nil {
 		return nil, e
 	}
 	if mode == "append" {
-		f, e := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+		f, e := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
 		if e != nil {
 			return nil, e
 		}
@@ -282,7 +298,7 @@ func writeText(target, content, mode string) (map[string]any, error) {
 			return nil, ce
 		}
 	} else {
-		if e := config.AtomicWrite(target, []byte(content), 0644); e != nil {
+		if e := replaceText(target, []byte(content), mode == "private"); e != nil {
 			return nil, e
 		}
 	}
@@ -290,7 +306,7 @@ func writeText(target, content, mode string) (map[string]any, error) {
 	if e != nil {
 		return nil, e
 	}
-	return map[string]any{"path": target, "mode": mode, "bytes": len(content), "file_size": s.Size(), "atomic": mode == "rewrite"}, nil
+	return map[string]any{"path": target, "mode": mode, "bytes": len(content), "file_size": s.Size(), "atomic": mode != "append"}, nil
 }
 func editBlock(target, old, new string, expected int) (map[string]any, error) {
 	if old == "" {
@@ -306,7 +322,7 @@ func editBlock(target, old, new string, expected int) (map[string]any, error) {
 		return nil, fmt.Errorf("Expected %d replacement(s) in %s, found %d. No changes were written.", expected, target, count)
 	}
 	next := strings.ReplaceAll(current, old, new)
-	if e = config.AtomicWrite(target, []byte(next), 0644); e != nil {
+	if e = replaceText(target, []byte(next), false); e != nil {
 		return nil, e
 	}
 	return map[string]any{"path": target, "replacements": count, "bytes_before": len(current), "bytes_after": len(next), "atomic": true}, nil

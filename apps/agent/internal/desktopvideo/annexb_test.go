@@ -89,7 +89,9 @@ func TestNewChecksTheSize(t *testing.T) {
 			t.Errorf("%+v: %v", cfg, err)
 		}
 	}
-	if runtime.GOOS != "darwin" {
+	// macOS and Windows have a system encoder (Windows may lack Media
+	// Foundation, as N editions and some servers do); elsewhere there is none.
+	if runtime.GOOS != "darwin" && runtime.GOOS != "windows" {
 		if _, err := New(Config{Width: 1280, Height: 720}); !errors.Is(err, ErrUnsupported) {
 			t.Fatalf("no system encoder here yet: %v", err)
 		}

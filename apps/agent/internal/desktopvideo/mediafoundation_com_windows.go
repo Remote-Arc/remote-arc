@@ -1,5 +1,3 @@
-//go:build windows && desktopvideo_mf
-
 package desktopvideo
 
 import (

@@ -1,8 +1,3 @@
-//go:build windows && desktopvideo_mf
-
-// Built only with -tags desktopvideo_mf until it has run on real Windows
-// computers; without the tag Windows keeps sending JPEG frames.
-
 package desktopvideo
 
 import (

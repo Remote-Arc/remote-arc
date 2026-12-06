@@ -1,8 +1,7 @@
-//go:build !darwin && !(windows && desktopvideo_mf)
+//go:build !darwin && !windows
 
 package desktopvideo
 
-// Only macOS has a system encoder here (Windows with -tags desktopvideo_mf
-// while Media Foundation is checked); elsewhere Live Desktop keeps sending
-// JPEG frames.
+// Only macOS (VideoToolbox) and Windows (Media Foundation) have a system
+// encoder here; elsewhere Live Desktop keeps sending JPEG frames.
 func newEncoder(Config) (Encoder, error) { return nil, ErrUnsupported }

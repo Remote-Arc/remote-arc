@@ -10,7 +10,8 @@
 // - While the newest release is under 7 days old, add a change to it, merging
 //   lines on the same topic, and update its title when the main news changes.
 // - After that, start a new release named for the day it reaches production.
-// - No ".2" releases, at most 8 changes each, at least 7 days apart.
+// - No ".2" releases, at least 7 days apart. Every change that reaches
+//   production in those 7 days goes in, however many lines that makes.
 //
 // This page is public, so each line says what people can now see or do, never
 // how it was built:
@@ -64,6 +65,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "A new Remote desktop page presents Live Desktop. Plan cards show Free runs one background command at a time, Pro and Max run at full speed with remote desktop, and home page cards open checkout. The name is now one word: RemoteArc.",
         zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。品牌名现在写成一个词：RemoteArc。",
+      },
+      {
+        en: "Live Desktop plays the screen as smooth video in the Dashboard and the phone app, where the computer can encode it, and goes back to pictures when the connection cannot carry video.",
+        zh: "实时桌面在 Dashboard 和手机 App 里以流畅的视频播放电脑屏幕（电脑支持视频编码时）；网络撑不住视频时自动换回图片。",
       },
       {
         en: "Arc in the Dashboard shows the model's thought process when the model shares one: a folded summary under each step and above the answer, opened with a click.",

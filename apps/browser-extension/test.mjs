@@ -315,7 +315,7 @@ assert.match(workerSource, /const grants = new Map\(\)/);
 assert.doesNotMatch(workerSource, /MAX_SHARED_TABS|sharedTabsLimit|grantLimit/);
 
 const manifest = JSON.parse(fs.readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
-assert.equal(manifest.version, "0.4.4");
+assert.equal(manifest.version, "0.4.5");
 // tabs lets Share all tabs see which sites a window's tabs are on, so Chrome
 // can be asked for them in one prompt. The AI still sees only shared tabs.
 assert.deepEqual(

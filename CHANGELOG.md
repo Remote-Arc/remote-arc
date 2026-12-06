@@ -2,7 +2,7 @@
 
 All notable changes to Remote Arc are documented here.
 
-## 0.9.0 - Unreleased
+## 0.9.0 - 2026-12-06
 
 ### Agent: Live Desktop
 
@@ -12,10 +12,13 @@ All notable changes to Remote Arc are documented here.
 - On a Mac, the picture can play as H.264 video encoded by macOS itself, with nothing else to install. Where video is not offered or fails, Live Desktop goes back to pictures.
 - Every kind of AI (a conversation, Arc, a routine or an Agent Orchestration agent) uses the desktop with its own consent and one at a time, viewers see which kind is working, and an AI on the desktop can ask the owner for help.
 - A computer that cannot offer desktop control says why (Wayland, WSL, no display and others).
+- The Agent reports each disk's free space, a laptop's battery, the operating system, the processor and when the computer started, for a computer's details on the Dashboard, the desktop app and the phone app.
 
 ### Desktop and phone apps
 
 - Remote Arc for Mac and for Windows include this Agent, so Live Desktop works once the app is installed and desktop control is turned on for the computer.
+- The desktop app's Overview shows About this computer (processor, system, time on, battery and each disk), its Settings gain Devices, and every switch is the product's square blue one.
+- On a computer paired with another account, the desktop app says how to manage it (sign in with that account) or use it from your own (ask the owner to share it), and offers to switch account.
 - The phone app opens Live Desktop from each computer, and its Settings lists desktop control for each computer with Live Desktop's data saver and first screen.
 - The phone app's Arc conversations show the model's thought process, folded under a step or above an answer, and open it with a tap.
 

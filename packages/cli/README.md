@@ -64,14 +64,16 @@ download), see [Downloads](https://remotearc.app/downloads).
 <!-- latest-release:start -->
 ## Latest release
 
-**remotelink 0.8.2 — Agent: resumable file transfers and coding sessions**
+**remotelink 0.9.0 — Agent: Live Desktop**
 
-Published 2026-12-03
+Published 2026-12-06
 
-- Large uploads and transfers between paired computers can resume after the Agent restarts. Transfers upload parts in parallel and support files up to 50 GiB, subject to access and usage limits.
-- Agent Orchestration supports Antigravity and lets Claude Code keep a live session in an additional signed-in account. Claude Code also honors the computer's protected-path rules when running in an orchestrated workspace.
-- Browser Runner snapshots now include controls that handle clicks through scripts. On macOS, the Computer Use notice fits its message.
-- The Windows Agent looks for the Codex CLI included with the Codex desktop app and reports when Codex refuses to start its sandbox.
+- Live Desktop, a remote desktop built into Remote Arc: watch a computer's screen as it happens from the Dashboard or the phone app, with Remote Arc's pointer and your own in different colours and a ripple where the AI clicks. Protected windows stay masked, a locked screen is never shown, and capture stops when nobody watches or a view goes unused.
+- With the owner's "Use from Live Desktop" switch on, the owner can use the computer's mouse and keyboard from the view and pause or resume the AI. The person always wins. Typing goes straight to the computer, including input methods such as pinyin and a phone's keyboard, and touch screens get a row of Esc, Tab, Enter, Backspace and arrow keys.
+- Live Desktop sends only the parts of the screen that changed and paces frames to the computer and the connection. Data saver sends a smaller picture, on its own when the connection is slow, or always or never as chosen in Settings.
+- On a Mac, the picture can play as H.264 video encoded by macOS itself, with nothing else to install. Where video is not offered or fails, Live Desktop goes back to pictures.
+- Every kind of AI (a conversation, Arc, a routine or an Agent Orchestration agent) uses the desktop with its own consent and one at a time, viewers see which kind is working, and an AI on the desktop can ask the owner for help.
+- A computer that cannot offer desktop control says why (Wayland, WSL, no display and others).
 
 See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

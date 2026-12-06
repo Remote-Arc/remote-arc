@@ -71,6 +71,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Dashboard 里的 Arc 会显示模型的思考过程（模型提供时）：每一步下面和回答上方各有一段折叠的思考摘要，点开即可查看。",
       },
       {
+        en: "In a message to Arc or an agent, Add a place puts the cursor in the address field, so you can type the place straight away.",
+        zh: "给 Arc 或 Agent 写消息时，点“添加地点”后光标直接在地址框里，可以马上输入地点。",
+      },
+      {
         en: "A routine saved from your AI posts each run's result to its own Arc conversation, and the routine's page opens that conversation.",
         zh: "从 AI 保存的 routine 每次运行后，会把结果发到它自己的 Arc 对话里，在 routine 页面可以直接打开这个对话。",
       },

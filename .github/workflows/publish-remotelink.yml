@@ -71,7 +71,7 @@ jobs:
             const expected="https://github.com/"+process.env.GITHUB_REPOSITORY;
             if(actual!==expected)throw new Error("Package repository must match the publishing workflow for npm provenance");
           '
-          pnpm --filter remotelink typecheck
+          pnpm --filter remotearc typecheck
 
       - name: Build CLI and native Go distribution
         run: pnpm build:device --release
@@ -136,44 +136,78 @@ jobs:
           cd "$TMP_DIR"
           npm init -y >/dev/null 2>&1
           npm install "$GITHUB_WORKSPACE/packages/cli/$TARBALL" --ignore-scripts >/dev/null
-          ACTUAL="$(./node_modules/.bin/remotelink --version)"
+          ACTUAL="$(./node_modules/.bin/remotearc --version)"
           test "$ACTUAL" = "$CLI_VERSION" || {
             echo "Packed CLI reported $ACTUAL, expected $CLI_VERSION"
             exit 1
           }
           # This must download and execute the public, checksum-pinned Go asset.
-          GO_ACTUAL="$(REMOTEARC_HOME="$TMP_DIR/go-home" ./node_modules/.bin/remotelink --version)"
+          GO_ACTUAL="$(REMOTEARC_HOME="$TMP_DIR/go-home" ./node_modules/.bin/remotearc --version)"
           test "$GO_ACTUAL" = "$CLI_VERSION" || {
             echo "Packed Go CLI reported $GO_ACTUAL, expected $CLI_VERSION"
             exit 1
           }
 
           # The retired TypeScript runtime must fail instead of falling back.
-          if ./node_modules/.bin/remotelink --ts --version; then
+          if ./node_modules/.bin/remotearc --ts --version; then
             echo "Packed CLI accepted the retired --ts flag"
             exit 1
           fi
+          # The same build as remotelink keeps that name's three commands.
+          cd "$GITHUB_WORKSPACE"
+          node scripts/cli-legacy-package.mjs
+          LEGACY_JSON="$(cd packages/cli && npm pack --json --ignore-scripts)"
+          git checkout packages/cli/package.json
+          LEGACY="$(LEGACY_JSON="$LEGACY_JSON" node -e 'const p=JSON.parse(process.env.LEGACY_JSON); process.stdout.write(p[0].filename)')"
+          LEGACY_DIR="$(mktemp -d)"
+          cd "$LEGACY_DIR"
+          npm init -y >/dev/null 2>&1
+          npm install "$GITHUB_WORKSPACE/packages/cli/$LEGACY" --ignore-scripts >/dev/null
+          for COMMAND in remotelink remote-link remote-arc; do
+            ACTUAL="$(./node_modules/.bin/$COMMAND --version)"
+            test "$ACTUAL" = "$CLI_VERSION" || {
+              echo "Packed remotelink ($COMMAND) reported $ACTUAL, expected $CLI_VERSION"
+              exit 1
+            }
+          done
 
+      # The package is remotearc. Each release is also published as remotelink,
+      # the name of every release before 0.9.1, so saved commands keep working.
+      # Each name needs its own trusted publisher on npm (docs/agent-package-name.md).
       - name: Check whether version is already published
         id: npm_version
         run: |
           CLI_VERSION="$(node -p "require('./packages/cli/package.json').version")"
-          if npm view "remotelink@$CLI_VERSION" version >/dev/null 2>&1; then
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-            echo "remotelink@$CLI_VERSION already exists; skipping npm publish."
-          else
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          fi
+          PUBLISH=false
+          for NAME in remotearc remotelink; do
+            if npm view "$NAME@$CLI_VERSION" version >/dev/null 2>&1; then
+              echo "$NAME=false" >> "$GITHUB_OUTPUT"
+              echo "$NAME@$CLI_VERSION already exists; skipping it."
+            else
+              echo "$NAME=true" >> "$GITHUB_OUTPUT"
+              PUBLISH=true
+            fi
+          done
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
 
       - name: Publish
         if: steps.npm_version.outputs.publish == 'true'
         working-directory: packages/cli
+        env:
+          PUBLISH_REMOTEARC: ${{ steps.npm_version.outputs.remotearc }}
+          PUBLISH_REMOTELINK: ${{ steps.npm_version.outputs.remotelink }}
         run: |
+          set -euo pipefail
           CLI_VERSION="$(node -p "require('./package.json').version")"
-          if [[ "$CLI_VERSION" == *-* ]]; then
-            npm publish --access public --provenance --tag rc
-          else
-            npm publish --access public --provenance
+          TAG_ARGS=()
+          if [[ "$CLI_VERSION" == *-* ]]; then TAG_ARGS=(--tag rc); fi
+          if [[ "$PUBLISH_REMOTEARC" == true ]]; then
+            npm publish --access public --provenance "${TAG_ARGS[@]}"
+          fi
+          if [[ "$PUBLISH_REMOTELINK" == true ]]; then
+            node "$GITHUB_WORKSPACE/scripts/cli-legacy-package.mjs"
+            npm publish --access public --provenance "${TAG_ARGS[@]}"
+            git checkout package.json
           fi
 
       - name: Create GitHub Release

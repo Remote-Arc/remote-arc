@@ -17,7 +17,7 @@
     "ci": "node scripts/run-task.mjs root ci",
     "test:installer": "node scripts/native-installer-test.mjs",
     "test:wiring": "node scripts/run-task.mjs root test:wiring",
-    "build:cli": "pnpm --filter remotelink build",
+    "build:cli": "pnpm --filter remotearc build",
     "build:device": "node scripts/run-task.mjs root build:device",
     "test:device": "node scripts/run-task.mjs root test:device",
     "coverage:go": "node scripts/go-coverage.mjs",

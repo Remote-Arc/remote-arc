@@ -1,12 +1,10 @@
 {
-  "name": "remotelink",
+  "name": "remotearc",
   "version": "0.9.0",
   "description": "Controlled remote computer access for AI across computers you own.",
   "type": "module",
   "bin": {
-    "remotelink": "dist/index.js",
-    "remote-link": "dist/index.js",
-    "remote-arc": "dist/index.js"
+    "remotearc": "dist/index.js"
   },
   "files": [
     "dist",

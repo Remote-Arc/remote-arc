@@ -32,7 +32,7 @@ Arc keeps a delegated responsibility together: its sources, instructions, conver
 ## Quick start
 
 ```bash
-npx remotelink@latest
+npx remotearc@latest
 ```
 
 The first run:
@@ -50,7 +50,7 @@ connects out to Remote Arc. Then [connect your AI client](#connect-your-ai-clien
 To install the command instead of using `npx`:
 
 ```bash
-npm install -g remotelink@latest
+npm install -g remotearc@latest
 remotelink
 ```
 
@@ -173,7 +173,7 @@ The package also installs the commands `remote-link` and `remote-arc`.
 ### Updating
 
 From Agent 0.7.1 on, update from Dashboard → Devices with **Update now**; it
-waits until no work is running. Or run `npx remotelink@latest`: an older, idle
+waits until no work is running. Or run `npx remotearc@latest`: an older, idle
 Agent is replaced and keeps its pairing, permissions and pause state. If it is
 busy, the terminal asks first; `--force-update` replaces it anyway.
 

@@ -65,7 +65,7 @@ The [setup guide](https://remotearc.app/connect-ai) has the current steps for ea
 Install the Agent only on computers the AI should work on. With npm (Node.js 20+), which also upgrades an existing install:
 
 ```bash
-npx remotelink@latest
+npx remotearc@latest
 ```
 
 A background Agent from 0.7.1 on can also be updated from Dashboard → Devices with **Update now**; it refuses while work is running.

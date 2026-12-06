@@ -31,7 +31,7 @@ Keep the first reply short and use the user's language. When they need to instal
 4. **Optional — npx:** for users who already have Node.js 20 or newer, on Windows, macOS or Linux:
 
    ```sh
-   npx remotelink@latest
+   npx remotearc@latest
    ```
 
 The user runs the Agent locally; the AI client cannot bootstrap an unpaired computer by installing it in a cloud terminal.

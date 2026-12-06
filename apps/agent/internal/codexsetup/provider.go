@@ -225,7 +225,7 @@ func (p *codexProvider) verify(name, workspace string, binding json.RawMessage) 
 
 // SkipConnectorCheckHint is the manual way forward when Codex cannot list its
 // connectors (for example a Codex version change or a ChatGPT network block).
-const SkipConnectorCheckHint = "If Codex has no Remote Arc connector, run: npx remotelink setup install --global --agent codex --skip-connector-check"
+const SkipConnectorCheckHint = "If Codex has no Remote Arc connector, run: npx remotearc setup install --global --agent codex --skip-connector-check"
 
 // connectorFailure keeps the redacted reason class so users and support can
 // tell a Codex protocol rejection from a disconnect, without vendor text.

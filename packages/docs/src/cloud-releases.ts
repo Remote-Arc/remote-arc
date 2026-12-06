@@ -71,6 +71,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Dashboard 里的 Arc 会显示模型的思考过程（模型提供时）：每一步下面和回答上方各有一段折叠的思考摘要，点开即可查看。",
       },
       {
+        en: "Install commands on the website and in the Dashboard start the Agent with npx remotearc@latest. Commands with remotelink keep working.",
+        zh: "官网和 Dashboard 里的安装命令改为用 npx remotearc@latest 启动 Agent，原来带 remotelink 的命令也照样能用。",
+      },
+      {
         en: "In a message to Arc or an agent, Add a place puts the cursor in the address field, so you can type the place straight away.",
         zh: "给 Arc 或 Agent 写消息时，点“添加地点”后光标直接在地址框里，可以马上输入地点。",
       },

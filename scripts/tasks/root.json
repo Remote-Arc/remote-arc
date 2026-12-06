@@ -4,15 +4,15 @@
     "test": [
       ["pnpm", "build:device"],
       ["go", "-C", "packages/execution-core", "test", "./..."],
-      ["pnpm", "--filter", "remotelink", "exec", "tsx", "scripts/go-launcher-test.ts"],
-      ["pnpm", "--filter", "remotelink", "exec", "tsx", "scripts/attached-terminal-test.ts"],
+      ["pnpm", "--filter", "remotearc", "exec", "tsx", "scripts/go-launcher-test.ts"],
+      ["pnpm", "--filter", "remotearc", "exec", "tsx", "scripts/attached-terminal-test.ts"],
       ["pnpm", "--filter", "@remotearc/mcp", "test:smoke"],
       ["pnpm", "test:browser"]
     ],
     "test:recovery": [
       ["go", "-C", "apps/agent", "test", "./internal/service", "./internal/lease"],
       ["pnpm", "build:device"],
-      ["pnpm", "--filter", "remotelink", "exec", "tsx", "scripts/attached-terminal-test.ts"]
+      ["pnpm", "--filter", "remotearc", "exec", "tsx", "scripts/attached-terminal-test.ts"]
     ],
     "ci": [
       ["pnpm", "release:check"],

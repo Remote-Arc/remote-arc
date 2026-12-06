@@ -35,7 +35,7 @@ computer goes offline when the terminal closes. It is turned off in Devices.
 
 ## Implementation contract
 
-1. Normal `npx remotelink` stays attached. Enable/disable does not terminate a
+1. Normal `npx remotearc` stays attached. Enable/disable does not terminate a
    foreground Agent. When another updated Agent owns execution, the terminal
    follows the local event journal and still offers approvals.
 2. One local execution lease per paired installation prevents foreground and

@@ -33,12 +33,16 @@ func TestRemoteArcIdentityUsesEndpointOrNativeLaunch(t *testing.T) {
 		`{"command":"remotelink","args":["--mcp","--safe"]}`,
 		`{"command":"npx","args":["-y","remotelink@0.6.2-rc.3","--mcp"]}`,
 		`{"command":"node","args":["/opt/node_modules/remotelink/dist/index.js","--mcp"]}`,
+		`{"command":"remotearc","args":["--mcp","--safe"]}`,
+		`{"command":"npx","args":["-y","remotearc@latest","--mcp"]}`,
+		`{"command":"npx.cmd","args":["remotearc","--mcp"]}`,
+		`{"command":"node","args":["/usr/lib/node_modules/remotearc/dist/index.js","--mcp"]}`,
 	} {
 		if !IsRemoteArc(json.RawMessage(raw)) {
 			t.Fatal(raw)
 		}
 	}
-	for _, raw := range []string{`{`, `{"command":"other","args":["--mcp"]}`, `{"command":"remotelink","args":["--version"]}`, `{"command":"npx","args":["remotelink-spoof","--mcp"]}`} {
+	for _, raw := range []string{`{`, `{"command":"other","args":["--mcp"]}`, `{"command":"remotelink","args":["--version"]}`, `{"command":"npx","args":["remotelink-spoof","--mcp"]}`, `{"command":"npx","args":["remotearc-spoof","--mcp"]}`, `{"command":"remotearc","args":["--version"]}`} {
 		if IsRemoteArc(json.RawMessage(raw)) {
 			t.Fatal(raw)
 		}

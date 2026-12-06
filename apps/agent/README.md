@@ -32,7 +32,7 @@ The npm entry runs the complete Go runtime. `--go` remains a compatibility alias
 The TypeScript runtime was retired, so `--ts` exits with an error and never falls
 back.
 
-Published releases support `npx remotelink@latest`. The npm launcher downloads
+Published releases support `npx remotearc@latest`. The npm launcher downloads
 the matching platform binary and checks its SHA-256 digest against the manifest
 in the installed npm package. A development build includes its host binary.
 `REMOTEARC_GO_BINARY` accepts an absolute path to a local binary of the same

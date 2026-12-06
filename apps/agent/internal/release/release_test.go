@@ -47,3 +47,20 @@ func TestOlderNeverTreatsUnclearVersionsAsAnUpgrade(t *testing.T) {
 		}
 	}
 }
+
+func TestNPMPackageNamesThePackageThatHasTheRelease(t *testing.T) {
+	for version, want := range map[string]string{
+		"0.6.5":      "remotelink",
+		"0.9.0":      "remotelink",
+		"0.9.1-rc.1": "remotelink",
+		"0.9.1":      "remotearc",
+		"0.9.10":     "remotearc",
+		"0.10.0":     "remotearc",
+		"1.0.0":      "remotearc",
+		"dev":        "remotearc",
+	} {
+		if got := NPMPackage(version); got != want {
+			t.Errorf("NPMPackage(%q) = %q, want %q", version, got, want)
+		}
+	}
+}

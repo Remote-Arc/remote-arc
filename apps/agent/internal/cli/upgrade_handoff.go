@@ -61,7 +61,7 @@ func handOffOlderGoAgent(ctx context.Context, dir string, bg *service.Controller
 		if e := restore(); e != nil {
 			return e
 		}
-		return fmt.Errorf("Could not ask the running Agent v%s to stop: %w. It keeps running; run npx remotelink@%s --stop, then start again.", running, err, version)
+		return fmt.Errorf("Could not ask the running Agent v%s to stop: %w. It keeps running; run npx %s@%s --stop, then start again.", running, err, release.NPMPackage(version), version)
 	}
 	deadline := time.Now().Add(handoffDrain)
 	for lease.Active(dir, "execution") {
@@ -69,7 +69,7 @@ func handOffOlderGoAgent(ctx context.Context, dir string, bg *service.Controller
 			if e := restore(); e != nil {
 				return e
 			}
-			return fmt.Errorf("The running Agent v%s is still finishing operations, so it was not replaced and keeps running. Try again when it is idle, or run npx remotelink@%s --stop first.", running, version)
+			return fmt.Errorf("The running Agent v%s is still finishing operations, so it was not replaced and keeps running. Try again when it is idle, or run npx %s@%s --stop first.", running, release.NPMPackage(version), version)
 		}
 		if err = wait(ctx, 100*time.Millisecond); err != nil {
 			_ = restore()
@@ -184,5 +184,5 @@ func replaceRunningAgent(ctx context.Context, o Options, dir string, bg *service
 	if confirmReplace(input, out, fmt.Sprintf("Replace the running Agent v%s with v%s now?", running, version)) {
 		return handOffOlderGoAgent(ctx, dir, bg, log, running, version)
 	}
-	return fmt.Errorf("The running Agent v%s was kept and nothing was changed. Run again when its work has finished, or run npx remotelink@%s --force-update to replace it now.", running, version)
+	return fmt.Errorf("The running Agent v%s was kept and nothing was changed. Run again when its work has finished, or run npx %s@%s --force-update to replace it now.", running, release.NPMPackage(version), version)
 }

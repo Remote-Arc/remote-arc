@@ -46,7 +46,7 @@ export const EMAIL_AI_CLIENTS = [
 /** Commands that install the Agent, the shell installer first: it needs no Node.js
  * and starts the Agent after a first install. npx is for Windows or Node.js 20+. */
 export const AGENT_INSTALL_COMMANDS = {
-  npx: "npx remotelink@latest",
+  npx: "npx remotearc@latest",
   script: "curl -fsSL https://remotearc.app/install.sh | sh",
 } as const;
 

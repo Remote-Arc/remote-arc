@@ -149,7 +149,7 @@ func startAutomaticOn(parent context.Context, version string, notify func(string
 			case "not_found":
 				if wsl {
 					// WSL and Windows keep separate client installs and configs.
-					notify("info", label+": not installed inside this WSL distro; automatic MCP setup skipped. If you use it on Windows, run npx remotelink@latest in Windows PowerShell to connect it there.")
+					notify("info", label+": not installed inside this WSL distro; automatic MCP setup skipped. If you use it on Windows, run npx remotearc@latest in Windows PowerShell to connect it there.")
 				} else {
 					notify("info", label+": no supported executable found; automatic MCP setup skipped.")
 				}

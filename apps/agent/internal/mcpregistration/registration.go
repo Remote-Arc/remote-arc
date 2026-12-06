@@ -50,20 +50,23 @@ func IsRemoteArc(raw json.RawMessage) bool {
 	if !hasMCP {
 		return false
 	}
-	if name == "remotelink" || name == "remotelink-go" || strings.HasPrefix(name, "remotelink-v") {
+	// The npm package is remotearc from 0.9.1 and remotelink before it.
+	if name == "remotearc" || name == "remotelink" || name == "remotelink-go" || strings.HasPrefix(name, "remotelink-v") {
 		return true
 	}
 	if name == "npx" || name == "npx.cmd" {
 		for _, arg := range entry.Args {
-			if arg == "remotelink" || strings.HasPrefix(arg, "remotelink@") {
-				return true
+			for _, pkg := range []string{"remotearc", "remotelink"} {
+				if arg == pkg || strings.HasPrefix(arg, pkg+"@") {
+					return true
+				}
 			}
 		}
 	}
 	if name == "node" {
 		for _, arg := range entry.Args {
 			p := strings.ToLower(filepath.ToSlash(arg))
-			if strings.Contains(p, "/remotelink/") && strings.HasSuffix(p, "/dist/index.js") {
+			if (strings.Contains(p, "/remotearc/") || strings.Contains(p, "/remotelink/")) && strings.HasSuffix(p, "/dist/index.js") {
 				return true
 			}
 		}

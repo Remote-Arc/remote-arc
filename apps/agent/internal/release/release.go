@@ -21,6 +21,17 @@ func Older(running, current string) bool {
 	return compare(a, b) < 0
 }
 
+// NPMPackage names the npm package that has this release: remotearc from
+// 0.9.1, and remotelink, the name of every earlier release, before it
+// (packages/protocol/src/agent-package.ts). Every release from 0.9.1 is also
+// published as remotelink. A version it cannot parse gets the current name.
+func NPMPackage(v string) string {
+	if Older(v, "0.9.1") {
+		return "remotelink"
+	}
+	return "remotearc"
+}
+
 type version struct {
 	core [3]int
 	pre  []string

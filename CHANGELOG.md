@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## 0.9.1 - Unreleased
 
+### Agent: the npm package is now remotearc
+
+- Start the newest Agent with `npx remotearc@latest`, or install it with `npm install -g remotearc`. Each release is also published as `remotelink`, so saved commands keep working. The Homebrew formula, the native installer and the `remotelink` command they install are unchanged.
+
 ### Agent: Live Desktop video on Windows and the phone
 
 - On Windows, Live Desktop's picture plays as H.264 video encoded by Windows itself (Media Foundation), as it already does on a Mac, with nothing else to install. A computer whose Windows cannot encode keeps sending pictures.

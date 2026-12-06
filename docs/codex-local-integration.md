@@ -102,7 +102,7 @@ The npm launcher forwards the same commands to its verified Go binary;
 standalone and Homebrew invoke that binary directly. A script-installed native
 binary uses the same implementation and does not require Node.
 
-This RC adds explicit setup commands. Plain `npx remotelink`
+This RC adds explicit setup commands. Plain `npx remotearc`
 still follows existing device pairing, and the published install script still
 installs its pinned stable binary without running local integration. Automatic
 first-run selection/dispatch across those bootstraps and its full distribution

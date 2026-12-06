@@ -43,8 +43,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
-        en: "Each routine run shows a report: every step's result, what stopped it and whether Arc repaired it, and Notification settings add a daily routine summary. A routine pauses for you only after three failures of the same kind in a row.",
-        zh: "每次 routine 运行都有一份报告：每一步的结果、因为什么停下、Arc 是否修复过；通知设置也新增每日 routine 摘要。只有同一类问题连续失败三次，routine 才会停下等你；每次运行也可以设置时间上限。",
+        en: "Each routine run shows a report: every step's result and output, what stopped it and whether Arc repaired it, and Notification settings add a daily routine summary. A routine pauses for you only after three same-kind failures in a row.",
+        zh: "每次 routine 运行都有一份报告：每一步的结果和输出、因为什么停下、Arc 是否修复过；通知设置也新增每日 routine 摘要。只有同一类问题连续失败三次，routine 才会停下等你；每次运行也可以设置时间上限。",
       },
       {
         en: "Your AI can change a routine's steps once you approve them. Each change is saved as a version that says what changed and who changed it, and the routine's page can put an earlier version back.",
@@ -73,6 +73,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "Arc in the Dashboard shows the model's thought process when the model shares one: a folded summary under each step and above the answer, opened with a click.",
         zh: "Dashboard 里的 Arc 会显示模型的思考过程（模型提供时）：每一步下面和回答上方各有一段折叠的思考摘要，点开即可查看。",
+      },
+      {
+        en: "A routine saved from your AI posts each run's result to its own Arc conversation, and the routine's page opens that conversation.",
+        zh: "从 AI 保存的 routine 每次运行后，会把结果发到它自己的 Arc 对话里，在 routine 页面可以直接打开这个对话。",
       },
       {
         en: "Apps adds 20 services you connect with your own API key or access token, among them GitLab, Netlify, Figma, ClickUp, monday.com, Todoist, Calendly, Discord, Mailchimp, Stripe and Hugging Face. Keys are encrypted and deleted on disconnect.",

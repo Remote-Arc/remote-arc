@@ -54,12 +54,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "等你决定的 routine 会显示它停在哪一步。如果没人按时决定，routine 可以跳过这次运行，或者先用清理步骤撤回再跳过；运行报告里会写明最后是怎么决定的。",
       },
       {
-        en: "After the computer restarts or reconnects, a routine carries on from the unfinished step. A step marked as acting outside the computer, such as sending, publishing or paying, is never repeated by itself: you decide.",
-        zh: "电脑重启或重新连上后，routine 从没做完的那一步接着做。标记为会在电脑之外产生影响的步骤（例如发送、发布、付款）不会自己重做，由你决定。",
-      },
-      {
-        en: "A routine can be limited to the folders you choose, and can wait for your confirmation in the Dashboard before every step that acts outside the computer. Your AI cannot confirm for you.",
-        zh: "Routine 可以只在你指定的文件夹里运行，也可以在每一步会在电脑之外产生影响的操作前，等你在 Dashboard 里确认。你的 AI 不能替你确认。",
+        en: "After a restart or reconnect, a routine resumes where it stopped, never repeating a step that sends, publishes or pays without you. It can stay in chosen folders and wait for you, not your AI, to approve such steps in the Dashboard.",
+        zh: "电脑重启或重新连上后，routine 从停下的地方接着做；会发送、发布或付款的步骤不会自己重做，由你决定。Routine 还可以只在你指定的文件夹里运行，并在这类步骤前等你在 Dashboard 里确认，你的 AI 不能替你确认。",
       },
       {
         en: "When your plan does not include something you asked for, your AI is told what you can still do, in English and Chinese, and Arc in Slack and the Dashboard point to Pro, Max and the Pro trial instead of the older Arc trial.",
@@ -72,6 +68,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "Arc in the Dashboard shows the model's thought process when the model shares one: a folded summary under each step and above the answer, opened with a click.",
         zh: "Dashboard 里的 Arc 会显示模型的思考过程（模型提供时）：每一步下面和回答上方各有一段折叠的思考摘要，点开即可查看。",
+      },
+      {
+        en: "Apps adds 20 services you connect with your own API key or access token, among them GitLab, Netlify, Figma, ClickUp, monday.com, Todoist, Calendly, Discord, Mailchimp, Stripe and Hugging Face. Keys are encrypted and deleted on disconnect.",
+        zh: "Apps 新增 20 个用你自己的 API 密钥或访问令牌连接的服务，包括 GitLab、Netlify、Figma、ClickUp、monday.com、Todoist、Calendly、Discord、Mailchimp、Stripe 和 Hugging Face。密钥加密保存，断开连接即删除。",
       },
     ],
   },

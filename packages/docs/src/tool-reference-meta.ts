@@ -65,7 +65,7 @@ export const TOOL_COPY: Record<string, { zh: string; summary: string }> = {
       "Inspect coding-agent session metadata and worktrees on a computer with Agent 0.6.4 or later.",
   },
   list_apps: {
-    zh: "列出已连接的应用账号（connectionId），并按任务搜索 37 个应用的固定操作目录；只读，不执行任何操作。",
+    zh: "列出已连接的应用账号（connectionId），并按任务搜索 57 个应用的固定操作目录；只读，不执行任何操作。",
     summary:
       "List connected App accounts and search the fixed App action catalog by task. Read-only; never runs an action.",
   },

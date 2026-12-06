@@ -479,6 +479,133 @@
       ]
     },
     {
+      "provider": "attio",
+      "name": "Attio",
+      "category": "sales_commerce",
+      "operations": [
+        "entries.query",
+        "lists.list",
+        "members.list",
+        "notes.create",
+        "notes.list",
+        "objects.list",
+        "records.create",
+        "records.get",
+        "records.query",
+        "records.update",
+        "tasks.create",
+        "tasks.list"
+      ]
+    },
+    {
+      "provider": "brevo",
+      "name": "Brevo",
+      "category": "marketing",
+      "operations": [
+        "campaigns.get",
+        "campaigns.list",
+        "campaigns.sendTest",
+        "contacts.create",
+        "contacts.get",
+        "contacts.list",
+        "contacts.update",
+        "emails.send",
+        "lists.addContacts",
+        "lists.list",
+        "senders.list",
+        "templates.list"
+      ]
+    },
+    {
+      "provider": "calendly",
+      "name": "Calendly",
+      "category": "email_calendar",
+      "operations": [
+        "availableTimes.list",
+        "busyTimes.list",
+        "events.cancel",
+        "events.get",
+        "events.list",
+        "eventTypes.list",
+        "invitees.list",
+        "noShows.create",
+        "noShows.delete",
+        "schedules.list",
+        "schedulingLinks.create"
+      ]
+    },
+    {
+      "provider": "clickup",
+      "name": "ClickUp",
+      "category": "development",
+      "operations": [
+        "comments.create",
+        "comments.list",
+        "folders.list",
+        "lists.list",
+        "spaces.list",
+        "tasks.create",
+        "tasks.get",
+        "tasks.list",
+        "tasks.update",
+        "workspaces.list"
+      ]
+    },
+    {
+      "provider": "cloudflare",
+      "name": "Cloudflare",
+      "category": "development",
+      "operations": [
+        "accounts.list",
+        "cache.purge",
+        "dns.create",
+        "dns.delete",
+        "dns.list",
+        "dns.update",
+        "pages.list",
+        "workers.list",
+        "zones.get",
+        "zones.list"
+      ]
+    },
+    {
+      "provider": "digitalocean",
+      "name": "DigitalOcean",
+      "category": "development",
+      "operations": [
+        "apps.deploy",
+        "apps.list",
+        "balance.get",
+        "deployments.list",
+        "domains.list",
+        "droplets.action",
+        "droplets.get",
+        "droplets.list",
+        "records.create",
+        "records.delete",
+        "records.list"
+      ]
+    },
+    {
+      "provider": "discord",
+      "name": "Discord",
+      "category": "communication",
+      "operations": [
+        "channels.list",
+        "messages.delete",
+        "messages.edit",
+        "messages.get",
+        "messages.list",
+        "messages.send",
+        "reactions.add",
+        "roles.list",
+        "servers.get",
+        "servers.list",
+        "threads.active",
+        "threads.create"
+      ]
+    },
+    {
       "provider": "dropbox",
       "name": "Dropbox",
       "category": "docs_files",
@@ -509,6 +636,24 @@
       ]
     },
     {
+      "provider": "figma",
+      "name": "Figma",
+      "category": "creative",
+      "operations": [
+        "comments.create",
+        "comments.delete",
+        "comments.list",
+        "components.list",
+        "files.get",
+        "folders.files",
+        "folders.list",
+        "images.render",
+        "nodes.get",
+        "reactions.create",
+        "versions.list"
+      ]
+    },
+    {
       "provider": "github",
       "name": "GitHub",
       "category": "development",
@@ -528,6 +673,24 @@
         "pulls.get",
         "pulls.list",
         "repositories.list"
+      ]
+    },
+    {
+      "provider": "gitlab",
+      "name": "GitLab",
+      "category": "development",
+      "operations": [
+        "files.read",
+        "issues.create",
+        "issues.get",
+        "issues.list",
+        "issues.update",
+        "merge_requests.get",
+        "merge_requests.list",
+        "notes.create",
+        "pipelines.list",
+        "pipelines.retry",
+        "projects.list"
       ]
     },
     {
@@ -688,6 +851,26 @@
       ]
     },
     {
+      "provider": "huggingface",
+      "name": "Hugging Face",
+      "category": "creative",
+      "operations": [
+        "datasets.get",
+        "datasets.list",
+        "discussions.comment",
+        "discussions.create",
+        "discussions.list",
+        "models.get",
+        "models.list",
+        "repos.create",
+        "spaces.get",
+        "spaces.list",
+        "spaces.pause",
+        "spaces.restart",
+        "spaces.runtime"
+      ]
+    },
+    {
       "provider": "instagram",
       "name": "Instagram",
       "category": "social",
@@ -730,6 +913,26 @@
         "profile.get",
         "videos.finalizeUpload",
         "videos.initializeUpload"
+      ]
+    },
+    {
+      "provider": "mailchimp",
+      "name": "Mailchimp",
+      "category": "marketing",
+      "operations": [
+        "campaigns.create",
+        "campaigns.get",
+        "campaigns.list",
+        "campaigns.sendTest",
+        "campaigns.setContent",
+        "lists.get",
+        "lists.list",
+        "members.get",
+        "members.list",
+        "members.tag",
+        "members.upsert",
+        "reports.get",
+        "templates.list"
       ]
     },
     {
@@ -793,6 +996,61 @@
       ]
     },
     {
+      "provider": "monday",
+      "name": "monday.com",
+      "category": "development",
+      "operations": [
+        "boards.get",
+        "boards.list",
+        "items.archive",
+        "items.create",
+        "items.get",
+        "items.list",
+        "items.updateColumns",
+        "me.get",
+        "updates.create",
+        "users.list",
+        "workspaces.list"
+      ]
+    },
+    {
+      "provider": "neon",
+      "name": "Neon",
+      "category": "development",
+      "operations": [
+        "branches.create",
+        "branches.delete",
+        "branches.list",
+        "databases.create",
+        "databases.list",
+        "endpoints.list",
+        "endpoints.start",
+        "endpoints.suspend",
+        "operations.list",
+        "organizations.list",
+        "projects.get",
+        "projects.list"
+      ]
+    },
+    {
+      "provider": "netlify",
+      "name": "Netlify",
+      "category": "development",
+      "operations": [
+        "builds.create",
+        "deploys.cancel",
+        "deploys.get",
+        "deploys.list",
+        "deploys.lock",
+        "deploys.restore",
+        "deploys.unlock",
+        "forms.list",
+        "sites.get",
+        "sites.list",
+        "submissions.list"
+      ]
+    },
+    {
       "provider": "notion",
       "name": "Notion",
       "category": "docs_files",
@@ -853,6 +1111,43 @@
         "events.get",
         "events.list",
         "events.update"
+      ]
+    },
+    {
+      "provider": "render",
+      "name": "Render",
+      "category": "development",
+      "operations": [
+        "deploys.cancel",
+        "deploys.create",
+        "deploys.get",
+        "deploys.list",
+        "deploys.rollback",
+        "events.list",
+        "services.get",
+        "services.list",
+        "services.restart",
+        "services.resume",
+        "services.suspend",
+        "workspaces.list"
+      ]
+    },
+    {
+      "provider": "resend",
+      "name": "Resend",
+      "category": "email_calendar",
+      "operations": [
+        "broadcasts.list",
+        "contacts.create",
+        "contacts.list",
+        "contacts.update",
+        "domains.get",
+        "domains.list",
+        "emails.cancel",
+        "emails.get",
+        "emails.list",
+        "emails.send",
+        "segments.list"
       ]
     },
     {
@@ -943,6 +1238,26 @@
       ]
     },
     {
+      "provider": "stripe",
+      "name": "Stripe",
+      "category": "sales_commerce",
+      "operations": [
+        "balance.get",
+        "customers.create",
+        "customers.get",
+        "customers.list",
+        "customers.update",
+        "invoices.list",
+        "paymentLinks.create",
+        "payments.list",
+        "prices.create",
+        "prices.list",
+        "products.create",
+        "products.list",
+        "subscriptions.list"
+      ]
+    },
+    {
       "provider": "supabase",
       "name": "Supabase",
       "category": "development",
@@ -955,6 +1270,42 @@
         "projects.get",
         "projects.list",
         "secrets.upsert"
+      ]
+    },
+    {
+      "provider": "todoist",
+      "name": "Todoist",
+      "category": "email_calendar",
+      "operations": [
+        "comments.create",
+        "comments.list",
+        "labels.list",
+        "projects.create",
+        "projects.list",
+        "sections.list",
+        "tasks.close",
+        "tasks.create",
+        "tasks.filter",
+        "tasks.get",
+        "tasks.list",
+        "tasks.reopen",
+        "tasks.update"
+      ]
+    },
+    {
+      "provider": "typeform",
+      "name": "Typeform",
+      "category": "marketing",
+      "operations": [
+        "forms.create",
+        "forms.get",
+        "forms.list",
+        "forms.update",
+        "responses.delete",
+        "responses.list",
+        "themes.list",
+        "webhooks.list",
+        "workspaces.list"
       ]
     },
     {
@@ -971,6 +1322,25 @@
         "env.update",
         "projects.get",
         "projects.list"
+      ]
+    },
+    {
+      "provider": "webflow",
+      "name": "Webflow",
+      "category": "marketing",
+      "operations": [
+        "collections.get",
+        "collections.list",
+        "forms.list",
+        "items.create",
+        "items.get",
+        "items.list",
+        "items.publish",
+        "items.update",
+        "pages.list",
+        "sites.get",
+        "sites.list",
+        "sites.publish"
       ]
     },
     {

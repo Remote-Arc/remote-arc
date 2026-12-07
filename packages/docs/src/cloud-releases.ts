@@ -63,6 +63,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。品牌名现在写成一个词：RemoteArc。",
       },
       {
+        en: "On the home page, the first capability tab is now simply Computer use: any desktop app, with your AI at the controls.",
+        zh: "首页的第一个能力标签现在就叫 Computer Use：任何桌面应用，都可以交给 AI 来操作。",
+      },
+      {
         en: "Live Desktop plays the screen as smooth video in the Dashboard and the phone app, where the computer can encode it, and goes back to pictures when the connection cannot carry video.",
         zh: "实时桌面在 Dashboard 和手机 App 里以流畅的视频播放电脑屏幕（电脑支持视频编码时）；网络撑不住视频时自动换回图片。",
       },

@@ -1,0 +1,229 @@
+---
+name: remote-arc-design
+description: Remote Arc's design system and the rules every UI change follows - the Dashboard and workspace, Arc, Agent Orchestration, the public website and pricing, sign-in and pairing pages, the phone app, the desktop app and the Chrome extension. Use this whenever you add or change a page, component, style, icon, screenshot or interface text, in English or Chinese, even a small one. For a brand-new marketing page where the user explicitly asks for a fresh look, the frontend-design skill may lead the layout, but the brand, tokens and copy rules here still apply.
+---
+
+# Remote Arc design
+
+Remote Arc already has a settled look. The signed-in product is quiet graphite
+on white, or neutral grey in dark mode. The website is always dark, with the
+brand's sky-to-violet light as its one bright note. Inter carries all web text.
+Real product screenshots stand in for illustration. Every UI change should
+make the product read as one thing, so fit this system instead of inventing a
+palette, typeface or layout for a page. Spend the effort on hierarchy, clarity
+and words.
+
+The code on master is the source of truth. Read the token file for your
+surface before writing CSS, and use its variables rather than copying hex
+values from here. `references/tokens.md` lists the current values when you need
+to judge a design.
+
+## 1. Find your surface
+
+| Surface                                    | Tokens and source                                                                           | Theme                                                        | Font                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------ |
+| Dashboard, Arc, Agent Orchestration, admin | `--dash-*` in `apps/ui/src/styles/workspace-design.css`; dark from `theme/dark-palette.css` | Dark by default, light or system by choice, four dark levels | Inter (`--font-product`) |
+| Website, pricing, docs, releases, trust    | `--site-*` in `styles/marketing/marketing-design.css` and `marketing/home/`                 | Always dark                                                  | Inter                    |
+| Sign-in, pairing, OAuth consent            | The product's neutral tokens (`styles/auth/`)                                               | Follows the product                                          | Inter                    |
+| Chrome extension popup                     | Website dark tokens in `apps/browser-extension/popup.css`                                   | Dark only                                                    | Inter                    |
+| Phone app                                  | `apps/mobile/src/theme/palette.ts`                                                          | Follows the system                                           | System font              |
+| Desktop app                                | `apps/desktop/src/styles.css`, components in `styles/kit.css`                               | Follows the system or Settings                               | System font              |
+
+Rules that cut across all of them are in `docs/dashboard-design.md` (reading
+scale, dark levels, the switch, empty states). Do not take colours from
+`styles/dashboard/dashboard.css` (an old teal palette that
+`workspace-design.css` overrides), from anything in `styles/legacy/`, or from
+the old black-gold and navy themes.
+
+## 2. Brand
+
+- **Logo.** The blue arc in `apps/ui/public/remote-arc.svg` (`#38bdf8` to
+  `#7dd3fc`), next to the word RemoteArc set in the "Arc Wordmark" face (Space
+  Grotesk). Render it with `BrandWordmark` and the `.brand.brandHasWordmark`
+  markup. Never redraw, recolour, outline, crop or animate the mark, and never
+  set the name in another face.
+- **Name.** Write **RemoteArc** as one word in titles, metadata, store listings
+  and the wordmark. "Remote Arc" survives only as the alternate name in
+  structured data and in older prose. Products are named Remote MCP, Agent
+  Orchestration, Arc, Live Desktop and RemoteArc Browser.
+- **Sky** (`#0284c7` on light, `#38bdf8` / `#7dd3fc` on dark) is the brand
+  colour. Use it for links, focus, selection and small highlights, not for big
+  fills or every button.
+- **The sky-to-violet gradient** (`#7dd3fc` to `#a78bfa`) belongs to the
+  website. It appears on the home headline's second line and the pricing
+  highlight. Use it once per page at most, on a whole line or a thin accent,
+  never on a single word, and never inside the signed-in product (Arc has its
+  own soft glow, `--arc-glow-a` / `--arc-glow-b`).
+- **Product tags** mark which product a line belongs to on plan cards: Remote
+  MCP `#7dd3fc`, Agent Orchestration `#a3b1ff`, Arc `#c4b5fd`.
+- **Third-party marks** (Claude, ChatGPT, Gemini, apps, operating systems) keep
+  their own colours on a neutral tile. Use the files in `apps/ui/public/`
+  (`ai-*.svg`, `app-brands/`, `platform-brands/`, `SystemLogo`).
+
+## 3. Colour
+
+- In the signed-in product, colour comes from `--dash-*` only. Dark mode is
+  neutral grey with equal R, G and B, never warm or blue-tinted. Feature
+  stylesheets read `--dash-*` or `--ra-dark-*` and contain no dark hex values.
+- The primary action is graphite (`--dash-accent`) on light. In dark mode every
+  primary button is plain white with dark text: add its class to
+  `styles/components/action-primary.css`.
+- Status colours mean status only: danger, success and warning (values in
+  `references/tokens.md`). Say the state in words as well; colour alone is
+  never the message.
+- The one switch (`raSwitch`, `RaSwitch` on the phone) is the only blue fill a
+  control gets: `#1683b1` on light, `#38bdf8` on dark.
+- Secondary text keeps 4.5:1 contrast on every surface it sits on, at every dark
+  level. `apps/ui/scripts/dashboard-contrast-browser-test.mjs` checks the
+  tokens; check any new pair yourself.
+
+## 4. Type
+
+- **Web:** Inter only, with `font-feature-settings: "cv11", "ss01", "calt"`.
+  Chinese falls back to PingFang SC and Microsoft YaHei. Do not add a display
+  face, a serif, or a monospace for labels. Space Grotesk appears only inside
+  the wordmark.
+- **Phone and desktop apps:** the system font. Do not load Inter there.
+- **Monospace** (`ui-monospace`, Menlo) only for real code, commands, paths,
+  IDs and tool output.
+- **Scale:** follow `references/tokens.md`. Product page titles are 30px/600
+  with tight tracking. Body and inputs are 16px. Secondary text is 14px, tags
+  12-13px. In the product, keep weights between 400 and 600.
+- **Website headings** come from two shared sizes in
+  `styles/marketing/page-title.css`: the page title (each page's hero `h1`, and
+  the closing call to action) and the section title (each section's `h2`). Add
+  a new heading to the matching list instead of sizing it yourself.
+- **Website section headlines** go through `SectionTitle`: a headline of two
+  sentences shows the second in muted grey (`.sectionTitleRest`), as on Linear.
+  This white-and-grey pair is the site's chosen look. Keep it, and do not swap
+  it for a colour, italic or gradient.
+- Negative tracking belongs only on large headings. Chinese headings get
+  near-zero tracking (`-0.01em`), because square characters touch otherwise.
+- Keep body text under about 75 characters per line, with line-height 1.5-1.7.
+  Use `text-wrap: balance` on headings that may wrap on phones.
+
+## 5. Layout and components
+
+Reuse before you build. Look for an existing component or class on a
+neighbouring page first.
+
+- **Product page header:** a small muted label naming the workspace, a 30px
+  title, a one-sentence lead in muted 16px, then a bottom border. Copy an
+  existing page header (`.pageHeader`).
+- **Lists:** rows inside one bordered group, expanding to show detail (the
+  Carbon data-table pattern). Rows become cards only on phones. Do not cut
+  every piece of content into its own identical card.
+- **Depth:** separate surfaces with 1px borders (`--dash-line`,
+  `--site-line`), not shadows. Shadows are for floating layers only: menus,
+  dialogs, the dark primary glow.
+- **Radius** follows the level of the thing: small controls 5-7px, buttons and
+  inputs 7-8px, cards and panels 10-12px, website stages 20-24px, pills 999px.
+  Match the neighbour instead of picking a new number.
+- **Buttons:** desktop web buttons are 36px tall, 14px text, radius 7px. On
+  phone widths, anything tappable is at least 44px tall. Label buttons with a
+  verb and its object.
+- **Icons:** the web uses its own line set, `ProductIcon`
+  (`apps/ui/src/components/product-icon.tsx`: 24px grid, 1.7 stroke, round
+  joins, `currentColor`, 18px by default). Draw a missing icon there in the
+  same style instead of adding an icon library or emoji. The phone app uses
+  Ionicons through `components/icon.tsx`. An icon inside a button or link
+  must say something: `arrowUpRight` (↗) means it opens somewhere else (the
+  Dashboard from the website, Admin, docs, another site) and `download` means
+  it downloads. Do not add a decorative arrow.
+- **Focus:** keyboard focus always shows a ring; pointer focus does not
+  (`styles/components/focus-ring.css`). Write focus styles with
+  `:focus-visible`, never bare `:focus`.
+- **Switches:** only the one switch, with a readable name and its effect
+  written next to it (`docs/dashboard-design.md`).
+- **Pricing:** plan names, prices and features come from the catalog and
+  `features/marketing/plan-copy.ts` and `plan-card-features.ts`. The home
+  cards are a subset of the pricing cards. Never type plan terms into a
+  component.
+- **Where code goes:** styles in `styles/<feature>/`, never `styles.css` or
+  `legacy/`; text in the locale files; state in `hooks/` (see `AGENTS.md`).
+
+## 6. Pictures and motion
+
+- Show the real product. The website uses screenshots from
+  `apps/ui/public/product/`. A visible change to a product shown there retakes
+  them with `pnpm screenshots:product` in the same change. No stock photos,
+  abstract 3D shapes or decorative gradient washes.
+- The canvas stays still. Motion is for answering an action (open, expand,
+  confirm) and for showing real work happening (Arc thinking, a task running).
+- The home page owns the site's one orchestrated entrance and scroll reveal
+  (`marketing/home/home-motion.css`, ease `cubic-bezier(0.2, 0.7, 0.2, 1)`).
+  Other pages do not add fade-up sections or hover lifts on every card.
+- Put movement inside `@media (prefers-reduced-motion: no-preference)`, so
+  people who ask for less motion get the finished state.
+
+## 7. Words
+
+Words are part of the design. Each line should help someone understand or do
+something.
+
+- Name things the way people see them: computer, AI connection, task, folder,
+  plan. Keep internal words out of the interface (relay, agent token, session
+  row, MCP client id, D1).
+- Lead with what happens. One idea per sentence. Plain verbs. No exclamation
+  marks, no hype ("supercharge", "seamless", "unleash"), no warm-up sentences.
+- Sentence case for headings and buttons. A button names the action and its
+  object ("Connect a new AI", "Pause agent messages"), not "Submit" or "OK".
+- An error says what happened and what to do, and keeps what the person
+  already had. An empty state says the next step. A search with no results
+  offers to clear the filters.
+- Say what is kept and what is not when something stops or is removed ("Your
+  Credits and saved work are kept").
+- **Chinese** is written as Chinese, not translated from the English. Use
+  full-width punctuation, “” around names of buttons and pages, and a space
+  between Chinese and Latin words or numbers (`需要 Agent 0.9 或更新版本`).
+- Every string goes in `apps/ui/src/locales/<en|zh>/*.json` with the same key
+  in both, read through `tr("feature.area.key")`.
+- Public pages and release notes never mention internal addresses, API paths,
+  error codes, table names, abuse rules, limits or business figures.
+
+## 8. Patterns that make a page look generated
+
+These traits show up in AI-made pages whatever the subject, so they make
+Remote Arc look like everyone else. Do not add them.
+
+- Cream or warm off-white backgrounds, terracotta or clay accents (near
+  `#D97757`), or a lone acid-green or vermilion accent on black.
+- One word of a headline picked out in colour, italic or gradient.
+- A label above every heading, or a label above content that already explains
+  itself.
+- Numbered markers (01, 02, 03) on content that is not a real sequence.
+- A big number with a small caption and a gradient as the default hero.
+- A "→" on every link and button, or "WORD — fragment" labels.
+- Identical rounded cards with the same soft grey shadow for everything.
+- Hairline newspaper columns with square corners.
+
+The product already uses a few of these on purpose, and they stay where they
+are: small uppercase labels for sidebar groups, Dashboard page headers, the
+pricing page's plan names and product tags, and phone section headings; the
+website's white-and-grey two-sentence section headlines; " · " between facts in
+a Dashboard row's metadata line and in plan features. Use
+those components for the same job. Do not spread the style to new places, and
+do not rework the existing ones in an unrelated change.
+
+## 9. When frontend-design leads
+
+If the user explicitly asks for a fresh look on a new marketing page, the
+frontend-design skill may set the layout and composition. Sections 2, 4, 6 and
+7 still apply: the logo and name, the dark site and its tokens, Inter, real
+screenshots, the motion rules and the copy rules. In the signed-in product and
+the apps, this skill always leads.
+
+## 10. Before you finish
+
+1. Run the preview with `VITE_UI_PREVIEW=1 pnpm --filter @remotearc/ui dev`
+   (synthetic data, no sign-in) and take screenshots.
+2. Check light and dark (all four dark levels if you changed dark colours),
+   English and Chinese, a laptop width and a 390px phone width, keyboard focus,
+   and reduced motion. The website needs dark only.
+3. Put the screenshot next to a neighbouring Remote Arc page. If yours looks
+   like it belongs to another product, change it until it does not. Then
+   remove one thing that does not help the person.
+4. For a visible change, also: retake affected product screenshots, add the
+   release line in `packages/docs/src/cloud-releases.ts`, add or update a
+   production regression check, and make the same change in the phone app
+   unless the pull request says why not (`AGENTS.md`).

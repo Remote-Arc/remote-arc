@@ -119,6 +119,10 @@
     "kind": "devices",
     "label": "DEVICES"
   },
+  "cloud-session": {
+    "kind": "devices",
+    "label": "CLOUD"
+  },
   "job-applications": {
     "kind": "browser",
     "label": "FORM"

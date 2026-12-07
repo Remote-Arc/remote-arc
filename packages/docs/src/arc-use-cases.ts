@@ -20,6 +20,7 @@ export const useCaseSlugs = [
   "spreadsheet-report",
   "desktop-automation",
   "cross-device-handoff",
+  "cloud-session",
   "job-applications",
 ] as const;
 export type UseCaseSlug = (typeof useCaseSlugs)[number];
@@ -354,6 +355,25 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
     boundary: copy(
       "Device selection does not synchronize source files or install dependencies. Verify both environments separately.",
       "设备选择不会同步源文件或安装依赖，需分别核对两端环境。",
+    ),
+  },
+  "cloud-session": {
+    kind: "direct",
+    intro: copy(
+      "Arc runs in the cloud too: it plans and edits from there, and uses your computer only for the steps that need it.",
+      "Arc 本身也在云端运行：在云端规划和修改，只有需要你电脑的步骤才去用你的电脑。",
+    ),
+    prompt: copy(
+      "Fix the sign-in bug in the project on my Mac mini and run its tests. Then build the app, run it in the iPhone simulator and send me screenshots of the sign-in screen. Ask before committing or pushing.",
+      "修好我 Mac mini 上项目里的登录 bug 并跑测试。然后构建应用，在 iPhone 模拟器里运行，把登录页面的截图发给我。提交或推送前先问我。",
+    ),
+    requires: copy(
+      "An online paired Mac with the project, its toolchain, file editing and terminal access, and desktop control for the simulator.",
+      "在线且已配对的 Mac，装有项目和工具链，开启文件编辑和终端权限，操作模拟器还需要桌面控制。",
+    ),
+    boundary: copy(
+      "Arc uses only the permissions you allowed on that Mac. If the Mac is offline or a permission is missing, Arc reports it instead of claiming a result.",
+      "Arc 只使用你在那台 Mac 上允许的权限。Mac 离线或缺少权限时，Arc 会如实报告，不会宣称已经完成。",
     ),
   },
   "home-lab": {

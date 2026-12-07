@@ -869,6 +869,7 @@ export const LEGACY_USE_CASE_SKILLS: Readonly<Record<string, readonly string[]>>
   "spreadsheet-report": ["arc-xlsx"],
   "desktop-automation": ["desktop-operator"],
   "cross-device-handoff": [],
+  "cloud-session": [],
 };
 export const getUseCaseSkillIds = (slug: string): readonly string[] =>
   SKILL_USE_CASES.find((item) => item.slug === slug)?.skillIds ||

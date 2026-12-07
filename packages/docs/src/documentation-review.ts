@@ -1,6 +1,7 @@
 import type { DocTopic } from "./catalog.js";
 import { codexSections, slackSections } from "./guides/codex-and-slack.js";
 import { browserSections } from "./guides/browser.js";
+import { cloudSessionSections } from "./guides/cloud-sessions.js";
 import index from "./tool-index.generated.json" with { type: "json" };
 const copy = (en: string, zh: string) => ({ en, zh });
 const tools: DocTopic = {
@@ -65,6 +66,27 @@ const codex: DocTopic = {
     ["/docs/troubleshooting", "Troubleshooting", "排查问题"],
   ],
 };
+const cloudSessions: DocTopic = {
+  slug: "cloud-sessions",
+  group: "start",
+  title: copy("Use your computer from a cloud session", "在云端会话里用你的电脑"),
+  description: copy(
+    "Let Claude Code on the web, Codex cloud tasks and other AI that runs in the cloud use your own computers, and follow the work from your phone.",
+    "让 Claude Code 网页版、Codex 云端任务等在云端运行的 AI 使用你自己的电脑，并在手机上跟进。",
+  ),
+  sections: cloudSessionSections,
+  links: [
+    ["/docs/connect", "Connect your AI", "连接你的 AI"],
+    ["/install/chatgpt", "Connect ChatGPT", "连接 ChatGPT"],
+    ["/docs/computer-use", "Computer use and Live Desktop", "Computer Use 与实时桌面"],
+    ["/docs/tasks", "Tasks and routines", "任务与 Routine"],
+    [
+      "https://code.claude.com/docs/en/claude-code-on-the-web",
+      "Claude Code on the web",
+      "Claude Code 网页版",
+    ],
+  ],
+};
 const slack: DocTopic = {
   slug: "slack",
   group: "work",
@@ -110,7 +132,7 @@ export function reviewedDocTopics(topics: DocTopic[]): DocTopic[] {
         ["/docs/tools", "Browse all tools", "浏览全部工具"],
         ["/docs/mcp", "MCP setup and scopes", "MCP 配置与权限"],
       ];
-      return [updated, tools, codex];
+      return [updated, tools, codex, cloudSessions];
     }
     if (topic.slug === "browser") return [browser];
     if (topic.slug === "apps") return [updated, slack];

@@ -67,6 +67,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "首页的第一个能力标签现在就叫 Computer Use：任何桌面应用，都可以交给 AI 来操作。",
       },
       {
+        en: "The home page and a new guide explain how an AI that runs in the cloud, such as Claude Code on the web or Codex, uses your own computers. A new use case fixes code from your phone and tests it on your Mac.",
+        zh: "首页和新指南介绍了在云端运行的 AI（比如 Claude Code 网页版或 Codex）如何使用你自己的电脑；新增的用例演示在手机上让 AI 改代码，再到你自己的 Mac 上测试。",
+      },
+      {
         en: "Live Desktop plays the screen as smooth video in the Dashboard and the phone app, where the computer can encode it, and goes back to pictures when the connection cannot carry video.",
         zh: "实时桌面在 Dashboard 和手机 App 里以流畅的视频播放电脑屏幕（电脑支持视频编码时）；网络撑不住视频时自动换回图片。",
       },

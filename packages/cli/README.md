@@ -64,16 +64,14 @@ download), see [Downloads](https://remotearc.app/downloads).
 <!-- latest-release:start -->
 ## Latest release
 
-**remotelink 0.9.0 — Agent: Live Desktop**
+**remotearc 0.9.1 — Agent: the npm package is now remotearc**
 
-Published 2026-12-06
+Published 2026-12-07
 
-- Live Desktop, a remote desktop built into Remote Arc: watch a computer's screen as it happens from the Dashboard or the phone app, with Remote Arc's pointer and your own in different colours and a ripple where the AI clicks. Protected windows stay masked, a locked screen is never shown, and capture stops when nobody watches or a view goes unused.
-- With the owner's "Use from Live Desktop" switch on, the owner can use the computer's mouse and keyboard from the view and pause or resume the AI. The person always wins. Typing goes straight to the computer, including input methods such as pinyin and a phone's keyboard, and touch screens get a row of Esc, Tab, Enter, Backspace and arrow keys.
-- Live Desktop sends only the parts of the screen that changed and paces frames to the computer and the connection. Data saver sends a smaller picture, on its own when the connection is slow, or always or never as chosen in Settings.
-- On a Mac, the picture can play as H.264 video encoded by macOS itself, with nothing else to install. Where video is not offered or fails, Live Desktop goes back to pictures.
-- Every kind of AI (a conversation, Arc, a routine or an Agent Orchestration agent) uses the desktop with its own consent and one at a time, viewers see which kind is working, and an AI on the desktop can ask the owner for help.
-- A computer that cannot offer desktop control says why (Wayland, WSL, no display and others).
+- Start the newest Agent with `npx remotearc@latest`, or install it with `npm install -g remotearc`. Each release is also published as `remotelink`, so saved commands keep working. The Homebrew formula, the native installer and the `remotelink` command they install are unchanged.
+- On Windows, Live Desktop's picture plays as H.264 video encoded by Windows itself (Media Foundation), as it already does on a Mac, with nothing else to install. A computer whose Windows cannot encode keeps sending pictures.
+- The phone app plays Live Desktop as video, as the Dashboard does, and goes back to pictures when the video cannot connect or stalls.
+- Security improvements.
 
 See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

@@ -2,7 +2,7 @@
 
 All notable changes to Remote Arc are documented here.
 
-## 0.9.1 - Unreleased
+## 0.9.1 - 2026-12-07
 
 ### Agent: the npm package is now remotearc
 

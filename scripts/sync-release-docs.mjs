@@ -27,7 +27,9 @@ if (candidateMatch) {
   throw new Error(
     "Latest CHANGELOG version " +
       latest.version +
-      " does not match remotelink package version " +
+      " does not match " +
+      cliPackage.name +
+      " package version " +
       cliPackage.version,
   );
 }
@@ -63,7 +65,7 @@ const releaseBlock = [
   start,
   "## Latest release",
   "",
-  "**remotelink " + latest.version + " — " + latest.title + "**",
+  "**" + cliPackage.name + " " + latest.version + " — " + latest.title + "**",
   "",
   "Published " + latest.date,
   "",
@@ -236,7 +238,9 @@ const staleDesktop =
 if (mode === "--check") {
   if (staleDesktop.length) {
     console.error(
-      "The desktop app must have the remotelink version " +
+      "The desktop app must have the " +
+        cliPackage.name +
+        " version " +
         cliPackage.version +
         ": " +
         staleDesktop.map(([path, version]) => path + " is " + version).join(", "),
@@ -252,7 +256,7 @@ if (mode === "--check") {
     console.error("Release or native download documentation is out of sync with CHANGELOG.md");
     process.exit(1);
   }
-  console.log("release docs in sync for remotelink " + latest.version);
+  console.log("release docs in sync for " + cliPackage.name + " " + latest.version);
   process.exit(0);
 }
 
@@ -261,4 +265,4 @@ if (expected !== readme) writeFileSync(cliReadmePath, expected);
 if (expectedRootReadme !== rootReadme) writeFileSync(rootReadmePath, expectedRootReadme);
 if (expectedPublicReadme !== publicReadme) writeFileSync(publicReadmePath, expectedPublicReadme);
 if (cliLicense !== rootLicense) writeFileSync(cliLicensePath, rootLicense);
-console.log("synced release docs for remotelink " + latest.version);
+console.log("synced release docs for " + cliPackage.name + " " + latest.version);

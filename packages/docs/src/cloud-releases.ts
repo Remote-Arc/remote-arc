@@ -75,6 +75,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "实时桌面在 Dashboard 和手机 App 里以流畅的视频播放电脑屏幕（电脑支持视频编码时）；网络撑不住视频时自动换回图片。",
       },
       {
+        en: "In Live Desktop's full screen on a phone or tablet, pinch to zoom in on small buttons, or turn on Trackpad to move the pointer with your finger and tap to click.",
+        zh: "在手机或平板上全屏使用实时桌面时，可以双指捏合放大，点到很小的按钮；也可以打开“触控板模式”，用手指移动指针，轻点即可点击。",
+      },
+      {
         en: "Arc in the Dashboard shows the model's thought process when the model shares one: a folded summary under each step and above the answer, opened with a click.",
         zh: "Dashboard 里的 Arc 会显示模型的思考过程（模型提供时）：每一步下面和回答上方各有一段折叠的思考摘要，点开即可查看。",
       },

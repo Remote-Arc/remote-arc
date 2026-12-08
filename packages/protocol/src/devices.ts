@@ -68,6 +68,8 @@ export type Device = {
   power_commands_available?: boolean;
   policy_enforcement_available?: boolean;
   undo_history_available?: boolean;
+  /** The Agent can list folders, which choosing a trusted folder needs. */
+  folder_browse_available?: boolean;
   background_agent_available?: boolean;
   background_recovery_available?: boolean;
   stop_agent_available?: boolean;

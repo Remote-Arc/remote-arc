@@ -102,6 +102,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "Apps adds 20 services you connect with your own API key or access token, among them GitLab, Netlify, Figma, ClickUp, monday.com, Todoist, Calendly, Discord, Mailchimp, Stripe and Hugging Face. Keys are encrypted and deleted on disconnect.",
         zh: "Apps 新增 20 个用你自己的 API 密钥或访问令牌连接的服务，包括 GitLab、Netlify、Figma、ClickUp、monday.com、Todoist、Calendly、Discord、Mailchimp、Stripe 和 Hugging Face。密钥加密保存，断开连接即删除。",
       },
+      {
+        en: "When you pair a computer whose Agent is too old to choose a folder, the permissions step says to update the Agent before turning on file editing and terminal. Pairing the Chrome extension no longer keeps asking it for a home folder.",
+        zh: "配对的电脑如果 Agent 版本太旧、无法选择目录，权限设置这一步会提示先更新 Agent，再开启文件编辑和终端。配对 Chrome 扩展时，页面也不会再反复向它询问主目录。",
+      },
       { en: "Security improvements.", zh: "安全性改进。" },
     ],
   },

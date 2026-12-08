@@ -2,6 +2,13 @@
 
 All notable changes to Remote Arc are documented here.
 
+## Unreleased
+
+### Desktop app: reloads only what you can see
+
+- The desktop app reloads this computer's state only while its window can be seen: every 15 seconds while it has focus, once a minute behind other windows, and not at all while it is minimized or hidden. Coming back shows fresh data at once. Running processes and recent activity load only while the Activity page is open.
+- Arc in the desktop app and the phone app keeps checking for a reply after one check fails, instead of stopping until the conversation is opened again.
+
 ## 0.9.1 - 2026-12-07
 
 ### Agent: the npm package is now remotearc

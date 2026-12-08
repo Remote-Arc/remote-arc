@@ -89,10 +89,12 @@ the old black-gold and navy themes.
 - **Scale:** follow `references/tokens.md`. Product page titles are 30px/600
   with tight tracking. Body and inputs are 16px. Secondary text is 14px, tags
   12-13px. In the product, keep weights between 400 and 600.
-- **Website headings** come from two shared sizes in
+- **Website headings** come from shared sizes in
   `styles/marketing/page-title.css`: the page title (each page's hero `h1`, and
-  the closing call to action) and the section title (each section's `h2`). Add
-  a new heading to the matching list instead of sizing it yourself.
+  the closing call to action), the section title (each section's `h2`) and the
+  home page's larger centred section headline, which stays as big as the hero.
+  Add a new heading to the matching list instead of sizing it yourself, and do
+  not shrink the home headlines to the section title.
 - **Website section headlines** go through `SectionTitle`: a headline of two
   sentences shows the second in muted grey (`.sectionTitleRest`), as on Linear.
   This white-and-grey pair is the site's chosen look. Keep it, and do not swap

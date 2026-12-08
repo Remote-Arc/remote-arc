@@ -108,6 +108,8 @@ Website page titles: `clamp(38px, 4vw, 59px)`, 600, `-0.035em`, line-height
 1.08 (`-0.01em` in Chinese), from `marketing/page-title.css`. Website section
 titles: `clamp(30px, 2.8vw, 42px)`, 600, `-0.03em`, line-height 1.14, from the
 same file; the second sentence of a two-sentence headline is `--site-muted`.
+Home page centred section headlines: `clamp(36px, 4.4vw, 58px)` (34px at 720px
+and below), 560, `-0.048em`, line-height 1.04.
 
 Product layout: sidebar 288px (`--sidebar-width`); main area padding
 `30px clamp(24px, 3.4vw, 60px)`; content max width 1420px; at 820px and below

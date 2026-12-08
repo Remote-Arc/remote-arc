@@ -63,8 +63,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。品牌名现在写成一个词：RemoteArc。",
       },
       {
-        en: "Website pages now share one heading size and the site's graphite colours, without the small labels above each section. On Pricing, the comparison table lines up with the plan cards and every plan's button reads clearly.",
-        zh: "官网各页的标题字号统一，配色统一为官网的石墨灰，去掉了每个区块上方的小标签。价格页的对比表和套餐卡片左右对齐，每个套餐的按钮都清楚可点。",
+        en: "Website headings now follow one set of sizes, with the home page keeping its large section headlines, and pages use the site's graphite colours without small labels above each section. On Pricing, the table lines up with the plan cards.",
+        zh: "官网各页的标题字号统一（首页保留大号区块标题），配色统一为官网的石墨灰，去掉了每个区块上方的小标签。价格页的对比表和套餐卡片左右对齐，每个套餐的按钮都清楚可点。",
       },
       {
         en: "On the home page, the first capability tab is now simply Computer use: any desktop app, with your AI at the controls.",

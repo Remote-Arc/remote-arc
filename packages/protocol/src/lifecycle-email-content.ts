@@ -917,7 +917,8 @@ function copy(content: LifecycleContent): Copy {
       // it, and a payment method saved in Settings is used for the next attempt.
       const payment = content.payment;
       if (!payment) throw Error("payment_details_required");
-      const amount = dollars(payment.amountCents);
+      const amount = dollars(payment.amountCents),
+        days = payment.graceDays === 1 ? "1 day" : `${payment.graceDays} days`;
       return {
         subject: tr("Your Remote Arc payment didn't go through", "你的 Remote Arc 付款未成功"),
         preheader: tr(
@@ -927,7 +928,7 @@ function copy(content: LifecycleContent): Copy {
         eyebrow: tr("Payment failed", "付款失败"),
         headline: tr("We couldn't take your payment", "这次扣款没有成功"),
         intro: tr(
-          `Your plan stays active for about ${payment.graceDays} days while we try again.`,
+          `Your plan stays active for about ${days} while we try again.`,
           `重试期间，你的套餐会继续保留约 ${payment.graceDays} 天。`,
         ),
         // Time running out, not the plan-started artwork with its success check.
@@ -946,7 +947,7 @@ function copy(content: LifecycleContent): Copy {
               { label: tr("Amount due", "应付金额"), value: amount },
               {
                 label: tr("Plan stays active for", "套餐保留"),
-                value: tr(`About ${payment.graceDays} days`, `约 ${payment.graceDays} 天`),
+                value: tr(`About ${days}`, `约 ${payment.graceDays} 天`),
               },
             ],
           },

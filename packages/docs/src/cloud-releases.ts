@@ -99,6 +99,18 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "从 AI 保存的 routine 每次运行后，会把结果发到它自己的 Arc 对话里，在 routine 页面可以直接打开这个对话。",
       },
       {
+        en: "In Agent Orchestration, a project is now one conversation: a coordinator splits your request into threads on the AIs and computers you allow, says why each AI, and reports what is done, failed or needs you. Projects can have instructions.",
+        zh: "在 Agent 编排里，项目现在就是一段对话：跑在你电脑上的 coordinator 把你的需求拆成线程，派给你允许的 AI（可以在这台电脑，也可以在你的另一台电脑），写明为什么用这个 AI，并在完成、失败或需要你时汇报。项目还可以写说明，每个 Agent 都会读到。",
+      },
+      {
+        en: "A project's Overview groups its threads by what needs you, what is ready for review and what is working, lists the pull requests and branches they made, and keeps scheduled tasks that message the coordinator at set times.",
+        zh: "项目的概览把线程按“需要你 / 待审阅 / 工作中”分组，列出线程开的 PR 和分支，还可以设定时任务，到点给 coordinator 发你写好的消息。",
+      },
+      {
+        en: "Agents launched together send one Slack or webhook notice when the last of them finishes, with a line for each. An agent waiting for your approval still tells you at once.",
+        zh: "一起启动的几个 Agent，会在最后一个结束时只发一条 Slack 或 webhook 通知，每个 Agent 各占一行。需要你批准的 Agent 仍然会马上通知你。",
+      },
+      {
         en: "Apps adds 20 services you connect with your own API key or access token, among them GitLab, Netlify, Figma, ClickUp, monday.com, Todoist, Calendly, Discord, Mailchimp, Stripe and Hugging Face. Keys are encrypted and deleted on disconnect.",
         zh: "Apps 新增 20 个用你自己的 API 密钥或访问令牌连接的服务，包括 GitLab、Netlify、Figma、ClickUp、monday.com、Todoist、Calendly、Discord、Mailchimp、Stripe 和 Hugging Face。密钥加密保存，断开连接即删除。",
       },

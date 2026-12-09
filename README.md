@@ -1,6 +1,6 @@
 # Latest measured coverage
 
-Source: [b3ffe4e](https://github.com/Remote-Arc/remote-arc/commit/b3ffe4e642618dafb2c367fc128125e1f90da1b7) · [CI run](https://github.com/Remote-Arc/remote-arc/actions/runs/48239372507) · 2026-12-09T06:04:39Z
+Source: [547bf2d](https://github.com/Remote-Arc/remote-arc/commit/547bf2d2aaec89a6f7b4cf7cb1174e485e3ababd) · [CI run](https://github.com/Remote-Arc/remote-arc/actions/runs/48244000200) · 2026-12-09T06:39:17Z
 
 **Go statement coverage: 90.95% (12639/13896). Target: ≥90%.**
 

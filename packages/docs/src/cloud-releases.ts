@@ -103,6 +103,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "在 Agent 编排里，项目现在就是一段对话：跑在你电脑上的 coordinator 把你的需求拆成线程，派给你允许的 AI（可以在这台电脑，也可以在你的另一台电脑），写明为什么用这个 AI，并在完成、失败或需要你时汇报。项目还可以写说明，每个 Agent 都会读到。",
       },
       {
+        en: "New project asks for a name, what to work on and a folder (your last one is ticked), then opens the conversation with that sent. Click a project's name to open it; an empty one starts with the coordinator's welcome.",
+        zh: "“新建项目”只要填名称和想做什么，文件夹默认勾上你最近用的，创建后直接打开对话，这句话已经发出。点项目名就能打开它；空项目会先显示 coordinator 的欢迎语，输入框一直都在。",
+      },
+      {
         en: "A project's Overview groups its threads by what needs you, what is ready for review and what is working, lists the pull requests and branches they made, and keeps scheduled tasks that message the coordinator at set times.",
         zh: "项目的概览把线程按“需要你 / 待审阅 / 工作中”分组，列出线程开的 PR 和分支，还可以设定时任务，到点给 coordinator 发你写好的消息。",
       },

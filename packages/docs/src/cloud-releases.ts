@@ -107,6 +107,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "项目的概览把线程按“需要你 / 待审阅 / 工作中”分组，列出线程开的 PR 和分支，还可以设定时任务，到点给 coordinator 发你写好的消息。",
       },
       {
+        en: "The Agent Orchestration page, its upgrade page and the use cases page show project conversations, with new screenshots.",
+        zh: "官网的 Agent 编排页面、升级页面和使用场景页面都换上了项目对话的介绍和新截图。",
+      },
+      {
         en: "Agents launched together send one Slack or webhook notice when the last of them finishes, with a line for each. An agent waiting for your approval still tells you at once.",
         zh: "一起启动的几个 Agent，会在最后一个结束时只发一条 Slack 或 webhook 通知，每个 Agent 各占一行。需要你批准的 Agent 仍然会马上通知你。",
       },

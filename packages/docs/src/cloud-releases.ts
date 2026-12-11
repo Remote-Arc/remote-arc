@@ -95,6 +95,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Dashboard 里的 Arc 会显示模型的思考过程（模型提供时）：每一步下面和回答上方各有一段折叠的思考摘要，点开即可查看。",
       },
       {
+        en: "A new Arc chat offers four questions that send with one click: check your computers, what Arc can do for you, which apps are connected, and free disk space. They replace example tasks that only filled in the box.",
+        zh: "Arc 新对话里有四个点一下就发送的问题：查看电脑状态、Arc 能帮你做什么、连接了哪些应用、磁盘还剩多少空间。它们取代了原来只把文字填进输入框的四个示例任务。",
+      },
+      {
         en: "Install commands on the website and in the Dashboard start the Agent with npx remotearc@latest. Commands with remotelink keep working.",
         zh: "官网和 Dashboard 里的安装命令改为用 npx remotearc@latest 启动 Agent，原来带 remotelink 的命令也照样能用。",
       },

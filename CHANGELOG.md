@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Phone app: questions to start with in the Arc tab
+
+- The Arc tab shows the same four questions as a new Arc chat in the Dashboard: check my computers, what Arc can do for me, which apps are connected, and free disk space. A tap sends the question to Arc in a new conversation.
+
 ### Desktop app: says when a new version is out
 
 - On a Mac or Windows PC, the desktop app checks for a newer version when it opens and twice a day. Once the new installer is ready, a banner names the version with Download update and Not now, and Settings keeps a Download update row under the version until you install it.

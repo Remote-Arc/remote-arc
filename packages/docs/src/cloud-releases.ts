@@ -103,6 +103,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "在 Agent 编排里，项目现在就是一段对话：跑在你电脑上的 coordinator 把你的需求拆成线程，派给你允许的 AI（可以在这台电脑，也可以在你的另一台电脑），写明为什么用这个 AI，并在完成、失败或需要你时汇报。项目还可以写说明，每个 Agent 都会读到。",
       },
       {
+        en: "Project threads no longer fail on Git: outside a repository's commit they work in the folder itself, and one that could not start begins with your next message. In a folder of repositories, each thread works in the right one.",
+        zh: "项目线程不再因为 Git 而失败：文件夹不是 Git 仓库，或不在所属仓库的提交里时，线程直接在文件夹里工作；没能启动的线程，发一条消息就会重新开始。文件夹里有其他仓库时，coordinator 会让线程在对应的仓库里工作。",
+      },
+      {
+        en: "The coordinator can stop threads and sends your corrections to the thread that did the work. Changing settings keeps the conversation. The message box takes files, skills and agents, and AIs and computers show their logos.",
+        zh: "Coordinator 现在可以停止自己开的线程；你的更正和回答会转给之前做这件事的线程，不会重头再来。修改项目设置后，之前的对话仍然保留。项目输入框可以添加文件、技能和其他 Agent，项目里的 AI 和电脑都带上了图标。",
+      },
+      {
         en: "New project asks for a name, what to work on and a folder (your last one is ticked), then opens the conversation with that sent. Click a project's name to open it; an empty one starts with the coordinator's welcome.",
         zh: "“新建项目”只要填名称和想做什么，文件夹默认勾上你最近用的，创建后直接打开对话，这句话已经发出。点项目名就能打开它；空项目会先显示 coordinator 的欢迎语，输入框一直都在。",
       },

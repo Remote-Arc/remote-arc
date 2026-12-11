@@ -85,8 +85,8 @@ export const agentOrchestrationSections: DocSection[] = [
       zh: "独立 worktree，或直接在文件夹中",
     },
     text: {
-      en: "By default each agent gets its own worktree and branch. To let it work in the folder itself, choose In the folder itself in the work mode menu beside the computer and folder. It then edits your checkout directly: one agent per folder, and with no branch of its own there is nothing to merge or turn into a pull request.",
-      zh: "默认情况下每个 Agent 都有自己的 worktree 和分支。要让它直接在文件夹里工作，在电脑和文件夹旁边的工作方式菜单里选择“直接在文件夹中”。这样它会直接修改你的工作目录：每个文件夹只能有一个 Agent；因为没有自己的分支，所以也没有需要合并或创建 Pull Request 的内容。",
+      en: "By default each agent gets its own worktree and branch. To let it work in the folder itself, choose In the folder itself in the work mode menu beside the computer and folder. It then edits your checkout directly: one agent per folder, and with no branch of its own there is nothing to merge or turn into a pull request. A folder that cannot give a worktree has the agent work in the folder itself: one that is not a Git repository, has no commit yet, or that its repository does not keep (an ignored folder, say). In a project whose folder holds other repositories, the coordinator starts each thread in the repository its work is in, with its own worktree there.",
+      zh: "默认情况下每个 Agent 都有自己的 worktree 和分支。要让它直接在文件夹里工作，在电脑和文件夹旁边的工作方式菜单里选择“直接在文件夹中”。这样它会直接修改你的工作目录：每个文件夹只能有一个 Agent；因为没有自己的分支，所以也没有需要合并或创建 Pull Request 的内容。文件夹给不了 worktree 时，Agent 会直接在文件夹里工作：它不是 Git 仓库、还没有提交，或所属仓库没有收录它（比如被忽略的文件夹）。如果项目的文件夹里有其他仓库，coordinator 会让每个线程在对应的仓库里工作，并在那里使用自己的 worktree。",
     },
   },
   {

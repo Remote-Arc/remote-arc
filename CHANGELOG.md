@@ -4,6 +4,11 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Desktop app: says when a new version is out
+
+- On a Mac or Windows PC, the desktop app checks for a newer version when it opens and twice a day. Once the new installer is ready, a banner names the version with Download update and Not now, and Settings keeps a Download update row under the version until you install it.
+- Each request the desktop app sends to RemoteArc names the app, its version and the system, such as `RemoteArc-Desktop/0.9.2 (macos)`.
+
 ### Desktop app: reloads only what you can see
 
 - The desktop app reloads this computer's state only while its window can be seen: every 15 seconds while it has focus, once a minute behind other windows, and not at all while it is minimized or hidden. Coming back shows fresh data at once. Running processes and recent activity load only while the Activity page is open.
@@ -358,7 +363,7 @@ All notable changes to Remote Arc are documented here.
 - Restore the shipped product boundary to controlled remote-computer access plus deterministic durable Tasks; autonomous ordinary-Chat reasoning remains experimental and is no longer advertised as production capability.
 - Hide experimental Agent Goal/source-decision tools from the production MCP surface while retaining the implementation behind an explicit deployment flag for continued research.
 - Keep core device discovery and computer tool calls compatible with production databases that have not yet received the optional background/task-permission migrations.
-- Let the deploy workflow continue with the schema-compatible Worker when the configured Cloudflare token can deploy Workers but lacks D1 migration scope (error 7403); pending D1 migrations still require separately authorized credentials.
+- Let deploys continue with a database-compatible release while database changes wait for separately authorized credentials.
 
 ## 0.4.5 - 2026-10-06
 
@@ -435,7 +440,7 @@ All notable changes to Remote Arc are documented here.
 
 ### Reliability and compatibility
 
-- Added production D1 migrations for security attribution, enforced sensitive-path protection, and approval state.
+- Added production database changes for security attribution, enforced sensitive-path protection, and approval state.
 - Added regression coverage for approval flows, scoped mutation, OAuth consent, grant revocation, automation behavior, and native execution across Linux, macOS, and Windows.
 - Kept terminal execution as a separate high-risk capability; Trusted Write Locations are not described as an operating-system sandbox.
 - Added compatibility handling so older agents that still report the legacy Workspace Scope error can trigger the new Approval Broker flow.

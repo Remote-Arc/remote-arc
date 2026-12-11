@@ -57,22 +57,22 @@ export const architectureSections: DocSection[] = [
   {
     heading: { en: "The cloud side", zh: "云端部分" },
     text: {
-      en: "The control plane runs on Cloudflare. Each part has one job:",
-      zh: "控制面运行在 Cloudflare 上，各部分分工如下：",
+      en: "The hosted control plane has a few parts, each with one job:",
+      zh: "托管控制面由几部分组成，各司其职：",
     },
     list: {
       items: [
         {
-          en: "Workers serve the authenticated API and the MCP endpoint, and authenticate both the account and the AI client.",
-          zh: "Worker 提供需认证的 API 和 MCP 端点，同时验证账号和 AI 客户端。",
+          en: "The cloud service serves the authenticated API and the MCP endpoint, and authenticates both the account and the AI client.",
+          zh: "云端服务提供需认证的 API 和 MCP 端点，同时验证账号和 AI 客户端。",
         },
         {
-          en: "Durable Objects run each Arc conversation one step at a time and route live requests to a device over its connection.",
-          zh: "Durable Object 逐步推进每个 Arc 对话，并通过设备连接把实时请求路由到设备。",
+          en: "Each Arc conversation runs one step at a time, and live requests reach a device only over that device's own connection, within its account.",
+          zh: "每个 Arc 对话逐步推进；实时请求只在账号内，通过设备自己的连接到达该设备。",
         },
         {
-          en: "D1 stores account authorization, encrypted conversation content, Skills, selected memories, task state and usage ledgers.",
-          zh: "D1 保存账号授权、加密的对话内容、技能、选择保存的记忆、任务状态和用量账本。",
+          en: "Cloud records hold account authorization, encrypted conversation content, Skills, selected memories, task state and usage ledgers.",
+          zh: "云端记录保存账号授权、加密的对话内容、技能、选择保存的记忆、任务状态和用量账本。",
         },
         {
           en: "App adapters validate typed operations and call providers with server-held, encrypted credentials, within the scopes the provider granted.",
@@ -103,8 +103,8 @@ export const architectureSections: DocSection[] = [
   {
     heading: { en: "Saved work and choosing a device", zh: "持久工作与设备调度" },
     text: {
-      en: "A leased scheduler advances saved work on its own, so nothing depends on a browser tab staying open. Arc Routines start bounded hosted model runs; Connect’s saved tasks carry out a fixed, approved plan without a model.",
-      zh: "带租约的调度器独立推进已保存的工作，不依赖浏览器标签页保持打开。Arc Routine 启动有界的托管模型运行；Connect 保存的任务则不调用模型，按固定且已批准的计划执行。",
+      en: "A cloud scheduler advances saved work on its own, so nothing depends on a browser tab staying open. Arc Routines start bounded hosted model runs; Connect’s saved tasks carry out a fixed, approved plan without a model.",
+      zh: "云端调度器独立推进已保存的工作，不依赖浏览器标签页保持打开。Arc Routine 启动有界的托管模型运行；Connect 保存的任务则不调用模型，按固定且已批准的计划执行。",
     },
     paragraphs: [
       {

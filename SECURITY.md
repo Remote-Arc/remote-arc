@@ -1,27 +1,27 @@
 # Security
 
-Remote Arc gives AI clients access to real computers. Treat the relay, OAuth server, device credentials, and local execution layer as privileged infrastructure.
+Remote Arc lets AI clients work on real computers. Access is split into separate
+credentials, checked by the cloud service on every call and checked again on
+the computer itself.
 
-## Current trust boundaries
+## How access is separated
 
-1. **Dashboard session** (Google, Sign in with Apple or passwordless email sign-in) authenticates the dashboard user.
-2. **OAuth 2.1 access token** authenticates an MCP client such as ChatGPT.
-3. **Per-device credential** authenticates one paired computer.
-4. **Cloudflare Worker + D1** verifies account/device ownership.
-5. **Durable Object** routes only within the authenticated user boundary.
-6. **Local capability mode** controls which native Remote Arc tools are advertised by a device.
-7. **Trusted Write Locations** constrain persistent supported file mutation to configured canonical roots.
-8. **Approval Broker** pauses supported out-of-scope writes before execution and can grant narrowly scoped temporary authority.
-9. **Sensitive Path Policy** independently blocks built-in and user-defined private paths locally before filesystem execution.
+1. **Your Dashboard sign-in** (Google, Sign in with Apple or passwordless email sign-in) is for you alone.
+2. **An OAuth 2.1 grant** lets one AI client, such as ChatGPT, act for you. You can revoke it without touching your computers.
+3. **A per-computer credential** lets one paired computer connect. Removing a computer stops it before its next call.
+4. **The cloud service** checks the account, the client's grant and the computer's permissions on every call, and forwards a call only to that account's own computers.
+5. **The computer's permissions** decide which Remote Arc tools it offers at all.
+6. **Trusted Write Locations** keep supported file changes inside the folders you choose.
+7. **Approvals** pause a supported change outside those folders until you allow that one change.
+8. **Sensitive paths** are blocked on the computer itself, whatever was allowed elsewhere.
 
-## Credential handling
+## Credentials
 
-- Device credentials are random and stored as SHA-256 hashes in D1.
-- Browser sessions use secure, HTTP-only, SameSite=Lax cookies. Cookie-authenticated mutations must also carry an `Origin` that matches the first-party dashboard host.
-- MCP authorization codes are short-lived and single-use.
-- MCP access tokens are short-lived; refresh tokens rotate on use.
-- Google and Apple sign-in secrets, email sign-in secrets and Stripe keys must be Wrangler secrets, never Git-tracked values.
-- A revoked device is rejected before each MCP call even if an old WebSocket has not closed yet.
+- Computer credentials are random and kept only as one-way hashes.
+- Sign-in sessions use secure cookies that page scripts cannot read.
+- OAuth authorization codes are short-lived and single-use. Access tokens are short-lived, and refresh tokens change each time they are used.
+- Sign-in and payment keys are kept out of source code.
+- A computer you remove is refused before its next call, even if its connection has not closed yet.
 
 ## Local permissions
 
@@ -50,9 +50,9 @@ local checks, it is defense in depth, not a sandbox.
 Trusted Write Locations and Sensitive Path Policy are enforced again inside the
 native execution core immediately before filesystem operations. Ordinary
 non-sensitive read-only operations may inspect files outside Trusted Write
-Locations. Supported file mutations are canonicalized and must stay inside a
-trusted root unless the relay has attached a matching, unexpired Approval
-Broker grant. Sensitive paths remain an independent boundary.
+Locations. Supported file mutations are resolved to their real path and must
+stay inside a trusted folder unless you approved that change. Sensitive paths
+remain an independent boundary.
 
 Neither preset is a full operating-system sandbox. Once terminal execution is
 enabled, commands can access resources with the permissions of the local OS
@@ -75,58 +75,35 @@ Local Undo does not cover external side effects such as deployments, package
 publishes, network calls, or remote database mutations.
 
 The dashboard retrieves undo metadata from the device only on demand. Undo
-history and snapshot contents are not persisted in the cloud. Per-device
-Trusted Write Location roots and protected-path strings are stored as explicit
-control-plane policy metadata. Pending write approvals additionally store only
-the minimum routing and policy metadata needed to bind a decision to the
-specific account, device, OAuth grant, tool, path and request; resolved approval
-rows are short-retained.
+history and snapshot contents are not kept in the cloud. Each computer's
+trusted folders and protected paths are saved with your account. A pending
+approval keeps only what ties your decision to that one request, and is
+removed soon after you decide.
 
-## Durable automation security
+## Work that keeps running
 
-Persistent automations outlive the MCP request or chat that creates them, so their authority is separated from ordinary request-time computer access. Deterministic automations use `automation:read` / `automation:write`; adaptive Agent Goals additionally require `agent:write`. Holding `computer:write` alone does not authorize a client to leave persistent or self-directed work behind.
+Tasks and goals outlive the MCP request or chat that creates them, so their authority is separated from ordinary request-time computer access. Deterministic automations use `automation:read` / `automation:write`; adaptive Agent Goals additionally require `agent:write`. Holding `computer:write` alone does not authorize a client to leave persistent or self-directed work behind.
 
 At creation time a deterministic automation stores its explicit trigger and action plan. An Agent Goal instead stores the objective, success criteria, approved tool set, optional deterministic verification command, iteration/expiry limits, target device, and a snapshot of that device's permission policy. The planner may choose different next actions only inside that frozen tool/policy boundary. Each future device execution still passes through device ownership, revocation, allowed-tool and local path-policy checks.
 
-Unattended automations do not enter a mid-run approval queue. A temporarily offline device moves the task to `waiting_for_device` and resumes after reconnect. If a deterministic long task loses a managed-process handle after a local agent restart, the default recovery policy restarts that attempt automatically; operators can choose `fail` instead for commands that must never be retried. Agent Goals do not blindly rerun the lost command: they persist an “outcome unknown” observation, re-inspect current state, and let the planner choose the next approved action. If the device security policy itself changes, execution stops and records the policy change instead of waiting for approval or inheriting a different trust boundary.
+Unattended automations do not enter a mid-run approval queue. A task whose computer is offline waits and resumes after it reconnects. If a deterministic long task loses track of a running process after the local agent restarts, it restarts that attempt by default; you can choose to fail instead for commands that must never be retried. Agent Goals do not blindly rerun the lost command: they record that the outcome is unknown, look at the current state again, and let the planner choose the next approved action. If the device security policy itself changes, execution stops and records the policy change instead of waiting for approval or inheriting a different trust boundary.
 
-Condition watches use a high-entropy secret URL. Only a SHA-256 hash of that secret is stored. The URL is a bearer capability and must be protected like a credential. Delivery IDs are used to reject duplicate webhook deliveries when present. A GitHub condition may execute a cloud-side pull-request merge only with an explicit account/installation/repository permission binding and a repository-scoped installation token; the current inbound condition webhook still relies on the secret URL rather than provider-specific HMAC verification.
+Condition watches use a secret URL, of which only a one-way hash is kept. Treat the URL like a password. A GitHub condition may merge a pull request only with an explicit permission for that account, installation and repository.
 
-Automation contracts, commands, trigger metadata, run status and bounded error/decision summaries are cloud control-plane data. Agent Goals also persist factual working memory, bounded observations and completion evidence for continuation. Observations can contain file contents and captured stdout/stderr. Pending source decisions can contain edit content; their bodies are cleared on consumption while the idempotency hash remains. This is distinct from the metadata-only operational audit and must not be described as zero task-content retention.
+Task contracts, commands, trigger details, run status and short error and decision summaries are stored with your account. Agent Goals also keep factual working memory, short observations and completion evidence so they can continue. Observations can contain file contents and captured command output, and a pending source decision can contain the proposed edit until it is used. This is separate from the metadata-only operational audit, so it must not be described as zero task-content retention.
 
-Source goals are scoped to their account and, when created through MCP, their
-OAuth client. Decisions use a revision CAS, validated tools and idempotency key.
-Workers fence writes and effect dispatches against the current expiring lease;
-unknown effect outcomes require inspection instead of blind replay. Cancelling
-or pausing invalidates the lease before cleanup. This does not claim exactly-once
-OS effects across an interrupted network call.
+A goal is scoped to its account and, when created through MCP, to that AI client. When a step's outcome is unknown after an interruption, it inspects the current state instead of repeating the step. Cancelling or pausing stops further steps before cleanup. Remote Arc does not claim exactly-once effects on the computer across an interrupted network call.
 
-Outbound MCP task events are separate from condition webhooks. They use verified
-HTTPS callbacks, encrypted signing secrets, Standard Webhooks HMAC signatures,
-stable event IDs, bounded delivery retries and OAuth revocation checks. Events
-remain unavailable without a secure egress binding that checks public DNS and
-pins the connection while preserving TLS hostname validation. Never replace that
-binding with unchecked fetch or advertise unsupported replay/stream transports.
+Task events sent to an MCP client go only to HTTPS callbacks, are signed in the Standard Webhooks format, carry stable event IDs, are retried a limited number of times, and stop when the client's access is revoked.
 
 Per-device task permissions are checked when creating and executing work;
 disabling one cancels affected active tasks. Keeping awake requires both device
-permission and task opt-in. Task-scoped helpers expire without renewed leases,
-and pause/cancel/completion releases them. The helper prevents idle sleep on
-supported awake devices; it cannot power on a shut-down computer.
+permission and task opt-in. Task-scoped helpers expire unless the task renews
+them, and pause, cancel or completion releases them. The helper prevents idle
+sleep on supported awake devices; it cannot power on a shut-down computer.
 
 A background agent configured to start at login can keep reconnecting while the computer is awake. Remote Arc does not claim that a sleeping, powered-off or network-disconnected computer remains online.
 
-## Before public multi-user release
+## Reporting a vulnerability
 
-The project still needs:
-
-- continued audit that every cookie-authenticated mutation enforces the dashboard `Origin` check (there are no separate CSRF tokens)
-- finer-grained command/network policy for Full terminal mode
-- a signed Windows installer (the Mac app and the Agent's Remote Arc.app are
-  signed with Remote Arc's Developer ID and notarized by Apple)
-- automatic security updates (upgrades are currently user-initiated)
-- continued abuse monitoring and security review of public OAuth/DCR endpoints
-
-## Vulnerability reports
-
-Do not publish credentials, private machine data, or working exploits in a public GitHub issue.
+Report it privately through [remotearc.app/support](https://remotearc.app/support) or to support@remotearc.app. Do not publish credentials, private machine data or working exploits in a public issue.

@@ -11,7 +11,7 @@ Remote Arc is infrastructure for agents to act on authorized cloud accounts and 
 | Understand and plan | Interpret the goal, select tools, assess observations, summarize | Build bounded context and expose validated tool contracts                               |
 | Authorization       | Propose an action; cannot grant itself authority                 | Verify account, OAuth scopes, entitlement, connection/device ownership and local policy |
 | Execute             | Return structured decisions                                      | Dispatch App operations or device tools and retain acknowledgements                     |
-| Continuity          | Make fresh decisions when invoked                                | Persist conversations, steps, references, task schedules, leases and outcomes           |
+| Continuity          | Make fresh decisions when invoked                                | Persist conversations, steps, references, task schedules and outcomes                   |
 | Memory              | Use relevant supplied context                                    | Store, retrieve and delete bounded account-owned notes and work summaries               |
 | Cost                | Report model usage                                               | Reserve and settle funds/Credits; enforce run, account and operating limits             |
 
@@ -25,16 +25,16 @@ The shared tools can serve the same concrete action through either entry. Arc's 
 flowchart TB
   User[User and current permissions] --> Arc[Arc hosted workspace]
   User --> Client[External AI client]
-  Arc --> Runtime[Arc run controller / Durable Object]
+  Arc --> Runtime[Arc run controller]
   Client --> MCP[Connect / OAuth MCP]
-  MCP --> Gate[Authenticated Worker and policy gates]
+  MCP --> Gate[Authenticated cloud service and policy gates]
   Runtime <--> Model[Configured model API]
   Runtime --> Gate
-  Runtime <--> State[(D1: encrypted content, task state, ledgers)]
+  Runtime <--> State[(Cloud records: encrypted content, task state, ledgers)]
   Gate --> Apps[Typed App adapters]
   Apps --> Provider[User-authorized provider account]
   Gate --> Fleet[Eligible device selection and routing]
-  Scheduler[Leased task scheduler] --> Runtime
+  Scheduler[Task scheduler] --> Runtime
   Scheduler --> Fleet
   Fleet <-->|Authenticated outbound WSS| Agent[Native Go Agent]
   Agent --> Core[Go Execution Core: local tools and policy]
@@ -108,13 +108,13 @@ Slack is currently a user-authorized App tool connection, not a DM/mention conve
 
 These are separate product capabilities. The AI Teams development branch implements account-owned profiles, direct/team/ad hoc group conversations, explicit recipient badges, durable role queues and scoped handoffs; production rollout is pending. Employees have names, avatars, models, responsibilities and permission ceilings; they can talk directly with users and communicate in Team or authorized cross-Team rooms. A dedicated AI Teams page must expose configuration, conversations, related outcomes and complete traceable message/action/usage history. Tasks provides an entrance and shared outcomes, not a mandatory overnight mode or the whole product UI.
 
-Persistent execution concerns the outcome, aggregate Credits cap, checkpoints and acceptance across multiple bounded runs. A deadline is optional. Idle employees do not reason, and every coordinator/worker/verifier shares the root task budget and intersected authority. Current native arc-work.ts still creates one bounded run per occurrence. Reuse the existing automation registry, leases, billing ledger and planned-goal primitives when implementing continuation rather than building another execution engine. [Detailed product/runtime design](ai-teams-and-persistent-work.md).
+Persistent execution concerns the outcome, aggregate Credits cap, checkpoints and acceptance across multiple bounded runs. A deadline is optional. Idle employees do not reason, and every coordinator/worker/verifier shares the root task budget and intersected authority. Today each occurrence still starts one bounded run. Continuation will reuse the existing automation, billing and planned-goal building blocks rather than a second execution engine. [Detailed product/runtime design](ai-teams-and-persistent-work.md).
 
 The dispatcher is a shared server boundary, not an always-on scheduler employee. Existing reasoning turns propose an owned teammate/team; deterministic checks bind the authentic user goal, frozen profile version, stable delivery identity and inherited/current permissions. Cross-Team handoffs need an explicit employee allowance. Actual child replies return once to the originating conversation without a second summarization-model call and do not certify a root outcome. Within a group, Auto starts one coordinator/member, explicit @ recipients override it, and Everyone is an intentional all-member selection. Room execution is currently serialized within account concurrency limits. [AI Teams feature map](feature-map/ai-teams.md).
 
 ## Billing, configuration and operating limits
 
-Hosted model use reserves and settles Credits and rated cost. Unknown outcomes retain reservations instead of being counted as free. Account plan versions and commercial catalog configuration live in D1; secrets live in protected environment/Worker secrets. Environment variables remain bootstrap/feature switches, not the operator pricing database.
+Hosted model use reserves and settles Credits and rated cost. Unknown outcomes retain reservations instead of being counted as free. Account plan versions and the commercial catalog are versioned records that operators edit and publish in Admin. Secrets are kept in protected server-side configuration, never in source.
 
 Hosted model use is also bounded by operating budgets that keep trial capacity separate from paid capacity, alongside user Credits, per-model limits, concurrency and task limits. Refunds do not erase model cost already incurred.
 
@@ -136,30 +136,22 @@ Fixtures test actual adapters/controller paths with controlled provider response
 
 ## Code map and validation
 
-| Location                                                                     | Purpose                                                           |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `apps/relay/src/arc-chat*.ts`, `arc-task-state.ts`                           | Authenticated chat, state, bounded model/tool loop and context    |
-| `apps/relay/src/arc/model-gateway.ts`, `billing-ledger.ts`, `arc-funding.ts` | Cost reservations, usage settlement and funding gates             |
-| `apps/relay/src/apps/` (`app-*.ts`, `apps.ts`)                               | Typed provider operations, credential vault and dispatch          |
-| `apps/relay/src/arc/arc-work.ts`, `automations.ts`, `fleet-*.ts`             | Hosted routines, persistent scheduler and placement               |
-| `apps/relay/src/arc/arc-memory.ts`, `arc-skills.ts`, `cloud-skills.ts`       | Memory and reusable skill instructions/workflows                  |
-| `apps/agent`, `packages/execution-core`                                      | Native local execution and policy                                 |
-| `apps/ui`, `packages/docs/src`                                               | Arc / Connect / Admin surfaces and bilingual public documentation |
+| Location                                | Purpose                               |
+| --------------------------------------- | ------------------------------------- |
+| `apps/agent`, `packages/execution-core` | Native local execution and policy     |
+| `packages/protocol`                     | Shared tool, memory and run contracts |
+| `packages/docs`                         | Bilingual public documentation        |
+
+The hosted service's source is private. Its runtime, App adapters, scheduler, memory and billing are covered by automated tests with scripted models and synthetic provider fixtures, and a protected acceptance run uses real inference against synthetic accounts only with operator authorization. Do not put credentials into shell history, docs, test artifacts or issues. The older [system reference](system-architecture.en.md) remains useful for native execution details; use this document for the current platform topology and hosted-runtime contract.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm --filter @remotearc/relay test:arc
-pnpm --filter @remotearc/relay test:apps
-pnpm test:skills
-pnpm test:fleet
-pnpm --filter @remotearc/relay test:model-billing
-pnpm --filter @remotearc/ui test:workspaces
+go -C apps/agent test ./...
+go -C packages/execution-core test ./...
 ```
-
-The protected `verify-arc-tasks.yml` workflow runs real inference with synthetic provider fixtures; it needs operator authorization and a protected provider secret. Do not put credentials into shell history, docs, test artifacts or issues. The older [system reference](system-architecture.en.md) remains useful for native execution details; use this document for the current platform topology and hosted-runtime contract.
 
 ## Operational recovery and user follow-ups
 
 A no-match Fleet selection returns a structured dispatched:false observation containing only the account’s own device capabilities. Arc can adapt inferred platform requirements to available Windows/macOS/Linux devices without relaxing explicit user constraints or permissions. File/process arguments are validated before dispatch. The website journey and its exact acceptance limits are documented in [the feature map](feature-map/website-delivery.md).
 
-Admin follow-ups have editable HTML layouts, brand color, heading, intro, CTA label and up to three content cards, with a sandboxed live preview. The server validates the design, escapes content and restricts action links to the official site. Migration 0049 stores the reviewed HTML/text snapshot with each draft; dispatch uses that exact saved content. Existing consent, suppression, cooldown, unknown-delivery and idempotency checks still apply. No email is sent by editing or previewing a design.
+Admin follow-ups have editable HTML layouts, brand color, heading, intro, CTA label and up to three content cards, with a sandboxed live preview. The server validates the design, escapes content and restricts action links to the official site. Each draft stores the reviewed HTML/text snapshot; dispatch uses that exact saved content. Existing consent, suppression, cooldown, unknown-delivery and idempotency checks still apply. No email is sent by editing or previewing a design.

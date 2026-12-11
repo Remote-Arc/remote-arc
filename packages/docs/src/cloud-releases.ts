@@ -107,8 +107,12 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "“新建项目”只要填名称和想做什么，文件夹默认勾上你最近用的，创建后直接打开对话，这句话已经发出。点项目名就能打开它；空项目会先显示 coordinator 的欢迎语，输入框一直都在。",
       },
       {
-        en: "A project's Overview groups its threads by what needs you, what is ready for review and what is working, lists the pull requests and branches they made, and keeps scheduled tasks that message the coordinator at set times.",
-        zh: "项目的概览把线程按“需要你 / 待审阅 / 工作中”分组，列出线程开的 PR 和分支，还可以设定时任务，到点给 coordinator 发你写好的消息。",
+        en: "A project's Overview is one page: threads grouped by what needs you, is ready for review or is working, and beside them the pull requests and branches they made and scheduled tasks that message the coordinator at set times.",
+        zh: "项目的概览在一页里显示全部内容：线程按“需要你 / 待审阅 / 工作中”分组，旁边是线程开的 PR 和分支，以及到点给 coordinator 发你写好的消息的定时任务。",
+      },
+      {
+        en: "In Agent Orchestration, deleting a project or conversation, merging and the other steps that need your yes now ask in the Dashboard's own dialog, not a browser pop-up.",
+        zh: "在 Agent 编排里，删除项目或对话、合并等需要你确认的操作，现在都在 Dashboard 自己的对话框里确认，不再弹出浏览器的提示框。",
       },
       {
         en: "The Agent Orchestration page, its upgrade page and the use cases page show project conversations, with new screenshots.",
@@ -125,6 +129,18 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "When you pair a computer whose Agent is too old to choose a folder, the permissions step says to update the Agent before turning on file editing and terminal. Pairing the Chrome extension no longer keeps asking it for a home folder.",
         zh: "配对的电脑如果 Agent 版本太旧、无法选择目录，权限设置这一步会提示先更新 Agent，再开启文件编辑和终端。配对 Chrome 扩展时，页面也不会再反复向它询问主目录。",
+      },
+      {
+        en: "The security policy, the architecture pages and the post on how RemoteArc works now explain in plain terms how your account, data and computers are protected.",
+        zh: "安全策略、架构说明和“RemoteArc 是怎么工作的”这篇文章，现在用更直白的话说明你的账号、数据和电脑如何受到保护。",
+      },
+      {
+        en: "Documentation pages leave room between the page title's divider and the first heading.",
+        zh: "文档页标题下的分隔线和正文第一个标题之间留出了间距，不再挤在一起。",
+      },
+      {
+        en: "On the Devices page, a Chrome extension's card says Chrome extension and, when offline, that it reconnects once Chrome is open, without the steps meant for computers.",
+        zh: "设备页里，Chrome 扩展的卡片会写明“Chrome 扩展”；离线时说明打开 Chrome 后会自动重新连接，不再显示只适用于电脑的说明和按钮。",
       },
       { en: "Security improvements.", zh: "安全性改进。" },
     ],

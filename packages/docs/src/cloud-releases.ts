@@ -63,12 +63,20 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。品牌名现在写成一个词：RemoteArc。",
       },
       {
-        en: "Website headings now follow one set of sizes, with the home page keeping its large section headlines, and pages use the site's graphite colours without small labels above each section. On Pricing, the table lines up with the plan cards.",
-        zh: "官网各页的标题字号统一（首页保留大号区块标题），配色统一为官网的石墨灰，去掉了每个区块上方的小标签。价格页的对比表和套餐卡片左右对齐，每个套餐的按钮都清楚可点。",
+        en: "The end of the home page is shorter and no longer repeats the install command. Large headlines on the home and Arc pages stay on one line when there is room.",
+        zh: "首页末尾更短，不再重复安装命令；首页和 Arc 页的大标题放得下时只占一行。",
       },
       {
-        en: "On the home page, the first capability tab is now simply Computer use: any desktop app, with your AI at the controls.",
-        zh: "首页的第一个能力标签现在就叫 Computer Use：任何桌面应用，都可以交给 AI 来操作。",
+        en: "Every website page now ends with the RemoteArc name across the footer, under the brand arc, which draws itself as you reach it.",
+        zh: "官网每一页的页脚末尾新增横跨整行的 RemoteArc 大字和品牌弧线，滚动到页脚时弧线会自己画出来。",
+      },
+      {
+        en: "Website headings follow one set of sizes, and pages drop the small labels above each section. The website now uses the Dashboard's neutral greys, with sky blue as its one accent. On Pricing, the table lines up with the plan cards.",
+        zh: "官网各页的标题字号统一，去掉了每个区块上方的小标签。官网配色改用和 Dashboard 相同的中性灰，天蓝是唯一的强调色。价格页的对比表和套餐卡片左右对齐，每个套餐的按钮都清楚可点。",
+      },
+      {
+        en: "On the home page, the first capability tab is now simply Computer use. The headline is plain white, trust center links sit under the install command, plans come just before common questions, and the phone install box fits the screen.",
+        zh: "首页的第一个能力标签现在就叫 Computer Use。标题改为纯白；信任中心链接移到安装命令下方；套餐移到常见问题之前；手机上的安装框不再超出屏幕。",
       },
       {
         en: "The home page and a new guide explain how an AI that runs in the cloud, such as Claude Code on the web or Codex, uses your own computers. A new use case fixes code from your phone and tests it on your Mac.",

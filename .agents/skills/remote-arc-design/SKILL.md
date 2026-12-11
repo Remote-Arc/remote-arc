@@ -6,8 +6,9 @@ description: Remote Arc's design system and the rules every UI change follows - 
 # Remote Arc design
 
 Remote Arc already has a settled look. The signed-in product is quiet graphite
-on white, or neutral grey in dark mode. The website is always dark, with the
-brand's sky-to-violet light as its one bright note. Inter carries all web text.
+on white, or neutral grey in dark mode. The website is always dark, in the
+same neutral greys, with the brand's sky as its one bright note. Inter carries
+all web text.
 Real product screenshots stand in for illustration. Every UI change should
 make the product read as one thing, so fit this system instead of inventing a
 palette, typeface or layout for a page. Spend the effort on hierarchy, clarity
@@ -49,13 +50,14 @@ the old black-gold and navy themes.
 - **Sky** (`#0284c7` on light, `#38bdf8` / `#7dd3fc` on dark) is the brand
   colour. Use it for links, focus, selection and small highlights, not for big
   fills or every button.
-- **The sky-to-violet gradient** (`#7dd3fc` to `#a78bfa`) belongs to the
-  website. It appears on the home headline's second line and the pricing
-  highlight. Use it once per page at most, on a whole line or a thin accent,
-  never on a single word, and never inside the signed-in product (Arc has its
-  own soft glow, `--arc-glow-a` / `--arc-glow-b`).
-- **Product tags** mark which product a line belongs to on plan cards: Remote
-  MCP `#7dd3fc`, Agent Orchestration `#a3b1ff`, Arc `#c4b5fd`.
+- **The website wears the Dashboard's greys.** Its `--site-*` tokens read
+  `--ra-dark-*` from `styles/theme/dark-palette.css`, so the site and the
+  product are one neutral grey. Sky is its only brand colour: the hero arc,
+  the footer's arc over the RemoteArc name, the logo, status and active
+  states, and the recommended plan. No violet, and no gradient text, borders
+  or badges.
+- **Product tags** on plan cards (Connect, Agent Orchestration, Arc) are
+  `--site-muted` text. The name tells the products apart, not a colour.
 - **Third-party marks** (Claude, ChatGPT, Gemini, apps, operating systems) keep
   their own colours on a neutral tile. Use the files in `apps/ui/public/`
   (`ai-*.svg`, `app-brands/`, `platform-brands/`, `SystemLogo`).
@@ -103,6 +105,9 @@ the old black-gold and navy themes.
   near-zero tracking (`-0.01em`), because square characters touch otherwise.
 - Keep body text under about 75 characters per line, with line-height 1.5-1.7.
   Use `text-wrap: balance` on headings that may wrap on phones.
+- A centred section headline stays on one line when it fits: give it the
+  section's width, not a narrow `em` or pixel cap, and let only the paragraph
+  under it keep a reading width. It wraps, balanced, only when it is too long.
 
 ## 5. Layout and components
 

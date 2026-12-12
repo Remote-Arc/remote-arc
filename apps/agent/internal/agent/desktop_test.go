@@ -92,6 +92,9 @@ func TestDesktopViewFollowsDesktopControl(t *testing.T) {
 			a := New(cfg, "test", false, nil)
 			defer a.Browser.Close()
 			defer a.Desktop.StopLive()
+			// The encoder check runs once, in the background; its answer is
+			// known here unless it is still running after a few seconds.
+			passedBefore := a.desktopReady() && a.Desktop.VideoAvailable()
 			hello := a.hello(context.Background())
 			capabilities := hello["capabilities"].([]string)
 			// Without desktop control the hello says why, so the Dashboard can.
@@ -117,8 +120,11 @@ func TestDesktopViewFollowsDesktopControl(t *testing.T) {
 			for _, c := range capabilities {
 				video = video || c == "desktop_video_v1"
 			}
-			if video != (a.desktopReady() && a.Desktop.VideoAvailable()) {
-				t.Fatalf("desktop_video_v1 advertised=%v: only with desktop control and a working system encoder", video)
+			if video && !(a.desktopReady() && a.Desktop.VideoAvailable()) {
+				t.Fatal("desktop_video_v1 advertised without desktop control and a working system encoder")
+			}
+			if passedBefore && !video {
+				t.Fatal("desktop_video_v1 left out although the encoder check had passed")
 			}
 			for _, msg := range []string{
 				`{"type":"desktop_view","action":"watch","video_only":true}`,

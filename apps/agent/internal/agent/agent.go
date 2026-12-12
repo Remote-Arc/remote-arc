@@ -209,10 +209,6 @@ func (a *Agent) secretsReady() bool {
 	return false
 }
 
-// agentSessionsReady advertises the coding agent sessions where they can run:
-// an execution Agent in terminal mode, as start_process needs.
-func (a *Agent) agentSessionsReady() bool { return a.Sessions != nil && a.secretsReady() }
-
 // browserRunnerReady advertises the browser_runner only where it can run:
 // an execution (not wake-only) Agent in terminal mode with a Chromium-family
 // browser installed. The Relay still requires the user to enable the tools.
@@ -447,6 +443,7 @@ func (a *Agent) Run(ctx context.Context) error {
 		// A coding agent does not outlive the Agent; the Relay resumes its session.
 		defer a.Sessions.StopAll()
 	}
+	a.checkDesktopVideo()
 	delay := time.Second
 	for ctx.Err() == nil {
 		if !a.identityValid() {

@@ -581,11 +581,10 @@ export type AgentResultMessage = {
 };
 
 /** Relay to Agent: a write approval for this device is waiting for a decision. */
-export type ApprovalPendingSignal = {
-  type: "approval_pending";
-};
+export type ApprovalPendingSignal = { type: "approval_pending" };
 
 export type RelayToAgentMessage =
+  | { type: "probe"; id: string }
   | AgentCallMessage
   | RunnerViewControl
   | DesktopRelayMessage
@@ -606,6 +605,7 @@ export type AgentSessionEventsMessage = {
 };
 
 export type AgentToRelayMessage =
+  | { type: "probe_ack"; id: string }
   | AgentHelloMessage
   | AgentResultMessage
   | AgentSessionEventsMessage

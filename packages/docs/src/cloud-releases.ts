@@ -75,6 +75,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。",
       },
       {
+        en: "When a computer or browser goes quiet, your AI can tell whether a request was never sent or the result is still unknown.",
+        zh: "电脑或浏览器长时间没有响应时，AI 能区分请求尚未发出和已发出但结果未知这两种情况。",
+      },
+      {
         en: "The end of the home page is shorter and no longer repeats the install command. Large headlines on the home and Arc pages stay on one line when there is room.",
         zh: "首页末尾更短，不再重复安装命令；首页和 Arc 页的大标题放得下时只占一行。",
       },

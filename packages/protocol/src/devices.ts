@@ -135,6 +135,7 @@ export type DeviceMetadata = {
   supervisorPid?: number | null;
   supervisorService?: string;
   recoveryVersion?: string | null;
+  connectionSequence?: number;
   connectedAt?: string;
   lastSeen?: string;
   capacity?: {

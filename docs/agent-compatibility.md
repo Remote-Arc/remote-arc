@@ -1,6 +1,6 @@
 # Cloud and device Agent compatibility
 
-Updated 2026-10-30. The Worker is released through the Production Release
+Updated 2026-12-13. The Worker is released through the Production Release
 workflow, and Agents update when each user upgrades. A new cloud therefore serves
 old Agents for as long as those Agents stay installed.
 
@@ -48,12 +48,14 @@ capability.
 | `desktop_input_v1`         | 0.9.0                        | Live Desktop shows the screen only: no mouse and keyboard from the viewer, and Pause AI asks the user to update the Agent                                                                  |
 | `desktop_video_v1`         | 0.9.0 (Mac), 0.9.1 (Windows) | Live Desktop stays on JPEG frames: the Relay offers that computer's viewers no video. A current Agent reports it only where the system H.264 encoder works                                 |
 | `file_transfer_v1`         | 0.8.2                        | Reported only; `create_upload_url` and `copy_file_between_devices` need the device to advertise `receive_file` or `send_file`, and refuse an older Agent with `DEVICE_VERSION_UNSUPPORTED` |
+| `device_probe_v1`          | Unreleased (after 0.9.1)     | After 75 seconds of silence the Relay waits up to two seconds for a new hello or ping on the same connection. If none arrives, it returns `DEVICE_UNRESPONSIVE` without sending the call.  |
 | `go_agent_v1`              | 0.6.0                        | Reported only; identifies the Go runtime                                                                                                                                                   |
 | `native_core_v1`           | 0.3.9                        | Reported only; identifies the native Execution Core                                                                                                                                        |
 
 The Chrome Companion reports its own capabilities, such as
-`browser_auth_policy_v1` and `one_time_secret_v1` (extension 0.4.4), and the
-same gate applies to it.
+`browser_auth_policy_v1` and `one_time_secret_v1` (extension 0.4.4). Starting
+with 0.4.6 it also reports `device_probe_v1`. As with the Go Agent, the Relay
+sends a probe only when the client advertises this capability.
 
 ## Tools
 

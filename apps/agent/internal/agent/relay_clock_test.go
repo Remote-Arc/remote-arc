@@ -40,6 +40,16 @@ func TestRelayClockOverridesASkewedComputerClock(t *testing.T) {
 		if conn.ReadJSON(&hello) != nil {
 			return
 		}
+		if !strings.Contains(fmt.Sprint(hello["capabilities"]), "device_probe_v1") {
+			t.Error("missing probe capability")
+			return
+		}
+		conn.WriteJSON(map[string]any{"type": "probe", "id": "check-1"})
+		var ack map[string]any
+		if err := conn.ReadJSON(&ack); err != nil || ack["type"] != "probe_ack" || ack["id"] != "check-1" || len(ack) != 2 {
+			t.Errorf("unexpected probe response %v (%v)", ack, err)
+			return
+		}
 		relayNow := time.Now()
 		conn.WriteJSON(map[string]any{"type": "clock", "now": relayNow.UnixMilli()})
 		deadline := func(d time.Duration) string { return relayNow.Add(d).UTC().Format(time.RFC3339Nano) }

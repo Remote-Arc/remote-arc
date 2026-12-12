@@ -163,7 +163,7 @@ func (a *Agent) hello(ctx context.Context) map[string]any {
 		names = append(names, "background_agent_status", "set_background_agent")
 	}
 	names = append(names, "set_device_runtime")
-	capabilities := []string{"device_policy_v1", "background_agent_v1", "background_recovery_v2", "device_stop_v1", "device_pause_v1", "go_agent_v1"}
+	capabilities := []string{"device_policy_v1", "background_agent_v1", "background_recovery_v2", "device_stop_v1", "device_pause_v1", "go_agent_v1", "device_probe_v1"}
 	if !a.WakeOnly {
 		// power_commands_v1: start_process honours the owner's allowPowerCommands setting.
 		capabilities = append(capabilities, "native_core_v1", "undo_history_v1", "power_commands_v1", "file_transfer_v1")
@@ -670,13 +670,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 			}
 			continue
 		}
-		var control struct {
-			Type      string `json:"type"`
-			SessionID string `json:"session_id"`
-			Action    string `json:"action"`
-			JPEG      *bool  `json:"jpeg"`
-			Now       int64  `json:"now"`
-		}
+		var control relayControl
 		if json.Unmarshal(data, &control) == nil && control.Type == "runner_view" {
 			if a.Browser != nil && (control.Action == "watch" || control.Action == "stop") {
 				a.Browser.ViewHeartbeatMode(control.SessionID, control.Action == "watch", control.JPEG == nil || *control.JPEG)
@@ -684,6 +678,14 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 			continue
 		}
 		if a.desktopMessage(control.Type, data) {
+			continue
+		}
+		if control.Type == "probe" {
+			if len(control.ID) > 0 && len(control.ID) <= 64 {
+				if err := send(map[string]string{"type": "probe_ack", "id": control.ID}); err != nil {
+					return err
+				}
+			}
 			continue
 		}
 		if control.Type == "clock" {
@@ -759,16 +761,6 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 			}
 		}(call)
 	}
-}
-
-// localDeadline moves a Relay deadline onto this computer's clock. An older
-// Relay sends no clock message, and its deadline is then read as it is.
-func localDeadline(expiresAt string, offsetMillis int64) string {
-	deadline, err := time.Parse(time.RFC3339Nano, expiresAt)
-	if expiresAt == "" || err != nil {
-		return expiresAt
-	}
-	return deadline.Add(time.Duration(offsetMillis) * time.Millisecond).UTC().Format(time.RFC3339Nano)
 }
 
 // Never log request arguments or returned file contents. These may contain secrets.

@@ -74,7 +74,7 @@ func New(cfg config.Config, version string, background bool, log *journal.Journa
 	if cfg.Mode == "safe" {
 		mode = "safe"
 	}
-	a := &Agent{Config: cfg, Version: version, BackgroundProcess: background, Client: NewClient(), Core: execution.New(mode), Browser: browserrunner.New(), Desktop: desktop.New(), Sessions: codingagent.New(), Journal: log, Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}
+	a := &Agent{Config: cfg, Version: version, BackgroundProcess: background, Client: NewClient(), Core: execution.NewWithProcessHistory(mode, config.Dir(), cfg.DeviceID), Browser: browserrunner.New(), Desktop: desktop.New(), Sessions: codingagent.New(), Journal: log, Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}
 	a.Core.Transfers = newRelayTransfers(a)
 	return a
 }

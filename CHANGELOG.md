@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Background process history
+
+- The paired Agent keeps a bounded local history of hashed process handles, timestamps and states. It can explain why output is missing after expiry or a restart. Commands, input and output stay out of this history.
+
 ### Phone app: questions to start with in the Arc tab
 
 - The Arc tab shows the same four questions as a new Arc chat in the Dashboard: check my computers, what Arc can do for me, which apps are connected, and free disk space. A tap sends the question to Arc in a new conversation.

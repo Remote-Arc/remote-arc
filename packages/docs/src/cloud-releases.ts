@@ -59,6 +59,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "经你同意后，你的 AI 可以修改 routine 的步骤。每次修改都存成一个版本，写明改了什么、由谁改的；在 routine 页面可以随时换回之前的版本。",
       },
       {
+        en: "When the Agent reports a missing process, your AI can distinguish expired output, an Agent restart and a job with no recorded exit. Check what happened before repeating the command.",
+        zh: "Agent 找不到进程时，AI 可以区分输出已过期、Agent 已重启和未记录到进程退出。重复执行命令前，请先核对结果。",
+      },
+      {
         en: "After a restart or reconnect, a routine resumes where it stopped, never repeating a step that sends, publishes or pays without you. It can stay in chosen folders and wait for you, not your AI, to approve such steps in the Dashboard.",
         zh: "电脑重启或重新连上后，routine 从停下的地方接着做；会发送、发布或付款的步骤不会自己重做，由你决定。Routine 还可以只在你指定的文件夹里运行，并在这类步骤前等你在 Dashboard 里确认，你的 AI 不能替你确认。",
       },

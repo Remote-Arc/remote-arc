@@ -90,9 +90,10 @@ type managed struct {
 	killOnce         sync.Once
 }
 type Processes struct {
-	mu     sync.Mutex
-	items  map[string]*managed
-	closed bool
+	mu      sync.Mutex
+	items   map[string]*managed
+	closed  bool
+	history processHistory
 }
 
 func NewProcesses() *Processes { return &Processes{items: map[string]*managed{}} }
@@ -113,35 +114,6 @@ func (m *managed) status() map[string]any {
 		cwd = m.cwd
 	}
 	return map[string]any{"process_id": m.id, "pid": m.cmd.Process.Pid, "command": m.command, "cwd": cwd, "status": status, "exit_code": m.code, "signal": m.signal, "started_at": m.started.UTC().Format("2006-01-02T15:04:05.000Z"), "ended_at": ended, "duration_ms": until.Sub(m.started).Milliseconds()}
-}
-func (p *Processes) cleanup() {
-	now := time.Now()
-	for id, m := range p.items {
-		m.mu.Lock()
-		expired := m.ended != nil && now.Sub(*m.ended) > 30*time.Minute
-		m.mu.Unlock()
-		if expired {
-			delete(p.items, id)
-		}
-	}
-	// Keep a separate bounded history. Never evict a running process to make room.
-	type completed struct {
-		id string
-		at time.Time
-	}
-	finished := []completed{}
-	for id, m := range p.items {
-		m.mu.Lock()
-		if m.ended != nil {
-			finished = append(finished, completed{id, *m.ended})
-		}
-		m.mu.Unlock()
-	}
-	sort.Slice(finished, func(i, j int) bool { return finished[i].at.Before(finished[j].at) })
-	for len(finished) > maxFinishedProcesses {
-		delete(p.items, finished[0].id)
-		finished = finished[1:]
-	}
 }
 
 // text is what the caller sees of a stream: the secret given on stdin, if
@@ -200,6 +172,10 @@ func (p *Processes) start(command, cwd string, deadline time.Duration, secret st
 		return nil, e
 	}
 	p.items[m.id] = m
+	if background {
+		p.remember(m.id, "running")
+		p.history.save()
+	}
 	go func() {
 		e := cmd.Wait()
 		m.mu.Lock()
@@ -218,8 +194,12 @@ func (p *Processes) start(command, cwd string, deadline time.Duration, secret st
 			m.code = &code
 		}
 		m.mu.Unlock()
-		close(m.done)
 		p.mu.Lock()
+		if m.background && p.items[m.id] == m {
+			p.remember(m.id, "finished")
+			p.history.save()
+		}
+		close(m.done)
 		p.cleanup()
 		p.mu.Unlock()
 	}()
@@ -299,7 +279,7 @@ func (p *Processes) get(id string) (*managed, error) {
 	p.cleanup()
 	m := p.items[id]
 	if m == nil {
-		return nil, errors.New("Managed process not found or its local retention window has expired.")
+		return nil, p.missingProcess(id)
 	}
 	return m, nil
 }

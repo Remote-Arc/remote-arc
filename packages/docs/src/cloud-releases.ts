@@ -162,6 +162,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "On the Devices page, a Chrome extension's card says Chrome extension and, when offline, that it reconnects once Chrome is open, without the steps meant for computers.",
         zh: "设备页里，Chrome 扩展的卡片会写明“Chrome 扩展”；离线时说明打开 Chrome 后会自动重新连接，不再显示只适用于电脑的说明和按钮。",
       },
+      {
+        en: "The downloads page shows real screens of the iPhone app: approving a request, your computers at a glance and Arc at work.",
+        zh: "下载页现在展示 iPhone 应用的真实截图：批准请求、一眼看清每台电脑，以及 Arc 替你干活的画面。",
+      },
       { en: "Security improvements.", zh: "安全性改进。" },
     ],
   },

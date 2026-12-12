@@ -1,6 +1,6 @@
 # RemoteArc Browser
 
-Chrome companion for Remote Arc (0.4.5). It lets an AI work in the user's own
+Chrome companion for Remote Arc (0.4.6). It lets an AI work in the user's own
 browser, on sites the user allowed, or on single tabs the user shares.
 
 ## Security model

@@ -67,6 +67,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "当你的套餐不包含所请求的功能时，你的 AI 会收到中英文说明，告诉你还能做什么；Slack 里的 Arc 和 Dashboard 也不再提旧的 Arc 试用，改为指向 Pro、Max 和 Pro 试用。",
       },
       {
+        en: "RemoteArc Browser 0.4.6 shows the RemoteArc logo in the popup and site requests, reconnects after a lost connection and skips expired actions.",
+        zh: "RemoteArc Browser 0.4.6 在弹窗和网站授权页显示 RemoteArc 标志，断线后会自动重连，并跳过已过期的操作。",
+      },
+      {
         en: "A new Remote desktop page presents Live Desktop. Plan cards show Free runs one background command at a time, Pro and Max run at full speed with remote desktop, and home page cards open checkout.",
         zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。",
       },

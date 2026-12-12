@@ -1,3 +1,5 @@
+import { createRelayConnection } from "./relay-connection.js";
+
 const API_ORIGIN = "https://mcp.remotearc.app";
 const READ_TOOLS = [
   "browser_list_tabs",
@@ -14,8 +16,6 @@ const SECRET_TOOLS = ["secret_prepare", "secret_deliver"];
 const TOOLS = [...READ_TOOLS, ...INTERACT_TOOLS, ...SECRET_TOOLS];
 const VERSION = chrome.runtime.getManifest().version;
 
-let socket = null;
-let heartbeat = null;
 let pairingTimer = null;
 // Tabs the AI may use, by tab id. mode "tab": shared by the user from the
 // popup; access ends when the tab leaves its page, unless the user allowed
@@ -171,7 +171,7 @@ async function currentState(windowId) {
   return {
     connected: Boolean(creds.deviceId && creds.deviceToken),
     deviceName: creds.deviceName,
-    socketConnected: socket?.readyState === WebSocket.OPEN,
+    socketConnected: relay.connected(),
     activeTab: tab?.id ? { id: tab.id, url: tab.url, title: tab.title } : null,
     activeGrant: tab?.id ? grants.get(tab.id) || null : null,
     activeSite: origin ? { origin, allowed: await siteAllowed(origin) } : null,
@@ -183,77 +183,34 @@ async function currentState(windowId) {
   };
 }
 
-async function connectSocket() {
-  const creds = await credentials();
-  if (!creds.deviceId || !creds.deviceToken || !creds.relayUrl) return;
-  if (socket && [WebSocket.OPEN, WebSocket.CONNECTING].includes(socket.readyState)) return;
+const relay = createRelayConnection(
+  credentials,
+  (creds) => ({
+    type: "hello",
+    device: {
+      id: creds.deviceId,
+      name: creds.deviceName || "RemoteArc Browser",
+      platform: "browser",
+      arch: "chrome",
+      hostname: "chrome-extension",
+      agentVersion: "browser-" + VERSION,
+    },
+    tools: TOOLS,
+    capabilities: [
+      "browser_tab_grant_v2",
+      "browser_multi_tab_v1",
+      "browser_interact_v1",
+      "browser_site_grants_v1",
+      "browser_act_v1",
+      "browser_auth_policy_v1",
+      "one_time_secret_v1",
 
-  const url = new URL("/agent", creds.relayUrl);
-  socket = new WebSocket(url.toString(), ["remotearc", "token." + creds.deviceToken]);
-
-  socket.addEventListener("open", () => {
-    socket.send(
-      JSON.stringify({
-        type: "hello",
-        device: {
-          id: creds.deviceId,
-          name: creds.deviceName || "RemoteArc Browser",
-          platform: "browser",
-          arch: "chrome",
-          hostname: "chrome-extension",
-          agentVersion: "browser-" + VERSION,
-        },
-        tools: TOOLS,
-        capabilities: [
-          "browser_tab_grant_v2",
-          "browser_multi_tab_v1",
-          "browser_interact_v1",
-          "browser_site_grants_v1",
-          "browser_act_v1",
-          "browser_auth_policy_v1",
-          "one_time_secret_v1",
-        ],
-      }),
-    );
-
-    clearInterval(heartbeat);
-    heartbeat = setInterval(() => {
-      if (socket?.readyState === WebSocket.OPEN) {
-        socket.send(JSON.stringify({ type: "ping", at: Date.now() }));
-      }
-    }, 20000);
-  });
-
-  socket.addEventListener("message", async (event) => {
-    let message;
-    try {
-      message = JSON.parse(event.data);
-    } catch {
-      return;
-    }
-    if (message?.type !== "call" || !message.id) return;
-
-    try {
-      const result = await executeTool(message.tool, message.arguments || {}, message.policy || {});
-      socket.send(JSON.stringify({ type: "result", id: message.id, result }));
-    } catch (error) {
-      socket.send(
-        JSON.stringify({
-          type: "result",
-          id: message.id,
-          error: error instanceof Error ? error.message : String(error),
-        }),
-      );
-    }
-  });
-
-  socket.addEventListener("close", () => {
-    clearInterval(heartbeat);
-    heartbeat = null;
-    socket = null;
-    setTimeout(() => connectSocket().catch(() => undefined), 3000);
-  });
-}
+      "device_probe_v1",
+    ],
+  }),
+  executeTool,
+);
+const connectSocket = relay.connect;
 
 // ---- Tabs ----------------------------------------------------------------
 
@@ -445,7 +402,7 @@ async function snapshotOf(tabId) {
   return send(tabId, "browser_read_page");
 }
 
-async function openTab(args) {
+async function openTab(args, assertLive) {
   let url;
   try {
     url = new URL(String(args.url || ""));
@@ -455,6 +412,7 @@ async function openTab(args) {
   if (url.protocol !== "https:" && url.protocol !== "http:")
     throw new Error("url must be a full http(s) address.");
   if (!(await siteAllowed(url.origin))) await askForSite(url.origin);
+  assertLive();
   const tab = await chrome.tabs.create({ url: url.href, active: Boolean(args.active) });
   await groupTab(tab.id);
   await waitComplete(tab.id);
@@ -750,7 +708,7 @@ async function allowCodes() {
   return raAllowCodes !== false;
 }
 
-async function act(args) {
+async function act(args, assertLive) {
   const action = String(args.action || "");
   if (action === "confirm") return confirmSubmit(args);
 
@@ -761,11 +719,13 @@ async function act(args) {
     );
   }
   const tabId = tab.id;
+  assertLive();
 
   if (action === "close") {
     if (!grant.opened)
       throw new Error("Only tabs Remote Arc opened can be closed. Ask the user to close this tab.");
     await revokeGrant(tabId);
+    assertLive();
     await chrome.tabs.remove(tabId);
     return { ok: true, action, tabId };
   }
@@ -779,6 +739,7 @@ async function act(args) {
       const target = originOf(String(args.url || ""));
       if (!target) throw new Error("url must be a full http(s) address.");
       if (!(await siteAllowed(target))) await askForSite(target);
+      assertLive();
       await chrome.tabs.update(tabId, { url: String(args.url) });
       navigated = await settle(tabId, watch, 3000, 0, 0);
       result = { ok: true, action };
@@ -790,6 +751,7 @@ async function act(args) {
           await chrome.tabs.goBack(tabId);
         } catch {
           await ensureInjected(tabId);
+          assertLive();
           const r = await send(tabId, "ra_back");
           if (r?.error) throw new Error(r.error);
         }
@@ -850,12 +812,15 @@ async function act(args) {
           key: args.key,
         });
         if (kind?.error) throw new Error(kind.error);
+        assertLive();
         effect = await guardFinal(args, kind, tab);
+        assertLive();
         const response = await send(tabId, "ra_act", contentArgs);
         if (response?.error) throw new Error(response.error);
         navigated = await settle(tabId, watch, kind.may_navigate ? 1500 : 300, 150, 2000);
         result = response;
       } else {
+        assertLive();
         const response = await send(tabId, "ra_act", contentArgs);
         if (response?.error) throw new Error(response.error);
         if (args.secret !== undefined) await spendSecret(String(args.secret));
@@ -880,16 +845,16 @@ async function act(args) {
   }
 }
 
-async function executeTool(tool, args, policy = {}) {
+async function executeTool(tool, args, policy = {}, assertLive = () => {}) {
   // Policy comes from the authenticated Relay envelope, never tool arguments.
   args = { ...args, _auth: policy.browserAuth || {} };
   if (tool === "secret_prepare") return prepareSecret(args);
   if (tool === "secret_deliver") return deliverSecret(args);
   if (tool === "browser_list_tabs") return listSharedTabs();
-  if (tool === "browser_open_tab") return openTab(args);
-  if (tool === "browser_act") return act(args);
-  if (tool === "browser_fill") return act({ ...args, action: "fill" });
-  if (tool === "browser_click") return act({ ...args, action: "click" });
+  if (tool === "browser_open_tab") return openTab(args, assertLive);
+  if (tool === "browser_act") return act(args, assertLive);
+  if (tool === "browser_fill") return act({ ...args, action: "fill" }, assertLive);
+  if (tool === "browser_click") return act({ ...args, action: "click" }, assertLive);
 
   const { tab, grant } = await resolveSharedTab(args.tab_id);
 
@@ -1171,9 +1136,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return { ok: true };
     }
     if (message?.type === "disconnect-browser") {
+      relay.disconnect();
       await revokeAllGrants();
-      socket?.close();
-      socket = null;
       await chrome.storage.local.remove(["deviceId", "deviceToken", "relayUrl", "deviceName"]);
       return { ok: true };
     }
@@ -1206,7 +1170,9 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 
 // Pairing stores the credentials; connect as soon as they change.
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && changes.deviceToken?.newValue) connectSocket().catch(() => undefined);
+  if (area !== "local" || !changes.deviceToken) return;
+  relay.disconnect();
+  if (changes.deviceToken.newValue) connectSocket().catch(() => undefined);
 });
 
 chrome.runtime.onStartup.addListener(() => connectSocket().catch(() => undefined));

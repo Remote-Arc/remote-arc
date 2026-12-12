@@ -189,7 +189,11 @@ relay.on("upgrade", (req, socket) => {
       buf = buf.subarray(need);
       if (op === 1) {
         const msg = JSON.parse(data.toString("utf8"));
-        if (msg.type === "hello") hello = msg;
+        if (msg.type === "hello") {
+          hello = msg;
+          sendFrame(JSON.stringify({ type: "clock", now: Date.now() }));
+        }
+        if (msg.type === "ping") sendFrame(JSON.stringify({ type: "pong" }));
         if (msg.type === "result" && pending.has(msg.id)) {
           pending.get(msg.id)(msg);
           pending.delete(msg.id);
@@ -208,7 +212,7 @@ const sendFrame = (text) => {
   ws.write(Buffer.concat([head, payload]));
 };
 let callPolicy = {};
-const call = (tool, args = {}) =>
+const call = (tool, args = {}, expires_at = new Date(Date.now() + 45000).toISOString()) =>
   new Promise((resolve, reject) => {
     const id = "c" + nextId++;
     const timer = setTimeout(() => reject(new Error("timeout " + tool)), 40000);
@@ -216,7 +220,9 @@ const call = (tool, args = {}) =>
       clearTimeout(timer);
       resolve(msg);
     });
-    sendFrame(JSON.stringify({ type: "call", id, tool, arguments: args, policy: callPolicy }));
+    sendFrame(
+      JSON.stringify({ type: "call", id, tool, expires_at, arguments: args, policy: callPolicy }),
+    );
   });
 const ok = async (tool, args) => {
   const r = await call(tool, args);
@@ -245,7 +251,7 @@ const ref = (snap, role, name) => {
 // ---- the extension, as installed with one site already allowed --------------
 const ext = fs.mkdtempSync(path.join(os.tmpdir(), "ra-ext-"));
 for (const f of fs.readdirSync(here))
-  if (/\.(js|json|html|css|png)$/.test(f) && f !== "e2e.mjs" && f !== "test.mjs")
+  if (/\.(js|json|html|css|png|svg|woff2)$/.test(f) && f !== "e2e.mjs" && f !== "test.mjs")
     fs.copyFileSync(path.join(here, f), path.join(ext, f));
 const manifest = JSON.parse(fs.readFileSync(path.join(ext, "manifest.json"), "utf8"));
 // Stands in for the user having clicked Allow for 127.0.0.1 in Chrome's prompt.
@@ -286,10 +292,17 @@ try {
   );
   for (let i = 0; i < 100 && !hello; i++) await new Promise((r) => setTimeout(r, 100));
   assert.ok(hello, "extension did not connect to the Relay");
-  assert.equal(hello.device.agentVersion, "browser-0.4.5");
+  assert.equal(hello.device.agentVersion, "browser-0.4.6");
   assert.ok(hello.tools.includes("browser_open_tab") && hello.tools.includes("browser_act"));
   assert.ok(hello.capabilities.includes("browser_act_v1"));
 
+  // A delayed action must never open a tab, even after the worker wakes.
+  const late = await call(
+    "browser_open_tab",
+    { url: BASE + "/shop" },
+    new Date(Date.now() - 60000).toISOString(),
+  );
+  assert.match(late.error || "", /^DEVICE_CALL_EXPIRED/);
   const listed = await ok("browser_list_tabs");
   assert.deepEqual(listed.tabs, []);
   assert.deepEqual(listed.allowed_sites, ["http://127.0.0.1"]);
@@ -565,6 +578,8 @@ try {
   await new Promise((r) => setTimeout(r, 300));
   const approve = context.pages().find((p) => p.url().includes("/approve.html"));
   assert.ok(approve, "the approval page opened");
+  await approve.locator("header img").evaluate((image) => image.decode());
+  assert.equal(await approve.locator("header b").innerText(), "RemoteArc");
   assert.ok(context.pages().length > before);
   assert.match(decodeURIComponent(approve.url()), /origin=http:\/\/localhost:/);
   assert.match(await approve.textContent("#site"), /http:\/\/localhost:/);
@@ -632,6 +647,15 @@ try {
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.bringToFront();
+  const logo = popup.locator("header img");
+  await logo.evaluate((image) => image.decode());
+  assert.ok(await logo.isVisible());
+  assert.equal(await popup.locator("header b").innerText(), "RemoteArc");
+  assert.ok(
+    await popup.evaluate(
+      async () => (await document.fonts.load('600 20px "Arc Wordmark"')).length > 0,
+    ),
+  );
   const shareAll = popup.locator("#share-window");
   await shareAll.waitFor();
   assert.match(await shareAll.textContent(), /Share all \d+ tabs? in this window/);

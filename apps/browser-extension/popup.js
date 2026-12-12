@@ -35,11 +35,11 @@ async function render() {
   const state = await send("browser-state", { windowId: win?.id });
 
   connection.innerHTML = state.connected
-    ? `<div class="permission"><span>Remote Arc</span><span class="on">Connected</span></div>
+    ? `<div class="permission"><span>RemoteArc</span><span class="on">Connected</span></div>
        <div class="meta">${escapeHtml(state.deviceName || "Chrome")}</div>
        <button class="secondary" id="disconnect">Disconnect browser</button>`
-    : `<div class="permission"><span>Remote Arc</span><span>Not connected</span></div>
-       <button class="primary" id="connect">Connect to Remote Arc</button>`;
+    : `<div class="permission"><span>RemoteArc</span><span>Not connected</span></div>
+       <button class="primary" id="connect">Connect to RemoteArc</button>`;
 
   document.querySelector("#disconnect")?.addEventListener("click", async () => {
     await send("disconnect-browser");
@@ -50,7 +50,7 @@ async function render() {
   document.querySelector("#connect")?.addEventListener("click", async () => {
     status.textContent = "Starting secure pairing...";
     const result = await send("start-pairing");
-    status.textContent = result?.error || "Approve the pairing in the Remote Arc tab.";
+    status.textContent = result?.error || "Approve the pairing in the RemoteArc tab.";
   });
 
   // This site: lets the AI open and use tabs here on its own, signed in as

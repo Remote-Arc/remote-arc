@@ -207,8 +207,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "最多可以添加 10 个 Passkey，每台设备或每个密码管理器一个，登录时用哪个都行。没添加成功时，页面会说明原因；移除 Passkey 前会先在 Dashboard 自己的对话框里确认。",
       },
       {
-        en: "Recent access and the Overview's activity list what your AIs and you did, without the Dashboard's own background checks on your browser tasks, which used to fill them.",
-        zh: "安全页的“最近访问”和概览里的动态只列出你的 AI 和你自己做的事，不再被 Dashboard 在后台查看浏览器任务的记录刷满。",
+        en: "Recent access and the Overview's activity list what your AIs and you did. The Dashboard's own background checks on your browser tasks no longer fill them, and the checks listed before are hidden too.",
+        zh: "安全页的“最近访问”和概览里的动态只列出你的 AI 和你自己做的事。Dashboard 在后台查看浏览器任务的记录不再刷满这两处，之前已经列出的也不再显示。",
       },
       { en: "Security improvements.", zh: "安全性改进。" },
     ],

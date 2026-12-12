@@ -665,7 +665,7 @@ export type {
   ArcTeamEvent,
 } from "./arc-teams.js";
 export type { ArcDelegationProgress } from "./arc-teams.js";
-export type { ArcAttachment, ArcLocation } from "./arc-inputs.js";
+export type { ArcAttachment, ArcLocation, ArcActionApproval } from "./arc-inputs.js";
 /** What a message to Arc or to a coding agent may carry (a runtime value, so it lives here). */
 export const ARC_INPUT_LIMITS = {
   filesPerMessage: 3,

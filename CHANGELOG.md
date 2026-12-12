@@ -8,6 +8,14 @@ All notable changes to Remote Arc are documented here.
 
 - The Arc tab shows the same four questions as a new Arc chat in the Dashboard: check my computers, what Arc can do for me, which apps are connected, and free disk space. A tap sends the question to Arc in a new conversation.
 
+### Phone app: approve what Arc does after reading outside content
+
+- When Arc has read mail, a web page, a file or App data and wants to send, change, delete, run a command, schedule or hand off work, the conversation shows a card with exactly what will run, with Allow once and Don't allow. A step you did not allow says so.
+
+### Security
+
+- Security improvements.
+
 ### Desktop app: says when a new version is out
 
 - On a Mac or Windows PC, the desktop app checks for a newer version when it opens and twice a day. Once the new installer is ready, a banner names the version with Download update and Not now, and Settings keeps a Download update row under the version until you install it.

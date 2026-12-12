@@ -43,6 +43,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
+        en: "After Arc reads mail, a web page, a file or App data you did not write, it asks before it sends, changes, deletes, runs a command, schedules or hands off work. A card shows exactly what will run, and nothing runs unless you allow it.",
+        zh: "Arc 读取了不是你写的内容（比如邮件、网页、文件或应用数据）之后，在发送、修改、删除、运行命令、安排工作或把工作交出去之前，会先问你。卡片写明将要执行的具体内容，你允许后才会执行。",
+      },
+      {
+        en: "Answer these cards in the Dashboard or the phone app; Arc in Slack links to them. Routines and agents, with no one to ask, skip such steps and say which ones.",
+        zh: "这些卡片可以在 Dashboard 或手机 App 里确认，Slack 里的 Arc 会给出链接。Routine 和智能体运行时没人可问，遇到这类步骤会跳过，并说明跳过了哪些。",
+      },
+      {
         en: "Reports show each step's output, stops and repairs. Set a daily summary or a run time limit. Three same-kind failures in a row pause a routine. A pending decision names its step; on timeout the report says if it skipped or cleaned up.",
         zh: "运行报告列出每一步的结果和输出、停止原因和修复情况。设置里可开启每日摘要，也可限制单次运行时间。同类问题连续失败三次会暂停 routine。等待你决定时会标明步骤，超时可跳过或先清理再跳过，报告会记录处理结果。",
       },

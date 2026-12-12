@@ -722,12 +722,12 @@ export const SKILL_USE_CASES = [
       zh: "多步骤网页任务",
     },
     title: {
-      en: "Complete a bounded browser workflow",
-      zh: "完成有界的多步骤网页任务",
+      en: "Get a multi-step task done on a website",
+      zh: "在网站上完成多步骤任务",
     },
     intro: {
-      en: "Let your existing AI work through authorized pages, gather results and pause for sign-in or final confirmation.",
-      zh: "让已有 AI 在获授权网页中推进步骤、收集结果，并在登录或最终确认时交还给你。",
+      en: "Your AI works through the pages you allowed, collects what you asked for, and hands back to you for sign-in or the final confirmation.",
+      zh: "AI 在你允许的网页里一步步推进、收集你要的结果，遇到登录或最后确认时交还给你。",
     },
     prompt: {
       en: "Prepare the browser workflow I specify with Browser Runner. Limit sites to those I name, reuse the authorized task profile, inspect each page and preserve checkpoints. Ask for sign-in/CAPTCHA and final submission where needed. If a separate browser-use reasoning engine is necessary, agree on its model budget first.",

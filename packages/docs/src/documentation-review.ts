@@ -52,8 +52,8 @@ const codex: DocTopic = {
   group: "start",
   title: copy("Connect Codex", "连接 Codex"),
   description: copy(
-    "Use Remote Arc from the Codex desktop app, CLI or IDE extension.",
-    "从 Codex 桌面应用、CLI 或 IDE 扩展使用 Remote Arc。",
+    "Use RemoteArc from the Codex desktop app, CLI or IDE extension.",
+    "从 Codex 桌面应用、CLI 或 IDE 扩展使用 RemoteArc。",
   ),
   sections: codexSections,
   links: [
@@ -92,8 +92,8 @@ const slack: DocTopic = {
   group: "work",
   title: copy("Use Arc in Slack", "在 Slack 中使用 Arc"),
   description: copy(
-    "Install the Remote Arc bot, link your own account and keep separate tasks in separate Slack threads.",
-    "安装 Remote Arc Bot、关联自己的账号，并用独立线程区分不同任务。",
+    "Install the RemoteArc bot, link your own account and keep separate tasks in separate Slack threads.",
+    "安装 RemoteArc Bot、关联自己的账号，并用独立线程区分不同任务。",
   ),
   sections: slackSections,
   links: [

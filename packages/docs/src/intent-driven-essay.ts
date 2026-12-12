@@ -7,8 +7,8 @@ export const INTENT_ESSAY = {
     zh: "我有个假设：AI 会不会成为下一代 Compiler？",
   },
   description: {
-    en: "A thought on how code may recede into the background, why prompts may only be a transition, and what this could mean for Remote Arc.",
-    zh: "我在想，未来写代码会不会慢慢变成像写汇编一样的事？Prompt 又是不是终点？这也让我重新思考 Remote Arc 的定位。",
+    en: "A thought on how code may recede into the background, why prompts may only be a transition, and what this could mean for RemoteArc.",
+    zh: "我在想，未来写代码会不会慢慢变成像写汇编一样的事？Prompt 又是不是终点？这也让我重新思考 RemoteArc 的定位。",
   },
   deck: {
     en: "We used to write code to make software do things. What if we increasingly just told AI what we wanted?",
@@ -87,29 +87,29 @@ export const INTENT_ESSAY = {
     },
     {
       heading: {
-        zh: "那 Remote Arc 应该处在哪一层？",
-        en: "Where does that leave Remote Arc?",
+        zh: "那 RemoteArc 应该处在哪一层？",
+        en: "Where does that leave RemoteArc?",
       },
       paragraphs: [
         {
-          zh: "想到这里，我也在重新看 Remote Arc 的定位。如果 AI 模型未来都很会写代码、很会操作电脑，那我们不能只靠“让 AI 动手”来证明自己的价值。Claude Code 和 Codex 本来就已经能做不少这样的事。",
-          en: "It also makes me rethink what Remote Arc should be. If models keep getting better at writing code and using computers, we can't build our whole value around simply letting AI take action. Claude Code and Codex can already do a lot of that.",
+          zh: "想到这里，我也在重新看 RemoteArc 的定位。如果 AI 模型未来都很会写代码、很会操作电脑，那我们不能只靠“让 AI 动手”来证明自己的价值。Claude Code 和 Codex 本来就已经能做不少这样的事。",
+          en: "It also makes me rethink what RemoteArc should be. If models keep getting better at writing code and using computers, we can't build our whole value around simply letting AI take action. Claude Code and Codex can already do a lot of that.",
         },
         {
           zh: "我更在意的是下一步：AI 知道该做什么之后，怎么真正用到用户自己的电脑、浏览器和应用？不同 AI 能不能用同一套权限和执行层？任务做没做完、哪里出错了，能不能查得清楚？",
           en: "The more interesting question is what comes next. Once AI knows what to do, how does it reach the user's actual computers, browser and apps? Can different AIs share one permission and execution layer? Can we tell what actually happened, and what failed?",
         },
         {
-          zh: "所以我觉得 Connect 更应该是 Remote Arc 的基础设施主线，让 ChatGPT、Claude、Codex 等已经存在的 AI 客户端接进来。Arc 是建立在这一层上、我们自己的第一方体验。两者不是两套独立的平台。",
-          en: "That's why I see Connect as Remote Arc's infrastructure: a way for existing AI clients like ChatGPT, Claude and Codex to connect to a user's environment. Arc is our own first-party experience built on that same layer, not another separate platform.",
+          zh: "所以我觉得 Connect 更应该是 RemoteArc 的基础设施主线，让 ChatGPT、Claude、Codex 等已经存在的 AI 客户端接进来。Arc 是建立在这一层上、我们自己的第一方体验。两者不是两套独立的平台。",
+          en: "That's why I see Connect as RemoteArc's infrastructure: a way for existing AI clients like ChatGPT, Claude and Codex to connect to a user's environment. Arc is our own first-party experience built on that same layer, not another separate platform.",
         },
         {
           zh: "当然，跨平台也不一定就是护城河。大模型厂商和操作系统以后自己做执行能力怎么办？更现实的是，用户真的会同时用几个 AI、几台电脑吗？还是一个 AI 加一台电脑就够了？这些问题不能只靠想象，最后还是要看真实用户怎么用。",
           en: "But being cross-platform isn't automatically a moat. Model companies and operating systems may build execution features themselves. And do people really need several AI clients across multiple computers, or is one assistant and one machine enough? We need real usage to answer that, not a convincing story.",
         },
         {
-          zh: "安全和可靠性也是一样。执行一个命令不难，难的是不该做的时候能拦住，出问题的时候能查清楚，中断之后能知道下一步怎么处理。Remote Arc 现在也远没把这些都解决：终端执行不是操作系统沙箱，Undo 也不能撤销所有操作。但我觉得这些比单纯增加工具数量更值得继续做。",
-          en: "Security and reliability matter just as much. Running a command isn't the hard part. The hard part is knowing when not to run it, understanding failures and handling interruptions safely. Remote Arc hasn't solved all of this: terminal access isn't an OS sandbox, and Undo can't reverse everything. To me, that work matters more than simply adding more tools.",
+          zh: "安全和可靠性也是一样。执行一个命令不难，难的是不该做的时候能拦住，出问题的时候能查清楚，中断之后能知道下一步怎么处理。RemoteArc 现在也远没把这些都解决：终端执行不是操作系统沙箱，Undo 也不能撤销所有操作。但我觉得这些比单纯增加工具数量更值得继续做。",
+          en: "Security and reliability matter just as much. Running a command isn't the hard part. The hard part is knowing when not to run it, understanding failures and handling interruptions safely. RemoteArc hasn't solved all of this: terminal access isn't an OS sandbox, and Undo can't reverse everything. To me, that work matters more than simply adding more tools.",
         },
       ],
     },
@@ -124,8 +124,8 @@ export const INTENT_ESSAY = {
           en: "So I still come back to the original idea: code won't disappear, but people may write less and less of it directly. Prompts might be a transitional step too. More of our job may be to tell AI what we want, what it must not do, and then check what actually happened.",
         },
         {
-          zh: "至于这条路最后会走到哪里，我也不确定。但对 Remote Arc 来说，真正值得证明的不是 AI 能不能动手，而是 AI 动手之后，用户能不能放心。",
-          en: "I don't know exactly where that leads. But for Remote Arc, the thing worth proving isn't whether AI can act. It's whether people can actually trust what happens after it does.",
+          zh: "至于这条路最后会走到哪里，我也不确定。但对 RemoteArc 来说，真正值得证明的不是 AI 能不能动手，而是 AI 动手之后，用户能不能放心。",
+          en: "I don't know exactly where that leads. But for RemoteArc, the thing worth proving isn't whether AI can act. It's whether people can actually trust what happens after it does.",
         },
       ],
     },

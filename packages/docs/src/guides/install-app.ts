@@ -2,10 +2,10 @@ import type { DocSection } from "../catalog.js";
 
 export const installAppSections: DocSection[] = [
   {
-    heading: { en: "Install Remote Arc as an app", zh: "把 Remote Arc 安装为应用" },
+    heading: { en: "Install RemoteArc as an app", zh: "把 RemoteArc 安装为应用" },
     text: {
-      en: "The web app opens your Remote Arc workspace in its own window, without browser tabs around it. It is the same site as agent.remotearc.app, installed through your browser.",
-      zh: "网页应用会在独立窗口中打开 Remote Arc 工作空间，周围没有浏览器标签栏。它就是 agent.remotearc.app，只是通过浏览器安装成了应用。",
+      en: "The web app opens your RemoteArc workspace in its own window, without browser tabs around it. It is the same site as agent.remotearc.app, installed through your browser.",
+      zh: "网页应用会在独立窗口中打开 RemoteArc 工作空间，周围没有浏览器标签栏。它就是 agent.remotearc.app，只是通过浏览器安装成了应用。",
     },
     list: {
       ordered: true,

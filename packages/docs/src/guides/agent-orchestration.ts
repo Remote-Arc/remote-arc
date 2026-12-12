@@ -22,8 +22,8 @@ export const agentOrchestrationSections: DocSection[] = [
           zh: "Agent 回复后可以继续发消息，它会在同一个 worktree 里接着原来的会话工作，就像你在它的终端里输入一样。",
         },
         {
-          en: "On a computer with an up-to-date Remote Arc Agent, Claude Code keeps running between your messages: what it prints shows up in the Dashboard as it works, and your answers reach it at once.",
-          zh: "在 Remote Arc Agent 为最新版本的电脑上，Claude Code 会在两条消息之间保持运行：它输出的内容会在工作时实时显示在 Dashboard 中，你的回答也会立即送达。",
+          en: "On a computer with an up-to-date RemoteArc Agent, Claude Code keeps running between your messages: what it prints shows up in the Dashboard as it works, and your answers reach it at once.",
+          zh: "在 RemoteArc Agent 为最新版本的电脑上，Claude Code 会在两条消息之间保持运行：它输出的内容会在工作时实时显示在 Dashboard 中，你的回答也会立即送达。",
         },
         {
           en: "Review every change against the commit the agent started from, then create a pull request or merge the branch into the one you were on.",
@@ -43,15 +43,15 @@ export const agentOrchestrationSections: DocSection[] = [
   {
     heading: { en: "Start an agent", zh: "启动一个 Agent" },
     text: {
-      en: "An agent needs the agent installed and signed in on the computer, the Full preset for that computer in Devices, and a repository the computer lets Remote Arc write to.",
-      zh: "启动 Agent 需要电脑上已安装并登录该 Agent、在“设备”中为这台电脑选择“含终端”预设，并且仓库位于电脑允许 Remote Arc 写入的位置。",
+      en: "An agent needs the agent installed and signed in on the computer, the Full preset for that computer in Devices, and a repository the computer lets RemoteArc write to.",
+      zh: "启动 Agent 需要电脑上已安装并登录该 Agent、在“设备”中为这台电脑选择“含终端”预设，并且仓库位于电脑允许 RemoteArc 写入的位置。",
     },
     list: {
       ordered: true,
       items: [
         {
-          en: "Install Claude Code, Codex or Antigravity on the computer and sign in once there, with your own subscription or API key. Remote Arc never sees your agent login.",
-          zh: "在那台电脑上安装 Claude Code、Codex 或 Antigravity，并用你自己的订阅或 API Key 登录一次。Remote Arc 不会接触你的 Agent 登录信息。",
+          en: "Install Claude Code, Codex or Antigravity on the computer and sign in once there, with your own subscription or API key. RemoteArc never sees your agent login.",
+          zh: "在那台电脑上安装 Claude Code、Codex 或 Antigravity，并用你自己的订阅或 API Key 登录一次。RemoteArc 不会接触你的 Agent 登录信息。",
         },
         {
           en: "Make sure the repository is inside one of the computer's trusted write locations (Dashboard, Devices).",
@@ -122,15 +122,15 @@ export const agentOrchestrationSections: DocSection[] = [
   {
     heading: { en: "When an agent stops and needs you", zh: "Agent 停下来需要你处理时" },
     text: {
-      en: "An agent stops with a clear reason, never a bare failure, when it is signed out, when its own subscription reaches its usage limit, when its account has no credits left, or when its plan does not include it. These limits belong to your Claude, ChatGPT or Google account, not to Remote Arc: wait for the limit to reset, add credits, or start another agent.",
-      zh: "当 Agent 未登录、它自己的订阅达到用量上限、账户没有余额，或它的套餐不包含该 Agent 时，它会停下来并说明原因，而不是只显示失败。这些限制属于你的 Claude、ChatGPT 或 Google 账户，而不是 Remote Arc：等待额度重置、充值，或换一个 Agent。",
+      en: "An agent stops with a clear reason, never a bare failure, when it is signed out, when its own subscription reaches its usage limit, when its account has no credits left, or when its plan does not include it. These limits belong to your Claude, ChatGPT or Google account, not to RemoteArc: wait for the limit to reset, add credits, or start another agent.",
+      zh: "当 Agent 未登录、它自己的订阅达到用量上限、账户没有余额，或它的套餐不包含该 Agent 时，它会停下来并说明原因，而不是只显示失败。这些限制属于你的 Claude、ChatGPT 或 Google 账户，而不是 RemoteArc：等待额度重置、充值，或换一个 Agent。",
     },
   },
   {
     heading: { en: "How it stays safe", zh: "如何保证安全" },
     text: {
-      en: "Each agent keeps its own safety checks, and Remote Arc adds the computer's.",
-      zh: "每个 Agent 保留自己的安全检查，Remote Arc 再加上这台电脑的安全设置。",
+      en: "Each agent keeps its own safety checks, and RemoteArc adds the computer's.",
+      zh: "每个 Agent 保留自己的安全检查，RemoteArc 再加上这台电脑的安全设置。",
     },
     list: {
       items: [
@@ -180,8 +180,8 @@ export const agentOrchestrationSections: DocSection[] = [
           zh: "受保护路径和安全防护：.ssh、.aws、浏览器配置和 .env 等凭据位置不允许文件工具访问，Claude Code Agent 在任何模式下也会拒绝用它自己的文件工具或 cat 这类命令读取或修改它们；但你设为“始终允许”的、能运行代码的命令（如 python3、node）仍然可以读到，所以这类命令请只按次允许；你在“设备”中允许的路径不受影响。会清空磁盘或系统的命令会被拒绝。",
         },
         {
-          en: "The agent's mode, chosen per agent and per message: Plan for Claude Code and Antigravity, or Read only for Codex, to only read and propose. The agent enforces its own mode; Remote Arc never skips its checks.",
-          zh: "Agent 的模式，按 Agent、按消息选择：Claude Code 和 Antigravity 选“计划”，Codex 选“只读”，就只阅读和提出方案。模式由 Agent 自己执行；Remote Arc 从不跳过它的检查。",
+          en: "The agent's mode, chosen per agent and per message: Plan for Claude Code and Antigravity, or Read only for Codex, to only read and propose. The agent enforces its own mode; RemoteArc never skips its checks.",
+          zh: "Agent 的模式，按 Agent、按消息选择：Claude Code 和 Antigravity 选“计划”，Codex 选“只读”，就只阅读和提出方案。模式由 Agent 自己执行；RemoteArc 从不跳过它的检查。",
         },
         {
           en: "Review before it counts: in its own worktree, an agent's work is a branch you review against the commit it started from. Nothing reaches your checkout until you merge it or open a pull request.",
@@ -191,12 +191,12 @@ export const agentOrchestrationSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "Whose rights an agent has: the Remote Arc Agent runs as the user who installed and signed it in on that computer (on Windows it starts at login for that user and needs no administrator rights), and the agents it starts run as that same user.",
-        zh: "Agent 拥有谁的权限：Remote Arc Agent 以在那台电脑上安装并登录它的用户身份运行（在 Windows 上，它在该用户登录时启动，不需要管理员权限），它启动的 Agent 也以同一个用户身份运行。",
+        en: "Whose rights an agent has: the RemoteArc Agent runs as the user who installed and signed it in on that computer (on Windows it starts at login for that user and needs no administrator rights), and the agents it starts run as that same user.",
+        zh: "Agent 拥有谁的权限：RemoteArc Agent 以在那台电脑上安装并登录它的用户身份运行（在 Windows 上，它在该用户登录时启动，不需要管理员权限），它启动的 Agent 也以同一个用户身份运行。",
       },
       {
-        en: "What this is not: trusted folders are not an operating-system sandbox. Once the terminal is on, a command runs with that user's rights and could still reach paths outside the trusted folders. For a hard boundary, run the Remote Arc Agent as a separate, restricted user that can see only the project folders, or on a machine of its own.",
-        zh: "这不是什么：可信文件夹不是操作系统级沙箱。终端开启后，命令以该用户的权限运行，仍可能访问可信文件夹之外的路径。需要硬性边界时，用一个只能看到项目文件夹的独立受限用户运行 Remote Arc Agent，或者给它一台单独的机器。",
+        en: "What this is not: trusted folders are not an operating-system sandbox. Once the terminal is on, a command runs with that user's rights and could still reach paths outside the trusted folders. For a hard boundary, run the RemoteArc Agent as a separate, restricted user that can see only the project folders, or on a machine of its own.",
+        zh: "这不是什么：可信文件夹不是操作系统级沙箱。终端开启后，命令以该用户的权限运行，仍可能访问可信文件夹之外的路径。需要硬性边界时，用一个只能看到项目文件夹的独立受限用户运行 RemoteArc Agent，或者给它一台单独的机器。",
       },
     ],
     note: {
@@ -217,8 +217,8 @@ export const agentOrchestrationSections: DocSection[] = [
           zh: "Pro 一次最多启动 5 个 Agent，Max 最多 10 个，可以在一台电脑上，也可以分布到多台电脑；同时运行的数量以套餐的后台命令数为上限。",
         },
         {
-          en: "Remote Arc charges nothing per run: the agents use your own Claude, ChatGPT or Google subscription.",
-          zh: "Remote Arc 不按次收费：Agent 使用的是你自己的 Claude、ChatGPT 或 Google 订阅。",
+          en: "RemoteArc charges nothing per run: the agents use your own Claude, ChatGPT or Google subscription.",
+          zh: "RemoteArc 不按次收费：Agent 使用的是你自己的 Claude、ChatGPT 或 Google 订阅。",
         },
       ],
     },

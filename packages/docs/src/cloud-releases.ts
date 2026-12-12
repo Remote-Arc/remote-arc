@@ -59,8 +59,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "当你的套餐不包含所请求的功能时，你的 AI 会收到中英文说明，告诉你还能做什么；Slack 里的 Arc 和 Dashboard 也不再提旧的 Arc 试用，改为指向 Pro、Max 和 Pro 试用。",
       },
       {
-        en: "A new Remote desktop page presents Live Desktop. Plan cards show Free runs one background command at a time, Pro and Max run at full speed with remote desktop, and home page cards open checkout. The name is now one word: RemoteArc.",
-        zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。品牌名现在写成一个词：RemoteArc。",
+        en: "A new Remote desktop page presents Live Desktop. Plan cards show Free runs one background command at a time, Pro and Max run at full speed with remote desktop, and home page cards open checkout.",
+        zh: "官网新增“远程桌面”介绍页，介绍实时桌面。套餐卡片写明：Free 同一时间只能运行 1 个后台命令，Pro 和 Max 全速运行，并包含 Computer Use 和远程桌面；首页的套餐卡片可以直接开通，不用先跳到价格页。",
       },
       {
         en: "The end of the home page is shorter and no longer repeats the install command. Large headlines on the home and Arc pages stay on one line when there is room.",
@@ -73,6 +73,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "Website headings follow one set of sizes, and pages drop the small labels above each section. The website now uses the Dashboard's neutral greys, with sky blue as its one accent. On Pricing, the table lines up with the plan cards.",
         zh: "官网各页的标题字号统一，去掉了每个区块上方的小标签。官网配色改用和 Dashboard 相同的中性灰，天蓝是唯一的强调色。价格页的对比表和套餐卡片左右对齐，每个套餐的按钮都清楚可点。",
+      },
+      {
+        en: "The website, the Dashboard and the docs now write the name as one word: RemoteArc, including the copyright line.",
+        zh: "官网、Dashboard 和文档里的品牌名统一写成一个词：RemoteArc，版权行也一样。",
+      },
+      {
+        en: "Use cases are easier to browse: pick who you are to see yours, see real results with what was asked, what the AI found and what it changed, and browse every use case by kind of work. Each links back to its group and suggests three more.",
+        zh: "使用场景页更好浏览：选一个身份就只看相关场景；真实结果写明问了什么、AI 查到了什么、动了什么；全部场景按工作类型分组。每个场景页都能回到所在分组，并推荐三个同类场景。",
       },
       {
         en: "On the home page, the first capability tab is now simply Computer use. The headline is plain white, trust center links sit under the install command, plans come just before common questions, and the phone install box fits the screen.",

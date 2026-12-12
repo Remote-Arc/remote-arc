@@ -213,9 +213,9 @@ export const TOOL_COPY: Record<string, { zh: string; summary: string }> = {
     summary: "Inspect the computer's operating-system process list.",
   },
   request_secret: {
-    zh: "通过 Remote Arc 页面向用户索取 API Key、Token 等密钥，不经过聊天；AI 只拿到一次性句柄，用于命令的标准输入或指定网站上的填写。",
+    zh: "通过 RemoteArc 页面向用户索取 API Key、Token 等密钥，不经过聊天；AI 只拿到一次性句柄，用于命令的标准输入或指定网站上的填写。",
     summary:
-      "Ask the user for an API key or token on a Remote Arc page instead of the chat; the AI gets a one-time handle for a command's stdin or a fill on one site.",
+      "Ask the user for an API key or token on a RemoteArc page instead of the chat; the AI gets a one-time handle for a command's stdin or a fill on one site.",
   },
   start_process: {
     zh: "执行终端命令，或启动可查询、可停止的后台进程；部署、迁移、云管理等技术任务优先使用 CLI/API。",
@@ -223,7 +223,7 @@ export const TOOL_COPY: Record<string, { zh: string; summary: string }> = {
       "Run a shell command or managed process; prefer CLI/API for technical tasks such as deployments and migrations.",
   },
   process_status: {
-    zh: "查询由 Remote Arc 管理的后台进程状态。",
+    zh: "查询由 RemoteArc 管理的后台进程状态。",
     summary: "Check the state of a managed background process.",
   },
   process_output: {
@@ -231,15 +231,15 @@ export const TOOL_COPY: Record<string, { zh: string; summary: string }> = {
     summary: "Read a managed process's captured stdout and stderr.",
   },
   list_managed_processes: {
-    zh: "列出 Remote Arc 启动并管理的后台进程。",
-    summary: "List background processes managed by Remote Arc.",
+    zh: "列出 RemoteArc 启动并管理的后台进程。",
+    summary: "List background processes managed by RemoteArc.",
   },
   stop_process: {
     zh: "停止指定受管进程及其子进程。",
     summary: "Stop a managed background process and its child-process tree.",
   },
   shared_tab_list: {
-    zh: "查看 Chrome Companion 允许 Remote Arc 访问的标签页。",
+    zh: "查看 Chrome Companion 允许 RemoteArc 访问的标签页。",
     summary: "Find tabs shared or allowed through Chrome Companion.",
   },
   shared_tab_read: {

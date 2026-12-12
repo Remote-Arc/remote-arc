@@ -4,13 +4,13 @@ export const arcSections: DocSection[] = [
   {
     heading: { en: "Arc and Connect", zh: "Arc 与 Connect" },
     text: {
-      en: "Arc is the hosted personal agent in the Remote Arc workspace. It chats, uses real tools on your Apps and computers, and saves one-off Tasks and repeating Routines. Connect is the other entry point: it brings your own AI client to the same Apps and computers through MCP.",
-      zh: "Arc 是 Remote Arc 工作空间里的托管个人智能体，可以对话、在你的应用和电脑上使用真实工具，并保存一次性 Task 和重复的 Routine。Connect 是另一个入口：通过 MCP 把你自己的 AI 客户端接到同样的应用和电脑上。",
+      en: "Arc is the hosted personal agent in the RemoteArc workspace. It chats, uses real tools on your Apps and computers, and saves one-off Tasks and repeating Routines. Connect is the other entry point: it brings your own AI client to the same Apps and computers through MCP.",
+      zh: "Arc 是 RemoteArc 工作空间里的托管个人智能体，可以对话、在你的应用和电脑上使用真实工具，并保存一次性 Task 和重复的 Routine。Connect 是另一个入口：通过 MCP 把你自己的 AI 客户端接到同样的应用和电脑上。",
     },
     paragraphs: [
       {
-        en: "With Arc you do not supply a model API key; Remote Arc runs the model and measures use in AI model credits. With Connect, your AI client does the reasoning and Remote Arc counts tool calls instead. Connect calls have their own allowance on Free and are unlimited on paid plans.",
-        zh: "使用 Arc 时，你不需要提供模型 API Key：模型由 Remote Arc 运行，用量以 AI 模型 Credits 计量。使用 Connect 时，推理由你的 AI 客户端完成，Remote Arc 计算的是工具调用次数。Free 的 Connect 调用有独立额度，付费套餐不限次数。",
+        en: "With Arc you do not supply a model API key; RemoteArc runs the model and measures use in AI model credits. With Connect, your AI client does the reasoning and RemoteArc counts tool calls instead. Connect calls have their own allowance on Free and are unlimited on paid plans.",
+        zh: "使用 Arc 时，你不需要提供模型 API Key：模型由 RemoteArc 运行，用量以 AI 模型 Credits 计量。使用 Connect 时，推理由你的 AI 客户端完成，RemoteArc 计算的是工具调用次数。Free 的 Connect 调用有独立额度，付费套餐不限次数。",
       },
     ],
   },
@@ -131,8 +131,8 @@ export const arcSections: DocSection[] = [
   {
     heading: { en: "Arc in Slack", zh: "在 Slack 中使用 Arc" },
     text: {
-      en: "The Remote Arc bot is another way to talk to Arc, from Slack. Each Slack user links their own Arc account, and separate Slack threads keep separate task contexts. The Slack guide covers setup.",
-      zh: "Remote Arc Bot 让你在 Slack 里和 Arc 对话。每位 Slack 用户关联自己的 Arc 账号，不同的 Slack 线程保留各自的任务上下文。设置方法见 Slack 指南。",
+      en: "The RemoteArc bot is another way to talk to Arc, from Slack. Each Slack user links their own Arc account, and separate Slack threads keep separate task contexts. The Slack guide covers setup.",
+      zh: "RemoteArc Bot 让你在 Slack 里和 Arc 对话。每位 Slack 用户关联自己的 Arc 账号，不同的 Slack 线程保留各自的任务上下文。设置方法见 Slack 指南。",
     },
   },
 ];

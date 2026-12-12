@@ -43,10 +43,12 @@ the old black-gold and navy themes.
   Grotesk). Render it with `BrandWordmark` and the `.brand.brandHasWordmark`
   markup. Never redraw, recolour, outline, crop or animate the mark, and never
   set the name in another face.
-- **Name.** Write **RemoteArc** as one word in titles, metadata, store listings
-  and the wordmark. "Remote Arc" survives only as the alternate name in
-  structured data and in older prose. Products are named Remote MCP, Agent
-  Orchestration, Arc, Live Desktop and RemoteArc Browser.
+- **Name.** Write **RemoteArc** as one word everywhere: titles, metadata,
+  store listings, the wordmark, interface text, docs and the copyright line.
+  Keep "Remote Arc" only where text names what another program shows today
+  (the Mac app in System Settings and the disk image, the Slack bot) until that
+  app is renamed, and in past release notes. Products are named Remote MCP,
+  Agent Orchestration, Arc, Live Desktop and RemoteArc Browser.
 - **Sky** (`#0284c7` on light, `#38bdf8` / `#7dd3fc` on dark) is the brand
   colour. Use it for links, focus, selection and small highlights, not for big
   fills or every button.

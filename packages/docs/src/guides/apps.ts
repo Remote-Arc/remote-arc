@@ -4,8 +4,8 @@ export const appsSections: DocSection[] = [
   {
     heading: { en: "Connect your own account", zh: "连接自己的账号" },
     text: {
-      en: "Each App connection links one of your own accounts at a provider such as GitHub, Gmail or Linear. Once it is connected, every read and write action Remote Arc supports for that App is available; there is no separate write switch or per-action approval inside Remote Arc.",
-      zh: "每个应用连接对应你在某个服务商（例如 GitHub、Gmail 或 Linear）的一个账号。连接后，Remote Arc 为该应用支持的读取和写入操作都会可用，Remote Arc 内部没有额外的写入开关或逐次审批。",
+      en: "Each App connection links one of your own accounts at a provider such as GitHub, Gmail or Linear. Once it is connected, every read and write action RemoteArc supports for that App is available; there is no separate write switch or per-action approval inside RemoteArc.",
+      zh: "每个应用连接对应你在某个服务商（例如 GitHub、Gmail 或 Linear）的一个账号。连接后，RemoteArc 为该应用支持的读取和写入操作都会可用，RemoteArc 内部没有额外的写入开关或逐次审批。",
     },
     list: {
       ordered: true,
@@ -16,8 +16,8 @@ export const appsSections: DocSection[] = [
           zh: "OAuth 应用会打开服务商的授权页面，批准它请求的权限。部分服务商（包括 Runway）需要该服务自己的 API 凭证，这和模型 API Key 是两回事。",
         },
         {
-          en: "Back in Apps, the account shows as connected. Cloud App actions run from Remote Arc, so they need neither a paired computer nor Arc.",
-          zh: "回到 Apps，账号显示为已连接。云端应用操作由 Remote Arc 执行，既不需要配对电脑，也不需要 Arc。",
+          en: "Back in Apps, the account shows as connected. Cloud App actions run from RemoteArc, so they need neither a paired computer nor Arc.",
+          zh: "回到 Apps，账号显示为已连接。云端应用操作由 RemoteArc 执行，既不需要配对电脑，也不需要 Arc。",
         },
       ],
     },
@@ -48,8 +48,8 @@ export const appsSections: DocSection[] = [
   {
     heading: { en: "How actions run and what counts as done", zh: "操作如何执行，怎样算完成" },
     text: {
-      en: "Before an action is sent, Remote Arc checks that your AI client has the right scope and that the connection is still valid. The provider must also have granted the underlying permission.",
-      zh: "操作发出前，Remote Arc 会核对 AI 客户端是否具备相应 Scope、连接是否仍然有效；服务商也必须已经授予底层权限。",
+      en: "Before an action is sent, RemoteArc checks that your AI client has the right scope and that the connection is still valid. The provider must also have granted the underlying permission.",
+      zh: "操作发出前，RemoteArc 会核对 AI 客户端是否具备相应 Scope、连接是否仍然有效；服务商也必须已经授予底层权限。",
     },
     list: {
       items: [

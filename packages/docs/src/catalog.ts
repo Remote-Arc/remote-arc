@@ -55,8 +55,8 @@ export const DOC_TOPICS: DocTopic[] = [
         group: "start",
         title: { en: "Install the web app", zh: "安装网页应用" },
         description: {
-          en: "Keep your Remote Arc workspace in a dedicated window on your desktop or phone.",
-          zh: "在电脑或手机上，将 Remote Arc 工作空间安装为独立应用。",
+          en: "Keep your RemoteArc workspace in a dedicated window on your desktop or phone.",
+          zh: "在电脑或手机上，将 RemoteArc 工作空间安装为独立应用。",
         },
         sections: installAppSections,
       },
@@ -248,8 +248,8 @@ export const DOC_TOPICS: DocTopic[] = [
           zh: "用量与费用",
         },
         description: {
-          en: "Understand your Remote Arc allowance and any separate app charges.",
-          zh: "了解 Remote Arc 额度，以及应用可能产生的独立费用。",
+          en: "Understand your RemoteArc allowance and any separate app charges.",
+          zh: "了解 RemoteArc 额度，以及应用可能产生的独立费用。",
         },
         sections: usageAndCostsSections,
         links: [
@@ -263,7 +263,7 @@ export const DOC_TOPICS: DocTopic[] = [
             "Google Workspace quotas",
             "Google Workspace 额度规则",
           ],
-          ["/pricing", "Remote Arc plans", "Remote Arc 套餐"],
+          ["/pricing", "RemoteArc plans", "RemoteArc 套餐"],
         ],
       },
       {

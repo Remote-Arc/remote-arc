@@ -4,8 +4,8 @@ export const browserSections: DocSection[] = [
   {
     heading: { en: "Two ways to give AI a browser", zh: "让 AI 使用浏览器的两种方式" },
     text: {
-      en: "Remote Arc offers two separate browser connections. They use different tools and different device IDs, which cannot be swapped.",
-      zh: "Remote Arc 提供两种相互独立的浏览器连接，它们使用不同的工具和不同的设备 ID，不能混用。",
+      en: "RemoteArc offers two separate browser connections. They use different tools and different device IDs, which cannot be swapped.",
+      zh: "RemoteArc 提供两种相互独立的浏览器连接，它们使用不同的工具和不同的设备 ID，不能混用。",
     },
     list: {
       items: [
@@ -14,8 +14,8 @@ export const browserSections: DocSection[] = [
           zh: "Browser Runner（browser_runner_* 工具）在已配对电脑上，使用本机安装的 Chrome、Edge 或 Chromium。适合委托的多步骤网站任务，例如填写一份申请。",
         },
         {
-          en: "The Remote Arc browser extension (shared_tab_* tools) works inside your everyday Chrome, on sites you allow or a tab you share. Use it when the work needs the browser you are already signed in to.",
-          zh: "Remote Arc 浏览器扩展（shared_tab_* 工具）在你日常使用的 Chrome 里工作，仅限你允许的网站或你共享的标签页。适合需要用到你已登录浏览器的工作。",
+          en: "The RemoteArc browser extension (shared_tab_* tools) works inside your everyday Chrome, on sites you allow or a tab you share. Use it when the work needs the browser you are already signed in to.",
+          zh: "RemoteArc 浏览器扩展（shared_tab_* 工具）在你日常使用的 Chrome 里工作，仅限你允许的网站或你共享的标签页。适合需要用到你已登录浏览器的工作。",
         },
       ],
     },
@@ -51,8 +51,8 @@ export const browserSections: DocSection[] = [
   {
     heading: { en: "Sign-in, verification codes and CAPTCHAs", zh: "登录、验证码与 CAPTCHA" },
     text: {
-      en: "Remote Arc does not automate authentication. Sign-in, verification codes, CAPTCHAs and payment details are always completed by you; saved approvals cannot turn this on.",
-      zh: "Remote Arc 不会自动完成身份验证。登录、验证码、CAPTCHA 和支付信息始终由你本人完成，任何已保存的批准都无法开启自动处理。",
+      en: "RemoteArc does not automate authentication. Sign-in, verification codes, CAPTCHAs and payment details are always completed by you; saved approvals cannot turn this on.",
+      zh: "RemoteArc 不会自动完成身份验证。登录、验证码、CAPTCHA 和支付信息始终由你本人完成，任何已保存的批准都无法开启自动处理。",
     },
     list: {
       ordered: true,
@@ -141,8 +141,8 @@ export const browserSections: DocSection[] = [
   {
     heading: { en: "The browser extension", zh: "浏览器扩展" },
     text: {
-      en: "The Remote Arc browser extension lets your AI work in your own Chrome. Install it from the browser extension page, open its popup, choose Connect to Remote Arc and approve the pairing.",
-      zh: "Remote Arc 浏览器扩展让 AI 在你自己的 Chrome 里工作。在浏览器扩展页面安装，打开弹窗，选择连接 Remote Arc 并批准配对。",
+      en: "The RemoteArc browser extension lets your AI work in your own Chrome. Install it from the browser extension page, open its popup, choose Connect to RemoteArc and approve the pairing.",
+      zh: "RemoteArc 浏览器扩展让 AI 在你自己的 Chrome 里工作。在浏览器扩展页面安装，打开弹窗，选择连接 RemoteArc 并批准配对。",
     },
     list: {
       items: [
@@ -162,8 +162,8 @@ export const browserSections: DocSection[] = [
         zh: "下单、付款、发帖、评论、发消息和提交都属于最终提交：需要 effect=submit 和 idempotency_key，在之前那次被确认之前，同一表单不能换一个新 key 再次发送。密码、银行卡和文件选择字段永远不会被填写。",
       },
       {
-        en: "When the AI needs an API key or token, request_secret asks you to enter it on a Remote Arc page instead of in the chat. The AI receives only a one-time handle, which can be filled once on the named site or passed to a command’s input.",
-        zh: "当 AI 需要 API Key 或令牌时，request_secret 会请你在 Remote Arc 页面上输入，而不是发在聊天里。AI 只拿到一个一次性引用，可以在指定网站上填写一次，或作为命令的输入使用。",
+        en: "When the AI needs an API key or token, request_secret asks you to enter it on a RemoteArc page instead of in the chat. The AI receives only a one-time handle, which can be filled once on the named site or passed to a command’s input.",
+        zh: "当 AI 需要 API Key 或令牌时，request_secret 会请你在 RemoteArc 页面上输入，而不是发在聊天里。AI 只拿到一个一次性引用，可以在指定网站上填写一次，或作为命令的输入使用。",
       },
     ],
     note: {

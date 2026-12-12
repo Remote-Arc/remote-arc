@@ -4,8 +4,8 @@ export const deviceFleetSections: DocSection[] = [
   {
     heading: { en: "How a computer is chosen", zh: "如何选出一台电脑" },
     text: {
-      en: "When you do not name a computer, Remote Arc picks one in two passes. The first pass removes every computer that cannot do the work. The second pass ranks the rest by how busy they are.",
-      zh: "你没有指定电脑时，Remote Arc 分两步选择：第一步排除所有无法完成这项工作的电脑，第二步按繁忙程度给剩下的电脑排序。",
+      en: "When you do not name a computer, RemoteArc picks one in two passes. The first pass removes every computer that cannot do the work. The second pass ranks the rest by how busy they are.",
+      zh: "你没有指定电脑时，RemoteArc 分两步选择：第一步排除所有无法完成这项工作的电脑，第二步按繁忙程度给剩下的电脑排序。",
     },
     paragraphs: [
       {

@@ -2,10 +2,10 @@ import type { DocSection } from "../catalog.js";
 
 export const architectureSections: DocSection[] = [
   {
-    heading: { en: "Models decide, Remote Arc executes", zh: "模型做决定，Remote Arc 负责执行" },
+    heading: { en: "Models decide, RemoteArc executes", zh: "模型做决定，RemoteArc 负责执行" },
     text: {
-      en: "Remote Arc separates reasoning from execution. A model, whether Arc’s hosted model or your own AI client through Connect, reads the request, plans, picks a tool and judges what came back. It never calls an App API or runs a local command itself.",
-      zh: "Remote Arc 把推理和执行分开。无论是 Arc 的托管模型，还是通过 Connect 接入的你自己的 AI 客户端，模型负责理解请求、规划、选择工具并判断返回结果；它本身从不直接调用应用 API 或运行本地命令。",
+      en: "RemoteArc separates reasoning from execution. A model, whether Arc’s hosted model or your own AI client through Connect, reads the request, plans, picks a tool and judges what came back. It never calls an App API or runs a local command itself.",
+      zh: "RemoteArc 把推理和执行分开。无论是 Arc 的托管模型，还是通过 Connect 接入的你自己的 AI 客户端，模型负责理解请求、规划、选择工具并判断返回结果；它本身从不直接调用应用 API 或运行本地命令。",
     },
     paragraphs: [
       {
@@ -125,8 +125,8 @@ export const architectureSections: DocSection[] = [
         zh: "跨对话的记忆只包括简短的个人笔记和近期工作摘要，你可以查看和删除。它不会镜像你的设备，也不会在每次模型调用时发送全部历史。",
       },
       {
-        en: "Every model request reserves budget before it is sent and settles the reported usage afterwards; a call with an uncertain outcome keeps its reservation. Your Credits, per-run limits and Remote Arc’s operating budget all bound cost, and no provider account is recharged automatically.",
-        zh: "每次模型请求在发出前先预留预算，结束后按报告的用量结算；结果不确定的调用会保留预留。你的 Credits、单次运行限制和 Remote Arc 的运营预算共同限制成本，不会自动给任何服务商账号充值。",
+        en: "Every model request reserves budget before it is sent and settles the reported usage afterwards; a call with an uncertain outcome keeps its reservation. Your Credits, per-run limits and RemoteArc’s operating budget all bound cost, and no provider account is recharged automatically.",
+        zh: "每次模型请求在发出前先预留预算，结束后按报告的用量结算；结果不确定的调用会保留预留。你的 Credits、单次运行限制和 RemoteArc 的运营预算共同限制成本，不会自动给任何服务商账号充值。",
       },
     ],
   },

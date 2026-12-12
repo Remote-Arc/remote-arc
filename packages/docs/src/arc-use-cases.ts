@@ -448,8 +448,8 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
       "电脑已开机且配对、Agent 在线，并已授权所需诊断工具。",
     ),
     boundary: copy(
-      "Remote Arc cannot wake a powered-off or unreachable computer, and diagnosis is not permission to restart. To see the screen yourself, open Live Desktop (Pro and Max).",
-      "Remote Arc 无法唤醒已关机或不可达的电脑，诊断也不代表获得重启授权。想亲自查看屏幕，可打开实时桌面（Pro 和 Max）。",
+      "RemoteArc cannot wake a powered-off or unreachable computer, and diagnosis is not permission to restart. To see the screen yourself, open Live Desktop (Pro and Max).",
+      "RemoteArc 无法唤醒已关机或不可达的电脑，诊断也不代表获得重启授权。想亲自查看屏幕，可打开实时桌面（Pro 和 Max）。",
     ),
   },
   "server-troubleshooting": {

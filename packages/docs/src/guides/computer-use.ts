@@ -44,8 +44,8 @@ export const computerUseSections: DocSection[] = [
       ordered: true,
       items: [
         {
-          en: "Update the Remote Arc Agent on a Windows 10 (version 1607 or later) or Windows 11 computer, on a Mac, or on Linux signed in to an X11 (Xorg) session. Wayland sessions are not supported yet.",
-          zh: "在 Windows 10（1607 或更高版本）、Windows 11、Mac，或登录在 X11（Xorg）会话下的 Linux 电脑上，把 Remote Arc Agent 更新到最新版本。暂不支持 Wayland 会话。",
+          en: "Update the RemoteArc Agent on a Windows 10 (version 1607 or later) or Windows 11 computer, on a Mac, or on Linux signed in to an X11 (Xorg) session. Wayland sessions are not supported yet.",
+          zh: "在 Windows 10（1607 或更高版本）、Windows 11、Mac，或登录在 X11（Xorg）会话下的 Linux 电脑上，把 RemoteArc Agent 更新到最新版本。暂不支持 Wayland 会话。",
         },
         {
           en: "On a Mac, the first time the AI looks at the screen macOS asks to allow the Agent. In System Settings, Privacy & Security, turn on Remote Arc under Screen & System Audio Recording and under Accessibility; Agents before 0.8.1 appear there as remotelink. Until both are on, the AI is told which one is missing.",
@@ -69,14 +69,14 @@ export const computerUseSections: DocSection[] = [
   {
     heading: { en: "You stay in control", zh: "控制权始终在你" },
     text: {
-      en: "You and the AI can use the computer at the same time, and you can stop it whenever you like. Remote Arc enforces these rules on the computer itself, whatever the AI asks for.",
+      en: "You and the AI can use the computer at the same time, and you can stop it whenever you like. RemoteArc enforces these rules on the computer itself, whatever the AI asks for.",
       zh: "你和 AI 可以同时使用这台电脑，你也可以随时让它停下。这些规则由电脑上的 Agent 强制执行，不管 AI 请求什么。",
     },
     list: {
       items: [
         {
-          en: "Open Live Desktop from the small screen icon on the computer's card, in the Dashboard or the phone app, to watch it live: Remote Arc's pointer is orange and yours is blue. On the Dashboard, Settings > Desktop control has every computer's switches in one place, with Live Desktop's data saver and first screen; the phone's Settings has those two as well.",
-          zh: "在 Dashboard 或手机 App 的电脑卡片上点小屏幕图标打开实时桌面，就能实时看到这台电脑：Remote Arc 的光标是橙色，你的是蓝色。在 Dashboard 的“设置”>“桌面控制”中可以集中管理每台电脑的开关，并设置实时桌面的省流量和打开时显示的屏幕；手机 App 的“设置”里也有这两项。",
+          en: "Open Live Desktop from the small screen icon on the computer's card, in the Dashboard or the phone app, to watch it live: RemoteArc's pointer is orange and yours is blue. On the Dashboard, Settings > Desktop control has every computer's switches in one place, with Live Desktop's data saver and first screen; the phone's Settings has those two as well.",
+          zh: "在 Dashboard 或手机 App 的电脑卡片上点小屏幕图标打开实时桌面，就能实时看到这台电脑：RemoteArc 的光标是橙色，你的是蓝色。在 Dashboard 的“设置”>“桌面控制”中可以集中管理每台电脑的开关，并设置实时桌面的省流量和打开时显示的屏幕；手机 App 的“设置”里也有这两项。",
         },
         {
           en: "Keep working while the AI works. When it clicks, it borrows the pointer for a moment and puts it back where you left it. If a different window is now where it meant to click, the click is refused and it looks again.",
@@ -116,8 +116,8 @@ export const computerUseSections: DocSection[] = [
   {
     heading: { en: "What is sent and stored", zh: "发送和保存的内容" },
     text: {
-      en: "Screenshots and the text of controls pass through Remote Arc to the AI provider you chose, like the output of any other tool. Remote Arc does not store screenshots.",
-      zh: "截图和控件文字会像其他工具的结果一样，经过 Remote Arc 发送给你选择的 AI 服务商。Remote Arc 不保存截图。",
+      en: "Screenshots and the text of controls pass through RemoteArc to the AI provider you chose, like the output of any other tool. RemoteArc does not store screenshots.",
+      zh: "截图和控件文字会像其他工具的结果一样，经过 RemoteArc 发送给你选择的 AI 服务商。RemoteArc 不保存截图。",
     },
     list: {
       items: [

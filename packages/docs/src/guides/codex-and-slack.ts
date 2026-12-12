@@ -3,12 +3,12 @@ import type { DocSection } from "../catalog.js";
 export const codexSections: DocSection[] = [
   {
     heading: {
-      en: "Add Remote Arc in the Codex desktop app",
-      zh: "在 Codex 桌面应用中添加 Remote Arc",
+      en: "Add RemoteArc in the Codex desktop app",
+      zh: "在 Codex 桌面应用中添加 RemoteArc",
     },
     text: {
-      en: "The Codex desktop app, CLI and IDE extension share one configuration, so adding Remote Arc in any of them makes it available in all three.",
-      zh: "Codex 桌面应用、CLI 和 IDE 扩展共用同一份配置，在任意一个中添加 Remote Arc，三者都能使用。",
+      en: "The Codex desktop app, CLI and IDE extension share one configuration, so adding RemoteArc in any of them makes it available in all three.",
+      zh: "Codex 桌面应用、CLI 和 IDE 扩展共用同一份配置，在任意一个中添加 RemoteArc，三者都能使用。",
     },
     list: {
       ordered: true,
@@ -22,8 +22,8 @@ export const codexSections: DocSection[] = [
           zh: "添加 Streamable HTTP 服务，地址填 https://mcp.remotearc.app/mcp。",
         },
         {
-          en: "Complete the OAuth sign-in and approve the Remote Arc permissions you intend to use.",
-          zh: "完成 OAuth 登录，并批准你打算使用的 Remote Arc 权限。",
+          en: "Complete the OAuth sign-in and approve the RemoteArc permissions you intend to use.",
+          zh: "完成 OAuth 登录，并批准你打算使用的 RemoteArc 权限。",
         },
       ],
     },
@@ -68,12 +68,12 @@ export const slackSections: DocSection[] = [
       ordered: true,
       items: [
         {
-          en: "In Remote Arc, open Apps → Slack and add the Remote Arc bot to your Slack workspace.",
-          zh: "在 Remote Arc 中打开 Apps → Slack，把 Remote Arc Bot 添加到你的 Slack 工作区。",
+          en: "In RemoteArc, open Apps → Slack and add the RemoteArc bot to your Slack workspace.",
+          zh: "在 RemoteArc 中打开 Apps → Slack，把 RemoteArc Bot 添加到你的 Slack 工作区。",
         },
         {
-          en: "Send the bot a message, open the account-linking prompt it replies with, and sign in to Remote Arc.",
-          zh: "给 Bot 发一条消息，打开它回复的账号关联提示，然后登录 Remote Arc。",
+          en: "Send the bot a message, open the account-linking prompt it replies with, and sign in to RemoteArc.",
+          zh: "给 Bot 发一条消息，打开它回复的账号关联提示，然后登录 RemoteArc。",
         },
       ],
     },
@@ -105,8 +105,8 @@ export const slackSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "Links from the bot open the matching work in Remote Arc. Mentioning the bot in a channel does not make your private App or computer results public; results are delivered to you privately.",
-        zh: "Bot 返回的链接可以打开 Remote Arc 中对应的工作。在频道里提及 Bot 不会公开你私人应用或电脑的结果，结果会私下发给你。",
+        en: "Links from the bot open the matching work in RemoteArc. Mentioning the bot in a channel does not make your private App or computer results public; results are delivered to you privately.",
+        zh: "Bot 返回的链接可以打开 RemoteArc 中对应的工作。在频道里提及 Bot 不会公开你私人应用或电脑的结果，结果会私下发给你。",
       },
     ],
   },

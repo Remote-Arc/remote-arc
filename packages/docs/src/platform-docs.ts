@@ -7,7 +7,7 @@ import { memorySections } from "./guides/memory.js";
 const overview: DocTopic = {
   slug: "start-here",
   group: "start",
-  title: { en: "How Remote Arc gets work done", zh: "Remote Arc 如何完成工作" },
+  title: { en: "How RemoteArc gets work done", zh: "RemoteArc 如何完成工作" },
   description: {
     en: "Start with an outcome. Connect your tools, reuse a skill and keep the result with the work.",
     zh: "从目标出发，连接工具、复用技能，让结果随工作保留。",

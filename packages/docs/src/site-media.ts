@@ -109,7 +109,7 @@ export type YouTubeFilm = {
 export const COMPUTER_USE_FILM: YouTubeFilm = {
   id: "computer-use-film",
   youtubeId: "qRRHeOuFg_U",
-  title: "Let your AI use the apps that have no API | Remote Arc Computer Use",
+  title: "Let your AI use the apps that have no API | RemoteArc Computer Use",
   poster: "/films/computer-use.webp",
   duration: 30.0,
 };
@@ -117,7 +117,7 @@ export const COMPUTER_USE_FILM: YouTubeFilm = {
 export const ORCHESTRATION_FILM: YouTubeFilm = {
   id: "orchestration-film",
   youtubeId: "ltoBWMI-lJc",
-  title: "Claude Code, Codex and Gemini CLI, side by side | Remote Arc Agent Orchestration",
+  title: "Claude Code, Codex and Gemini CLI, side by side | RemoteArc Agent Orchestration",
   poster: "/films/orchestration.webp",
   duration: 53.7,
 };

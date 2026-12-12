@@ -4,18 +4,18 @@ export const startHereSections: DocSection[] = [
   {
     heading: { en: "Two ways in, one account", zh: "两个入口，同一个账号" },
     text: {
-      en: "Remote Arc has two entry points that share the same account, App connections, paired computers and execution controls. Which one you use depends on where you want the reasoning to happen.",
-      zh: "Remote Arc 有两个入口，共用同一个账号、应用连接、已配对电脑和执行控制。选哪个入口，取决于你希望推理在哪里进行。",
+      en: "RemoteArc has two entry points that share the same account, App connections, paired computers and execution controls. Which one you use depends on where you want the reasoning to happen.",
+      zh: "RemoteArc 有两个入口，共用同一个账号、应用连接、已配对电脑和执行控制。选哪个入口，取决于你希望推理在哪里进行。",
     },
     list: {
       items: [
         {
-          en: "Arc is the hosted personal agent at agent.remotearc.app. Remote Arc runs the model for you, so you do not need a model API key. Arc is part of Pro and Max: start a 7-day trial of either with a payment method, or subscribe, from the pricing page or Plan & usage.",
-          zh: "Arc 是 agent.remotearc.app 上的托管个人智能体。模型由 Remote Arc 运行，你不需要模型 API Key。Arc 包含在 Pro 和 Max 中：可在价格页或“套餐与用量”中绑卡开始 7 天试用，或直接订阅。",
+          en: "Arc is the hosted personal agent at agent.remotearc.app. RemoteArc runs the model for you, so you do not need a model API key. Arc is part of Pro and Max: start a 7-day trial of either with a payment method, or subscribe, from the pricing page or Plan & usage.",
+          zh: "Arc 是 agent.remotearc.app 上的托管个人智能体。模型由 RemoteArc 运行，你不需要模型 API Key。Arc 包含在 Pro 和 Max 中：可在价格页或“套餐与用量”中绑卡开始 7 天试用，或直接订阅。",
         },
         {
-          en: "Connect exposes your authorized Apps and computers to an AI client you already use, such as ChatGPT, Claude, Cursor or Codex, through one Remote MCP endpoint. Your client does the reasoning; Remote Arc checks permissions and carries out the tool calls.",
-          zh: "Connect 通过一个 Remote MCP 端点，把已授权的应用和电脑提供给你已经在用的 AI 客户端，例如 ChatGPT、Claude、Cursor 或 Codex。推理由你的客户端完成，Remote Arc 负责核对权限并执行工具调用。",
+          en: "Connect exposes your authorized Apps and computers to an AI client you already use, such as ChatGPT, Claude, Cursor or Codex, through one Remote MCP endpoint. Your client does the reasoning; RemoteArc checks permissions and carries out the tool calls.",
+          zh: "Connect 通过一个 Remote MCP 端点，把已授权的应用和电脑提供给你已经在用的 AI 客户端，例如 ChatGPT、Claude、Cursor 或 Codex。推理由你的客户端完成，RemoteArc 负责核对权限并执行工具调用。",
         },
       ],
     },
@@ -36,8 +36,8 @@ export const startHereSections: DocSection[] = [
       ordered: true,
       items: [
         {
-          en: "For email, a repository, a calendar or another online service, open Apps and connect that account. Cloud App actions run from Remote Arc and do not need a computer.",
-          zh: "处理邮件、代码仓库、日历或其他在线服务时，打开 Apps 连接对应账号。云端应用操作由 Remote Arc 直接执行，不需要电脑。",
+          en: "For email, a repository, a calendar or another online service, open Apps and connect that account. Cloud App actions run from RemoteArc and do not need a computer.",
+          zh: "处理邮件、代码仓库、日历或其他在线服务时，打开 Apps 连接对应账号。云端应用操作由 RemoteArc 直接执行，不需要电脑。",
         },
         {
           en: "For local files, commands or installed software, install the Agent on that computer, pair it, and choose its allowed tools and trusted folders. New devices start with read-oriented tools.",

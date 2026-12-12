@@ -4,14 +4,14 @@ export const usageAndCostsSections: DocSection[] = [
   {
     heading: { en: "Three separate bills", zh: "三笔独立的费用" },
     text: {
-      en: "Using Remote Arc can involve up to three different bills, and none of them pays for the others.",
-      zh: "使用 Remote Arc 最多可能涉及三笔不同的费用，彼此不能相互抵扣。",
+      en: "Using RemoteArc can involve up to three different bills, and none of them pays for the others.",
+      zh: "使用 RemoteArc 最多可能涉及三笔不同的费用，彼此不能相互抵扣。",
     },
     list: {
       items: [
         {
-          en: "Remote Arc: your plan, AI model credits and Connect tool-call allowance.",
-          zh: "Remote Arc：你的套餐、AI 模型 Credits 和 Connect 工具调用额度。",
+          en: "RemoteArc: your plan, AI model credits and Connect tool-call allowance.",
+          zh: "RemoteArc：你的套餐、AI 模型 Credits 和 Connect 工具调用额度。",
         },
         {
           en: "Your AI client: for example a ChatGPT or Claude subscription, when you use Connect.",
@@ -125,8 +125,8 @@ export const usageAndCostsSections: DocSection[] = [
           zh: "额外调用加到当月；如果奖励在月底最后 7 天内发放，则加到下个月。",
         },
         {
-          en: "The friend's computer must not have been used by another Remote Arc account, and the invite must qualify within 30 days of signing up.",
-          zh: "好友的电脑不能被其他 Remote Arc 账号用过，并且要在注册后 30 天内完成。",
+          en: "The friend's computer must not have been used by another RemoteArc account, and the invite must qualify within 30 days of signing up.",
+          zh: "好友的电脑不能被其他 RemoteArc 账号用过，并且要在注册后 30 天内完成。",
         },
         {
           en: "You can earn up to 10 rewards a month.",
@@ -167,8 +167,8 @@ export const usageAndCostsSections: DocSection[] = [
   {
     heading: { en: "Before a costly action", zh: "执行产生费用的操作前" },
     text: {
-      en: "For Runway generation, Remote Arc checks the requested model, duration and maximum estimated credits before the request is sent.",
-      zh: "对于 Runway 生成，Remote Arc 会在发送请求前检查所选模型、时长和预估积分上限。",
+      en: "For Runway generation, RemoteArc checks the requested model, duration and maximum estimated credits before the request is sent.",
+      zh: "对于 Runway 生成，RemoteArc 会在发送请求前检查所选模型、时长和预估积分上限。",
     },
     note: {
       en: "That estimate is a check on the request, not a spending cap the provider enforces. Use the provider’s own billing controls to limit what the connected account can spend.",

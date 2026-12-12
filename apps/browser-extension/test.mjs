@@ -315,7 +315,7 @@ assert.match(workerSource, /const grants = new Map\(\)/);
 assert.doesNotMatch(workerSource, /MAX_SHARED_TABS|sharedTabsLimit|grantLimit/);
 
 const manifest = JSON.parse(fs.readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
-assert.equal(manifest.version, "0.4.5");
+assert.equal(manifest.version, "0.4.6");
 // tabs lets Share all tabs see which sites a window's tabs are on, so Chrome
 // can be asked for them in one prompt. The AI still sees only shared tabs.
 assert.deepEqual(
@@ -444,7 +444,15 @@ const workerContext = vm.createContext({
     },
   },
 });
-vm.runInContext(workerSource, workerContext);
+const relaySource = fs.readFileSync(new URL("./relay-connection.js", import.meta.url), "utf8");
+vm.runInContext(
+  relaySource.replace("export function createRelayConnection", "function createRelayConnection"),
+  workerContext,
+);
+vm.runInContext(
+  workerSource.replace('import { createRelayConnection } from "./relay-connection.js";', ""),
+  workerContext,
+);
 const tabForSubmit = { url: "https://example.com/shop" },
   effect = { kind: "final", target: "order-form", label: "Place order" };
 const submitArgs = (key) => ({ effect: "submit", idempotency_key: key });
@@ -825,6 +833,121 @@ assert.equal(
   assert.equal(sessionDisk.raSecrets[third], undefined, "expired secrets are removed");
 }
 
+// Exercise a suspended browser, an old close arriving late, and an action
+// whose permission check takes it beyond the deadline.
+{
+  let now = 100_000;
+  const intervals = new Set();
+  const timers = new Map();
+  const sockets = [];
+  class Socket {
+    static OPEN = 1;
+    static CLOSING = 2;
+    listeners = {};
+    sent = [];
+    readyState = 1;
+    constructor() {
+      sockets.push(this);
+    }
+    addEventListener(name, handler) {
+      this.listeners[name] = handler;
+    }
+    close() {
+      this.readyState = Socket.CLOSING;
+    }
+    send(data) {
+      this.sent.push(JSON.parse(data));
+    }
+    receive(message) {
+      return this.listeners.message({ data: JSON.stringify(message) });
+    }
+  }
+  const context = vm.createContext({
+    WebSocket: Socket,
+    URL,
+    Date: { now: () => now, parse: Date.parse },
+    setTimeout(fn, delay) {
+      timers.set(fn, delay);
+      return fn;
+    },
+    clearTimeout(fn) {
+      timers.delete(fn);
+    },
+    setInterval(fn) {
+      intervals.add(fn);
+      return fn;
+    },
+    clearInterval(fn) {
+      intervals.delete(fn);
+    },
+  });
+  vm.runInContext(
+    relaySource.replace("export function createRelayConnection", "function createRelayConnection"),
+    context,
+  );
+  const creds = { deviceId: "browser", deviceToken: "fake", relayUrl: "ws://localhost" };
+  let dispatched = 0;
+  let finish;
+  const link = context.createRelayConnection(
+    async () => creds,
+    () => ({ type: "hello" }),
+    async (tool, args, policy, check) => {
+      if (tool === "slow")
+        await new Promise((resolve) => {
+          finish = resolve;
+        });
+      check();
+      return ++dispatched;
+    },
+  );
+  const call = { type: "call", id: "1", tool: "read", expires_at: new Date(1100).toISOString() };
+  await link.connect();
+  const first = sockets[0];
+  first.listeners.open();
+  await first.receive({ type: "clock", now: 1000 });
+  await first.receive(call);
+  assert.equal(first.sent.at(-1).result, 1);
+  await first.receive({ ...call, expires_at: "invalid" });
+  assert.match(first.sent.at(-1).error, /DEVICE_CALL_EXPIRED/);
+  const slow = first.receive({ ...call, tool: "slow" });
+  now += 100;
+  finish();
+  await slow;
+  assert.match(first.sent.at(-1).error, /DEVICE_CALL_EXPIRED/);
+  const inFlight = first.receive({ ...call, tool: "slow", expires_at: undefined });
+  now += 66_000;
+  for (const tick of intervals) tick();
+  assert.equal(link.connected(), false);
+  assert.equal(intervals.size, 0);
+  assert.equal(timers.size, 1);
+  const [retry, delay] = timers.entries().next().value;
+  assert.ok(delay >= 500 && delay <= 1000);
+  timers.delete(retry);
+  retry();
+  await new Promise((resolve) => setImmediate(resolve));
+  const second = sockets[1];
+  second.listeners.open();
+  first.listeners.close();
+  await first.receive({ ...call, expires_at: undefined });
+  finish();
+  await inFlight;
+  assert.equal(dispatched, 1);
+  assert.equal(intervals.size, 1);
+  assert.equal(second.sent.length, 1);
+  await second.receive({ type: "probe", id: "test" });
+  assert.equal(second.sent.at(-1).type, "probe_ack");
+  for (const tick of intervals) tick();
+  assert.equal(second.sent.at(-1).type, "ping");
+  await second.receive({ type: "pong" });
+  link.disconnect();
+  second.listeners.close();
+  assert.equal(intervals.size + timers.size, 0);
+  const pending = link.connect();
+  link.disconnect();
+  await pending;
+  assert.equal(sockets.length, 2);
+}
+
 process.stdout.write(
-  "Remote Arc browser capability, concurrent submit, durable ledger, shared tab navigation, snapshot order, share-all and one-time secret tests passed\n",
+  "Remote Arc browser connection, deadlines, capability, concurrent submit, durable ledger, shared tab navigation, snapshot order, share-all and one-time secret tests passed\n",
 );

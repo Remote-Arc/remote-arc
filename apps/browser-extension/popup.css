@@ -31,21 +31,28 @@ body {
 main {
   padding: 18px;
 }
+@font-face {
+  font-family: "Arc Wordmark";
+  src: url("SpaceGroteskVariable.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
 header {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  gap: 7px;
   margin-bottom: 14px;
 }
-header strong {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+header b {
+  font:
+    600 20px/1 "Arc Wordmark",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.045em;
 }
 header span {
   color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 0.02em;
+  font-size: 14px;
 }
 section {
   padding: 14px 0;

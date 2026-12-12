@@ -10,6 +10,17 @@ import (
 	"time"
 )
 
+func TestUnconfiguredMacStatusSkipsLaunchctl(t *testing.T) {
+	c := &Controller{Home: t.TempDir(), Platform: "darwin", Run: func(_ context.Context, name string, args ...string) (string, error) {
+		t.Fatalf("unregistered agent queried %s %v", name, args)
+		return "", nil
+	}}
+	status := c.Status(context.Background())
+	if !status.Supported || status.Service != "launchd" || status.Active || status.Enabled || status.PID != nil || status.Detail == "" {
+		t.Fatalf("unexpected unconfigured status: %+v", status)
+	}
+}
+
 func TestNativeServiceInstallationIdempotencyAndDisablePreservesWorker(t *testing.T) {
 	for _, platform := range []string{"windows", "darwin", "linux"} {
 		t.Run(platform, func(t *testing.T) {

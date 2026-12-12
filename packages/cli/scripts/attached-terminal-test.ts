@@ -47,9 +47,11 @@ const server = http.createServer((_request, response) => {
   response.end();
 });
 const sockets = new WebSocketServer({ server });
+let connections = 0;
 let hellos = 0;
 let toolDone = false;
-sockets.on("connection", (socket) =>
+sockets.on("connection", (socket) => {
+  connections++;
   socket.on("message", (raw) => {
     const m = JSON.parse(raw.toString());
     if (m.type === "hello") {
@@ -66,8 +68,8 @@ sockets.on("connection", (socket) =>
       assert(!m.error, m.error);
       toolDone = true;
     }
-  }),
-);
+  });
+});
 await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 const port = (server.address() as { port: number }).port;
 await fs.mkdir(path.join(temp, ".remotearc"));
@@ -97,7 +99,16 @@ const start = (...args: string[]) => {
 const waitFor = async (test: () => boolean, description: string) => {
   const deadline = Date.now() + 10_000;
   while (!test() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 100));
-  assert(test(), description + "\n" + [...output.values()].join("\n"));
+  assert(
+    test(),
+    [
+      description,
+      `connections=${connections} hellos=${hellos} toolDone=${toolDone}`,
+      ...children.map(
+        (child) => `exit=${child.exitCode} signal=${child.signalCode}\n${output.get(child)}`,
+      ),
+    ].join("\n"),
+  );
 };
 try {
   const retired = spawnSync(process.execPath, [entry, "--ts", "--version"], {

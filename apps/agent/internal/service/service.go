@@ -213,27 +213,27 @@ func (c *Controller) Status(ctx context.Context) Status {
 	if e != nil || reg.Engine != "go" {
 		s.Detail = "Go background recovery is not configured."
 	}
-	s.Version = nil
 	if reg.Version != "" {
 		s.Version = reg.Version
 	}
 	switch c.Platform {
 	case "darwin":
 		s.Service = "launchd"
+		// An attached Agent without a registration cannot own a launchd job.
+		if e != nil || reg.Engine != "go" || reg.Binary == "" {
+			return s
+		}
 		b, e := os.ReadFile(c.serviceFile())
-		s.Enabled = e == nil && reg.Engine == "go" && strings.Contains(string(b), xml(reg.Binary))
+		s.Enabled = e == nil && strings.Contains(string(b), xml(reg.Binary))
 		disabled, _ := c.Run(ctx, "launchctl", "print-disabled", "gui/"+c.UID)
 		if strings.Contains(disabled, `"`+Label+`" => true`) {
 			s.Enabled = false
 		}
 		out, e := c.Run(ctx, "launchctl", "print", "gui/"+c.UID+"/"+Label)
-		if e == nil && reg.Engine == "go" && reg.Binary != "" {
-			if found := regexp.MustCompile(`\bpid\s*=\s*(\d+)`).FindStringSubmatch(out); len(found) > 1 {
-				n, _ := strconv.Atoi(found[1])
-				if n > 0 {
-					s.PID = &n
-					s.Active = true
-				}
+		if found := regexp.MustCompile(`\bpid\s*=\s*(\d+)`).FindStringSubmatch(out); e == nil && len(found) > 1 {
+			if n, err := strconv.Atoi(found[1]); err == nil && n > 0 {
+				s.PID = &n
+				s.Active = true
 			}
 		}
 	case "linux":

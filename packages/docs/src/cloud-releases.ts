@@ -99,6 +99,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "首页和新指南介绍了在云端运行的 AI（比如 Claude Code 网页版或 Codex）如何使用你自己的电脑；新增的用例演示在手机上让 AI 改代码，再到你自己的 Mac 上测试。",
       },
       {
+        en: "Example requests on the use cases pages ask your AI to use RemoteArc on your computer instead of naming made-up computers, so you can paste them as they are.",
+        zh: "使用场景页面里的示例请求都以“用 RemoteArc 在我的电脑上”开头，不再写死示例电脑名，复制后可以直接发给你的 AI。",
+      },
+      {
         en: "Live Desktop plays the screen as smooth video in the Dashboard and the phone app, where the computer can encode it, and goes back to pictures when the connection cannot carry video.",
         zh: "实时桌面在 Dashboard 和手机 App 里以流畅的视频播放电脑屏幕（电脑支持视频编码时）；网络撑不住视频时自动换回图片。",
       },

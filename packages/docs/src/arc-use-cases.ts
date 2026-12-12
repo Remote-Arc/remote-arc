@@ -364,8 +364,8 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
       "Arc 本身也在云端运行：在云端规划和修改，只有需要你电脑的步骤才去用你的电脑。",
     ),
     prompt: copy(
-      "Fix the sign-in bug in the project on my Mac mini and run its tests. Then build the app, run it in the iPhone simulator and send me screenshots of the sign-in screen. Ask before committing or pushing.",
-      "修好我 Mac mini 上项目里的登录 bug 并跑测试。然后构建应用，在 iPhone 模拟器里运行，把登录页面的截图发给我。提交或推送前先问我。",
+      "Fix the sign-in bug in the project on my Mac and run its tests. Then build the app, run it in the iPhone simulator and send me screenshots of the sign-in screen. Ask before committing or pushing.",
+      "修好我 Mac 上项目里的登录 bug 并跑测试。然后构建应用，在 iPhone 模拟器里运行，把登录页面的截图发给我。提交或推送前先问我。",
     ),
     requires: copy(
       "An online paired Mac with the project, its toolchain, file editing and terminal access, and desktop control for the simulator.",

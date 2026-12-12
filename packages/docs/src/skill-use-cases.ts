@@ -15,8 +15,8 @@ export const SKILL_USE_CASES = [
       zh: "对比发布会、解析演示、查找技术细节。先读字幕，需要时再提取音频或画面。",
     },
     prompt: {
-      en: "Analyze the public video links I provide on my connected computer. Read Media Intelligence, retrieve metadata and captions first, and compare concrete features and technical differences with links to the original timestamps. Download only bounded audio or video sections when evidence is missing; inspect sampled frames for visual claims. Deliver a cited Markdown report and verified evidence files, distinguish source claims from inference, and disclose unavailable or unverified portions.",
-      zh: "在已连接电脑上分析我提供的公开视频链接。读取 Media Intelligence，先获取元数据和字幕，比较具体功能及技术差异，附原视频时间点。缺少证据时才下载有界音频或视频片段；涉及画面结论时查看实际抽帧。交付带引用的 Markdown 报告和校验后的证据文件，区分原文主张与分析推断，说明无法获取或未核实部分。",
+      en: "Use RemoteArc on my computer to analyze the public video links I provide. Read Media Intelligence, retrieve metadata and captions first, and compare concrete features and technical differences with links to the original timestamps. Download only bounded audio or video sections when evidence is missing; inspect sampled frames for visual claims. Deliver a cited Markdown report and verified evidence files, distinguish source claims from inference, and disclose unavailable or unverified portions.",
+      zh: "用 RemoteArc 在我的电脑上分析我提供的公开视频链接。读取 Media Intelligence，先获取元数据和字幕，比较具体功能及技术差异，附原视频时间点。缺少证据时才下载有界音频或视频片段；涉及画面结论时查看实际抽帧。交付带引用的 Markdown 报告和校验后的证据文件，区分原文主张与分析推断，说明无法获取或未核实部分。",
     },
     requires: {
       en: "Public individual video links, Python 3.11+, Node and an authorized writable workspace on a connected computer.",
@@ -60,8 +60,8 @@ export const SKILL_USE_CASES = [
       zh: "把想法做成真实成片：运动短片、科普、产品宣传、动态图表与地图，从作品画廊寻找灵感。",
     },
     prompt: {
-      en: "Make a finished video on my connected computer. Infer the brief from my topic, confirm duration and format where missing, read the video skill and automatically prepare the ordinary local rendering dependencies. Create the film, inspect representative frames and sound, and deliver an MP4 plus editable sources. Ask before installing Qwen TTS or ACE-Step.",
-      zh: "在已连接电脑上帮我制作一支成片。根据主题确定创意，只补齐缺少的时长、画幅等信息；读取视频技能，按需自动准备普通本地渲染依赖。生成视频、抽检画面与声音，交付 MP4 和可编辑工程。安装 Qwen TTS 或 ACE-Step 前先确认。",
+      en: "Use RemoteArc on my computer to make a finished video. Infer the brief from my topic, confirm duration and format where missing, read the video skill and automatically prepare the ordinary local rendering dependencies. Create the film, inspect representative frames and sound, and deliver an MP4 plus editable sources. Ask before installing Qwen TTS or ACE-Step.",
+      zh: "用 RemoteArc 在我的电脑上帮我制作一支成片。根据主题确定创意，只补齐缺少的时长、画幅等信息；读取视频技能，按需自动准备普通本地渲染依赖。生成视频、抽检画面与声音，交付 MP4 和可编辑工程。安装 Qwen TTS 或 ACE-Step 前先确认。",
     },
     requires: {
       en: "An authorized computer, a writable project folder and space for local rendering tools.",
@@ -114,8 +114,8 @@ export const SKILL_USE_CASES = [
       zh: "把会议、访谈、课堂录音或视频音轨，在本机转成可阅读文字及 SRT/VTT 时间轴字幕。",
     },
     prompt: {
-      en: "Transcribe the recording I choose on my connected computer. Read the transcription skill, automatically prepare local whisper.cpp, FFmpeg and the base multilingual model if missing, and keep the audio on this device. Deliver a readable TXT/Markdown transcript and SRT/VTT subtitles. Review recognition samples and flag unclear speech; create meeting notes only if requested.",
-      zh: "转录我在已连接电脑上选定的录音。读取转录技能，缺少时自动准备本地 whisper.cpp、FFmpeg 和基础多语言模型，音频留在该设备。交付 TXT/Markdown 文字稿及 SRT/VTT 字幕；抽样核对识别结果，标出听不清的内容，需要会议纪要时再按要求整理。",
+      en: "Use RemoteArc on my computer to transcribe the recording I choose. Read the transcription skill, automatically prepare local whisper.cpp, FFmpeg and the base multilingual model if missing, and keep the audio on this device. Deliver a readable TXT/Markdown transcript and SRT/VTT subtitles. Review recognition samples and flag unclear speech; create meeting notes only if requested.",
+      zh: "用 RemoteArc 转录我在电脑上选定的录音。读取转录技能，缺少时自动准备本地 whisper.cpp、FFmpeg 和基础多语言模型，音频留在该设备。交付 TXT/Markdown 文字稿及 SRT/VTT 字幕；抽样核对识别结果，标出听不清的内容，需要会议纪要时再按要求整理。",
     },
     requires: {
       en: "The source recording/video, authorized file access and enough space for the local Whisper base model.",
@@ -159,8 +159,8 @@ export const SKILL_USE_CASES = [
       zh: "把笔记整理为报告、方案、信函或简历，保留可编辑标题、表格与一致样式。",
     },
     prompt: {
-      en: "Create an editable Word document from the source files I select. Confirm the audience and required structure, read the Word skill, use the connected computer's authoring tools, and save a DOCX. Reopen it to inspect content and styles, render pages when supported, and report any layout checks that could not run.",
-      zh: "根据我选择的源文件制作可编辑 Word 文档。明确受众与结构，读取 Word 技能，使用已连接电脑上的文档工具保存 DOCX。重新读取检查内容和样式，环境支持时渲染页面，并说明未完成的版式检查。",
+      en: "Use RemoteArc on my computer to create an editable Word document from the source files I select. Confirm the audience and required structure, read the Word skill, use the computer's authoring tools, and save a DOCX. Reopen it to inspect content and styles, render pages when supported, and report any layout checks that could not run.",
+      zh: "用 RemoteArc 在我的电脑上，根据我选择的源文件制作可编辑 Word 文档。明确受众与结构，读取 Word 技能，使用电脑上的文档工具保存 DOCX。重新读取检查内容和样式，环境支持时渲染页面，并说明未完成的版式检查。",
     },
     requires: {
       en: "Source material, a local DOCX authoring library and rendering software for visual checks.",
@@ -204,8 +204,8 @@ export const SKILL_USE_CASES = [
       zh: "提取有效文本、合并或重排页面，也可把源材料整理成易读 PDF。",
     },
     prompt: {
-      en: "Help with the PDF files I select. Confirm whether I need extraction, page organization or a new document. Read the PDF skill, preserve originals, perform the requested work locally, and verify page count, order and readable output. Use OCR only when a compatible local engine is available and needed.",
-      zh: "处理我选择的 PDF。先明确需要提取内容、整理页面，还是生成新文档；读取 PDF 技能，保留原文件，在本机完成工作，核对页数、顺序和可读内容。确有需要且本地引擎可用时再执行 OCR。",
+      en: "Use RemoteArc on my computer to help with the PDF files I select. Confirm whether I need extraction, page organization or a new document. Read the PDF skill, preserve originals, perform the requested work locally, and verify page count, order and readable output. Use OCR only when a compatible local engine is available and needed.",
+      zh: "用 RemoteArc 在我的电脑上处理我选择的 PDF。先明确需要提取内容、整理页面，还是生成新文档；读取 PDF 技能，保留原文件，在本机完成工作，核对页数、顺序和可读内容。确有需要且本地引擎可用时再执行 OCR。",
     },
     requires: {
       en: "Readable source files and the local PDF libraries; OCR/rendering may require separate engines.",
@@ -249,8 +249,8 @@ export const SKILL_USE_CASES = [
       zh: "用本地代码绘制海报、封面、编辑插画与生成艺术，也可通过已有本地图片模型完成生成和编辑。",
     },
     prompt: {
-      en: "Create an original image on my connected computer. For posters, graphic illustration or generative art, read Canvas Design or Algorithmic Art and render locally without an image model. Keep editable code and seeds, inspect the actual PNG, and deliver the image. For photographic synthesis or edits, check my local ComfyUI backend and model first; ask before downloading weights.",
-      zh: "在已连接电脑上制作原创图片。海报、图形插画或生成艺术优先读取 Canvas Design 或 Algorithmic Art，用本地代码渲染，无需绘图模型。保留可编辑代码与种子，检查实际 PNG 后交付。照片级生成或图片编辑先检查本地 ComfyUI 和模型，下载权重前确认。",
+      en: "Use RemoteArc on my computer to create an original image. For posters, graphic illustration or generative art, read Canvas Design or Algorithmic Art and render locally without an image model. Keep editable code and seeds, inspect the actual PNG, and deliver the image. For photographic synthesis or edits, check my local ComfyUI backend and model first; ask before downloading weights.",
+      zh: "用 RemoteArc 在我的电脑上制作原创图片。海报、图形插画或生成艺术优先读取 Canvas Design 或 Algorithmic Art，用本地代码渲染，无需绘图模型。保留可编辑代码与种子，检查实际 PNG 后交付。照片级生成或图片编辑先检查本地 ComfyUI 和模型，下载权重前确认。",
     },
     requires: {
       en: "For code graphics: a local Canvas/Python renderer or p5.js and a browser. Model-based images additionally need a configured local ComfyUI backend and suitable weights.",
@@ -299,8 +299,8 @@ export const SKILL_USE_CASES = [
       zh: "把需求做成响应式页面，统一视觉风格、完成交互并交付可编辑源码。",
     },
     prompt: {
-      en: "Build the website or landing page I describe in my chosen project. Read the relevant design and framework skills, reuse the existing stack and brand, implement responsive behavior, and test keyboard interactions and representative screen sizes. Show a working preview and source; publish only to the destination I authorize.",
-      zh: "在我选择的项目中制作所描述的网站或落地页。读取相关设计与框架技能，沿用已有技术栈和品牌，完成响应式交互，检查键盘操作和代表性屏幕尺寸。提供可用预览与源码，只发布到我授权的目标。",
+      en: "Use RemoteArc on my computer to build the website or landing page I describe in my chosen project. Read the relevant design and framework skills, reuse the existing stack and brand, implement responsive behavior, and test keyboard interactions and representative screen sizes. Show a working preview and source; publish only to the destination I authorize.",
+      zh: "用 RemoteArc 在我电脑上选定的项目中制作所描述的网站或落地页。读取相关设计与框架技能，沿用已有技术栈和品牌，完成响应式交互，检查键盘操作和代表性屏幕尺寸。提供可用预览与源码，只发布到我授权的目标。",
     },
     requires: {
       en: "A project workspace, source/brand assets and the installed web toolchain.",
@@ -348,8 +348,8 @@ export const SKILL_USE_CASES = [
       zh: "制作标签清楚、比例合适的图表、看板与可导出研究图。",
     },
     prompt: {
-      en: "Make charts from the dataset I select. Read the visualization skills, inspect units and missing values, choose chart types that fit the question, and generate actual export files. Verify the plotted values, labels, scales and any uncertainty; save editable plotting source.",
-      zh: "根据我选择的数据制作图表。读取可视化技能，检查单位和缺失值，按问题选择合适图形，生成实际导出文件。核对绘图数值、标签、比例与不确定性，并保存可编辑绘图源码。",
+      en: "Use RemoteArc on my computer to make charts from the dataset I select. Read the visualization skills, inspect units and missing values, choose chart types that fit the question, and generate actual export files. Verify the plotted values, labels, scales and any uncertainty; save editable plotting source.",
+      zh: "用 RemoteArc 在我的电脑上，根据我选择的数据制作图表。读取可视化技能，检查单位和缺失值，按问题选择合适图形，生成实际导出文件。核对绘图数值、标签、比例与不确定性，并保存可编辑绘图源码。",
     },
     requires: {
       en: "A dataset and compatible local plotting libraries.",
@@ -393,8 +393,8 @@ export const SKILL_USE_CASES = [
       zh: "探索分布、比较组间差异，并说明统计结果的假设与不确定性。",
     },
     prompt: {
-      en: "Analyze the statistical question I describe using my dataset. Read the statistics skill, inspect sampling and data quality, choose suitable tests with their assumptions, and report effect sizes and uncertainty alongside results. Save the analysis and reproducible source, and distinguish association from causation.",
-      zh: "用我的数据分析所描述的统计问题。读取统计技能，检查抽样与数据质量，说明检验选择及假设，同时报告效应量和不确定性。保存结果与可复现源码，区分相关与因果。",
+      en: "Use RemoteArc on my computer to analyze the statistical question I describe using my dataset. Read the statistics skill, inspect sampling and data quality, choose suitable tests with their assumptions, and report effect sizes and uncertainty alongside results. Save the analysis and reproducible source, and distinguish association from causation.",
+      zh: "用 RemoteArc 在我的电脑上，用我的数据分析所描述的统计问题。读取统计技能，检查抽样与数据质量，说明检验选择及假设，同时报告效应量和不确定性。保存结果与可复现源码，区分相关与因果。",
     },
     requires: {
       en: "A suitable dataset, a clear question and local statistical libraries.",
@@ -438,8 +438,8 @@ export const SKILL_USE_CASES = [
       zh: "为分类或回归建立本地流程，包含基线模型与独立评估。",
     },
     prompt: {
-      en: "Build a machine-learning baseline from the dataset I provide. Read the scikit-learn skill, confirm the target and evaluation metric, split data before fitting preprocessing, and avoid leakage. Train an appropriate baseline, evaluate it on held-out data and save reproducible code with the actual metrics and limitations.",
-      zh: "根据我提供的数据建立机器学习基线。读取 scikit-learn 技能，明确目标和评价指标，在预处理拟合前划分数据，避免信息泄漏。训练合适的基线，在留出数据上评估，保存可复现代码、实际指标和限制。",
+      en: "Use RemoteArc on my computer to build a machine-learning baseline from the dataset I provide. Read the scikit-learn skill, confirm the target and evaluation metric, split data before fitting preprocessing, and avoid leakage. Train an appropriate baseline, evaluate it on held-out data and save reproducible code with the actual metrics and limitations.",
+      zh: "用 RemoteArc 在我的电脑上，根据我提供的数据建立机器学习基线。读取 scikit-learn 技能，明确目标和评价指标，在预处理拟合前划分数据，避免信息泄漏。训练合适的基线，在留出数据上评估，保存可复现代码、实际指标和限制。",
     },
     requires: {
       en: "A suitable labeled dataset and the local scikit-learn stack.",
@@ -483,8 +483,8 @@ export const SKILL_USE_CASES = [
       zh: "理解实体关联、最短路径、社群和依赖结构。",
     },
     prompt: {
-      en: "Analyze the network data I provide. Read the NetworkX skill, confirm what nodes and edges mean and whether direction or weight matters. Build the graph, compute the requested measures, inspect disconnected components and export a readable figure with reproducible source.",
-      zh: "分析我提供的关系网络数据。读取 NetworkX 技能，明确节点、边及方向或权重的含义，建立图结构，计算所需指标，检查不连通部分，并导出可读图形与可复现源码。",
+      en: "Use RemoteArc on my computer to analyze the network data I provide. Read the NetworkX skill, confirm what nodes and edges mean and whether direction or weight matters. Build the graph, compute the requested measures, inspect disconnected components and export a readable figure with reproducible source.",
+      zh: "用 RemoteArc 在我的电脑上分析我提供的关系网络数据。读取 NetworkX 技能，明确节点、边及方向或权重的含义，建立图结构，计算所需指标，检查不连通部分，并导出可读图形与可复现源码。",
     },
     requires: {
       en: "Node/edge data and a local NetworkX-compatible Python environment.",
@@ -528,8 +528,8 @@ export const SKILL_USE_CASES = [
       zh: "汇总获授权网页与文档，比较证据，形成可追溯来源的研究报告。",
     },
     prompt: {
-      en: "Research the question I specify using the sources I authorize. Read the research skill, gather source URLs and dates, separate verified facts from inference, and compare conflicting evidence. Deliver a structured report in the requested format with citations and explicit gaps.",
-      zh: "围绕我指定的问题，使用获授权来源开展研究。读取研究技能，记录来源链接与日期，区分已核实事实和推断，比较相互冲突的证据。按所需格式交付有引用、并明确指出资料缺口的结构化报告。",
+      en: "Use RemoteArc on my computer to research the question I specify, using the sources I authorize. Read the research skill, gather source URLs and dates, separate verified facts from inference, and compare conflicting evidence. Deliver a structured report in the requested format with citations and explicit gaps.",
+      zh: "用 RemoteArc 在我的电脑上，围绕我指定的问题，使用获授权来源开展研究。读取研究技能，记录来源链接与日期，区分已核实事实和推断，比较相互冲突的证据。按所需格式交付有引用、并明确指出资料缺口的结构化报告。",
     },
     requires: {
       en: "Accessible source documents/pages and authorized reading tools.",
@@ -591,8 +591,8 @@ export const SKILL_USE_CASES = [
       zh: "检查导航、表单、可访问性与响应式布局，保留截图和浏览器证据。",
     },
     prompt: {
-      en: "Test the website or app I own at the URL I provide. Read the browser-testing skills, identify representative user flows and screen sizes, run bounded real-browser checks and capture failures with screenshots/logs. Avoid submissions or external writes unless included in my authorization, and report only checks that actually ran.",
-      zh: "测试我拥有的网站或应用。读取浏览器测试技能，确定代表性用户流程和屏幕尺寸，执行有界真实浏览器检查，并用截图或日志记录失败。未获授权时不提交数据或执行外部写入，只报告实际完成的检查。",
+      en: "Use RemoteArc on my computer to test the website or app I own at the URL I provide. Read the browser-testing skills, identify representative user flows and screen sizes, run bounded real-browser checks and capture failures with screenshots/logs. Avoid submissions or external writes unless included in my authorization, and report only checks that actually ran.",
+      zh: "用 RemoteArc 在我的电脑上测试我拥有的网站或应用。读取浏览器测试技能，确定代表性用户流程和屏幕尺寸，执行有界真实浏览器检查，并用截图或日志记录失败。未获授权时不提交数据或执行外部写入，只报告实际完成的检查。",
     },
     requires: {
       en: "A running app, authorized test scope and an available local browser-testing engine.",
@@ -640,8 +640,8 @@ export const SKILL_USE_CASES = [
       zh: "为服务或本地工作流提供清晰工具、输入结构与可核验结果。",
     },
     prompt: {
-      en: "Help build an MCP integration for the service or local workflow I name. Read the MCP builder skill, inspect the official interface and existing project, define bounded tools and authentication needs, implement the connector and test validation, errors and representative outcomes. Keep credentials out of source and report what was verified.",
-      zh: "为我指定的服务或本地工作流构建 MCP 集成。读取 MCP Builder 技能，检查官方接口和现有项目，明确有界工具与认证需求，完成连接器并测试输入校验、错误和代表性结果。凭据不进入源码，明确说明已验证内容。",
+      en: "Use RemoteArc on my computer to help build an MCP integration for the service or local workflow I name. Read the MCP builder skill, inspect the official interface and existing project, define bounded tools and authentication needs, implement the connector and test validation, errors and representative outcomes. Keep credentials out of source and report what was verified.",
+      zh: "用 RemoteArc 在我的电脑上，为我指定的服务或本地工作流构建 MCP 集成。读取 MCP Builder 技能，检查官方接口和现有项目，明确有界工具与认证需求，完成连接器并测试输入校验、错误和代表性结果。凭据不进入源码，明确说明已验证内容。",
     },
     requires: {
       en: "An authorized API/workflow, a development workspace and the local runtime.",
@@ -685,8 +685,8 @@ export const SKILL_USE_CASES = [
       zh: "在真实界面中查找文字截断、布局碰撞、对比度与键盘操作问题。",
     },
     prompt: {
-      en: "Review the screenshots or interface I provide. Read the interface-inspection and design-review skills, use the available DOM or image evidence, and identify specific layout, text, contrast and keyboard issues. Give reproducible observations and inspect any approved fixes in a new screenshot; report missing screen-access tools.",
-      zh: "检查我提供的截图或界面。读取界面检查与设计审查技能，基于可用 DOM 或图片证据，定位具体布局、文字、对比度及键盘问题。给出可复现观察，获批修复后重新截图核对；缺少屏幕访问工具时明确说明。",
+      en: "Use RemoteArc on my computer to review the screenshots or interface I provide. Read the interface-inspection and design-review skills, use the available DOM or image evidence, and identify specific layout, text, contrast and keyboard issues. Give reproducible observations and inspect any approved fixes in a new screenshot; report missing screen-access tools.",
+      zh: "用 RemoteArc 在我的电脑上检查我提供的截图或界面。读取界面检查与设计审查技能，基于可用 DOM 或图片证据，定位具体布局、文字、对比度及键盘问题。给出可复现观察，获批修复后重新截图核对；缺少屏幕访问工具时明确说明。",
     },
     requires: {
       en: "Provided screenshots or an authorized live interface; compatible inspection tools.",
@@ -730,8 +730,8 @@ export const SKILL_USE_CASES = [
       zh: "AI 在你允许的网页里一步步推进、收集你要的结果，遇到登录或最后确认时交还给你。",
     },
     prompt: {
-      en: "Prepare the browser workflow I specify with Browser Runner. Limit sites to those I name, reuse the authorized task profile, inspect each page and preserve checkpoints. Ask for sign-in/CAPTCHA and final submission where needed. If a separate browser-use reasoning engine is necessary, agree on its model budget first.",
-      zh: "用 Browser Runner 准备我所指定的网页流程。只允许我指定的网站，复用已授权任务资料，逐页检查并保存检查点。需要登录、CAPTCHA 或最终提交时找我确认；确需独立 browser-use 推理引擎时，先约定模型预算。",
+      en: "Use RemoteArc on my computer to prepare the browser workflow I specify with Browser Runner. Limit sites to those I name, reuse the authorized task profile, inspect each page and preserve checkpoints. Ask for sign-in/CAPTCHA and final submission where needed. If a separate browser-use reasoning engine is necessary, agree on its model budget first.",
+      zh: "用 RemoteArc 在我的电脑上，通过 Browser Runner 准备我所指定的网页流程。只允许我指定的网站，复用已授权任务资料，逐页检查并保存检查点。需要登录、CAPTCHA 或最终提交时找我确认；确需独立 browser-use 推理引擎时，先约定模型预算。",
     },
     requires: {
       en: "Browser Runner on the computer, the named sites, and Connect in a compatible AI client or Arc.",
@@ -775,8 +775,8 @@ export const SKILL_USE_CASES = [
       zh: "把几何、公式、算法和数量变化变成看得见的过程：演示证明、曲线下面积、排序步骤或数据原理。",
     },
     prompt: {
-      en: "Use Manim on my authorized computer to explain the concept I provide through a clear visual derivation. Prepare its ordinary local dependencies, use my chosen language and notation, verify the mathematics, render and inspect the actual animation, and deliver an MP4 and editable Python scene.",
-      zh: "用我已授权电脑上的 Manim，通过清晰的视觉推演讲解我给出的概念。按需准备普通本地依赖，使用我指定的语言与符号，核对数学关系，渲染并检查实际动画，交付 MP4 和可编辑 Python 场景。",
+      en: "Use RemoteArc and Manim on my computer to explain the concept I provide through a clear visual derivation. Prepare its ordinary local dependencies, use my chosen language and notation, verify the mathematics, render and inspect the actual animation, and deliver an MP4 and editable Python scene.",
+      zh: "用 RemoteArc 在我的电脑上，以 Manim 通过清晰的视觉推演讲解我给出的概念。按需准备普通本地依赖，使用我指定的语言与符号，核对数学关系，渲染并检查实际动画，交付 MP4 和可编辑 Python 场景。",
     },
     requires: {
       en: "An authorized computer, a writable task folder and Python/rendering dependencies.",
@@ -820,8 +820,8 @@ export const SKILL_USE_CASES = [
       zh: "用 Blender MCP 创建真实几何、材质、灯光和相机，制作产品展示、房间与机房、结构拆解或环绕运镜。",
     },
     prompt: {
-      en: "Use local Blender MCP on my authorized computer to create the 3D product or scene I describe. Prepare ordinary dependencies in the task folder, connect to a fresh owned Blender instance, inspect the scene, model and light it, render a preview and deliver the editable blend file and requested final renders.",
-      zh: "用我已授权电脑上的本地 Blender MCP，制作我描述的三维产品或场景。在任务目录准备普通依赖，连接独立 Blender 实例，检查场景，完成建模和布光，渲染预览，交付可编辑 blend 文件和要求的最终渲染。",
+      en: "Use RemoteArc on my computer to create the 3D product or scene I describe with local Blender MCP. Prepare ordinary dependencies in the task folder, connect to a fresh owned Blender instance, inspect the scene, model and light it, render a preview and deliver the editable blend file and requested final renders.",
+      zh: "用 RemoteArc 在我的电脑上，通过本地 Blender MCP 制作我描述的三维产品或场景。在任务目录准备普通依赖，连接独立 Blender 实例，检查场景，完成建模和布光，渲染预览，交付可编辑 blend 文件和要求的最终渲染。",
     },
     requires: {
       en: "An authorized computer with a desktop/display, a writable task folder and space for portable Blender.",

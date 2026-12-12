@@ -16,10 +16,6 @@ All notable changes to Remote Arc are documented here.
 
 - Security improvements.
 
-### Agent: connects on a busy Mac
-
-- On a Mac, the Agent no longer waits to connect while it checks whether macOS can encode Live Desktop's video. The check runs in the background from the start. When macOS is slow to answer, the computer connects and can be stopped as usual, Live Desktop sends pictures, and video is offered from the next connection once the check passes.
-
 ### Desktop app: says when a new version is out
 
 - On a Mac or Windows PC, the desktop app checks for a newer version when it opens and twice a day. Once the new installer is ready, a banner names the version with Download update and Not now, and Settings keeps a Download update row under the version until you install it.

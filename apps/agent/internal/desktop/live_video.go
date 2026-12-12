@@ -3,6 +3,7 @@ package desktop
 import (
 	"image"
 	"regexp"
+	"sync"
 	"time"
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktopvideo"
@@ -65,9 +66,41 @@ type liveVideo struct {
 	// Tests replace these.
 	newSink    func(id string, signal func(desktopvideo.Signal) bool) videoSink
 	newEncoder func(desktopvideo.Config) (desktopvideo.Encoder, error)
-	// check is the system encoder check (video_check.go); nil is the
-	// process's own.
-	check *videoCheck
+	probe      func() bool
+}
+
+var videoProbe struct {
+	once sync.Once
+	ok   bool
+}
+
+// probeVideo starts the system encoder once and encodes one frame.
+func probeVideo() bool {
+	videoProbe.once.Do(func() {
+		enc, err := desktopvideo.New(desktopvideo.Config{Width: 64, Height: 64})
+		if err != nil {
+			return
+		}
+		defer enc.Close()
+		frame, err := enc.Encode(image.NewRGBA(image.Rect(0, 0, 64, 64)), true)
+		videoProbe.ok = err == nil && frame.Key
+	})
+	return videoProbe.ok
+}
+
+// VideoAvailable reports whether this computer's own H.264 encoder works, so
+// the Agent can offer video (desktop_video_v1).
+func (m *Manager) VideoAvailable() bool {
+	if m == nil {
+		return false
+	}
+	m.live.mu.Lock()
+	probe := m.live.video.probe
+	m.live.mu.Unlock()
+	if probe == nil {
+		probe = probeVideo
+	}
+	return probe()
 }
 
 // VideoSignals are video signaling messages for the Relay.

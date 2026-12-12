@@ -16,15 +16,6 @@ func (a *Agent) desktopReady() bool {
 	return a.Desktop != nil && a.Core != nil && a.Core.Mode != "safe" && a.Core.Mode != "developer" && a.Desktop.Available()
 }
 
-// checkDesktopVideo starts the system encoder check before the first
-// connection: the hello offers video only once it has passed, and waits for
-// it only briefly.
-func (a *Agent) checkDesktopVideo() {
-	if a.desktopReady() {
-		a.Desktop.CheckVideo()
-	}
-}
-
 // desktopCapabilities: desktop_control_v1 with desktop control;
 // desktop_view_v1, the owner's Live Desktop view (desktop_view);
 // desktop_input_v1, shared control from it (desktop_input, desktop_ai);

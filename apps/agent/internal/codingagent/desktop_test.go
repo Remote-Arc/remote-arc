@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/policy"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
 )
 
@@ -17,7 +18,7 @@ var testDesktopToken = "radt.eyJyIjoiYXJfMDEyMzQ1Njc4OWFiIn0." + strings.Repeat(
 
 func desktopFiles(t *testing.T, home string) []string {
 	t.Helper()
-	entries, _ := os.ReadDir(filepath.Join(home, "agent-desktop"))
+	entries, _ := os.ReadDir(filepath.Join(home, ".remotearc", "agent-desktop"))
 	names := []string{}
 	for _, entry := range entries {
 		names = append(names, entry.Name())
@@ -46,7 +47,7 @@ func TestSessionGetsTheRelayDesktopServerFromAPrivateFile(t *testing.T) {
 	var init map[string]any
 	json.Unmarshal([]byte(lines[0]), &init)
 	args := fmt.Sprint(init["args"])
-	file := filepath.Join(home, "agent-desktop", session+".json")
+	file := filepath.Join(home, ".remotearc", "agent-desktop", session+".json")
 	if !strings.Contains(args, "--mcp-config "+file) {
 		t.Fatalf("arguments %s lack the MCP configuration %s", args, file)
 	}
@@ -76,6 +77,10 @@ func TestSessionGetsTheRelayDesktopServerFromAPrivateFile(t *testing.T) {
 	}
 	if info, _ := os.Stat(file); runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatalf("configuration readable by others: %v", info.Mode())
+	}
+	// The file sits in the Agent's own data folder, out of the file tools' reach.
+	if _, err := policy.Enforce(file, protocol.Policy{}, false); err == nil {
+		t.Fatalf("file tools can read the desktop token in %s", file)
 	}
 	m.Call("agent_session_stop", map[string]any{"session": session}, p)
 	events(t, m, func(_ []string, e Event) bool { return e.Exited })
@@ -162,5 +167,41 @@ func TestSweepRemovesOnlyExpiredDesktopFiles(t *testing.T) {
 	}
 	if strings.Join(names, ",") != "new.json,other.txt" {
 		t.Fatalf("after the sweep: %v", names)
+	}
+}
+
+// Session files an earlier release left in ~/agent-desktop, outside the
+// Agent's data folder, are removed with the folder once it is empty; files
+// the Agent did not write stay.
+func TestEarlierDesktopFilesLeaveTheHomeFolder(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("REMOTEARC_HOME", home)
+	legacy := filepath.Join(home, "agent-desktop")
+	os.MkdirAll(legacy, 0o700)
+	old := filepath.Join(legacy, "as_0123456789abcdef.json")
+	mine := filepath.Join(legacy, "notes.json")
+	os.WriteFile(old, []byte("{}"), 0o600)
+	os.WriteFile(mine, []byte("{}"), 0o600)
+	offer := map[string]any{"desktop": map[string]any{"url": "https://relay.example/mcp/agent-desktop", "token": testDesktopToken}}
+	desk, err := desktopServerFor(offer, "as_00000000000000aa")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(home, ".remotearc", "agent-desktop", "as_00000000000000aa.json"); desk.file != want {
+		t.Fatalf("configuration at %s, want %s", desk.file, want)
+	}
+	if _, err := os.Stat(old); !os.IsNotExist(err) {
+		t.Fatalf("an earlier session file is still in the home folder: %v", err)
+	}
+	if _, err := os.Stat(mine); err != nil {
+		t.Fatalf("a file the Agent did not write was removed: %v", err)
+	}
+	os.Remove(mine)
+	os.WriteFile(old, []byte("{}"), 0o600)
+	if _, err := desktopServerFor(offer, "as_00000000000000bb"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(legacy); !os.IsNotExist(err) {
+		t.Fatalf("the emptied folder stays in the home folder: %v", err)
 	}
 }

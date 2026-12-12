@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
+	"unicode"
 
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
@@ -65,17 +66,50 @@ func Inside(target, root string) bool {
 	rel, e := filepath.Rel(root, target)
 	return e == nil && (rel == "." || rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel))
 }
-func matches(target string, roots []string) bool {
+func matches(target string, roots []string) bool { return matchesFolded(target, roots, false) }
+
+// matchesFolded is matches, comparing without letter case when fold is set.
+// Only the comparison is folded: the path a tool opens keeps its spelling.
+func matchesFolded(target string, roots []string, fold bool) bool {
+	if fold {
+		target = foldCase(target)
+	}
 	for _, root := range roots {
 		if strings.TrimSpace(root) == "" {
 			continue
 		}
 		r, e := Canonical(root)
-		if e == nil && Inside(target, r) {
+		if e != nil {
+			continue
+		}
+		if fold {
+			r = foldCase(r)
+		}
+		if Inside(target, r) {
 			return true
 		}
 	}
 	return false
+}
+
+// ignoresCase reports whether protected paths match whatever their letter
+// case. A Mac's default volume opens ~/.SSH as ~/.ssh, and Canonical keeps
+// the spelling it was given there, so protection compares folded paths. On a
+// case-sensitive Mac volume a folder that differs only in case is protected
+// too. Windows paths are already lower-cased by Canonical.
+func ignoresCase(goos string) bool { return goos == "darwin" }
+
+// foldCase gives each letter one spelling shared by all of its case variants
+// (Unicode simple case folding): ".SSH" and ".ssh" compare equal, and so do
+// "s" and the long s (U+017F).
+func foldCase(s string) string {
+	return strings.Map(func(r rune) rune {
+		least := r
+		for f := unicode.SimpleFold(r); f != r; f = unicode.SimpleFold(f) {
+			least = min(least, f)
+		}
+		return least
+	}, s)
 }
 func Sensitive(target string) bool {
 	base := strings.ToLower(filepath.Base(target))
@@ -90,37 +124,45 @@ func Sensitive(target string) bool {
 	n := strings.ToLower(filepath.ToSlash(target))
 	return strings.HasSuffix(n, "/.docker/config.json") || strings.HasSuffix(n, "/.kube/config")
 }
-func defaultRoots() []string {
-	home := config.Home()
+func defaultRootsFor(home, goos string, getenv func(string) string) []string {
 	r := []string{}
-	for _, p := range []string{".ssh", ".aws", ".gnupg", ".azure", ".kube", ".docker", ".config/gcloud", ".config/gh/hosts.yml", ".claude.json", ".remotearc/config.json"} {
+	for _, p := range []string{".ssh", ".aws", ".gnupg", ".azure", ".kube", ".docker", ".config/gcloud", ".config/gh/hosts.yml", ".claude.json"} {
 		r = append(r, filepath.Join(home, filepath.FromSlash(p)))
 	}
-	r = append(r, agentCredentialRoots(home)...)
-	if runtime.GOOS == "darwin" {
+	r = append(r, agentStateRoots(home)...)
+	r = append(r, agentCredentialRootsFor(home, goos, getenv)...)
+	if goos == "darwin" {
 		for _, p := range []string{"Google/Chrome", "Microsoft Edge", "Firefox"} {
 			r = append(r, filepath.Join(home, "Library", "Application Support", filepath.FromSlash(p)))
 		}
 	}
-	if runtime.GOOS == "windows" {
-		if a := os.Getenv("APPDATA"); a != "" {
+	if goos == "windows" {
+		if a := getenv("APPDATA"); a != "" {
 			r = append(r, filepath.Join(a, "Mozilla", "Firefox"))
 		}
-		if a := os.Getenv("LOCALAPPDATA"); a != "" {
+		if a := getenv("LOCALAPPDATA"); a != "" {
 			r = append(r, filepath.Join(a, "Google", "Chrome", "User Data"), filepath.Join(a, "Microsoft", "Edge", "User Data"))
 		}
 	}
 	return r
 }
 
-// agentCredentialRoots protects the sign-in state of local AI coding agents.
+// agentStateRoots protects Remote Arc's own data folder (config.Dir()): the
+// device credential, saved site passwords, browser runner profiles, Undo
+// copies, transfer records and the files that let local apps and agent
+// sessions reach this Agent. The Agent reads and writes them itself, never
+// through its file tools. The folder an older release kept its credential in
+// is protected too. ~/.remote-arc is not: Agent Orchestration writes its run
+// files and sign-in codes there through the file tools.
+func agentStateRoots(home string) []string {
+	return []string{filepath.Join(home, ".remotearc"), filepath.Join(home, ".remote-link")}
+}
+
+// agentCredentialRootsFor protects the sign-in state of local AI coding agents.
 // Their session logs stay readable (task discovery needs them), but tokens and
 // secret stores do not. Roots are canonicalized at match time, so a home
 // folder that is a junction or symlink (e.g. ~/.codex -> E:\AI\codexdata)
 // is protected at its real location too.
-func agentCredentialRoots(home string) []string {
-	return agentCredentialRootsFor(home, runtime.GOOS, os.Getenv)
-}
 func agentCredentialRootsFor(home, goos string, getenv func(string) string) []string {
 	codex := []string{filepath.Join(home, ".codex")}
 	if s := strings.TrimSpace(getenv("CODEX_HOME")); s != "" {
@@ -145,6 +187,12 @@ func agentCredentialRootsFor(home, goos string, getenv func(string) string) []st
 	return r
 }
 func Enforce(value string, p protocol.Policy, workspace bool) (string, error) {
+	return enforce(value, p, workspace, runtime.GOOS, os.Getenv)
+}
+
+// enforce is Enforce with the platform's rules named, so tests can check
+// another platform's protected roots and letter-case matching.
+func enforce(value string, p protocol.Policy, workspace bool, goos string, getenv func(string) string) (string, error) {
 	clean := func(roots []string) []string {
 		out := []string{}
 		for _, root := range roots {
@@ -165,7 +213,7 @@ func Enforce(value string, p protocol.Policy, workspace bool) (string, error) {
 	if p.TaskWorkspaceRoot != "" && !matches(target, []string{p.TaskWorkspaceRoot}) {
 		return "", errors.New("Blocked by Remote Arc Task Workspace: path escapes the owned candidate.")
 	}
-	if protocol.Enabled(p.ProtectSensitivePaths) && !matches(target, p.SensitiveAllowPaths) && (Sensitive(target) || matches(target, append(defaultRoots(), p.SensitivePaths...))) {
+	if protocol.Enabled(p.ProtectSensitivePaths) && !matches(target, p.SensitiveAllowPaths) && (Sensitive(target) || matchesFolded(target, append(defaultRootsFor(config.Home(), goos, getenv), p.SensitivePaths...), ignoresCase(goos))) {
 		return "", errors.New("Blocked by Remote Arc Sensitive Path Policy. Add a narrow sensitive-path exception for this device if you intentionally need access.")
 	}
 	return target, nil

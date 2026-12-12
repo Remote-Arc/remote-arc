@@ -89,7 +89,7 @@ func videoFixture(t *testing.T) (*Manager, *fakePlatform, *time.Time, *[]*fakeSi
 	sinks, encoders := &[]*fakeSink{}, &[]*fakeEncoder{}
 	m.live.mu.Lock()
 	m.live.running = true // as a watch would set, without starting the loop
-	m.live.video.check = checked(true)
+	m.live.video.probe = func() bool { return true }
 	m.live.video.newSink = func(id string, signal func(desktopvideo.Signal) bool) videoSink {
 		s := &fakeSink{id: id, done: make(chan struct{})}
 		*sinks = append(*sinks, s)
@@ -137,14 +137,14 @@ func TestLiveVideoStartsOnlyWhileWatchedAndWhereTheEncoderWorks(t *testing.T) {
 	}
 	m.live.mu.Lock()
 	m.live.running = true
-	m.live.video.check = checked(false)
+	m.live.video.probe = func() bool { return false }
 	m.live.mu.Unlock()
 	m.VideoStart("s2")
 	if s := nextSignal(t, m); s.Action != "ended" || s.StreamID != "s2" || s.Reason != "this computer's H.264 encoder is not available" {
 		t.Fatalf("no system encoder: %+v", s)
 	}
 	m.live.mu.Lock()
-	m.live.video.check = checked(true)
+	m.live.video.probe = func() bool { return true }
 	m.live.mu.Unlock()
 	m.VideoStart("bad id!")
 	m.VideoStart("s3")

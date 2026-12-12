@@ -27,14 +27,6 @@ jobs:
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-      - name: Report this failure to the private pull request now
-        if: failure() && startsWith(github.ref, 'refs/heads/sync/') && vars.EXPORT_APP_ID != ''
-        uses: ./.github/actions/report-public-failure
-        with:
-          job: code-quality
-          app-id: ${{ vars.EXPORT_APP_ID }}
-          private-key: ${{ secrets.EXPORT_APP_PRIVATE_KEY }}
-          private-repository: ${{ vars.PRIVATE_REPOSITORY }}
 
   media-intelligence:
     runs-on: ubuntu-latest
@@ -58,14 +50,6 @@ jobs:
       - run: ffmpeg -version && ffprobe -version
       - name: Real yt-dlp, HTTP captions, bounded FFmpeg and cited report
         run: node scripts/media-intelligence-integration.mjs --workspace "$RUNNER_TEMP/ra-media-intelligence"
-      - name: Report this failure to the private pull request now
-        if: failure() && startsWith(github.ref, 'refs/heads/sync/') && vars.EXPORT_APP_ID != ''
-        uses: ./.github/actions/report-public-failure
-        with:
-          job: media-intelligence
-          app-id: ${{ vars.EXPORT_APP_ID }}
-          private-key: ${{ secrets.EXPORT_APP_PRIVATE_KEY }}
-          private-repository: ${{ vars.PRIVATE_REPOSITORY }}
 
   browser-extension:
     runs-on: ubuntu-latest
@@ -83,14 +67,6 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - name: Browser extension in a real Chromium
         run: pnpm test:browser && pnpm test:browser:e2e
-      - name: Report this failure to the private pull request now
-        if: failure() && startsWith(github.ref, 'refs/heads/sync/') && vars.EXPORT_APP_ID != ''
-        uses: ./.github/actions/report-public-failure
-        with:
-          job: browser-extension
-          app-id: ${{ vars.EXPORT_APP_ID }}
-          private-key: ${{ secrets.EXPORT_APP_PRIVATE_KEY }}
-          private-repository: ${{ vars.PRIVATE_REPOSITORY }}
 
   verify:
     runs-on: ubuntu-latest
@@ -117,14 +93,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run ci
       - run: pnpm test:recovery
-      - name: Report this failure to the private pull request now
-        if: failure() && startsWith(github.ref, 'refs/heads/sync/') && vars.EXPORT_APP_ID != ''
-        uses: ./.github/actions/report-public-failure
-        with:
-          job: verify
-          app-id: ${{ vars.EXPORT_APP_ID }}
-          private-key: ${{ secrets.EXPORT_APP_PRIVATE_KEY }}
-          private-repository: ${{ vars.PRIVATE_REPOSITORY }}
 
   go-coverage:
     # Both full Go modules enforce 90%, including command entrypoints.
@@ -156,14 +124,6 @@ jobs:
           '
       - name: Check synthetic takeover source fixtures
         run: python3 scripts/takeover-session-probe-test.py
-      - name: Report this failure to the private pull request now
-        if: failure() && startsWith(github.ref, 'refs/heads/sync/') && vars.EXPORT_APP_ID != ''
-        uses: ./.github/actions/report-public-failure
-        with:
-          job: go-coverage
-          app-id: ${{ vars.EXPORT_APP_ID }}
-          private-key: ${{ secrets.EXPORT_APP_PRIVATE_KEY }}
-          private-repository: ${{ vars.PRIVATE_REPOSITORY }}
 
   go-distribution:
     runs-on: ubuntu-latest
@@ -198,14 +158,6 @@ jobs:
           name: go-device-binaries
           path: work/go-device/*
           retention-days: 3
-      - name: Report this failure to the private pull request now
-        if: failure() && startsWith(github.ref, 'refs/heads/sync/') && vars.EXPORT_APP_ID != ''
-        uses: ./.github/actions/report-public-failure
-        with:
-          job: go-distribution
-          app-id: ${{ vars.EXPORT_APP_ID }}
-          private-key: ${{ secrets.EXPORT_APP_PRIVATE_KEY }}
-          private-repository: ${{ vars.PRIVATE_REPOSITORY }}
 
   go-device:
     timeout-minutes: 20
@@ -288,20 +240,15 @@ jobs:
           name: agent-validation-${{ matrix.os }}
           path: work/benchmarks/*.json
           retention-days: 7
-      - name: Report this failure to the private pull request now
-        if: failure() && startsWith(github.ref, 'refs/heads/sync/') && vars.EXPORT_APP_ID != ''
-        uses: ./.github/actions/report-public-failure
-        with:
-          job: go-device (${{ matrix.os }})
-          app-id: ${{ vars.EXPORT_APP_ID }}
-          private-key: ${{ secrets.EXPORT_APP_PRIVATE_KEY }}
-          private-repository: ${{ vars.PRIVATE_REPOSITORY }}
 
   # A sync/pr-<number> branch mirrors a private pull request. Report this run's
   # result to the private commit it came from (the Source-Commit line) as the
   # `public-ci` status, so the private pull request shows the client tests.
   # Needs the export App: variables EXPORT_APP_ID and PRIVATE_REPOSITORY, secret
   # EXPORT_APP_PRIVATE_KEY. Without them, or for a cancelled run, it reports nothing.
+  # Only this job holds the App's key. The test jobs run the exported code and its
+  # dependencies, so they never see it, and this job checks out only the report
+  # script and asks for a token that can do nothing but set commit statuses.
   report:
     needs:
       [
@@ -334,11 +281,11 @@ jobs:
           private-key: ${{ secrets.EXPORT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ vars.PRIVATE_REPOSITORY }}
+          permission-statuses: write
       - env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           MESSAGE: ${{ github.event.head_commit.message }}
-          # Decides the result and names the failed jobs, so the final status keeps
-          # saying what broke after a job already reported its own failure.
+          # Decides the result and names the failed jobs, so the status says what broke.
           NEEDS: ${{ toJSON(needs) }}
           RUN_TOKEN: ${{ github.token }}
           PRIVATE_REPOSITORY: ${{ vars.PRIVATE_REPOSITORY }}

@@ -18,10 +18,6 @@ import (
 // returns metadata only: no conversation text, tool calls or file contents.
 const AgentSessionsTool = "list_agent_sessions"
 
-// agentSessionsReady advertises the coding agent sessions where they can run:
-// an execution Agent in terminal mode, as start_process needs.
-func (a *Agent) agentSessionsReady() bool { return a.Sessions != nil && a.secretsReady() }
-
 const (
 	agentSessionsDefaultLimit = 15
 	agentSessionsMaxLimit     = 50

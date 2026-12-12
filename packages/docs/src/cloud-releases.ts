@@ -198,6 +198,18 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "The downloads page shows real screens of the iPhone app: approving a request, your computers at a glance and Arc at work.",
         zh: "下载页现在展示 iPhone 应用的真实截图：批准请求、一眼看清每台电脑，以及 Arc 替你干活的画面。",
       },
+      {
+        en: "The Dashboard's Security page opens with whether your AI has access and what waits for you. Always allowed shows each file or site and when you allowed it, and Recent access says which AI did what in plain words.",
+        zh: "Dashboard 的安全页一打开就能看到 AI 现在能不能访问、有哪些事在等你处理。“始终允许”列出每个文件或网站以及允许的时间，“最近访问”用平实的话写明哪个 AI 做了什么。",
+      },
+      {
+        en: "You can add up to 10 passkeys, one for each device or password manager, and sign in with any of them. If one is not added, the page says why, and removing one asks first in the Dashboard's own dialog.",
+        zh: "最多可以添加 10 个 Passkey，每台设备或每个密码管理器一个，登录时用哪个都行。没添加成功时，页面会说明原因；移除 Passkey 前会先在 Dashboard 自己的对话框里确认。",
+      },
+      {
+        en: "Recent access and the Overview's activity list what your AIs and you did, without the Dashboard's own background checks on your browser tasks, which used to fill them.",
+        zh: "安全页的“最近访问”和概览里的动态只列出你的 AI 和你自己做的事，不再被 Dashboard 在后台查看浏览器任务的记录刷满。",
+      },
       { en: "Security improvements.", zh: "安全性改进。" },
     ],
   },

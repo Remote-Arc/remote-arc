@@ -837,6 +837,11 @@ assert.equal(
 // whose permission check takes it beyond the deadline.
 {
   let now = 100_000;
+  let steady = 0;
+  const pass = (ms) => {
+    now += ms;
+    steady += ms;
+  };
   const intervals = new Set();
   const timers = new Map();
   const sockets = [];
@@ -866,6 +871,7 @@ assert.equal(
     WebSocket: Socket,
     URL,
     Date: { now: () => now, parse: Date.parse },
+    performance: { now: () => steady },
     setTimeout(fn, delay) {
       timers.set(fn, delay);
       return fn;
@@ -910,12 +916,12 @@ assert.equal(
   await first.receive({ ...call, expires_at: "invalid" });
   assert.match(first.sent.at(-1).error, /DEVICE_CALL_EXPIRED/);
   const slow = first.receive({ ...call, tool: "slow" });
-  now += 100;
+  pass(100);
   finish();
   await slow;
   assert.match(first.sent.at(-1).error, /DEVICE_CALL_EXPIRED/);
   const inFlight = first.receive({ ...call, tool: "slow", expires_at: undefined });
-  now += 66_000;
+  pass(66_000);
   for (const tick of intervals) tick();
   assert.equal(link.connected(), false);
   assert.equal(intervals.size, 0);
@@ -939,13 +945,34 @@ assert.equal(
   for (const tick of intervals) tick();
   assert.equal(second.sent.at(-1).type, "ping");
   await second.receive({ type: "pong" });
+  // A small drift keeps the socket. A step in this computer's clock while
+  // pongs still arrive starts a new connection, whose hello brings the
+  // Relay's clock again, so fresh calls are not refused as expired.
+  pass(20_000);
+  now += 4_000;
+  await second.receive({ type: "pong" });
+  assert.equal(link.connected(), true);
+  now += 50_000;
+  await second.receive({ type: "pong" });
+  assert.equal(link.connected(), false);
+  const [reconnect] = timers.keys();
+  timers.delete(reconnect);
+  reconnect();
+  await new Promise((resolve) => setImmediate(resolve));
+  const third = sockets[2];
+  third.listeners.open();
+  assert.equal(third.sent[0].type, "hello");
+  await third.receive({ type: "clock", now: 5_000 });
+  await third.receive({ ...call, expires_at: new Date(50_000).toISOString() });
+  assert.equal(third.sent.at(-1).result, 2);
   link.disconnect();
   second.listeners.close();
+  third.listeners.close();
   assert.equal(intervals.size + timers.size, 0);
   const pending = link.connect();
   link.disconnect();
   await pending;
-  assert.equal(sockets.length, 2);
+  assert.equal(sockets.length, 3);
 }
 
 process.stdout.write(

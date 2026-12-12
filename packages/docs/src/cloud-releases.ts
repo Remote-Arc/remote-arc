@@ -47,8 +47,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Arc 读取了不是你写的内容（比如邮件、网页、文件或应用数据）之后，在发送、修改、删除、运行命令、安排工作或把工作交出去之前，会先问你。卡片写明将要执行的具体内容，你允许后才会执行。",
       },
       {
-        en: "Answer in the Dashboard or phone app. Slack links to the card. After 24 hours without a decision, the run stops and frees a chat slot. Routines and agents skip steps that need approval and say which ones.",
-        zh: "这些卡片可以在 Dashboard 或手机 App 里确认，Slack 里的 Arc 会给出链接。24 小时未确认，任务就会停止，给新对话腾出名额。Routine 和智能体运行时没人可问，遇到这类步骤会跳过，并说明跳过了哪些。",
+        en: "Answer in the Dashboard or phone app. Slack links to the card. After 24 hours without a decision, the run stops, says why, and frees a chat slot. Routines and agents skip steps that need approval and say which ones.",
+        zh: "这些卡片可以在 Dashboard 或手机 App 里确认，Slack 里的 Arc 会给出链接。24 小时未确认，任务就会停止并说明原因，给新对话腾出名额。Routine 和智能体运行时没人可问，遇到这类步骤会跳过，并说明跳过了哪些。",
       },
       {
         en: "Reports show each step's output, stops and repairs. Set a daily summary or a run time limit. Three same-kind failures in a row pause a routine. A pending decision names its step; on timeout the report says if it skipped or cleaned up.",
@@ -59,8 +59,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "经你同意后，你的 AI 可以修改 routine 的步骤。每次修改都存成一个版本，写明改了什么、由谁改的；在 routine 页面可以随时换回之前的版本。",
       },
       {
-        en: "When the Agent reports a missing process, your AI can distinguish expired output, an Agent restart and a job with no recorded exit. Check what happened before repeating the command.",
-        zh: "Agent 找不到进程时，AI 可以区分输出已过期、Agent 已重启和未记录到进程退出。重复执行命令前，请先核对结果。",
+        en: "When the Agent reports a missing process, your AI can tell expired output, an Agent restart and a job with no recorded exit apart. If the Agent never saw a routine's command finish, the routine waits for you instead of running it again.",
+        zh: "Agent 找不到进程时，AI 可以区分输出已过期、Agent 已重启和未记录到进程退出。如果 Agent 没看到例行任务的命令结束，例行任务会等你决定，不会自己再跑一遍。",
       },
       {
         en: "After a restart or reconnect, a routine resumes where it stopped, never repeating a step that sends, publishes or pays without you. It can stay in chosen folders and wait for you, not your AI, to approve such steps in the Dashboard.",
@@ -199,8 +199,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "下载页现在展示 iPhone 应用的真实截图：批准请求、一眼看清每台电脑，以及 Arc 替你干活的画面。",
       },
       {
-        en: "The Dashboard's Security page opens with whether your AI has access and what waits for you. Always allowed shows each file or site and when you allowed it, and Recent access says which AI did what in plain words.",
-        zh: "Dashboard 的安全页一打开就能看到 AI 现在能不能访问、有哪些事在等你处理。“始终允许”列出每个文件或网站以及允许的时间，“最近访问”用平实的话写明哪个 AI 做了什么。",
+        en: "The Dashboard's Security page opens with whether your AI has access and what waits for you. Always allowed shows each file or site and when you allowed it, and Recent access says plainly who did what: an AI app, Arc, a routine or you.",
+        zh: "Dashboard 的安全页一打开就能看到 AI 现在能不能访问、有哪些事在等你处理。“始终允许”列出每个文件或网站以及允许的时间，“最近访问”用平实的话写明是谁做了什么：某个 AI 应用、Arc、例行任务或你自己。",
       },
       {
         en: "You can add up to 10 passkeys, one for each device or password manager, and sign in with any of them. If one is not added, the page says why, and removing one asks first in the Dashboard's own dialog.",

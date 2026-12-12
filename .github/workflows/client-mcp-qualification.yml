@@ -96,6 +96,7 @@ jobs:
           private-key: ${{ secrets.EXPORT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ vars.PRIVATE_REPOSITORY }}
+          permission-statuses: write
       - env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           MESSAGE: ${{ github.event.head_commit.message }}

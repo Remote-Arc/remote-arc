@@ -54,7 +54,7 @@ if (!site) {
   allow.disabled = true;
 } else {
   document.querySelector("#site").textContent = site.origin;
-  document.title = site.hostname + " · Remote Arc";
+  document.title = site.hostname + " · RemoteArc";
 }
 
 allow.addEventListener("click", () => {

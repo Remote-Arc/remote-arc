@@ -19,9 +19,9 @@ import (
 // computer's desktop through it rather than directly, so the owner's consent,
 // one AI at a time and Live Desktop apply to it as to every other AI. The
 // Relay sends the server's address and a token bound to the run; the Agent
-// writes them to an MCP configuration file only this user can read, never to
-// a command line other users of the computer could see, and removes the file
-// when the session ends.
+// writes them to an MCP configuration file only this user can read, in its
+// own data folder that file tools do not open, never to a command line other
+// users of the computer could see, and removes the file when the session ends.
 
 // desktopServerName is the server's name in Claude Code, and so in its
 // permission rules; the Relay uses the same (AGENT_DESKTOP_MCP_NAME).
@@ -32,6 +32,9 @@ const desktopServerName = "remote_arc_desktop"
 const desktopFileAge = 8 * 24 * time.Hour
 
 var desktopToken = regexp.MustCompile(`^radt\.[A-Za-z0-9_-]{1,800}\.[A-Za-z0-9_-]{43}$`)
+
+// desktopSessionFile is the name of a file the Agent writes for one session (newID).
+var desktopSessionFile = regexp.MustCompile(`^as_[0-9a-f]{16}\.json$`)
 
 type desktopServer struct{ file string }
 
@@ -48,11 +51,12 @@ func desktopServerFor(args map[string]any, session string) (*desktopServer, erro
 		u.Path != "/mcp/agent-desktop" || !(u.Scheme == "https" || (u.Scheme == "http" && loopback(u.Hostname()))) {
 		return nil, errors.New("agent_session_start needs the desktop server's https address and its token")
 	}
-	dir := filepath.Join(config.Home(), "agent-desktop")
+	dir := filepath.Join(config.Dir(), "agent-desktop")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
 	sweepDesktopFiles(dir, time.Now())
+	clearLegacyDesktopFiles(filepath.Join(config.Home(), "agent-desktop"))
 	body, _ := json.Marshal(map[string]any{"mcpServers": map[string]any{desktopServerName: map[string]any{
 		"type": "http", "url": u.String(), "headers": map[string]string{"Authorization": "Bearer " + token},
 	}}})
@@ -103,4 +107,20 @@ func sweepDesktopFiles(dir string, now time.Time) {
 			_ = os.Remove(filepath.Join(dir, entry.Name()))
 		}
 	}
+}
+
+// clearLegacyDesktopFiles removes the session files earlier releases kept in
+// ~/agent-desktop, outside the Agent's data folder, then the folder once it is
+// empty. Anything else there is left alone.
+func clearLegacyDesktopFiles(dir string) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	for _, entry := range entries {
+		if entry.Type().IsRegular() && desktopSessionFile.MatchString(entry.Name()) {
+			_ = os.Remove(filepath.Join(dir, entry.Name()))
+		}
+	}
+	_ = os.Remove(dir)
 }

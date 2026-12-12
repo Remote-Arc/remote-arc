@@ -2,6 +2,11 @@
 // A late close or a completed call from an old socket must not touch its successor.
 const HEARTBEAT_MS = 20_000;
 const SILENCE_MS = 65_000;
+// The Relay's clock arrives once, after the hello. If this computer's clock
+// steps (automatic time turned on, a time-server correction, sleep), every
+// deadline is off until the socket closes, so a step this large starts a new
+// connection, whose hello brings the Relay's clock again.
+const CLOCK_STEP_MS = 5_000;
 
 export function createRelayConnection(credentials, hello, execute) {
   let generation = 0;
@@ -48,8 +53,17 @@ export function createRelayConnection(credentials, hello, execute) {
 
     let lastSignal = Date.now();
     let offset = 0;
+    let wallMark = Date.now();
+    let steadyMark = performance.now();
+    const markClock = () => {
+      wallMark = Date.now();
+      steadyMark = performance.now();
+    };
+    const clockStepped = () =>
+      Math.abs(Date.now() - wallMark - (performance.now() - steadyMark)) >= CLOCK_STEP_MS;
     const active = () => current?.socket === socket;
-    const stale = () => Date.now() < lastSignal || Date.now() - lastSignal >= SILENCE_MS;
+    const stale = () =>
+      clockStepped() || Date.now() < lastSignal || Date.now() - lastSignal >= SILENCE_MS;
     const stop = (reconnect = true) => {
       if (!active()) return;
       current = undefined;
@@ -90,11 +104,13 @@ export function createRelayConnection(credentials, hello, execute) {
       if (message?.type === "clock" && Number.isFinite(message.now)) {
         offset = message.now - Date.now();
         lastSignal = Date.now();
+        markClock();
         return;
       }
       if (message?.type === "pong") {
         lastSignal = Date.now();
         failures = 0;
+        markClock();
         return;
       }
       if (message?.type === "probe" && typeof message.id === "string") {

@@ -390,7 +390,7 @@ async function groupTab(tabId) {
     groupId = await chrome.tabs.group(
       groupId !== undefined ? { tabIds: [tabId], groupId } : { tabIds: [tabId] },
     );
-    await chrome.tabGroups.update(groupId, { title: "Remote Arc", color: "green" });
+    await chrome.tabGroups.update(groupId, { title: "RemoteArc", color: "green" });
     await chrome.storage.session.set({ raGroup: groupId });
   } catch {
     // tab groups are a convenience
@@ -1052,7 +1052,7 @@ async function startPairing() {
     }),
   });
 
-  if (!response.ok) throw new Error("Could not start Remote Arc pairing.");
+  if (!response.ok) throw new Error("Could not start RemoteArc pairing.");
 
   const pair = await response.json();
   await chrome.tabs.create({ url: pair.verification_uri_complete });

@@ -16,6 +16,10 @@ All notable changes to Remote Arc are documented here.
 
 - When Arc has read mail, a web page, a file or App data and wants to send, change, delete, run a command, schedule or hand off work, the conversation shows a card with exactly what will run, with Allow once and Don't allow. A step you did not allow says so.
 
+### Phone app: says who did each thing in Activity
+
+- Activity on the phone names who acted on each row, as the Dashboard does: your AI app, Arc, a routine, an Agent Orchestration agent or a shared file link. An app without a name reads as Unknown app instead of leaving the row without one.
+
 ### Security
 
 - Security improvements.

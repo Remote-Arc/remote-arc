@@ -59,6 +59,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "经你同意后，你的 AI 可以修改 routine 的步骤。每次修改都存成一个版本，写明改了什么、由谁改的；在 routine 页面可以随时换回之前的版本。",
       },
       {
+        en: "Agent Orchestration keeps checking work on online computers even when other computers go offline. A task's update time now tracks progress from the agent.",
+        zh: "部分电脑离线时，Agent 编排仍会检查其他在线电脑的任务。任务更新时间也会跟随 Agent 的实际进展。",
+      },
+      {
         en: "When the Agent reports a missing process, your AI can tell expired output, an Agent restart and a job with no recorded exit apart. If the Agent never saw a routine's command finish, the routine waits for you instead of running it again.",
         zh: "Agent 找不到进程时，AI 可以区分输出已过期、Agent 已重启和未记录到进程退出。如果 Agent 没看到例行任务的命令结束，例行任务会等你决定，不会自己再跑一遍。",
       },

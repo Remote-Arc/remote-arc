@@ -28,6 +28,15 @@ All notable changes to Remote Arc are documented here.
 
 - Activity on the phone names who acted on each row, as the Dashboard does: your AI app, Arc, a routine, an Agent Orchestration agent or a shared file link. An app without a name reads as Unknown app instead of leaving the row without one.
 
+### Agent: remembers a secret your AI asked for
+
+- When you choose to remember a secret your AI asked for, the Agent keeps a key of its own on the computer, and the value is encrypted to it, so only that computer can open it. The next time your AI asks for it there, one Allow on the Dashboard, the phone or the desktop app uses it. On another computer, you enter it once and can remember it there too.
+
+### Desktop app: secret requests and notices
+
+- Waiting for you lists an AI's secret requests for this computer above the file approvals. Type the value and send it, encrypted in the window to this computer's key, or Allow a value remembered here. The menu counts them with the approvals.
+- A system notification says when an approval or a secret request arrives while the window is in the background.
+
 ### Security
 
 - Security improvements.

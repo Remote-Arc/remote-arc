@@ -213,9 +213,9 @@ export const TOOL_COPY: Record<string, { zh: string; summary: string }> = {
     summary: "Inspect the computer's operating-system process list.",
   },
   request_secret: {
-    zh: "通过 RemoteArc 页面向用户索取 API Key、Token 等密钥，不经过聊天；AI 只拿到一次性句柄，用于命令的标准输入或指定网站上的填写。",
+    zh: "向用户索取 API Key、Token 等密钥，不经过聊天：手机推送、Dashboard 卡片或链接里填写，电脑上记住过的只需点一下允许；AI 只拿到一次性句柄，用于命令的标准输入或指定网站上的填写。",
     summary:
-      "Ask the user for an API key or token on a RemoteArc page instead of the chat; the AI gets a one-time handle for a command's stdin or a fill on one site.",
+      "Ask the user for an API key or token outside the chat: a phone notice, a Dashboard card or a link, or one tap to allow a value remembered on that computer; the AI gets a one-time handle for a command's stdin or a fill on one site.",
   },
   start_process: {
     zh: "执行终端命令，或启动可查询、可停止的后台进程；部署、迁移、云管理等技术任务优先使用 CLI/API。",

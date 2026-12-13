@@ -26,9 +26,17 @@ to judge a design.
 | Dashboard, Arc, Agent Orchestration, admin | `--dash-*` in `apps/ui/src/styles/workspace-design.css`; dark from `theme/dark-palette.css` | Dark by default, light or system by choice, four dark levels | Inter (`--font-product`) |
 | Website, pricing, docs, releases, trust    | `--site-*` in `styles/marketing/marketing-design.css` and `marketing/home/`                 | Always dark                                                  | Inter                    |
 | Sign-in, pairing, OAuth consent            | The product's neutral tokens (`styles/auth/`)                                               | Follows the product                                          | Inter                    |
+| Pages outside the Dashboard (`/secret/`)   | The product's neutral tokens on a `workspaceSurface` root                                   | Follows the product                                          | Inter                    |
 | Chrome extension popup                     | Website dark tokens in `apps/browser-extension/popup.css`                                   | Dark only                                                    | Inter                    |
 | Phone app                                  | `apps/mobile/src/theme/palette.ts`                                                          | Follows the system                                           | System font              |
 | Desktop app                                | `apps/desktop/src/styles.css`, components in `styles/kit.css`                               | Follows the system or Settings                               | System font              |
+
+A page of the product that stands outside the Dashboard's frame (sign-in,
+pairing, consent, the page an AI links to for a secret) gets the product's
+neutral greys only when its path is in the product list in both
+`apps/ui/index.html` and `app/theme.tsx`, and its root carries
+`workspaceSurface` (the `--dash-*` tokens). Miss either and it falls back to
+the old navy and teal: check a new page on a host other than the Dashboard's.
 
 Rules that cut across all of them are in `docs/dashboard-design.md` (reading
 scale, dark levels, the switch, empty states). Do not take colours from
@@ -144,6 +152,11 @@ neighbouring page first.
   `:focus-visible`, never bare `:focus`.
 - **Switches:** only the one switch, with a readable name and its effect
   written next to it (`docs/dashboard-design.md`).
+- **Counts on menu items:** what waits behind an item shows as a small count
+  floating on its icon's top-right corner (`styles/dashboard/nav-count.css`),
+  the same in the open sidebar, the collapsed one and the phone's bottom bar.
+  Never put it in the row beside the name, where a long name and its Beta mark
+  push it to a second line. Add an item's count in `nav-badges.ts`.
 - **Pricing:** plan names, prices and features come from the catalog and
   `features/marketing/plan-copy.ts` and `plan-card-features.ts`. The home
   cards are a subset of the pricing cards. Never type plan terms into a
@@ -232,7 +245,12 @@ the apps, this skill always leads.
 3. Put the screenshot next to a neighbouring Remote Arc page. If yours looks
    like it belongs to another product, change it until it does not. Then
    remove one thing that does not help the person.
-4. For a visible change, also: retake affected product screenshots, add the
+4. Review it as its designer, not only its tester (`AGENTS.md`). Right data
+   and no errors is the start, not the end. Check that it follows this skill,
+   looks calm beside the page, tells a newcomer at once what it is and what to
+   do, sits in the best place and order, and matches the same thing on the
+   Dashboard, the phone and the desktop app. Fix what fails and look again.
+5. For a visible change, also: retake affected product screenshots, add the
    release line in `packages/docs/src/cloud-releases.ts`, add or update a
    production regression check, and make the same change in the phone app
    unless the pull request says why not (`AGENTS.md`).

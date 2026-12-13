@@ -211,6 +211,22 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "安全页的“最近访问”和概览里的动态只列出你的 AI 和你自己做的事。Dashboard 在后台查看浏览器任务的记录不再刷满这两处，之前已经列出的也不再显示。",
       },
       {
+        en: "When your AI asks for an API key or other secret, the request waits with your approvals on the Security page, in the phone app and in the desktop app, and your phone gets a notice. The link still works.",
+        zh: "AI 向你要 API 密钥等机密时，请求会和其他审批一起出现在安全页、手机 App 和桌面 App 里，手机也会收到通知。原来的链接仍然可用。",
+      },
+      {
+        en: "You can remember a secret on a computer. It is encrypted to that computer's own key, so RemoteArc cannot read it. Next time your AI asks for it there, one Allow is enough, with Face ID on the phone.",
+        zh: "密钥可以记在某台电脑上：它用这台电脑自己的密钥加密，RemoteArc 读不到。AI 下次在这台电脑上再要时，点一下“允许”就行，手机上再验证一次 Face ID。",
+      },
+      {
+        en: "Security lists the secrets remembered on your computers, and you can forget any of them. The page your AI links to for a secret uses the Dashboard's neutral greys.",
+        zh: "安全页列出各台电脑上记住的密钥，随时可以删除。AI 发来的密钥填写页面也换成了和 Dashboard 一致的中性灰。",
+      },
+      {
+        en: "Dashboard menu items show how many things wait for you there: approvals and secret requests on Security, and agents waiting for you on Agent Orchestration.",
+        zh: "Dashboard 菜单会显示各处有几件事在等你：安全页的审批和密钥请求，以及 Agent 编排里等你决定的 Agent。",
+      },
+      {
         en: "A computer's list of browser tasks in the Dashboard now updates as soon as your AI starts or closes a task.",
         zh: "Dashboard 里电脑的浏览器任务列表，会在你的 AI 开始或关闭任务时立即更新。",
       },

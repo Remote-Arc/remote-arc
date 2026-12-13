@@ -3,6 +3,10 @@
 // encrypted in the user's browser to a key made for that one request, so the
 // Relay forwards only ciphertext, and an AI only ever holds the handle. It
 // lives in memory only, is handed out once and expires on its own.
+//
+// A value the user chose to remember is encrypted the same way to this
+// computer's long-term key instead; the Relay keeps that ciphertext, and
+// Restore opens it for one request once the user allows it.
 package secrets
 
 import (
@@ -26,13 +30,23 @@ const Lifetime = 10 * time.Minute
 // MaxValue bounds what a user can paste.
 const MaxValue = 16 * 1024
 
-var handlePattern = regexp.MustCompile(`^sec_[a-z2-7]{24}$`)
+var (
+	handlePattern     = regexp.MustCompile(`^sec_[a-z2-7]{24}$`)
+	rememberedPattern = regexp.MustCompile(`^rms_[a-z2-7]{24}$`)
+)
 
 // ValidHandle reports whether s is a handle the Relay issues.
 func ValidHandle(s string) bool { return handlePattern.MatchString(s) }
 
+// ValidRememberedID reports whether s names a remembered secret the Relay keeps.
+func ValidRememberedID(s string) bool { return rememberedPattern.MatchString(s) }
+
 // Info binds the derived key to one handle. The browser uses the same string.
 func Info(handle string) string { return "remote-arc one-time secret v1 " + handle }
+
+// RememberedInfo binds a remembered value to its id, so a blob cannot be
+// replayed under another name. The browser and the phone use the same string.
+func RememberedInfo(id string) string { return "remote-arc remembered secret v1 " + id }
 
 type entry struct {
 	key     *ecdh.PrivateKey
@@ -91,7 +105,31 @@ func (s *Store) Deliver(handle, epk, iv, ciphertext string) error {
 	}
 	key := e.key
 	e.key = nil
-	value, err := open(key, handle, epk, iv, ciphertext)
+	value, err := open(key, Info(handle), handle, epk, iv, ciphertext)
+	if err != nil {
+		delete(s.items, handle)
+		return err
+	}
+	e.value, e.ready, e.expires = value, true, s.now().Add(Lifetime)
+	return nil
+}
+
+// Restore opens a remembered value with this computer's long-term key and
+// holds it under a prepared handle, as Deliver does with a value typed for
+// this request. The request's own key is dropped, so it is answered once.
+func (s *Store) Restore(handle string, key *ecdh.PrivateKey, id, epk, iv, ciphertext string) error {
+	if key == nil || !ValidRememberedID(id) {
+		return errors.New("invalid remembered secret")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.sweep()
+	e := s.items[handle]
+	if e == nil || e.key == nil {
+		return errors.New("SECRET_NOT_FOUND: this request expired or was already used on this device. Ask the user to start a new one.")
+	}
+	e.key = nil
+	value, err := open(key, RememberedInfo(id), id, epk, iv, ciphertext)
 	if err != nil {
 		delete(s.items, handle)
 		return err
@@ -116,7 +154,9 @@ func (s *Store) Take(handle string) (string, error) {
 	return e.value, nil
 }
 
-func open(key *ecdh.PrivateKey, handle, epk, iv, ciphertext string) (string, error) {
+// open decrypts what a browser or phone sealed to key: ECDH with its
+// ephemeral key, HKDF-SHA-256 with info, then AES-256-GCM with aad.
+func open(key *ecdh.PrivateKey, info, aad, epk, iv, ciphertext string) (string, error) {
 	bad := errors.New("SECRET_UNREADABLE: the encrypted secret could not be opened on this device. Ask the user to enter it again.")
 	pubBytes, e1 := base64.RawURLEncoding.DecodeString(epk)
 	nonce, e2 := base64.RawURLEncoding.DecodeString(iv)
@@ -132,7 +172,7 @@ func open(key *ecdh.PrivateKey, handle, epk, iv, ciphertext string) (string, err
 	if err != nil {
 		return "", bad
 	}
-	aesKey, err := hkdf.Key(sha256.New, shared, nil, Info(handle), 32)
+	aesKey, err := hkdf.Key(sha256.New, shared, nil, info, 32)
 	if err != nil {
 		return "", bad
 	}
@@ -144,7 +184,7 @@ func open(key *ecdh.PrivateKey, handle, epk, iv, ciphertext string) (string, err
 	if err != nil {
 		return "", bad
 	}
-	plain, err := gcm.Open(nil, nonce, sealed, []byte(handle))
+	plain, err := gcm.Open(nil, nonce, sealed, []byte(aad))
 	if err != nil || len(plain) == 0 || len(plain) > MaxValue {
 		return "", bad
 	}

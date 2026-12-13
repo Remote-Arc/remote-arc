@@ -145,7 +145,7 @@ func (a *Agent) hello(ctx context.Context) map[string]any {
 		}
 		names = append(names, "background_agent_status", "set_background_agent", "set_task_keep_awake", "goal_workspace", "agent_execution_log", AgentSessionsTool)
 		if a.secretsReady() {
-			names = append(names, "secret_prepare", "secret_deliver")
+			names = append(names, secretTools...)
 		}
 		if a.agentSessionsReady() {
 			names = append(names, codingagent.Tools...)
@@ -168,7 +168,7 @@ func (a *Agent) hello(ctx context.Context) map[string]any {
 		// power_commands_v1: start_process honours the owner's allowPowerCommands setting.
 		capabilities = append(capabilities, "native_core_v1", "undo_history_v1", "power_commands_v1", "file_transfer_v1")
 		if a.secretsReady() {
-			capabilities = append(capabilities, "one_time_secret_v1")
+			capabilities = append(capabilities, "one_time_secret_v1", "remembered_secret_v1")
 		}
 		if a.agentSessionsReady() {
 			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability)
@@ -193,20 +193,6 @@ func (a *Agent) hello(ctx context.Context) map[string]any {
 		device["machineHash"] = hash
 	}
 	return map[string]any{"type": "hello", "device": device, "tools": names, "capabilities": capabilities}
-}
-
-// secretsReady: a one-time secret is only useful where start_process can
-// take it, so the tools follow terminal mode.
-func (a *Agent) secretsReady() bool {
-	if a.Core == nil || a.Core.Secrets == nil {
-		return false
-	}
-	for _, t := range a.Core.ListTools() {
-		if t.Name == "start_process" {
-			return true
-		}
-	}
-	return false
 }
 
 // browserRunnerReady advertises the browser_runner only where it can run:
@@ -329,27 +315,8 @@ func (a *Agent) dispatch(ctx context.Context, call protocol.Call, awake *power.M
 			return nil, errors.New("Agent Orchestration sessions need terminal mode on this device, as start_process does.")
 		}
 		return a.Sessions.Call(call.Tool, args, call.Policy)
-	case "secret_prepare", "secret_deliver":
-		// The Relay sends these when the user is asked for a one-time secret;
-		// the AI never calls them and only holds the handle.
-		if !a.secretsReady() {
-			return nil, errors.New("One-time secrets need terminal mode on this device, where start_process can use them.")
-		}
-		handle, e := protocol.String(args, "handle")
-		if e != nil {
-			return nil, e
-		}
-		if call.Tool == "secret_prepare" {
-			key, e := a.Core.Secrets.Prepare(handle)
-			if e != nil {
-				return nil, e
-			}
-			return map[string]any{"handle": handle, "public_key": key}, nil
-		}
-		if e := a.Core.Secrets.Deliver(handle, protocol.OptionalString(args, "epk"), protocol.OptionalString(args, "iv"), protocol.OptionalString(args, "ciphertext")); e != nil {
-			return nil, e
-		}
-		return map[string]any{"handle": handle, "delivered": true}, nil
+	case "secret_prepare", "secret_deliver", "secret_restore":
+		return a.callSecret(call.Tool, args)
 	case AgentSessionsTool:
 		// Read-only metadata; the relay gates it with the read_file permission.
 		return listAgentSessions(ctx, args, call.Policy)

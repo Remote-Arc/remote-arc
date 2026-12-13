@@ -112,8 +112,8 @@ func TestExpires(t *testing.T) {
 	}
 }
 
-// A value sealed by the Dashboard page (apps/ui/src/features/secrets/
-// secret-crypto.ts, run in Node's WebCrypto) to a fixed device key. The Go
+// A value sealed by the Dashboard page (packages/app-client/src/
+// secret-webcrypto.ts, run in Node's WebCrypto) to a fixed device key. The Go
 // Agent must open what the browser seals.
 func TestOpensWhatTheBrowserSeals(t *testing.T) {
 	d := make([]byte, 32)
@@ -125,7 +125,7 @@ func TestOpensWhatTheBrowserSeals(t *testing.T) {
 		t.Fatal(err)
 	}
 	const h = "sec_vectorvectorvectorvector"
-	got, err := open(key, h,
+	got, err := open(key, Info(h), h,
 		"BGpl-hfWGDvQ7XuF33rgOJYdBAElGggVAyH4h9esUK_2oo0g6i_V4AZvn7SY-tG86JaIFD929pSNVuRSChD_hd8",
 		"vwn8pf_M6BrWMv07",
 		"9LeBF4Cb3zw0QxHzwl8sxXRvaOEq6OaTTgxsyjDrvGFsuDvr")

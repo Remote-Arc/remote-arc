@@ -30,6 +30,8 @@ const env = {
   HOME: temp,
   USERPROFILE: temp,
   NO_COLOR: "1",
+  // CI Macs have no unlocked login Keychain for the remembered-secrets key.
+  ...(process.platform === "darwin" ? { REMOTEARC_VAULT_STORE: "file" } : {}),
 };
 const children: ChildProcess[] = [];
 const pending = new Map<string, { resolve: (v: any) => void; reject: (e: Error) => void }>();
@@ -170,9 +172,11 @@ try {
       "goal_workspace",
       "agent_execution_log",
       "list_agent_sessions",
-      // One-time secrets for start_process stdin_secret, in terminal mode.
+      // One-time secrets for start_process stdin_secret, in terminal mode,
+      // and opening a value remembered on this computer.
       "secret_prepare",
       "secret_deliver",
+      "secret_restore",
       // Claude Code kept running for Agent Orchestration, also in terminal mode.
       "agent_session_start",
       "agent_session_input",
@@ -195,6 +199,7 @@ try {
     assert.equal(desktop.length, goDesktopTools.length, "Windows offers desktop control");
   assert(hello.capabilities.includes("go_agent_v1"));
   assert(hello.capabilities.includes("one_time_secret_v1"));
+  assert(hello.capabilities.includes("remembered_secret_v1"));
   assert(hello.capabilities.includes("device_pause_v1"));
   assert(
     hello.capabilities.includes("power_commands_v1"),
@@ -402,71 +407,96 @@ try {
   // to the command on stdin while its output shows [secret].
   {
     const subtle = globalThis.crypto.subtle;
-    const handle = "sec_wirewirewirewirewirewire";
-    const prepared = await go("secret_prepare", { handle });
-    const device = await subtle.importKey(
-      "raw",
-      Buffer.from(prepared.public_key, "base64url"),
-      { name: "ECDH", namedCurve: "P-256" },
-      false,
-      [],
-    );
-    const eph = (await subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, [
-      "deriveBits",
-    ])) as CryptoKeyPair;
-    const ikm = await subtle.importKey(
-      "raw",
-      await subtle.deriveBits({ name: "ECDH", public: device }, eph.privateKey, 256),
-      "HKDF",
-      false,
-      ["deriveKey"],
-    );
-    const key = await subtle.deriveKey(
-      {
-        name: "HKDF",
-        hash: "SHA-256",
-        salt: new Uint8Array(),
-        info: new TextEncoder().encode("remote-arc one-time secret v1 " + handle),
-      },
-      ikm,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["encrypt"],
-    );
-    const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
-    const sealed = await subtle.encrypt(
-      { name: "AES-GCM", iv, additionalData: new TextEncoder().encode(handle) },
-      key,
-      new TextEncoder().encode("wire-secret-7788"),
-    );
     const b64 = (bytes: ArrayBuffer | Uint8Array) =>
       Buffer.from(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)).toString(
         "base64url",
       );
-    assert.equal(
-      (
-        await go("secret_deliver", {
-          handle,
-          epk: b64(await subtle.exportKey("raw", eph.publicKey)),
-          iv: b64(iv),
-          ciphertext: b64(sealed),
-        })
-      ).delivered,
-      true,
+    const seal = async (publicKey: string, info: string, aad: string, value: string) => {
+      const device = await subtle.importKey(
+        "raw",
+        Buffer.from(publicKey, "base64url"),
+        { name: "ECDH", namedCurve: "P-256" },
+        false,
+        [],
+      );
+      const eph = (await subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, [
+        "deriveBits",
+      ])) as CryptoKeyPair;
+      const ikm = await subtle.importKey(
+        "raw",
+        await subtle.deriveBits({ name: "ECDH", public: device }, eph.privateKey, 256),
+        "HKDF",
+        false,
+        ["deriveKey"],
+      );
+      const key = await subtle.deriveKey(
+        {
+          name: "HKDF",
+          hash: "SHA-256",
+          salt: new Uint8Array(),
+          info: new TextEncoder().encode(info),
+        },
+        ikm,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt"],
+      );
+      const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+      const sealed = await subtle.encrypt(
+        { name: "AES-GCM", iv, additionalData: new TextEncoder().encode(aad) },
+        key,
+        new TextEncoder().encode(value),
+      );
+      return {
+        epk: b64(await subtle.exportKey("raw", eph.publicKey)),
+        iv: b64(iv),
+        ciphertext: b64(sealed),
+      };
+    };
+    const stdinRun = async (handle: string) =>
+      decode(
+        await go("start_process", {
+          command: `"${process.execPath}" -e "process.stdin.on('data',d=>process.stdout.write('got '+d))"`,
+          stdin_secret: handle,
+          timeout_ms: 20000,
+        }),
+      );
+    const handle = "sec_wirewirewirewirewirewire";
+    const prepared = await go("secret_prepare", { handle });
+    const typed = await seal(
+      prepared.public_key,
+      "remote-arc one-time secret v1 " + handle,
+      handle,
+      "wire-secret-7788",
     );
-    const secretRun = decode(
-      await go("start_process", {
-        command: `"${process.execPath}" -e "process.stdin.on('data',d=>process.stdout.write('got '+d))"`,
-        stdin_secret: handle,
-        timeout_ms: 20000,
-      }),
-    );
+    assert.equal((await go("secret_deliver", { handle, ...typed })).delivered, true);
+    const secretRun = await stdinRun(handle);
     assert.equal(secretRun.stdout, "got [secret]");
     assert.equal(JSON.stringify(secretRun).includes("wire-secret"), false);
     await assert.rejects(
       () => go("start_process", { command: "echo again", stdin_secret: handle }),
       /SECRET_NOT_FOUND/,
     );
+    // A remembered value: sealed in the browser to the computer's long-term
+    // key, which the Relay keeps as ciphertext and sends back once allowed.
+    const id = "rms_wirewirewirewirewirewire";
+    const remembered = await seal(
+      prepared.vault_key,
+      "remote-arc remembered secret v1 " + id,
+      id,
+      "wire-remembered-9911",
+    );
+    for (const next of ["sec_wireawireawireawireawire", "sec_wirebwirebwirebwirebwire"]) {
+      const again = await go("secret_prepare", { handle: next });
+      assert.equal(again.vault_key, prepared.vault_key, "one long-term key per computer");
+      assert.equal(
+        (await go("secret_restore", { handle: next, id, ...remembered })).delivered,
+        true,
+      );
+      const restoredRun = await stdinRun(next);
+      assert.equal(restoredRun.stdout, "got [secret]");
+      assert.equal(JSON.stringify(restoredRun).includes("wire-remembered"), false);
+    }
   }
   const waitingProcess = decode(
     await go("start_process", {

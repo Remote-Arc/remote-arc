@@ -1,7 +1,7 @@
 // Keep protocol runtime exports self-contained for native Node type stripping.
 import type {
   RunnerAttentionAck,
-  RunnerAttentionMessage,
+  RunnerAgentNotice,
   RunnerFrameMessage,
   RunnerVideoSignal,
   RunnerViewControl,
@@ -609,7 +609,7 @@ export type AgentToRelayMessage =
   | AgentHelloMessage
   | AgentResultMessage
   | AgentSessionEventsMessage
-  | RunnerAttentionMessage
+  | RunnerAgentNotice
   | RunnerFrameMessage
   | DesktopAgentMessage
   | RunnerVideoSignal;

@@ -15,7 +15,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -403,17 +402,8 @@ func (m *Manager) get(id string) (*session, error) {
 func (m *Manager) list() map[string]any {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	items := []map[string]any{}
-	for id, s := range m.sessions {
-		state := s.cp.State
-		if s.starting.Load() {
-			state = "starting"
-		}
-		items = append(items, map[string]any{"session_id": id, "state": state, "last_url": s.cp.LastURL, "browser_running": s.live()})
-	}
-	sort.Slice(items, func(i, j int) bool { return fmt.Sprint(items[i]["session_id"]) < fmt.Sprint(items[j]["session_id"]) })
 	return map[string]any{
-		"sessions":     items,
+		"sessions":     m.sessionItemsLocked(),
 		"profiles":     profileInfos(),
 		"saved_logins": savedLogins(),
 		"your_chrome": map[string]any{

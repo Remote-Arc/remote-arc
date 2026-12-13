@@ -24,6 +24,13 @@ export type RunnerAttentionMessage = {
   origin: string;
   title?: string;
 };
+/**
+ * An Agent with runner_state_v1 sends this when what the Dashboard lists about
+ * its browser tasks changes. It carries no task details: open Dashboards reload.
+ */
+export type RunnerChangedMessage = { type: "runner_changed" };
+/** What an Agent tells the Relay about its browser tasks unasked. */
+export type RunnerAgentNotice = RunnerAttentionMessage | RunnerChangedMessage;
 export type RunnerAttentionAck = {
   type: "runner_attention_ack";
   event_id: string;

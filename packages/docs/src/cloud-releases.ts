@@ -210,6 +210,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "Recent access and the Overview's activity list what your AIs and you did. The Dashboard's own background checks on your browser tasks no longer fill them, and the checks listed before are hidden too.",
         zh: "安全页的“最近访问”和概览里的动态只列出你的 AI 和你自己做的事。Dashboard 在后台查看浏览器任务的记录不再刷满这两处，之前已经列出的也不再显示。",
       },
+      {
+        en: "A computer's list of browser tasks in the Dashboard now updates as soon as your AI starts or closes a task.",
+        zh: "Dashboard 里电脑的浏览器任务列表，会在你的 AI 开始或关闭任务时立即更新。",
+      },
+      {
+        en: "Your phone now tells you whenever something waits for you: a browser task step, a routine's decision, Arc's OK, a coding agent stopped on its computer, or a project's question. A routine waiting for you also shows in the Dashboard at once.",
+        zh: "现在只要有事在等你，手机都会通知你：浏览器任务需要你操作、例程等你决定、Arc 等你确认、编程 Agent 需要你在电脑上处理，或项目在等你回答。等你决定的例程也会立刻出现在 Dashboard 里。",
+      },
       { en: "Security improvements.", zh: "安全性改进。" },
     ],
   },

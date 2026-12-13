@@ -177,7 +177,7 @@ func (a *Agent) hello(ctx context.Context) map[string]any {
 			capabilities = append(capabilities, "agent_update_v1")
 		}
 		if a.browserRunnerReady() {
-			capabilities = append(capabilities, "browser_runner_v1", "runner_view_v1", "browser_auth_policy_v1")
+			capabilities = append(capabilities, "browser_runner_v1", "runner_view_v1", "browser_auth_policy_v1", "runner_state_v1")
 			if a.Browser.VideoAvailable() {
 				capabilities = append(capabilities, "runner_video_v1")
 			}
@@ -579,6 +579,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 		presence := time.NewTicker(30 * time.Second)
 		attention := time.NewTicker(time.Second)
 		defer attention.Stop()
+		notices := runnerNotices{}
 		heartbeat := time.NewTicker(15 * time.Minute)
 		defer presence.Stop()
 		defer heartbeat.Stop()
@@ -607,13 +608,8 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 					conn.Close()
 					return
 				}
-				if a.Browser != nil {
-					for _, event := range a.Browser.PendingAttention() {
-						if send(event) != nil {
-							cancel()
-							break
-						}
-					}
+				if notices.flush(a.Browser, send) != nil {
+					cancel()
 				}
 			case <-presence.C:
 				if !a.identityValid() {

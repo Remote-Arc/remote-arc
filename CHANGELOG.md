@@ -4,9 +4,17 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Agent: tells the Dashboard when browser tasks change
+
+- When a browser task starts, ends, needs you or moves to another site, the Agent tells the Dashboard at once. Its lists of browser tasks update right away, and the Dashboard asks the computer about them far less often. Older Agents keep working as before.
+
 ### Background process history
 
 - The paired Agent keeps a bounded local history of hashed process handles, timestamps and states. It can explain why output is missing after expiry or a restart. Commands, input and output stay out of this history.
+
+### Phone app: notices open where something waits for you
+
+- A tap on a notice that a routine waits for your decision opens Tasks and routines; that Arc waits for your OK opens the conversation; that a project's coordinator asks you to choose opens the project; and that a browser task needs a step opens that task in the Dashboard.
 
 ### Phone app: questions to start with in the Arc tab
 

@@ -11,6 +11,11 @@
 export const COVERAGE_TARGET = 90;
 export const COVERAGE_FLOORS = {
   typescript: { lines: 50, statements: 50, branches: 80, functions: 75 },
+  // The same statements, counting those the Chromium website suite runs as well
+  // (scripts/browser-coverage.mjs merge). Its branches and functions are typescript's.
+  // Measured 79.51% on master 5a2c931 (local, 2026-12-13): 75 leaves room for the
+  // features still landing, and still fails if browser collection stops (~60%).
+  typescriptWithBrowser: { lines: 75, statements: 75 },
   relay: { lines: 90, statements: 90, branches: 83, functions: 96 },
   agent: { statements: 90 },
   core: { statements: 90 },

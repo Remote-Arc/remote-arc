@@ -127,6 +127,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Dashboard 里的 Arc 会显示模型的思考过程（模型提供时）：每一步下面和回答上方各有一段折叠的思考摘要，点开即可查看。",
       },
       {
+        en: "Arc offers GPT-6.3 Astra in place of GPT-6.2 Astra, for the same Credits. Chats, Slack settings and team members set to GPT-6.2 Astra now run on GPT-6.3 Astra.",
+        zh: "Arc 的模型列表里，GPT-6.3 Astra 取代了 GPT-6.2 Astra，消耗的 Credits 不变。之前选了 GPT-6.2 Astra 的对话、Slack 设置和团队成员，现在都改用 GPT-6.3 Astra。",
+      },
+      {
         en: "A new Arc chat offers four questions that send with one click: check your computers, what Arc can do for you, which apps are connected, and free disk space. They replace example tasks that only filled in the box.",
         zh: "Arc 新对话里有四个点一下就发送的问题：查看电脑状态、Arc 能帮你做什么、连接了哪些应用、磁盘还剩多少空间。它们取代了原来只把文字填进输入框的四个示例任务。",
       },

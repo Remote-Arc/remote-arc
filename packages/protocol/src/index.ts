@@ -294,7 +294,9 @@ export const ARC_PREMIUM_MODELS = [
     cachedInputMicrosPerMillion: 10000,
     cacheWriteMicrosPerMillion: 125000,
   },
-  // Terra Standard rates reviewed 2026-10-27: https://developers.openai.com/api/docs/models/gpt-6.1-terra
+  // Standard rates from https://developers.openai.com/api/docs/models/<id>, reviewed for Terra
+  // 2026-10-27, Sol 2026-11-26 and Astra 2026-12-13. Over 272K input tokens, input and
+  // cache rates double and output is 1.5x for the whole request.
   {
     id: "gpt-6.1-terra",
     label: "GPT-6.1 Terra",
@@ -313,9 +315,6 @@ export const ARC_PREMIUM_MODELS = [
       cacheWriteMicrosPerMillion: 2500000,
     },
   },
-  // GPT-6.2 Standard rates reviewed 2026-11-26: https://developers.openai.com/api/docs/models/gpt-6.2-sol
-  // and .../gpt-6.2-astra. Over 272K input tokens, input and cache rates double and
-  // output is 1.5x for the whole request.
   {
     id: "gpt-6.2-sol",
     label: "GPT-6.2 Sol",
@@ -335,10 +334,10 @@ export const ARC_PREMIUM_MODELS = [
     },
   },
   {
-    id: "gpt-6.2-astra",
-    label: "GPT-6.2 Astra",
+    id: "gpt-6.3-astra",
+    label: "GPT-6.3 Astra",
     provider: "openai",
-    model: "gpt-6.2-astra",
+    model: "gpt-6.3-astra",
     maxOutputTokens: 16384,
     inputMicrosPerMillion: 8000000,
     outputMicrosPerMillion: 40000000,
@@ -458,7 +457,8 @@ export const ARC_PREMIUM_MODELS = [
  * Slack setting or team member saved with a retired ID runs on its successor. */
 const ARC_MODEL_SUCCESSORS: Readonly<Record<string, string>> = {
   "gpt-6.1-sol": "gpt-6.2-sol",
-  "gpt-6-astra": "gpt-6.2-astra",
+  "gpt-6-astra": "gpt-6.3-astra",
+  "gpt-6.2-astra": "gpt-6.3-astra",
   "kimi-k3": "kimi-k3.1-pro",
 };
 /** The ID to run for a saved model choice: its successor when Arc retired it. */

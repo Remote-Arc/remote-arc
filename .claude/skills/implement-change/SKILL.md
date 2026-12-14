@@ -33,8 +33,9 @@ For a failure with an unknown cause, start with `debug-failure`.
    `structure-code`.
 
 5. **Open the matching skill.** Use `secure-change` for permissions, input or
-   secrets, `change-data-safely` for stored data, and `use-external-api` for a
-   third-party call.
+   secrets, `change-data-safely` for stored data, `use-external-api` for a
+   third-party call, and `assess-user-impact` for a speed, cost or scale change
+   or anything users might notice.
 
 6. **Write a test first where practical.** Make it fail for the expected reason
    before you change the code. Follow `write-tests`.

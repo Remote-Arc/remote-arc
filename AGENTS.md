@@ -65,6 +65,7 @@ and follow its steps in order. If nothing matches, use `implement-change`.
 | Moving or restructuring code                        | `.agents/skills/refactor-safely/SKILL.md`    |
 | Schema, migration, backfill or bulk data change     | `.agents/skills/change-data-safely/SKILL.md` |
 | Login, permissions, user input, secrets or payments | `.agents/skills/secure-change/SKILL.md`      |
+| Speed, cost, scale, or anything users might notice  | `.agents/skills/assess-user-impact/SKILL.md` |
 | Third-party library, SDK or API                     | `.agents/skills/use-external-api/SKILL.md`   |
 | Reviewing a diff or pull request                    | `.agents/skills/review-code/SKILL.md`        |
 | Finishing any task                                  | `.agents/skills/verify-and-report/SKILL.md`  |

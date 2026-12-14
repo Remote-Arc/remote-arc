@@ -47,6 +47,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "When your AI stops a command running in the background, such as a dev server, it can start the next one right away instead of being asked to wait.",
         zh: "你的 AI 停掉一个在后台运行的命令（比如开发服务器）后，可以马上启动下一个，不用再等。",
       },
+      {
+        en: "When your AI changes a project for speed, cost or scale, it now checks what that project's users would notice first: it keeps what they see the same, proves it with tests, and asks you before any trade-off.",
+        zh: "你的 AI 为了速度、成本或规模改项目时，会先检查这个项目的用户能不能察觉：尽量让用户看到的保持不变，并用测试证明；有取舍的先问你。",
+      },
     ],
   },
   {

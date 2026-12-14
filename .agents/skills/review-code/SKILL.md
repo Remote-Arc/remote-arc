@@ -37,7 +37,8 @@ fix things.
    2. Permissions, input handling and secrets, using `secure-change`
    3. Data safety, using `change-data-safely`
    4. Failure paths, retries, duplicates and concurrency
-   5. Compatibility with existing callers, users and data
+   5. Compatibility with existing callers, users and data, and anything users
+      would notice, using `assess-user-impact`
    6. Tests: do they prove the change, using the checklist in `write-tests`?
    7. Completeness: other places that needed the same change
    8. Structure that will cause bugs, using `structure-code`: a permission rule,

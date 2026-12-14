@@ -47,17 +47,20 @@ type server struct {
 
 // serveOwners serves each account on its own listener, from listen, with
 // the server newServer makes for it, until ctx ends. Every account's
-// server shares one lock.
+// server shares one lock. An account whose socket another helper answers on
+// (errSocketTaken) is served once that helper stops (waitToClaim).
 func serveOwners(ctx context.Context, owners []int, listen func(owner int) (net.Listener, error), newServer func(owner int) *server) error {
 	var listeners []net.Listener
 	closeAll := func() {
 		for _, l := range listeners {
-			_ = l.Close()
+			if l != nil {
+				_ = l.Close()
+			}
 		}
 	}
 	for _, owner := range owners {
 		l, err := listen(owner)
-		if err != nil {
+		if err != nil && !errors.Is(err, errSocketTaken) {
 			closeAll()
 			return err
 		}
@@ -71,7 +74,14 @@ func serveOwners(ctx context.Context, owners []int, listen func(owner int) (net.
 		served.Add(1)
 		go func() {
 			defer served.Done()
-			_ = s.serve(ctx, listeners[i])
+			l := listeners[i]
+			if l == nil {
+				if l = waitToClaim(ctx, owner, listen); l == nil {
+					return
+				}
+				defer context.AfterFunc(ctx, func() { _ = l.Close() })()
+			}
+			_ = s.serve(ctx, l)
 		}()
 	}
 	<-ctx.Done()

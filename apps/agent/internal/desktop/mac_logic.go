@@ -306,6 +306,23 @@ func macHasSession(data []byte, uid int) bool {
 	return false
 }
 
+// macSessionLocked reads uid's session in the console users from `ioreg -n
+// Root -d 1 -l`, on the screen or switched out: ok when it is listed, and
+// then whether its screen is locked.
+func macSessionLocked(data []byte, uid int) (locked, ok bool) {
+	for _, line := range strings.Split(string(data), "\n") {
+		if !strings.Contains(line, `"IOConsoleUsers"`) {
+			continue
+		}
+		for _, entry := range macConsoleEntry.FindAllString(line, -1) {
+			if match := macConsoleUID.FindStringSubmatch(entry); len(match) == 2 && match[1] == strconv.Itoa(uid) {
+				return macScreenLocked.MatchString(entry), true
+			}
+		}
+	}
+	return false, false
+}
+
 // macServesDesktop reports whether an Agent running as uid can serve desktop
 // control: it owns /dev/console (consoleOwner, -1 when unknown), or the
 // console users from `ioreg -n Root -d 1 -l` list a session of its own, on

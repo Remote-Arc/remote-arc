@@ -257,6 +257,16 @@ func (p *macPlatform) LockReason() string {
 	return ""
 }
 
+// SessionScreenLocked reads whether this account's own session is locked,
+// on the screen or switched out (macSessionLocked).
+func (p *macPlatform) SessionScreenLocked() (locked, ok bool) {
+	console, err := ioregOutput("-n", "Root", "-d", "1", "-l")
+	if err != nil {
+		return false, false
+	}
+	return macSessionLocked(console, os.Getuid())
+}
+
 // HasSession reports whether uid has a window server session, on the screen
 // or switched out (macHasSession): the before-login Agent runs only while
 // its account has none.

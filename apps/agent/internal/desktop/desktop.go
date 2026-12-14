@@ -151,6 +151,8 @@ type Manager struct {
 	ctl controlState
 	// unlockSecret takes the password the owner entered for an AI's unlock.
 	unlockSecret func(handle string) (string, error)
+	// own is the owner's own session beside another person's (own_session.go).
+	own ownState
 }
 
 // New returns a Manager for this operating system.

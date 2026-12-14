@@ -364,8 +364,11 @@ func (m *Manager) sameWindowLocked(snap *snapshot, x, y int) error {
 }
 
 // allowedAt refuses pointer input to a blocked app's window.
-func (m *Manager) allowedAt(x, y int) error {
-	w, err := m.p.WindowAt(x, y)
+func (m *Manager) allowedAt(x, y int) error { return allowedAtOn(m.p, x, y) }
+
+// allowedAtOn refuses input at a protected window of p.
+func allowedAtOn(p platform, x, y int) error {
+	w, err := p.WindowAt(x, y)
 	if err != nil {
 		return fmt.Errorf("could not identify the window at that point: %v", err)
 	}

@@ -32,7 +32,15 @@ func Command(ctx context.Context, version string) error {
 	}
 	uid := os.Getuid()
 	return Runner{
-		HasSession: func() (bool, error) { return desktop.HasSession(uid) },
+		HasSession: func() (bool, error) {
+			if desktop.OwnSessionOpen() {
+				// Live Desktop shows the owner's own session, which this
+				// Agent opened beside another person's: it serves it until
+				// Live Desktop closes it, and then hands over.
+				return false, nil
+			}
+			return desktop.HasSession(uid)
+		},
 		Agent: func(ctx context.Context) error {
 			return cli.Main(ctx, []string{"--agent"}, version, os.Stdin, out, out)
 		},

@@ -35,6 +35,8 @@ func (a *Agent) checkDesktopVideo() {
 // system encoder, or VP8 from the Agent's own on Linux, where it works; desktop_unlock_v1, the owner
 // can lock and unlock this user's own screen from Live Desktop, and an AI
 // can with desktop_act (unlocking with a password the owner entered);
+// desktop_own_session_v1, while another person is at a Mac's screen, the
+// owner's Unlock opens their own session beside theirs (desktop/own_session.go);
 // desktop_restart_v1 and desktop_shutdown_v1, the owner can restart or shut
 // down this computer from there (desktop_power.go), and no AI can;
 // desktop_restart_offline_v1 instead of desktop_restart_v1 where, after a
@@ -51,6 +53,9 @@ func (a *Agent) desktopCapabilities() []string {
 	}
 	if a.desktopUnlockReady() {
 		capabilities = append(capabilities, "desktop_unlock_v1")
+		if a.Desktop.OwnSessionOffered() {
+			capabilities = append(capabilities, "desktop_own_session_v1")
+		}
 	}
 	offer := a.powerOffer()
 	switch {

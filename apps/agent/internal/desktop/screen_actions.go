@@ -102,7 +102,8 @@ func (m *Manager) lockForAI(ctx context.Context) (any, error) {
 // AI (desktop_act action=lock) or the owner (Lock computer in Live Desktop).
 // It reports whether the screen was already locked; another user's session
 // and the login window are left alone. Only a real lock counts: under a
-// screen saver that needs no password, it locks the screen.
+// screen saver that needs no password, it locks the screen. The owner's own
+// screen opened beside another person's is locked and closed (lockOwn).
 func (m *Manager) Lock(ctx context.Context) (bool, error) {
 	return m.lock(ctx, false)
 }
@@ -110,6 +111,12 @@ func (m *Manager) Lock(ctx context.Context) (bool, error) {
 // lock is Lock; ai is set for the AI's desktop_act, which the owner's pause
 // stops even when it comes while the AI waits for the lock.
 func (m *Manager) lock(ctx context.Context, ai bool) (bool, error) {
+	// An Agent with no screen of its own (cmd before-login) has this one.
+	if s := m.ownSession(); s != nil && !ai && m.lockReason() == LockOtherUser {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		return m.lockOwn(ctx, s)
+	}
 	locker, ok := m.p.(screenLocker)
 	if !ok {
 		return false, fail(ErrUnsupported, "this computer cannot be locked from Remote Arc. Lock it at the computer.")

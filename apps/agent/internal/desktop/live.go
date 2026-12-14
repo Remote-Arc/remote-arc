@@ -149,6 +149,7 @@ func (m *Manager) runLive() {
 		time.Sleep(m.liveStepEvery())
 	}
 	m.endVideo()
+	m.ownIdle()
 }
 
 // emitLive queues a message for the Relay and reports whether there was room.
@@ -172,6 +173,9 @@ func liveStatus(state string) map[string]any {
 // screen has not changed since a recent frame.
 func (m *Manager) liveFrame() map[string]any {
 	reason, lockScreen := m.liveLockGate()
+	if frame, ok := m.ownLiveFrame(reason); ok {
+		return frame
+	}
 	if reason == LockLoginWindow && m.loginWindowHelper() != nil {
 		m.stopStream()
 		return m.loginWindowFrame()
@@ -387,6 +391,10 @@ func (m *Manager) liveCursorAt(x, y int, cursorErr error) map[string]any {
 
 // liveCursor reads the system pointer once and works out both pointers.
 func (m *Manager) liveCursor() map[string]any {
+	if m.ownSession() != nil {
+		x, y, err := m.ownPointer()
+		return m.liveCursorAt(x, y, err)
+	}
 	x, y, err := m.p.Cursor()
 	return m.liveCursorAt(x, y, err)
 }

@@ -124,12 +124,18 @@ func decodeRGBA(data []byte) (*image.RGBA, error) {
 }
 
 // CanSignIn is nil while the login window is on the screen and the helper
-// can sign the owner in, else why not.
+// can sign the owner in, or while another person is at the screen and the
+// owner can open their own session beside them (own_session.go), else why
+// not.
 func (m *Manager) CanSignIn() error {
+	reason := m.lockReason()
+	if m.ownWanted(reason) {
+		return nil
+	}
 	if m.loginWindowHelper() == nil {
 		return fail(ErrUnsupported, "this computer cannot sign in from Remote Arc. Sign in at the computer.")
 	}
-	switch reason := m.lockReason(); reason {
+	switch reason {
 	case LockLoginWindow:
 		return nil
 	case "":
@@ -151,11 +157,16 @@ func (m *Manager) CanOwnerUnlock() error {
 }
 
 // SignIn signs the owner in at the login window with their password, typed
-// by the helper, and waits until their session is on the screen. The
-// password is never retried. Only the owner's own route calls it.
+// by the helper, and waits until their session is on the screen; while
+// another person is at the screen, it opens the owner's own session beside
+// theirs instead (signInOwn). The password is never retried. Only the
+// owner's own route calls it.
 func (m *Manager) SignIn(ctx context.Context, password string) error {
 	if err := m.CanSignIn(); err != nil {
 		return err
+	}
+	if m.ownWanted(m.lockReason()) {
+		return m.signInOwn(ctx, password)
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()

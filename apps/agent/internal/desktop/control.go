@@ -219,7 +219,11 @@ func (m *Manager) releaseLocked(s *inputSession) {
 	}
 	s.keys, s.buttons = map[string]bool{}, map[string]bool{}
 	if len(steps) > 0 {
-		_, _ = m.p.Send(steps, func() bool { return false })
+		p := m.p
+		if own, _ := m.ownInput(); own != nil {
+			p = own
+		}
+		_, _ = p.Send(steps, func() bool { return false })
 	}
 }
 
@@ -259,7 +263,10 @@ func (m *Manager) remoteInput(session string, seq int64, event map[string]any, g
 	if m == nil || session == "" || len(session) > maxSessionID || seq <= 0 {
 		return
 	}
-	if m.p.Ready() != nil || m.p.Start() != nil {
+	// While the owner's own session shows beside another person's, input
+	// goes to it (own_session.go).
+	own, ownErr := m.ownInput()
+	if own == nil && ownErr == nil && (m.p.Ready() != nil || m.p.Start() != nil) {
 		return
 	}
 	m.ctl.mu.Lock()
@@ -276,23 +283,33 @@ func (m *Manager) remoteInput(session string, seq int64, event map[string]any, g
 	refuse := func(err error) {
 		m.emitControlLocked(map[string]any{"type": InputRefusedType, "session": session, "error": err.Error()})
 	}
-	if reason := m.lockReason(); reason != "" {
+	p := m.p
+	switch reason := m.lockReason(); {
+	case ownErr != nil:
+		refuse(ownErr)
+		return
+	case own != nil:
+		p = own
+	case m.ownWanted(reason):
+		refuse(fail(ErrLocked, "another person is using this computer's screen. Use Unlock in Live Desktop to open your own screen beside theirs."))
+		return
+	case reason != "":
 		refuse(remoteLockedError(reason, m.Unlockable(), m.loginWindowHelper() != nil))
 		return
 	}
-	steps, err := m.remoteStepsLocked(s, event)
+	steps, err := m.remoteStepsLocked(p, s, event)
 	if err != nil {
 		refuse(err)
 		return
 	}
 	if len(steps) > 0 {
-		_, _ = m.p.Send(steps, func() bool { return false })
+		_, _ = p.Send(steps, func() bool { return false })
 	}
 }
 
 // remoteStepsLocked turns one viewer event into input steps. Points are
 // fractions (0 to 1) of the display the viewer saw.
-func (m *Manager) remoteStepsLocked(s *inputSession, event map[string]any) ([]Step, error) {
+func (m *Manager) remoteStepsLocked(p platform, s *inputSession, event map[string]any) ([]Step, error) {
 	kind, _ := event["kind"].(string)
 	switch kind {
 	case "key":
@@ -306,7 +323,7 @@ func (m *Manager) remoteStepsLocked(s *inputSession, event map[string]any) ([]St
 			delete(s.keys, keys[0])
 			return []Step{{Kind: StepKeyUp, Key: keys[0]}}, nil
 		}
-		if err := m.remoteKeyboardTarget(); err != nil {
+		if err := remoteKeyboardTarget(p); err != nil {
 			return nil, err
 		}
 		s.keys[keys[0]] = true
@@ -316,7 +333,7 @@ func (m *Manager) remoteStepsLocked(s *inputSession, event map[string]any) ([]St
 		if text == "" || len([]rune(text)) > maxRemoteText {
 			return nil, fail(ErrInvalidRequest, fmt.Sprintf("text must be 1 to %d characters", maxRemoteText))
 		}
-		if err := m.remoteKeyboardTarget(); err != nil {
+		if err := remoteKeyboardTarget(p); err != nil {
 			return nil, err
 		}
 		return textSteps(text), nil
@@ -324,7 +341,7 @@ func (m *Manager) remoteStepsLocked(s *inputSession, event map[string]any) ([]St
 	default:
 		return nil, fail(ErrInvalidRequest, "unknown input "+kind)
 	}
-	x, y, err := m.remotePoint(event)
+	x, y, err := remotePoint(p, event)
 	if err != nil {
 		return nil, err
 	}
@@ -349,7 +366,7 @@ func (m *Manager) remoteStepsLocked(s *inputSession, event map[string]any) ([]St
 		}
 		return []Step{move, {Kind: StepWheel, DX: dx, DY: dy}}, nil
 	}
-	if err := m.allowedAt(x, y); err != nil {
+	if err := allowedAtOn(p, x, y); err != nil {
 		return nil, err
 	}
 	if kind == "down" {
@@ -369,13 +386,13 @@ func clampWheel(value any) int {
 }
 
 // remotePoint maps a viewer's fraction of a display to a physical point.
-func (m *Manager) remotePoint(event map[string]any) (int, int, error) {
+func remotePoint(p platform, event map[string]any) (int, int, error) {
 	fx, xok := event["x"].(float64)
 	fy, yok := event["y"].(float64)
 	if !xok || !yok || fx < 0 || fx > 1 || fy < 0 || fy > 1 {
 		return 0, 0, fail(ErrInvalidRequest, "x and y must be fractions of the screen from 0 to 1")
 	}
-	displays, err := m.p.Displays()
+	displays, err := p.Displays()
 	if err != nil || len(displays) == 0 {
 		return 0, 0, fmt.Errorf("could not list displays: %v", err)
 	}
@@ -388,8 +405,8 @@ func (m *Manager) remotePoint(event map[string]any) (int, int, error) {
 }
 
 // remoteKeyboardTarget refuses typing into a protected window.
-func (m *Manager) remoteKeyboardTarget() error {
-	windows, err := m.p.Windows()
+func remoteKeyboardTarget(p platform) error {
+	windows, err := p.Windows()
 	if err != nil {
 		return fmt.Errorf("could not identify the foreground window: %v", err)
 	}

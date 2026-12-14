@@ -39,28 +39,20 @@ func serve(ctx context.Context) error {
 	if err := prepareRunDir(); err != nil {
 		return err
 	}
-	// Sockets of accounts it no longer serves go; the rest are made anew.
-	stale, _ := filepath.Glob(RunDir + "/login-window*.sock")
-	for _, path := range stale {
-		_ = os.Remove(path)
-	}
-	owners := cfg.Owners()
-	defer func() {
-		for _, owner := range owners {
-			_ = os.Remove(SocketFor(owner))
-		}
-	}()
-	return serveOwners(ctx, owners, listenFor, func(owner int) *server {
+	// Sockets no helper answers on go, such as those of accounts it no
+	// longer serves; another helper's stay (socket_claim.go).
+	removeStale(RunDir + "/login-window*.sock")
+	return serveOwners(ctx, cfg.Owners(), listenFor, func(owner int) *server {
 		return &server{owner: owner, b: macBackend{owner: owner}, peer: peerUID, extra: extraOps, exit: func() { os.Exit(0) }}
 	})
 }
 
-// listenFor listens on the account owner's socket. Only that account (and
-// root) may connect; each connection is checked again by its kernel
-// credentials (peerUID).
+// listenFor listens on the account owner's socket, unless another helper
+// answers there (claimSocket). Only that account (and root) may connect;
+// each connection is checked again by its kernel credentials (peerUID).
 func listenFor(owner int) (net.Listener, error) {
 	path := SocketFor(owner)
-	listener, err := net.Listen("unix", path)
+	listener, err := claimSocket(path)
 	if err != nil {
 		return nil, err
 	}

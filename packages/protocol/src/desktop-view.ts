@@ -120,6 +120,9 @@ export type LiveHelloMessage = {
   video?: boolean;
   /** The owner can lock and unlock this computer's screen from here. */
   screen_lock?: boolean;
+  /** ... and, while another account has the screen (lock "other_user"),
+   * Unlock opens the owner's own screen beside theirs (a multi-user Mac). */
+  own_session?: boolean;
   /** What the owner can do to this computer's power from here. */
   power?: DesktopPowerAction[];
   /** The owner only confirms it, with no password (a Windows computer). */

@@ -52,6 +52,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "你的 AI 调用工具时开始得更快：每次调用前的检查完成得更快，允许什么、怎么计数都和以前一样。",
       },
       {
+        en: "On a Mac several people share, when someone else is at its screen, Unlock computer in Live Desktop opens your own screen beside theirs with your password. It needs Agent 0.9.2 and the Mac's Screen Sharing.",
+        zh: "多人共用的 Mac 上有其他人登录在屏幕上时，在 Dashboard 或手机 App 的实时桌面里点“解锁电脑”并输入你的密码，就会在对方旁边打开你自己的屏幕。需要 Agent 0.9.2，并打开这台 Mac 的“屏幕共享”。",
+      },
+      {
         en: "When your AI changes a project for speed, cost or scale, it now checks what that project's users would notice first: it keeps what they see the same, proves it with tests, and asks you before any trade-off.",
         zh: "你的 AI 为了速度、成本或规模改项目时，会先检查这个项目的用户能不能察觉：尽量让用户看到的保持不变，并用测试证明；有取舍的先问你。",
       },

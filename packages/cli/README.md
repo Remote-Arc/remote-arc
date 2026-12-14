@@ -64,16 +64,14 @@ download), see [Downloads](https://remotearc.app/downloads).
 <!-- latest-release:start -->
 ## Latest release
 
-**remotearc 0.9.2 — Agent: smooth, sharp Live Desktop video on Mac, Windows and Linux**
+**remotearc 0.9.1 — Agent: the npm package is now remotearc**
 
-Published 2026-12-15
+Published 2026-12-07
 
-- While you watch a Mac in Live Desktop as video, the picture now streams at the display's own resolution (up to 2560 pixels wide) and up to 60 frames a second, where before it was a screenshot taken one or two times a second at 1280 pixels wide. With data saver on, it streams at 1280 pixels wide and 30 frames a second. Protected windows, such as password managers, are still painted over before any frame leaves the Mac.
-- While the video streams, the pointers on Live Desktop move about ten times a second instead of about four. Reading the pointer, the displays and the time since you last used the Mac no longer starts a separate program each time, which also makes every Live Desktop frame and computer-use step on a Mac quicker.
-- If macOS stops the stream by itself, as when the display is unplugged or Screen Recording is turned off, Live Desktop goes back to still pictures at once and tries the video again a little later, instead of showing the last frame as if the screen had stopped.
-- While you watch a Windows computer in Live Desktop as video, the picture now streams at the display's own resolution (up to 2560 pixels wide) and up to 60 frames a second, where before it was a screenshot taken one or two times a second at 1280 pixels wide. With data saver on, it streams at 1280 pixels wide and 30 frames a second. The graphics card scales and converts each picture, and encodes it where it has a video encoder (NVIDIA, Intel or AMD), which takes far less of the processor; protected windows, such as password managers, are still painted over before any frame leaves the computer. A display turned to portrait keeps the screenshots for now.
-- If Windows stops the capture while it streams, as when the display changes size, Live Desktop goes back to still pictures at once and tries the video again a little later, instead of showing the last frame as if the screen had stopped.
-- While you watch a Linux computer (an X11 session) in Live Desktop, the picture now streams as video at the display's own resolution (up to 2560 pixels wide) and up to 60 frames a second, where before Linux had no video, only a series of still pictures. With data saver on, it streams at 1280 pixels wide and 30 frames a second. Only the part of the screen that changed is read and converted, so a still screen costs almost nothing. The Agent encodes the video itself, so there is nothing to install: a page you scroll at 2560×1440 streams at about 60 frames a second with about one processor core, and a picture that stops changing sharpens within a moment. Protected windows, such as password managers, are still painted over before any frame leaves the computer.
+- Start the newest Agent with `npx remotearc@latest`, or install it with `npm install -g remotearc`. Each release is also published as `remotelink`, so saved commands keep working. The Homebrew formula, the native installer and the `remotelink` command they install are unchanged.
+- On Windows, Live Desktop's picture plays as H.264 video encoded by Windows itself (Media Foundation), as it already does on a Mac, with nothing else to install. A computer whose Windows cannot encode keeps sending pictures.
+- The phone app plays Live Desktop as video, as the Dashboard does, and goes back to pictures when the video cannot connect or stalls.
+- Security improvements.
 
 See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

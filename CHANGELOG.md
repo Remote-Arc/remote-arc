@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Agent: reports background commands as they start and end
+
+- When a command running in the background starts or ends, the Agent says so within a few seconds instead of at its next regular check-in. The next background command can then start soon after the last one ends. Older Agents keep working as before.
+
 ### Agent: tells the Dashboard when browser tasks change
 
 - When a browser task starts, ends, needs you or moves to another site, the Agent tells the Dashboard at once. Its lists of browser tasks update right away, and the Dashboard asks the computer about them far less often. Older Agents keep working as before.

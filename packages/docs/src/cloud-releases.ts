@@ -35,6 +35,20 @@ export type CloudRelease = {
 
 export const CLOUD_RELEASES: CloudRelease[] = [
   {
+    version: "2026.12.14",
+    date: "2026-12-14",
+    title: {
+      en: "Start the next background command as soon as you stop one",
+      zh: "停掉后台命令后，马上就能启动下一个",
+    },
+    changes: [
+      {
+        en: "When your AI stops a command running in the background, such as a dev server, it can start the next one right away instead of being asked to wait.",
+        zh: "你的 AI 停掉一个在后台运行的命令（比如开发服务器）后，可以马上启动下一个，不用再等。",
+      },
+    ],
+  },
+  {
     version: "2026.12.07",
     date: "2026-12-07",
     title: {

@@ -497,6 +497,8 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 	// from the Relay's latest clock message on this connection.
 	var relayOffset atomic.Int64
 	var relayClockKnown atomic.Bool
+	report := backgroundReport{}
+	report.mark(a.backgroundRunning(), time.Now())
 	if e := send(a.hello(ctx)); e != nil {
 		return e
 	}
@@ -578,12 +580,20 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 				if notices.flush(a.Browser, send) != nil {
 					cancel()
 				}
+				// The Relay holds background commands to the plan by these counts.
+				if running := a.backgroundRunning(); report.due(running, time.Now()) {
+					report.mark(running, time.Now())
+					if send(a.hello(ctx)) != nil {
+						cancel()
+					}
+				}
 			case <-presence.C:
 				if !a.identityValid() {
 					revoked <- struct{}{}
 					cancel()
 					continue
 				}
+				report.mark(a.backgroundRunning(), time.Now())
 				if send(a.hello(ctx)) != nil {
 					cancel()
 					continue

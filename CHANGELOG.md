@@ -2,7 +2,36 @@
 
 All notable changes to Remote Arc are documented here.
 
-## Unreleased
+## 0.9.2 - 2026-12-15
+
+### Agent: smooth, sharp Live Desktop video on Mac, Windows and Linux
+
+- While you watch a Mac in Live Desktop as video, the picture now streams at the display's own resolution (up to 2560 pixels wide) and up to 60 frames a second, where before it was a screenshot taken one or two times a second at 1280 pixels wide. With data saver on, it streams at 1280 pixels wide and 30 frames a second. Protected windows, such as password managers, are still painted over before any frame leaves the Mac.
+- While the video streams, the pointers on Live Desktop move about ten times a second instead of about four. Reading the pointer, the displays and the time since you last used the Mac no longer starts a separate program each time, which also makes every Live Desktop frame and computer-use step on a Mac quicker.
+- If macOS stops the stream by itself, as when the display is unplugged or Screen Recording is turned off, Live Desktop goes back to still pictures at once and tries the video again a little later, instead of showing the last frame as if the screen had stopped.
+- While you watch a Windows computer in Live Desktop as video, the picture now streams at the display's own resolution (up to 2560 pixels wide) and up to 60 frames a second, where before it was a screenshot taken one or two times a second at 1280 pixels wide. With data saver on, it streams at 1280 pixels wide and 30 frames a second. The graphics card scales and converts each picture, and encodes it where it has a video encoder (NVIDIA, Intel or AMD), which takes far less of the processor; protected windows, such as password managers, are still painted over before any frame leaves the computer. A display turned to portrait keeps the screenshots for now.
+- If Windows stops the capture while it streams, as when the display changes size, Live Desktop goes back to still pictures at once and tries the video again a little later, instead of showing the last frame as if the screen had stopped.
+- While you watch a Linux computer (an X11 session) in Live Desktop, the picture now streams as video at the display's own resolution (up to 2560 pixels wide) and up to 60 frames a second, where before Linux had no video, only a series of still pictures. With data saver on, it streams at 1280 pixels wide and 30 frames a second. Only the part of the screen that changed is read and converted, so a still screen costs almost nothing. The Agent encodes the video itself, so there is nothing to install: a page you scroll at 2560×1440 streams at about 60 frames a second with about one processor core, and a picture that stops changing sharpens within a moment. Protected windows, such as password managers, are still painted over before any frame leaves the computer.
+- If the display can no longer be read while it streams, as when the X server goes away, Live Desktop goes back to still pictures at once and tries the video again a little later, instead of showing the last frame as if the screen had stopped.
+
+### Agent: Live Desktop on a locked Mac
+
+- When a Mac's screen is locked, Live Desktop shows its lock screen, as pictures or video, and you can unlock it from Live Desktop in the Dashboard or the phone app. Your password is encrypted in the browser or on the phone to a key the Agent makes for that one unlock, typed on the lock screen one key at a time, and not kept.
+- Your AI can lock the Mac's screen, and unlock it once you enter the password on its request in the Dashboard or the phone app. The AI never sees the password, and each password you enter is good for one try, so it cannot guess. You can remember the password on that Mac: each later unlock then needs one Allow, and a remembered password is used only to unlock that Mac's screen. The desktop app does not show these requests, since the screen is locked.
+- Live Desktop in the Dashboard can lock the Mac too: its bar shows Lock computer while the screen is unlocked and Unlock computer while it is locked. The Mac locks as Control-Command-Q would lock it.
+- When someone else is signed in at the Mac's screen, or it is at its login window, Live Desktop says which and shows nothing of it, where before the computer could show as unavailable.
+- Live Desktop and computer use stay on after you come back to your Mac's screen in a way macOS does not record everywhere, such as through Screen Sharing. Before, the Agent could decide you were not the user at the screen, and Live Desktop disappeared from the Dashboard until you signed in again.
+- The phone app shows the lock screen, says why a locked computer shows nothing, and offers Lock computer and Unlock computer as the Dashboard does. The password is encrypted on the phone and the field is emptied as it is sent.
+- Live Desktop can restart or shut down the Mac, from the Dashboard or the phone app, once you enter its login password. A Mac with FileVault on restarts past the FileVault screen to its login window. Once you have run `sudo remotelink login-window install` from your account, with background recovery on, your Agent starts at the login window, so the Mac is back in Remote Arc about a minute after it restarts, Live Desktop shows the login window, and you sign in from there with your password, sealed for that one sign-in as an unlock is. Your usual Agent takes over once you are signed in, and your AI never sees the password. Each person who shares the Mac can run the same command from their own account: after a restart, each one's Agent comes back in their own Remote Arc account, and each signs in only as themselves. Without that, or on a Mac without FileVault that does not sign you in by itself, Restart is still offered, and says first that the Mac stays offline after it restarts until someone signs in at it, and offers to set the Mac up to come back: you enter your password once, encrypted as for a restart, and the Agent runs that command for you and turns on background recovery. A shut-down Mac stays off until someone turns it on at the computer. Either starts a minute after you confirm. Your account on the Mac must be an administrator. The password is encrypted to a key the Agent makes for that one action, checked once, and given only to macOS; it is never on a command line or kept. No AI can restart or shut down the Mac this way.
+- Live Desktop can restart or shut down a Windows PC or a Linux computer too. On Linux it takes your login password, sealed and checked once with sudo as on a Mac; your account must be in the sudo, wheel or admin group. Windows cannot check a Microsoft account's password, so there you only confirm, and anyone using the PC sees a notice first. Restart is offered where the Agent starts when you sign in: on Windows, its sign-in start; on Linux, its enabled service. Unless the computer also signs you in by itself (on Linux, or lingering is on), Restart says first that it stays offline after it restarts until someone signs in at it.
+
+### Agent: connects on a busy Mac
+
+- On a Mac, the Agent no longer waits to connect while it checks whether macOS can encode Live Desktop's video. The check runs in the background from the start. When macOS is slow to answer, the computer connects and can be stopped as usual, Live Desktop sends pictures, and video is offered from the next connection once the check passes.
+
+### Agent: remembers a secret your AI asked for
+
+- When you choose to remember a secret your AI asked for, the Agent keeps a key of its own on the computer, and the value is encrypted to it, so only that computer can open it. The next time your AI asks for it there, one Allow on the Dashboard, the phone or the desktop app uses it. On another computer, you enter it once and can remember it there too.
 
 ### Agent: reports background commands as they start and end
 
@@ -16,13 +45,28 @@ All notable changes to Remote Arc are documented here.
 
 - The paired Agent keeps a bounded local history of hashed process handles, timestamps and states. It can explain why output is missing after expiry or a restart. Commands, input and output stay out of this history.
 
+### Desktop app: secret requests and notices
+
+- Waiting for you lists an AI's secret requests for this computer above the file approvals. Type the value and send it, encrypted in the window to this computer's key, or Allow a value remembered here. The menu counts them with the approvals.
+- A system notification says when an approval or a secret request arrives while the window is in the background.
+
+### Desktop app: says when a new version is out
+
+- On a Mac or Windows PC, the desktop app checks for a newer version when it opens and twice a day. Once the new installer is ready, a banner names the version with Download update and Not now, and Settings keeps a Download update row under the version until you install it.
+- Each request the desktop app sends to RemoteArc names the app, its version and the system, such as `RemoteArc-Desktop/0.9.2 (macos)`.
+
+### Desktop app: reloads only what you can see
+
+- The desktop app reloads this computer's state only while its window can be seen: every 15 seconds while it has focus, once a minute behind other windows, and not at all while it is minimized or hidden. Coming back shows fresh data at once. Running processes and recent activity load only while the Activity page is open.
+- Arc in the desktop app and the phone app keeps checking for a reply after one check fails, instead of stopping until the conversation is opened again.
+
 ### Phone app: frosted glass
 
 - On iPhone, the tab bar and each tab's header are frosted glass, with the page scrolling beneath them. In Live Desktop's full screen the controls float over the picture on the same glass, and fade a few seconds after you last touch them; a tap on the picture while you only watch brings them back. Android keeps solid bars, because its blur cannot see the video.
 
-### Phone app: Delete account says what went wrong
+### Phone app: says who did each thing in Activity
 
-- When Delete account cannot load, it says so and asks you to pull down to try again, instead of showing an empty page. When a request to delete or cancel does not go through, only that error shows.
+- Activity on the phone names who acted on each row, as the Dashboard does: your AI app, Arc, a routine, an Agent Orchestration agent or a shared file link. An app without a name reads as Unknown app instead of leaving the row without one.
 
 ### Phone app: notices open where something waits for you
 
@@ -36,63 +80,13 @@ All notable changes to Remote Arc are documented here.
 
 - When Arc has read mail, a web page, a file or App data and wants to send, change, delete, run a command, schedule or hand off work, the conversation shows a card with exactly what will run, with Allow once and Don't allow. A step you did not allow says so.
 
-### Agent: smooth, sharp Live Desktop video on Linux
+### Phone app: Delete account says what went wrong
 
-- While you watch a Linux computer (an X11 session) in Live Desktop, the picture now streams as video at the display's own resolution (up to 2560 pixels wide) and up to 60 frames a second, where before Linux had no video, only a series of still pictures. With data saver on, it streams at 1280 pixels wide and 30 frames a second. Only the part of the screen that changed is read and converted, so a still screen costs almost nothing. The Agent encodes the video itself, so there is nothing to install: a page you scroll at 2560×1440 streams at about 60 frames a second with about one processor core, and a picture that stops changing sharpens within a moment. Protected windows, such as password managers, are still painted over before any frame leaves the computer.
-- If the display can no longer be read while it streams, as when the X server goes away, Live Desktop goes back to still pictures at once and tries the video again a little later, instead of showing the last frame as if the screen had stopped.
-
-### Agent: smooth, sharp Live Desktop video on Windows
-
-- While you watch a Windows computer in Live Desktop as video, the picture now streams at the display's own resolution (up to 2560 pixels wide) and up to 60 frames a second, where before it was a screenshot taken one or two times a second at 1280 pixels wide. With data saver on, it streams at 1280 pixels wide and 30 frames a second. The graphics card scales and converts each picture, and encodes it where it has a video encoder (NVIDIA, Intel or AMD), which takes far less of the processor; protected windows, such as password managers, are still painted over before any frame leaves the computer. A display turned to portrait keeps the screenshots for now.
-- If Windows stops the capture while it streams, as when the display changes size, Live Desktop goes back to still pictures at once and tries the video again a little later, instead of showing the last frame as if the screen had stopped.
-
-### Agent: smooth, sharp Live Desktop video on a Mac
-
-- While you watch a Mac in Live Desktop as video, the picture now streams at the display's own resolution (up to 2560 pixels wide) and up to 60 frames a second, where before it was a screenshot taken one or two times a second at 1280 pixels wide. With data saver on, it streams at 1280 pixels wide and 30 frames a second. Protected windows, such as password managers, are still painted over before any frame leaves the Mac.
-- While the video streams, the pointers on Live Desktop move about ten times a second instead of about four. Reading the pointer, the displays and the time since you last used the Mac no longer starts a separate program each time, which also makes every Live Desktop frame and computer-use step on a Mac quicker.
-- If macOS stops the stream by itself, as when the display is unplugged or Screen Recording is turned off, Live Desktop goes back to still pictures at once and tries the video again a little later, instead of showing the last frame as if the screen had stopped.
-
-### Agent: Live Desktop on a locked Mac
-
-- When a Mac's screen is locked, Live Desktop shows its lock screen, as pictures or video, and you can unlock it from Live Desktop in the Dashboard or the phone app. Your password is encrypted in the browser or on the phone to a key the Agent makes for that one unlock, typed on the lock screen one key at a time, and not kept.
-- Your AI can lock the Mac's screen, and unlock it once you enter the password on its request in the Dashboard or the phone app. The AI never sees the password, and each password you enter is good for one try, so it cannot guess. You can remember the password on that Mac: each later unlock then needs one Allow, and a remembered password is used only to unlock that Mac's screen. The desktop app does not show these requests, since the screen is locked.
-- Live Desktop in the Dashboard can lock the Mac too: its bar shows Lock computer while the screen is unlocked and Unlock computer while it is locked. The Mac locks as Control-Command-Q would lock it.
-- When someone else is signed in at the Mac's screen, or it is at its login window, Live Desktop says which and shows nothing of it, where before the computer could show as unavailable.
-- Live Desktop and computer use stay on after you come back to your Mac's screen in a way macOS does not record everywhere, such as through Screen Sharing. Before, the Agent could decide you were not the user at the screen, and Live Desktop disappeared from the Dashboard until you signed in again.
-- The phone app shows the lock screen, says why a locked computer shows nothing, and offers Lock computer and Unlock computer as the Dashboard does. The password is encrypted on the phone and the field is emptied as it is sent.
-- Live Desktop can restart or shut down the Mac, from the Dashboard or the phone app, once you enter its login password. A Mac with FileVault on restarts past the FileVault screen to its login window. Once you have run `sudo remotelink login-window install` from your account, with background recovery on, your Agent starts at the login window, so the Mac is back in Remote Arc about a minute after it restarts, Live Desktop shows the login window, and you sign in from there with your password, sealed for that one sign-in as an unlock is. Your usual Agent takes over once you are signed in, and your AI never sees the password. Each person who shares the Mac can run the same command from their own account: after a restart, each one's Agent comes back in their own Remote Arc account, and each signs in only as themselves. Without that, or on a Mac without FileVault that does not sign you in by itself, Restart is still offered, and says first that the Mac stays offline after it restarts until someone signs in at it, and offers to set the Mac up to come back: you enter your password once, encrypted as for a restart, and the Agent runs that command for you and turns on background recovery. A shut-down Mac stays off until someone turns it on at the computer. Either starts a minute after you confirm. Your account on the Mac must be an administrator. The password is encrypted to a key the Agent makes for that one action, checked once, and given only to macOS; it is never on a command line or kept. No AI can restart or shut down the Mac this way.
-- Live Desktop can restart or shut down a Windows PC or a Linux computer too. On Linux it takes your login password, sealed and checked once with sudo as on a Mac; your account must be in the sudo, wheel or admin group. Windows cannot check a Microsoft account's password, so there you only confirm, and anyone using the PC sees a notice first. Restart is offered where the Agent starts when you sign in: on Windows, its sign-in start; on Linux, its enabled service. Unless the computer also signs you in by itself (on Linux, or lingering is on), Restart says first that it stays offline after it restarts until someone signs in at it.
-
-### Phone app: says who did each thing in Activity
-
-- Activity on the phone names who acted on each row, as the Dashboard does: your AI app, Arc, a routine, an Agent Orchestration agent or a shared file link. An app without a name reads as Unknown app instead of leaving the row without one.
-
-### Agent: remembers a secret your AI asked for
-
-- When you choose to remember a secret your AI asked for, the Agent keeps a key of its own on the computer, and the value is encrypted to it, so only that computer can open it. The next time your AI asks for it there, one Allow on the Dashboard, the phone or the desktop app uses it. On another computer, you enter it once and can remember it there too.
-
-### Desktop app: secret requests and notices
-
-- Waiting for you lists an AI's secret requests for this computer above the file approvals. Type the value and send it, encrypted in the window to this computer's key, or Allow a value remembered here. The menu counts them with the approvals.
-- A system notification says when an approval or a secret request arrives while the window is in the background.
+- When Delete account cannot load, it says so and asks you to pull down to try again, instead of showing an empty page. When a request to delete or cancel does not go through, only that error shows.
 
 ### Security
 
 - Security improvements.
-
-### Agent: connects on a busy Mac
-
-- On a Mac, the Agent no longer waits to connect while it checks whether macOS can encode Live Desktop's video. The check runs in the background from the start. When macOS is slow to answer, the computer connects and can be stopped as usual, Live Desktop sends pictures, and video is offered from the next connection once the check passes.
-
-### Desktop app: says when a new version is out
-
-- On a Mac or Windows PC, the desktop app checks for a newer version when it opens and twice a day. Once the new installer is ready, a banner names the version with Download update and Not now, and Settings keeps a Download update row under the version until you install it.
-- Each request the desktop app sends to RemoteArc names the app, its version and the system, such as `RemoteArc-Desktop/0.9.2 (macos)`.
-
-### Desktop app: reloads only what you can see
-
-- The desktop app reloads this computer's state only while its window can be seen: every 15 seconds while it has focus, once a minute behind other windows, and not at all while it is minimized or hidden. Coming back shows fresh data at once. Running processes and recent activity load only while the Activity page is open.
-- Arc in the desktop app and the phone app keeps checking for a reply after one check fails, instead of stopping until the conversation is opened again.
 
 ## 0.9.1 - 2026-12-07
 

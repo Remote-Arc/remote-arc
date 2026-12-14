@@ -16,6 +16,10 @@ All notable changes to Remote Arc are documented here.
 
 - The paired Agent keeps a bounded local history of hashed process handles, timestamps and states. It can explain why output is missing after expiry or a restart. Commands, input and output stay out of this history.
 
+### Phone app: Delete account says what went wrong
+
+- When Delete account cannot load, it says so and asks you to pull down to try again, instead of showing an empty page. When a request to delete or cancel does not go through, only that error shows.
+
 ### Phone app: notices open where something waits for you
 
 - A tap on a notice that a routine waits for your decision opens Tasks and routines; that Arc waits for your OK opens the conversation; that a project's coordinator asks you to choose opens the project; and that a browser task needs a step opens that task in the Dashboard.

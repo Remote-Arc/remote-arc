@@ -397,6 +397,26 @@ func (e *vtEncoder) Encode(img *image.RGBA, key bool) (Frame, error) {
 		return Frame{}, err
 	}
 	defer vt.cfRelease(buffer)
+	return e.encodeBuffer(buffer, key)
+}
+
+// EncodeSurface encodes a ScreenStream frame of the encoder's size as it is:
+// VideoToolbox reads the IOSurface itself.
+func (e *vtEncoder) EncodeSurface(s Surface, key bool) (Frame, error) {
+	surface, ok := s.(*macSurface)
+	if w, h := s.Size(); !ok || w != e.cfg.Width || h != e.cfg.Height {
+		return Frame{}, errors.New("DESKTOP_VIDEO_BAD_SIZE")
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.closed {
+		return Frame{}, ErrEncode
+	}
+	return e.encodeBuffer(surface.buffer, key)
+}
+
+// encodeBuffer encodes one pixel buffer; e.mu is held.
+func (e *vtEncoder) encodeBuffer(buffer uintptr, key bool) (Frame, error) {
 	e.outMu.Lock()
 	e.out, e.outErr, e.got = Frame{}, nil, false
 	e.outMu.Unlock()

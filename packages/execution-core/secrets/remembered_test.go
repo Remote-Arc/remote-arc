@@ -18,9 +18,16 @@ const rememberedID = "rms_abcdefghijklmnopqrstuvwx"
 // "remember": encrypt to the computer's long-term key, bound to the id.
 func sealRemembered(t *testing.T, pub *ecdh.PublicKey, id, value string) (string, string, string) {
 	t.Helper()
+	return sealRememberedFor(t, pub, id, "", value)
+}
+
+// sealRememberedFor is sealRemembered for a value remembered for one use,
+// such as the computer's password.
+func sealRememberedFor(t *testing.T, pub *ecdh.PublicKey, id, use, value string) (string, string, string) {
+	t.Helper()
 	eph, _ := ecdh.P256().GenerateKey(rand.Reader)
 	shared, _ := eph.ECDH(pub)
-	key, _ := hkdf.Key(sha256.New, shared, nil, RememberedInfo(id), 32)
+	key, _ := hkdf.Key(sha256.New, shared, nil, RememberedInfoFor(id, use), 32)
 	block, _ := aes.NewCipher(key)
 	gcm, _ := cipher.NewGCM(block)
 	iv := make([]byte, 12)
@@ -95,5 +102,59 @@ func TestRestoreRefusesOtherKeysIdsAndOneTimeBlobs(t *testing.T) {
 	}
 	if err := s.Restore(handle, long, "rms_bad", epk, iv, ct); err == nil {
 		t.Fatal("ids are checked")
+	}
+}
+
+// A password remembered for unlocking opens only into a request prepared for
+// unlocking, where no command can read it; an ordinary remembered value
+// never opens into one, so it is never tried as the password.
+func TestRememberedValuesKeepTheirUse(t *testing.T) {
+	long, _ := ecdh.P256().GenerateKey(rand.Reader)
+	const unlock = "desktop_unlock"
+	if RememberedInfoFor(rememberedID, "") != RememberedInfo(rememberedID) || RememberedInfoFor(rememberedID, unlock) == RememberedInfo(rememberedID) {
+		t.Fatal("an ordinary value keeps the info browsers already use; a reserved one gets its own")
+	}
+	password := func() (string, string, string) {
+		return sealRememberedFor(t, long.PublicKey(), rememberedID, unlock, "hunter2")
+	}
+	ordinary := func() (string, string, string) { return sealRemembered(t, long.PublicKey(), rememberedID, "sk-42") }
+	s := New()
+	cases := []struct {
+		name string
+		use  string
+		blob func() (string, string, string)
+		want string
+	}{
+		{"a remembered password into an ordinary request", "", password, ""},
+		{"an ordinary value into an unlock request", unlock, ordinary, ""},
+		{"a remembered password into an unlock request", unlock, password, "hunter2"},
+		{"an ordinary value into an ordinary request", "", ordinary, "sk-42"},
+	}
+	for _, c := range cases {
+		if _, err := s.PrepareFor(handle, c.use); err != nil {
+			t.Fatal(err)
+		}
+		epk, iv, ct := c.blob()
+		err := s.Restore(handle, long, rememberedID, epk, iv, ct)
+		if c.want == "" {
+			if err == nil || !strings.HasPrefix(err.Error(), "SECRET_UNREADABLE") {
+				t.Fatalf("%s: got %v", c.name, err)
+			}
+			if _, err := s.TakeFor(handle, c.use); err == nil {
+				t.Fatalf("%s: nothing is left to take", c.name)
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		if c.use != "" {
+			if _, err := s.Take(handle); err == nil || !strings.HasPrefix(err.Error(), "SECRET_RESERVED") {
+				t.Fatalf("%s: a command cannot read it, got %v", c.name, err)
+			}
+		}
+		if v, err := s.TakeFor(handle, c.use); err != nil || v != c.want {
+			t.Fatalf("%s: got %q %v", c.name, v, err)
+		}
 	}
 }

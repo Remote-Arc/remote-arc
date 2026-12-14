@@ -48,11 +48,26 @@ func Info(handle string) string { return "remote-arc one-time secret v1 " + hand
 // replayed under another name. The browser and the phone use the same string.
 func RememberedInfo(id string) string { return "remote-arc remembered secret v1 " + id }
 
+// RememberedInfoFor is RememberedInfo for a value remembered for one use
+// (PrepareFor), such as the password that unlocks the screen. It opens only
+// into a request prepared for that use, and an ordinary value only into an
+// ordinary request, whatever the Relay asks: no command can read a
+// remembered password, and no other remembered value is tried as one.
+func RememberedInfoFor(id, use string) string {
+	if use == "" {
+		return RememberedInfo(id)
+	}
+	return "remote-arc remembered " + use + " v1 " + id
+}
+
 type entry struct {
 	key     *ecdh.PrivateKey
 	value   string
 	ready   bool
 	expires time.Time
+	// use is what alone may take the value (PrepareFor); empty for a secret
+	// an AI's command may use.
+	use string
 }
 
 // Store is safe for concurrent use.
@@ -75,7 +90,11 @@ func (s *Store) sweep() {
 
 // Prepare makes the key the user's browser encrypts to and returns its public
 // half (uncompressed P-256 point, base64url).
-func (s *Store) Prepare(handle string) (string, error) {
+func (s *Store) Prepare(handle string) (string, error) { return s.PrepareFor(handle, "") }
+
+// PrepareFor is Prepare for a value only TakeFor with the same use may take,
+// such as the password that unlocks the screen: no command can read it.
+func (s *Store) PrepareFor(handle, use string) (string, error) {
 	if !ValidHandle(handle) {
 		return "", errors.New("invalid secret handle")
 	}
@@ -89,7 +108,7 @@ func (s *Store) Prepare(handle string) (string, error) {
 	if _, ok := s.items[handle]; ok {
 		return "", errors.New("SECRET_EXISTS: this handle was already prepared on this device")
 	}
-	s.items[handle] = &entry{key: key, expires: s.now().Add(Lifetime)}
+	s.items[handle] = &entry{key: key, expires: s.now().Add(Lifetime), use: use}
 	return base64.RawURLEncoding.EncodeToString(key.PublicKey().Bytes()), nil
 }
 
@@ -129,7 +148,7 @@ func (s *Store) Restore(handle string, key *ecdh.PrivateKey, id, epk, iv, cipher
 		return errors.New("SECRET_NOT_FOUND: this request expired or was already used on this device. Ask the user to start a new one.")
 	}
 	e.key = nil
-	value, err := open(key, RememberedInfo(id), id, epk, iv, ciphertext)
+	value, err := open(key, RememberedInfoFor(id, e.use), id, epk, iv, ciphertext)
 	if err != nil {
 		delete(s.items, handle)
 		return err
@@ -139,13 +158,19 @@ func (s *Store) Restore(handle string, key *ecdh.PrivateKey, id, epk, iv, cipher
 }
 
 // Take hands the value out once.
-func (s *Store) Take(handle string) (string, error) {
+func (s *Store) Take(handle string) (string, error) { return s.TakeFor(handle, "") }
+
+// TakeFor hands out once a value prepared for use (PrepareFor).
+func (s *Store) TakeFor(handle, use string) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.sweep()
 	e := s.items[handle]
 	if e == nil {
 		return "", errors.New("SECRET_NOT_FOUND: no secret " + handle + " is waiting on this device. It is used once and expires after 10 minutes; ask the user to enter it again with request_secret.")
+	}
+	if e.use != use {
+		return "", errors.New("SECRET_RESERVED: " + handle + " was entered for another purpose on this device and cannot be used here.")
 	}
 	if !e.ready {
 		return "", errors.New("SECRET_PENDING: the user has not entered " + handle + " yet. Ask them to open the link from request_secret, then call this again.")

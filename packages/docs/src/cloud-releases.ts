@@ -4,9 +4,10 @@
 // CHANGELOG.md; the website's /releases shows both by date, and the
 // Dashboard's Overview announces the newest cloud release once.
 //
-// A release is named for its day (UTC), "2026.11.30", newest first. We ship
-// several times a day, but this page groups about a week of changes into one
-// release (from 2026.11.30 on; earlier ones keep their old names):
+// A release is named for its first day (UTC), "2026.11.30", newest first. We
+// ship several times a day, but this page groups a week of changes into one
+// release, shown on /releases by its days (from 2026.11.30 on; earlier ones
+// keep their old names):
 // - While the newest release is under 7 days old, add a change to it, merging
 //   lines on the same topic, and update its title when the main news changes.
 // - After that, start a new release named for the day it reaches production.
@@ -105,8 +106,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "首页末尾更短，不再重复安装命令；首页和 Arc 页的大标题放得下时只占一行。",
       },
       {
-        en: "Every website page now ends with the RemoteArc name across the footer, under the brand arc, which draws itself as you reach it.",
-        zh: "官网每一页的页脚末尾新增横跨整行的 RemoteArc 大字和品牌弧线，滚动到页脚时弧线会自己画出来。",
+        en: "Every website page now ends with the RemoteArc name across the footer, under the brand arc, which draws itself as you reach it. Releases shows each cloud release by the days it covers.",
+        zh: "官网每一页的页脚末尾新增横跨整行的 RemoteArc 大字和品牌弧线，滚动到页脚时弧线会自己画出来。“版本历史”页上的云服务版本改为显示它涵盖的日期范围。",
       },
       {
         en: "Website headings follow one set of sizes, and pages drop the small labels above each section. The website now uses the Dashboard's neutral greys, with sky blue as its one accent. On Pricing, the table lines up with the plan cards.",
@@ -137,8 +138,24 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "实时桌面在 Dashboard 和手机 App 里以流畅的视频播放电脑屏幕（电脑支持视频编码时）；网络撑不住视频时自动换回图片。",
       },
       {
-        en: "In Live Desktop's full screen on a phone or tablet, pinch to zoom in on small buttons, or turn on Trackpad to move the pointer with your finger and tap to click.",
-        zh: "在手机或平板上全屏使用实时桌面时，可以双指捏合放大，点到很小的按钮；也可以打开“触控板模式”，用手指移动指针，轻点即可点击。",
+        en: "Live Desktop in the Dashboard and phone app shows a locked Mac's lock screen, and icons lock, unlock, restart or shut down the Mac. Your password is encrypted for the Mac alone, unseen by RemoteArc or your AI. Others' sessions stay hidden.",
+        zh: "Mac 锁屏时，Dashboard 和手机 App 的实时桌面都会显示它的锁屏界面；工具栏里的图标可以锁定、解锁、重启或关闭这台 Mac。密码在你的浏览器或手机上加密，只交给这台 Mac，RemoteArc 和你的 AI 都看不到。屏幕上是其他人的会话时，不显示任何画面。",
+      },
+      {
+        en: "Set up a Mac once, from the Restart card in Live Desktop or on the Mac, and after a restart it comes back at its login window in Live Desktop, where you sign in. Each person who shares the Mac can. Your AI never sees the password.",
+        zh: "在实时桌面的“重启”卡片里或在 Mac 上设置一次后，Mac 重启后会停在登录窗口并显示在实时桌面里，你可以直接在那里登录。共用这台 Mac 的每个人都可以这样设置。你的 AI 看不到密码。",
+      },
+      {
+        en: "Live Desktop restarts or shuts down Windows and Linux computers too: confirm on Windows, enter your password on Linux. Restart warns if it would stay offline. A computer's switch for your AI is now named “Allow AI to shut down and restart”.",
+        zh: "实时桌面现在也能重启或关闭 Windows 和 Linux 电脑：Windows 上只需确认，Linux 上要输入密码。如果重启后要等有人登录才会上线，“重启”会先说清楚。电脑设置里给 AI 的开关改名为“允许 AI 关机和重启”，不影响你自己在实时桌面里重启。",
+      },
+      {
+        en: "Your AI can lock your Mac and ask you to unlock it: enter the password on its request in the Dashboard or phone app. It never sees it, and each entry is one try. Remember it on that Mac, and later unlocks need one Allow.",
+        zh: "你的 AI 可以锁定你的 Mac，也可以请你帮它解锁：在 Dashboard 或手机 App 里它发来的请求上输入密码即可。AI 看不到密码，每次输入只能试一次。在那台 Mac 上记住密码后，之后每次解锁只需点一下“允许”。",
+      },
+      {
+        en: "Live Desktop gives the picture room: full screen floats controls on frosted glass that fade when unused; cards open as a dialog in the Dashboard or a bottom sheet on the phone, so it stays put. On a phone, pinch to zoom or use Trackpad.",
+        zh: "实时桌面把空间留给电脑画面：全屏时控制按钮浮在毛玻璃上，不用时自动隐去；解锁、重启、关机和粘贴文字在 Dashboard 里以对话框打开，在手机上从底部弹出，画面不会被挤开，手机上的画面也放到了最上面。在手机上可以双指捏合放大，也可以打开“触控板模式”移动指针。",
       },
       {
         en: "Arc in the Dashboard shows the model's thought process when the model shares one: a folded summary under each step and above the answer, opened with a click.",
@@ -241,8 +258,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "密钥可以记在某台电脑上：它用这台电脑自己的密钥加密，RemoteArc 读不到。AI 下次在这台电脑上再要时，点一下“允许”就行，手机上再验证一次 Face ID。",
       },
       {
-        en: "Security lists the secrets remembered on your computers, and you can forget any of them. The page your AI links to for a secret uses the Dashboard's neutral greys.",
-        zh: "安全页列出各台电脑上记住的密钥，随时可以删除。AI 发来的密钥填写页面也换成了和 Dashboard 一致的中性灰。",
+        en: "Security lists the secrets remembered on your computers, and you can forget any of them. A secret request is shorter, with two buttons, and its page uses the Dashboard's neutral greys.",
+        zh: "安全页列出各台电脑上记住的密钥，随时可以删除。密钥请求更简洁，只有两个按钮；AI 发来的填写页面也换成了和 Dashboard 一致的中性灰。",
       },
       {
         en: "Dashboard menu items show how many things wait for you there: approvals and secret requests on Security, and agents waiting for you on Agent Orchestration.",

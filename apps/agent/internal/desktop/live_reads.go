@@ -12,13 +12,14 @@ type frameReads struct {
 	windowsErr  error
 }
 
-// readFrame reads the displays, the pointer and the window list at the same
-// time. On a Mac each read starts a process and takes tens of milliseconds,
-// so reading them together shortens every frame; Windows serves them one
-// after another on its own thread anyway. All three finish before the
-// capture starts, so the window list still comes from before it, as
-// captureMasked needs.
-func (m *Manager) readFrame() frameReads {
+// readFrame reads the displays, the pointer and, with windows, the window
+// list at the same time. A read can take tens of milliseconds where it
+// starts a process, so reading them together shortens every frame; Windows
+// serves them one after another on its own thread anyway. All three finish
+// before the capture starts, so the window list still comes from before it,
+// as captureMasked needs. A streamed frame checks its own windows
+// (live_stream.go).
+func (m *Manager) readFrame(windows bool) frameReads {
 	var r frameReads
 	var wg sync.WaitGroup
 	wg.Add(2)
@@ -30,7 +31,9 @@ func (m *Manager) readFrame() frameReads {
 		defer wg.Done()
 		r.cx, r.cy, r.cursorErr = m.p.Cursor()
 	}()
-	r.windows, r.windowsErr = m.p.Windows()
+	if windows {
+		r.windows, r.windowsErr = m.p.Windows()
+	}
 	wg.Wait()
 	return r
 }

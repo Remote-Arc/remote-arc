@@ -60,6 +60,26 @@ computer goes offline when the terminal closes. It is turned off in Devices.
    refresh it periodically and after a setting change. Old clients retain their
    compatibility path; the new semantics require the updated CLI.
 
+7. A Mac's user service is a LaunchAgent, which macOS starts only once its
+   user signs in, and FileVault (which turns off automatic sign-in) leaves a
+   restarted Mac at its login window. `sudo remotelink login-window install`,
+   run from the user's account (each account that shares the Mac runs it for
+   itself, or sets it up from Live Desktop's Restart card, where the Agent
+   runs the same command with the password the owner enters there and turns
+   recovery on), therefore also installs a LaunchDaemon,
+   `app.remotearc.agent.before-login.<uid>`, that launchd starts at boot as
+   that account (never root). It runs `remotelink before-login`
+   (`internal/beforelogin`): while the account has no window server session
+   it runs the ordinary `--agent` worker, which takes the execution lease as
+   any worker does and returns at once while recovery is off, so this service
+   follows the same switch. When the account signs in, it stops that worker
+   a few seconds later (so the answer to a sign-in from Live Desktop goes
+   out), and the LaunchAgent's worker, waiting on the lease, takes over. It
+   writes its own log, `~/.remotearc/logs/before-login.log`, as the account.
+   `login-window uninstall` removes it for the account that runs it, and
+   `--all` for every account. Live Desktop's side of this is in
+   `docs/live-computer.md` ("The login window after a restart").
+
 This does not provide power-on, wake-from-sleep, persistence of in-memory process
 handles across an Agent crash, or restoration after logout without OS support.
 Existing durable task recovery remains responsible for task-level continuation.

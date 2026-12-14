@@ -211,6 +211,13 @@ func parseMacWindows(data []byte) ([]Window, error) {
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return nil, fmt.Errorf("could not read the window list: %v", err)
 	}
+	return macWindowsFrom(raw), nil
+}
+
+// macWindowsFrom keeps the windows desktop control works with from a
+// CoreGraphics window list, front to back: ordinary windows, and any
+// protected app's, whatever its layer, so it is masked.
+func macWindowsFrom(raw []macWindow) []Window {
 	windows := []Window{}
 	foreground := false
 	for _, w := range raw {
@@ -237,7 +244,7 @@ func parseMacWindows(data []byte) ([]Window, error) {
 		}
 		windows = append(windows, out)
 	}
-	return windows, nil
+	return windows
 }
 
 // parseMacDisplays reads the display script's JSON, in points with the origin at
@@ -265,7 +272,9 @@ var (
 	macConsoleEntry = regexp.MustCompile(`\{[^{}]+\}`)
 	macConsoleUID   = regexp.MustCompile(`"kCGSSessionUserIDKey"\s*=\s*([0-9]+)`)
 	macOnConsole    = regexp.MustCompile(`"kCGSSessionOnConsoleKey"\s*=\s*Yes`)
+	macConsoleName  = regexp.MustCompile(`"kCGSSessionUserNameKey"\s*=\s*"[^"]+"`)
 	macScreenLocked = regexp.MustCompile(`"CGSSessionScreenIsLocked"\s*=\s*Yes`)
+	macLoginNotDone = regexp.MustCompile(`"kCGSessionLoginDoneKey"\s*=\s*No`)
 )
 
 // parseMacIdle reads HIDIdleTime, in nanoseconds, from `ioreg -c IOHIDSystem`.
@@ -281,21 +290,88 @@ func parseMacIdle(data []byte) (time.Duration, bool) {
 	return time.Duration(idle), true
 }
 
-// macSessionLocked reads the console users from `ioreg -n Root -d 1 -l`. The
-// session is treated as locked unless uid is the user on the console and its
-// screen is not locked, which also covers fast user switching.
-func macSessionLocked(data []byte, uid int) bool {
+// macHasSession reports whether uid has a window server session in the
+// console users from `ioreg -n Root -d 1 -l`, on the screen or switched out.
+func macHasSession(data []byte, uid int) bool {
 	for _, line := range strings.Split(string(data), "\n") {
 		if !strings.Contains(line, `"IOConsoleUsers"`) {
 			continue
 		}
 		for _, entry := range macConsoleEntry.FindAllString(line, -1) {
-			match := macConsoleUID.FindStringSubmatch(entry)
-			if len(match) != 2 || match[1] != strconv.Itoa(uid) {
-				continue
+			if match := macConsoleUID.FindStringSubmatch(entry); len(match) == 2 && match[1] == strconv.Itoa(uid) {
+				return true
 			}
-			return !macOnConsole.MatchString(entry) || macScreenLocked.MatchString(entry)
 		}
 	}
-	return true
+	return false
+}
+
+// macServesDesktop reports whether an Agent running as uid can serve desktop
+// control: it owns /dev/console (consoleOwner, -1 when unknown), or the
+// console users from `ioreg -n Root -d 1 -l` list a session of its own, on
+// the screen or switched out. macOS can leave /dev/console root's after a
+// session comes back to the screen (seen on macOS 27), so the console users
+// decide then. Root is never a console user: a LaunchDaemon has no window
+// server session, even while root owns /dev/console at the login window.
+func macServesDesktop(consoleOwner int, console []byte, uid int) bool {
+	if uid == 0 {
+		return false
+	}
+	return consoleOwner == uid || macHasSession(console, uid)
+}
+
+// macLockReason reads the console users from `ioreg -n Root -d 1 -l` and says
+// why uid cannot use the screen, or "" when it can: its own screen is locked
+// (LockScreen), another user is signed in at the screen after fast user
+// switching (LockOtherUser), or nobody is (LockLoginWindow). Output it cannot
+// read counts as LockScreen, so nothing is ever shown by mistake.
+func macLockReason(data []byte, uid int) string {
+	for _, line := range strings.Split(string(data), "\n") {
+		if !strings.Contains(line, `"IOConsoleUsers"`) {
+			continue
+		}
+		entries := macConsoleEntry.FindAllString(line, -1)
+		for _, entry := range entries {
+			match := macConsoleUID.FindStringSubmatch(entry)
+			if len(match) != 2 || match[1] != strconv.Itoa(uid) || !macOnConsole.MatchString(entry) {
+				continue
+			}
+			if macScreenLocked.MatchString(entry) {
+				return LockScreen
+			}
+			return ""
+		}
+		for _, entry := range entries {
+			if macOnConsole.MatchString(entry) && !macLoginWindowSession(entry) {
+				return LockOtherUser
+			}
+		}
+		return LockLoginWindow
+	}
+	return LockScreen
+}
+
+// macLoginWindowSession reports whether a console users entry is the login
+// window's own session rather than a person's. It has no user name, or, at
+// the login window after a restart (seen on macOS 27 after a FileVault
+// restart), belongs to a system account (uid 1-499, such as _windowserver)
+// whose login never finishes. A person's session, hidden accounts below 500
+// included, finishes its login; root's counts as a person's.
+func macLoginWindowSession(entry string) bool {
+	if !macConsoleName.MatchString(entry) {
+		return true
+	}
+	match := macConsoleUID.FindStringSubmatch(entry)
+	if len(match) != 2 || !macLoginNotDone.MatchString(entry) {
+		return false
+	}
+	uid, err := strconv.Atoi(match[1])
+	return err == nil && uid > 0 && uid < 500
+}
+
+// macLoginWindowShowing reads the console users from `ioreg -n Root -d 1 -l`
+// and is true only while nobody is signed in at the screen. Output it cannot
+// read counts as false, so the login window helper never acts by mistake.
+func macLoginWindowShowing(data []byte) bool {
+	return macLockReason(data, -1) == LockLoginWindow
 }

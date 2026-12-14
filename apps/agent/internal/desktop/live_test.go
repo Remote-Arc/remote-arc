@@ -57,6 +57,44 @@ func TestLiveFrameSendsNoPixelsWhenUnsafe(t *testing.T) {
 	}
 }
 
+// reasonPlatform is a platform that can tell why it is locked, as macOS can.
+type reasonPlatform struct {
+	*fakePlatform
+	reason string
+}
+
+func (r *reasonPlatform) Locked() bool       { return r.reason != "" }
+func (r *reasonPlatform) LockReason() string { return r.reason }
+
+func TestLiveFrameSaysWhyTheComputerIsLocked(t *testing.T) {
+	m, f, _ := fixture(t)
+	f.locked = true
+	if msg := m.liveFrame(); msg["state"] != LiveStateLocked || msg["lock"] != LockScreen {
+		t.Fatalf("a platform that cannot tell why counts as a locked screen: %v", msg)
+	}
+	f.locked = false
+	r := &reasonPlatform{fakePlatform: f}
+	m.p = r
+	for _, reason := range []string{LockScreen, LockOtherUser, LockLoginWindow} {
+		r.reason = reason
+		msg := m.liveFrame()
+		if msg["state"] != LiveStateLocked || msg["lock"] != reason || msg["data"] != nil || msg["patches"] != nil {
+			t.Fatalf("%s: a locked frame says why and has no pixels: %v", reason, msg)
+		}
+	}
+	captures := 0
+	f.onCapture = func() { captures++ }
+	r.reason = LockOtherUser
+	m.liveFrame()
+	if captures != 0 {
+		t.Fatal("another user's session is never captured")
+	}
+	r.reason = ""
+	if msg := m.liveFrame(); msg["state"] != LiveStateLive || msg["lock"] != nil {
+		t.Fatalf("an unlocked screen is live again: %v", msg)
+	}
+}
+
 func TestLiveFrameFollowsThePointerAcrossDisplays(t *testing.T) {
 	m, f, _ := fixture(t)
 	f.displays = []Display{{Bounds: Rect{0, 0, 1920, 1080}, Primary: true}, {Bounds: Rect{1920, 0, 1280, 1024}}}

@@ -14,6 +14,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktop"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/systempower"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/vault"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
@@ -84,6 +86,82 @@ func TestSecretsFollowTerminalMode(t *testing.T) {
 		t.Fatal("a mode without start_process does not advertise one-time secrets")
 	}
 	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": "sec_ffffffffffffffffffffffff"}}, nil); err == nil || !strings.Contains(err.Error(), "terminal mode") {
+		t.Fatalf("got %v", err)
+	}
+}
+
+// desktop_unlock, which carries a password with the call, is the owner's
+// alone: a call without the Relay's ownerUnlock mark (every AI's call) is
+// refused before any key is made. An AI unlocks only with desktop_act and a
+// secret the owner entered for it (TestUnlockSecretsAreReserved).
+func TestDesktopUnlockIsTheOwnersAlone(t *testing.T) {
+	a := plainDesktopAgent(t)
+	const handle = "sec_ffffffffffffffffffffffff"
+	args := map[string]any{"handle": handle, "action": "prepare"}
+	_, err := a.desktopCall(context.Background(), "desktop_unlock", args, protocol.Policy{DesktopControlEnabled: true})
+	if err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNLOCK_OWNER_ONLY") {
+		t.Fatalf("an AI's call must be refused, got %v", err)
+	}
+	if _, err := a.Core.Secrets.Prepare(handle); err != nil {
+		t.Fatalf("the refused call must not have prepared a key: %v", err)
+	}
+	// Locking from Live Desktop goes the same way; an AI locks with desktop_act.
+	if _, err := a.desktopCall(context.Background(), "desktop_unlock", map[string]any{"action": "lock"}, protocol.Policy{DesktopControlEnabled: true}); err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNLOCK_OWNER_ONLY") {
+		t.Fatalf("an AI's lock through the owner's tool must be refused, got %v", err)
+	}
+	// The owner's call still needs a computer that can type into its lock
+	// screen, which this one, with a screen to see, is not. The route is also
+	// listed where the computer offers Restart or Shut down
+	// (TestHelloOffersPowerWhereTheComputerDoes), so here it offers neither,
+	// whatever this test host would.
+	usePower(t, systempower.Offer{})
+	if slices.Contains(a.hello(context.Background())["tools"].([]string), "desktop_unlock") {
+		t.Fatal("desktop_unlock is listed only where the screen can be unlocked")
+	}
+	_, err = a.desktopCall(context.Background(), "desktop_unlock", map[string]any{"handle": "sec_gggggggggggggggggggggggg", "action": "prepare"}, protocol.Policy{OwnerUnlock: true})
+	if err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNSUPPORTED") {
+		t.Fatalf("got %v", err)
+	}
+}
+
+// A secret for unlocking (request_secret use=unlock) is prepared only where
+// this user's lock screen can be unlocked, and an AI's unlock takes only such
+// a secret: never one entered for a command, never a password.
+func TestUnlockSecretsAreReserved(t *testing.T) {
+	a := secretAgent(t, "managed")
+	const handle = "sec_iiiiiiiiiiiiiiiiiiiiiiii"
+	unlock := map[string]any{"handle": handle, "use": "desktop_unlock"}
+	if !a.Desktop.Unlockable() {
+		_, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: unlock}, nil)
+		if err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNSUPPORTED") {
+			t.Fatalf("got %v", err)
+		}
+	}
+	other := map[string]any{"handle": handle, "use": "anything"}
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: other}, nil); err == nil || !strings.HasPrefix(err.Error(), "SECRET_UNSUPPORTED") {
+		t.Fatalf("got %v", err)
+	}
+	// A secret entered for a command is never typed into the lock screen.
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": handle}}, nil); err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []string{handle, "correct horse"} {
+		if _, err := a.takeUnlockSecret(value); err == nil {
+			t.Fatalf("%q must not unlock", value)
+		}
+	}
+	if _, err := a.takeUnlockSecret("correct horse"); !strings.HasPrefix(err.Error(), "DESKTOP_INVALID_REQUEST") {
+		t.Fatalf("a password is refused as such, got %v", err)
+	}
+	if _, err := a.Core.Secrets.PrepareFor(handle, desktop.UnlockUse); err == nil {
+		t.Fatal("the command's secret is still waiting, untouched")
+	}
+	// Reserved for unlocking, start_process cannot read it.
+	const reserved = "sec_jjjjjjjjjjjjjjjjjjjjjjjj"
+	if _, err := a.Core.Secrets.PrepareFor(reserved, desktop.UnlockUse); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.Core.Secrets.Take(reserved); err == nil || !strings.HasPrefix(err.Error(), "SECRET_RESERVED") {
 		t.Fatalf("got %v", err)
 	}
 }

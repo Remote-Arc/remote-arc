@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -51,10 +52,20 @@ func (p *macPlatform) Ready() error {
 		}
 	}
 	// A LaunchDaemon or another user's Agent has no window server session.
+	// This user's own session counts while another user has the screen or the
+	// login window shows: it is locked then (LockReason), not unavailable.
+	owner := -1
 	if info, err := os.Stat("/dev/console"); err == nil {
-		if stat, ok := info.Sys().(*syscall.Stat_t); ok && int(stat.Uid) == os.Getuid() {
-			return nil
+		if stat, ok := info.Sys().(*syscall.Stat_t); ok {
+			owner = int(stat.Uid)
 		}
+	}
+	var console []byte
+	if owner != os.Getuid() {
+		console, _ = ioregOutput("-n", "Root", "-d", "1", "-l")
+	}
+	if macServesDesktop(owner, console, os.Getuid()) {
+		return nil
 	}
 	return &Unavailable{UnavailableNotConsole, "desktop control needs the Agent to run as the user signed in at this Mac's screen"}
 }
@@ -115,6 +126,9 @@ func jxa(name string, timeout time.Duration, args ...string) ([]byte, error) {
 }
 
 func (p *macPlatform) Displays() ([]Display, error) {
+	if displays, err := cgDisplays(); err == nil {
+		return displays, nil
+	}
 	out, err := jxa("displays.js", 5*time.Second)
 	if err != nil {
 		return nil, err
@@ -123,6 +137,37 @@ func (p *macPlatform) Displays() ([]Display, error) {
 }
 
 func (p *macPlatform) Capture(r Rect) (*image.RGBA, error) {
+	shot, err := macScreencapture("-R", fmt.Sprintf("%d,%d,%d,%d", r.X, r.Y, r.W, r.H))
+	if err != nil {
+		// The lock screen cannot be captured by region ("could not create
+		// image from rect"), only by display, which Live Desktop asks for.
+		if number := p.displayNumber(r); number > 0 {
+			shot, err = macScreencapture("-D", strconv.Itoa(number))
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	return pointImage(shot, r.W, r.H), nil
+}
+
+// displayNumber is screencapture's -D number (1 is the main display) of the
+// display whose bounds are r, or 0 when r is not a whole display.
+func (p *macPlatform) displayNumber(r Rect) int {
+	displays, err := p.Displays()
+	if err != nil {
+		return 0
+	}
+	for i, d := range displays {
+		if d.Bounds == r {
+			return i + 1
+		}
+	}
+	return 0
+}
+
+// macScreencapture runs screencapture with where to capture and decodes the PNG.
+func macScreencapture(where ...string) (image.Image, error) {
 	file, err := os.CreateTemp("", "remote-arc-desktop-*.png")
 	if err != nil {
 		return nil, err
@@ -130,10 +175,10 @@ func (p *macPlatform) Capture(r Rect) (*image.RGBA, error) {
 	path := file.Name()
 	file.Close()
 	defer os.Remove(path)
-	region := fmt.Sprintf("%d,%d,%d,%d", r.X, r.Y, r.W, r.H)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if out, err := exec.CommandContext(ctx, screencapture, "-x", "-t", "png", "-R", region, path).CombinedOutput(); err != nil {
+	args := append([]string{"-x", "-t", "png"}, where...)
+	if out, err := exec.CommandContext(ctx, screencapture, append(args, path)...).CombinedOutput(); err != nil {
 		return nil, fmt.Errorf("screencapture failed: %v %s", err, clip(string(out), 300))
 	}
 	data, err := os.ReadFile(path)
@@ -144,7 +189,7 @@ func (p *macPlatform) Capture(r Rect) (*image.RGBA, error) {
 	if err != nil {
 		return nil, fmt.Errorf("could not read the screenshot: %v", err)
 	}
-	return pointImage(shot, r.W, r.H), nil
+	return shot, nil
 }
 
 func (p *macPlatform) Windows() ([]Window, error) {
@@ -173,6 +218,9 @@ func (p *macPlatform) WindowAt(x, y int) (Window, error) {
 }
 
 func (p *macPlatform) Cursor() (int, int, error) {
+	if x, y, err := cgCursor(); err == nil {
+		return x, y, nil
+	}
 	out, err := jxa("cursor.js", 5*time.Second)
 	if err != nil {
 		return 0, 0, err
@@ -190,23 +238,55 @@ func ioregOutput(args ...string) ([]byte, error) {
 	return exec.CommandContext(ctx, ioreg, args...).Output()
 }
 
-// Locked is true on the lock screen, while another user has the console, and
-// while the screen saver runs.
-func (p *macPlatform) Locked() bool {
+// Locked is true on the lock screen, while another user has the console or
+// nobody does, and while the screen saver runs.
+func (p *macPlatform) Locked() bool { return p.LockReason() != "" }
+
+// LockReason says why the screen cannot be used (macLockReason), or "".
+func (p *macPlatform) LockReason() string {
 	console, err := ioregOutput("-n", "Root", "-d", "1", "-l")
-	if err != nil || macSessionLocked(console, os.Getuid()) {
-		return true
+	if err != nil {
+		return LockScreen
 	}
-	return exec.Command("/usr/bin/pgrep", "-x", "ScreenSaverEngine").Run() == nil
+	if reason := macLockReason(console, os.Getuid()); reason != "" {
+		return reason
+	}
+	if exec.Command("/usr/bin/pgrep", "-x", "ScreenSaverEngine").Run() == nil {
+		return LockScreen
+	}
+	return ""
+}
+
+// HasSession reports whether uid has a window server session, on the screen
+// or switched out (macHasSession): the before-login Agent runs only while
+// its account has none.
+func HasSession(uid int) (bool, error) {
+	console, err := ioregOutput("-n", "Root", "-d", "1", "-l")
+	if err != nil {
+		return false, err
+	}
+	return macHasSession(console, uid), nil
+}
+
+// LoginWindowShowing is true while nobody is signed in at the screen
+// (macLoginWindowShowing). It reads the console users rather than who owns
+// /dev/console, which can stay root's after someone is back at the screen.
+func LoginWindowShowing() bool {
+	console, err := ioregOutput("-n", "Root", "-d", "1", "-l")
+	return err == nil && macLoginWindowShowing(console)
 }
 
 func (p *macPlatform) LastUserInput() time.Time {
-	if data, err := ioregOutput("-r", "-c", "IOHIDSystem", "-d", "1"); err == nil {
-		if idle, ok := parseMacIdle(data); ok {
-			last := time.Now().Add(-idle).UnixNano()
-			if last > p.lastInjected.Load()+int64(macInjectGrace) && last > p.lastUser.Load() {
-				p.lastUser.Store(last)
-			}
+	idle, ok := cgIdle()
+	if !ok {
+		if data, err := ioregOutput("-r", "-c", "IOHIDSystem", "-d", "1"); err == nil {
+			idle, ok = parseMacIdle(data)
+		}
+	}
+	if ok {
+		last := time.Now().Add(-idle).UnixNano()
+		if last > p.lastInjected.Load()+int64(macInjectGrace) && last > p.lastUser.Load() {
+			p.lastUser.Store(last)
 		}
 	}
 	if nanos := p.lastUser.Load(); nanos != 0 {

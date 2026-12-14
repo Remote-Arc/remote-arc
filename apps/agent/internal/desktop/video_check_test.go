@@ -39,7 +39,7 @@ func TestVideoAvailableDoesNotWaitForAStuckEncoderCheck(t *testing.T) {
 		t.Fatalf("asking waited %v for a stuck check", waited)
 	}
 	m.VideoStart("s1")
-	if s := nextSignal(t, m); s.Action != "ended" || s.StreamID != "s1" || s.Reason != "this computer's H.264 encoder is not available" {
+	if s := nextSignal(t, m); s.Action != "ended" || s.StreamID != "s1" || s.Reason != "this computer's video encoder is not available" {
 		t.Fatalf("a publication started before the check passed: %+v", s)
 	}
 	close(release)

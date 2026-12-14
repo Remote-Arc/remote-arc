@@ -36,7 +36,8 @@ const (
 	minKeyGap = 500 * time.Millisecond
 )
 
-// Publisher sends one H.264 track to the Realtime SFU. The Relay brokers the
+// Publisher sends one video track, in this computer's format (Codec), to the
+// Realtime SFU. The Relay brokers the
 // offer and answer; Publisher only ever offers a send-only video track.
 type Publisher struct {
 	id      string
@@ -162,8 +163,7 @@ func (p *Publisher) run() {
 		return
 	}
 	defer pc.Close()
-	// Constrained Baseline, as the Browser Runner's video and every browser takes.
-	track, err := webrtc.NewTrackLocalStaticSample(webrtc.RTPCodecCapability{MimeType: webrtc.MimeTypeH264, ClockRate: 90000, SDPFmtpLine: "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f"}, "screen", "desktop")
+	track, err := webrtc.NewTrackLocalStaticSample(trackCodec(), "screen", "desktop")
 	if err != nil {
 		p.fail("the video track did not start")
 		return
@@ -174,7 +174,7 @@ func (p *Publisher) run() {
 		return
 	}
 	if transceiver.SetCodecPreferences([]webrtc.RTPCodecParameters{{RTPCodecCapability: track.Codec(), PayloadType: 106}}) != nil {
-		p.fail("H.264 was not accepted")
+		p.fail(Codec() + " was not accepted")
 		return
 	}
 	// Read RTCP so retransmission works, and so a viewer that lost the
@@ -259,6 +259,15 @@ func (p *Publisher) run() {
 	p.wantKey.Store(true) // the first frame on the track is a key frame
 	p.send("ready", "", "")
 	<-p.ctx.Done()
+}
+
+// trackCodec is the track's format: VP8, or H.264 Constrained Baseline, as
+// the Browser Runner's video and every browser takes.
+func trackCodec() webrtc.RTPCodecCapability {
+	if videoCodec == webrtc.MimeTypeVP8 {
+		return webrtc.RTPCodecCapability{MimeType: webrtc.MimeTypeVP8, ClockRate: 90000}
+	}
+	return webrtc.RTPCodecCapability{MimeType: webrtc.MimeTypeH264, ClockRate: 90000, SDPFmtpLine: "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f"}
 }
 
 // AnswerOnly accepts an answer with no audio or data channel, whatever else

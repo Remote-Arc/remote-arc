@@ -276,8 +276,8 @@ func (m *Manager) remoteInput(session string, seq int64, event map[string]any, g
 	refuse := func(err error) {
 		m.emitControlLocked(map[string]any{"type": InputRefusedType, "session": session, "error": err.Error()})
 	}
-	if m.p.Locked() {
-		refuse(fail(ErrLocked, "the computer is locked. Unlock it at the computer."))
+	if reason := m.lockReason(); reason != "" {
+		refuse(remoteLockedError(reason, m.Unlockable(), m.loginWindowHelper() != nil))
 		return
 	}
 	steps, err := m.remoteStepsLocked(s, event)

@@ -160,6 +160,7 @@ try {
       hello.tools.filter(
         (tool: string) =>
           tool !== "set_device_runtime" &&
+          tool !== "desktop_unlock" &&
           !goBrowserRunnerTools.includes(tool) &&
           !goDesktopTools.includes(tool),
       ),
@@ -195,6 +196,19 @@ try {
     "desktop tools and their capability are advertised together",
   );
   assert.ok(desktop.length === 0 || desktop.length === goDesktopTools.length, "all or none");
+  // The owner's Live Desktop route is listed exactly where this computer can
+  // lock and unlock its screen, restart or shut down from it, which depends
+  // on the runner (a Windows runner can shut down on the owner's confirmation).
+  assert.equal(
+    hello.tools.includes("desktop_unlock"),
+    [
+      "desktop_unlock_v1",
+      "desktop_restart_v1",
+      "desktop_restart_offline_v1",
+      "desktop_shutdown_v1",
+    ].some((capability) => hello.capabilities.includes(capability)),
+    "desktop_unlock is listed exactly where locking, unlocking, restarting or shutting down is offered",
+  );
   if (process.platform === "win32")
     assert.equal(desktop.length, goDesktopTools.length, "Windows offers desktop control");
   assert(hello.capabilities.includes("go_agent_v1"));

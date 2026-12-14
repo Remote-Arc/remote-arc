@@ -197,7 +197,7 @@ func TestAuthenticatedWebsocketToolCallsReconnectAndPrivateJournal(t *testing.T)
 					switch {
 					case browserrunner.IsTool(name.(string)):
 						runner++
-					case slices.Contains(desktop.Tools, name.(string)):
+					case slices.Contains(desktop.Tools, name.(string)) || name == desktop.UnlockUse:
 						screen++
 					case slices.Contains(codingagent.Tools, name.(string)):
 						sessions++
@@ -206,11 +206,12 @@ func TestAuthenticatedWebsocketToolCallsReconnectAndPrivateJournal(t *testing.T)
 					}
 				}
 				// browser_runner tools are advertised only where a browser exists,
-				// desktop tools only where the screen can be used;
+				// desktop tools only where the screen can be used (desktop_unlock
+				// too, where the screen can also be locked and unlocked, as on a Mac);
 				// 25 core and Agent tools (receive_file and send_file included) plus
 				// secret_prepare, secret_deliver and secret_restore; the Agent
 				// Orchestration sessions come with terminal mode, all or none.
-				if core != 28 || (runner != 0 && runner != len(browserrunner.Tools)) || (screen != 0 && screen != len(desktop.Tools)) || (sessions != 0 && sessions != len(codingagent.Tools)) {
+				if core != 28 || (runner != 0 && runner != len(browserrunner.Tools)) || (screen != 0 && screen != len(a.desktopTools())) || (sessions != 0 && sessions != len(codingagent.Tools)) {
 					t.Fatalf("tool surface incomplete: core=%d runner=%d desktop=%d sessions=%d", core, runner, screen, sessions)
 				}
 			} else if reply["error"] != nil {

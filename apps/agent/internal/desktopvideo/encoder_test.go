@@ -1,11 +1,15 @@
 package desktopvideo
 
 import (
+	"bytes"
+	"encoding/binary"
 	"errors"
 	"image"
 	"image/color"
 	"testing"
 	"time"
+
+	"github.com/pion/webrtc/v4"
 )
 
 // screen draws a desktop-like picture with a box that moves with n.
@@ -24,13 +28,14 @@ func screen(w, h, n int) *image.RGBA {
 	return img
 }
 
-// The system encoder (VideoToolbox on macOS, Media Foundation on Windows)
-// against the Frame contract; elsewhere there is none and these skip.
+// This computer's encoder (VideoToolbox on macOS, Media Foundation on
+// Windows, the Agent's own VP8 encoder on Linux) against the Frame contract;
+// where there is none these skip.
 func TestSystemEncoderEncodesKeyAndDeltaFrames(t *testing.T) {
 	const w, h = 1280, 800
 	enc, err := New(Config{Width: w, Height: h, FPS: 15, Bitrate: 1_500_000})
 	if errors.Is(err, ErrUnsupported) {
-		t.Skip("no system H.264 encoder starts here:", err)
+		t.Skip("no video encoder starts here:", err)
 	}
 	if err != nil {
 		t.Fatal(err)
@@ -41,9 +46,8 @@ func TestSystemEncoderEncodesKeyAndDeltaFrames(t *testing.T) {
 	if err != nil || !first.Key {
 		t.Fatalf("the first frame is a key frame: key=%v err=%v", first.Key, err)
 	}
-	sps := paramsBeforeIDR(t, first.Data)
-	if gw, gh, ok := spsSize(sps); !ok || gw != w || gh != h {
-		t.Fatalf("the SPS describes %dx%d (ok=%v), want %dx%d", gw, gh, ok, w, h)
+	if gw, gh := keyFrameSize(t, first.Data); gw != w || gh != h {
+		t.Fatalf("the key frame describes %dx%d, want %dx%d", gw, gh, w, h)
 	}
 
 	var total time.Duration
@@ -60,8 +64,8 @@ func TestSystemEncoderEncodesKeyAndDeltaFrames(t *testing.T) {
 		}
 		if !frame.Key {
 			deltas++
-			if hasType(frame.Data, nalSPS) || hasType(frame.Data, nalIDR) {
-				t.Fatalf("frame %d: a delta frame has no SPS or IDR: %v", n, nalTypes(frame.Data))
+			if isKeyFrame(frame.Data) {
+				t.Fatalf("frame %d: a delta frame is not coded as a key frame", n)
 			}
 		}
 	}
@@ -72,9 +76,9 @@ func TestSystemEncoderEncodesKeyAndDeltaFrames(t *testing.T) {
 
 	forced, err := enc.Encode(screen(w, h, 11), true)
 	if err != nil || !forced.Key {
-		t.Fatalf("a key frame when asked: key=%v err=%v units=%v", forced.Key, err, nalTypes(forced.Data))
+		t.Fatalf("a key frame when asked: key=%v err=%v", forced.Key, err)
 	}
-	paramsBeforeIDR(t, forced.Data)
+	keyFrameSize(t, forced.Data)
 
 	if _, err := enc.Encode(screen(640, 400, 0), false); err == nil {
 		t.Fatal("a frame of another size is refused")
@@ -105,8 +109,8 @@ func TestSystemEncoderRunsSeveralEncoders(t *testing.T) {
 	if errA != nil || errB != nil || !fa.Key || !fb.Key {
 		t.Fatalf("both encode: %v %v", errA, errB)
 	}
-	wa, ha, _ := spsSize(paramsBeforeIDR(t, fa.Data))
-	wb, hb, _ := spsSize(paramsBeforeIDR(t, fb.Data))
+	wa, ha := keyFrameSize(t, fa.Data)
+	wb, hb := keyFrameSize(t, fb.Data)
 	if wa != 640 || ha != 360 || wb != 320 || hb != 180 {
 		t.Fatalf("each encoder gets back its own frames: %dx%d and %dx%d", wa, ha, wb, hb)
 	}
@@ -118,7 +122,7 @@ func TestSystemEncoderRunsSeveralEncoders(t *testing.T) {
 func TestSystemEncoderTakesTheProbeSize(t *testing.T) {
 	full, err := New(Config{Width: 1280, Height: 800})
 	if errors.Is(err, ErrUnsupported) {
-		t.Skip("no system H.264 encoder starts here:", err)
+		t.Skip("no video encoder starts here:", err)
 	}
 	if err != nil {
 		t.Fatal(err)
@@ -133,16 +137,16 @@ func TestSystemEncoderTakesTheProbeSize(t *testing.T) {
 	if err != nil || !first.Key {
 		t.Fatalf("the probe's key frame: key=%v err=%v", first.Key, err)
 	}
-	if w, h, ok := spsSize(paramsBeforeIDR(t, first.Data)); !ok || w != 64 || h != 64 {
-		t.Fatalf("the SPS describes Baseline %dx%d (ok=%v), want 64x64", w, h, ok)
+	if w, h := keyFrameSize(t, first.Data); w != 64 || h != 64 {
+		t.Fatalf("the key frame describes %dx%d, want 64x64", w, h)
 	}
 	for n := 1; n <= 3; n++ {
 		frame, err := enc.Encode(screen(64, 64, n), false)
 		if err != nil {
 			t.Fatalf("frame %d: %v", n, err)
 		}
-		if frame.Key {
-			t.Fatalf("frame %d is another key frame: %v", n, nalTypes(frame.Data))
+		if frame.Key || isKeyFrame(frame.Data) {
+			t.Fatalf("frame %d is another key frame", n)
 		}
 	}
 }
@@ -154,6 +158,33 @@ func hasType(stream []byte, want int) bool {
 		}
 	}
 	return false
+}
+
+// keyFrameSize checks that a key frame in this computer's format is one a
+// viewer can start from and returns the size it describes.
+func keyFrameSize(t *testing.T, frame []byte) (int, int) {
+	t.Helper()
+	if videoCodec == webrtc.MimeTypeVP8 {
+		// RFC 6386 section 9.1: the frame tag, the start code, then the size.
+		if len(frame) < 10 || frame[0]&1 != 0 || !bytes.Equal(frame[3:6], []byte{0x9d, 0x01, 0x2a}) {
+			t.Fatalf("not a VP8 key frame: % x", frame[:min(len(frame), 10)])
+		}
+		return int(binary.LittleEndian.Uint16(frame[6:]) & 0x3fff), int(binary.LittleEndian.Uint16(frame[8:]) & 0x3fff)
+	}
+	w, h, ok := spsSize(paramsBeforeIDR(t, frame))
+	if !ok {
+		t.Fatal("the key frame's SPS has no size")
+	}
+	return w, h
+}
+
+// isKeyFrame reports whether a frame is coded as a key frame: a VP8 key
+// frame, or H.264 with an SPS or IDR slice.
+func isKeyFrame(frame []byte) bool {
+	if videoCodec == webrtc.MimeTypeVP8 {
+		return len(frame) > 0 && frame[0]&1 == 0
+	}
+	return hasType(frame, nalSPS) || hasType(frame, nalIDR)
 }
 
 // paramsBeforeIDR checks that a key frame carries its SPS and PPS ahead of
@@ -193,6 +224,22 @@ func TestSizedTakesOnlyTheEncodersPictureSize(t *testing.T) {
 	for _, img := range []*image.RGBA{nil, image.NewRGBA(image.Rect(0, 0, 1280, 802)), image.NewRGBA(image.Rect(0, 0, 1440, 900))} {
 		if sized(img, cfg) {
 			t.Fatalf("a picture of another size was taken: %v", img)
+		}
+	}
+}
+
+// A streamed display keeps its shape when it is scaled to the largest size
+// the video takes, and its sides stay even.
+func TestFitSizeKeepsTheShapeAndEvenSides(t *testing.T) {
+	for _, c := range []struct{ w, h, maxW, maxH, wantW, wantH int }{
+		{1920, 1080, 2560, 4096, 1920, 1080}, // fits as it is
+		{3024, 1964, 2560, 4096, 2560, 1662}, // a Retina laptop
+		{1920, 1080, 1280, 4096, 1280, 720},  // data saver
+		{1081, 1921, 4096, 1080, 608, 1080},  // a tall display, odd sides
+		{5120, 2880, 4096, 4096, 4096, 2304},
+	} {
+		if w, h := fitSize(c.w, c.h, c.maxW, c.maxH); w != c.wantW || h != c.wantH {
+			t.Fatalf("%dx%d in %dx%d: %dx%d, want %dx%d", c.w, c.h, c.maxW, c.maxH, w, h, c.wantW, c.wantH)
 		}
 	}
 }

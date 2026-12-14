@@ -1,7 +1,8 @@
-//go:build !darwin && !windows
+//go:build !darwin && !windows && !linux
 
 package desktopvideo
 
-// Only macOS (VideoToolbox) and Windows (Media Foundation) have a system
-// encoder here; elsewhere Live Desktop keeps sending JPEG frames.
+// macOS (VideoToolbox), Windows (Media Foundation) and Linux (the Agent's own
+// VP8 encoder) have an encoder here; elsewhere Live Desktop keeps sending JPEG
+// frames.
 func newEncoder(Config) (Encoder, error) { return nil, ErrUnsupported }

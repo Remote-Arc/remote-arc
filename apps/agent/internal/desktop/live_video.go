@@ -9,8 +9,9 @@ import (
 )
 
 // Live Desktop video (docs/live-computer.md). When the Relay starts a
-// publication, the live loop also encodes each masked frame as H.264 with the
-// system encoder and sends it to the Realtime SFU. While every viewer plays
+// publication, the live loop also encodes each masked frame as video (H.264
+// from the system encoder, or VP8 from the Agent's own on Linux) and sends it
+// to the Realtime SFU. While every viewer plays
 // the video, no JPEG frames are made: the Relay socket carries only the
 // frame's details and the pointers. Anything that goes wrong ends the
 // publication, and the viewers go back to JPEG.
@@ -108,7 +109,7 @@ func (m *Manager) VideoStart(id string) {
 		m.sendVideoSignal(desktopvideo.Signal{Type: desktopvideo.SignalType, Action: "ended", StreamID: id, Reason: reason})
 	}
 	if !m.VideoAvailable() {
-		ended("this computer's H.264 encoder is not available")
+		ended("this computer's video encoder is not available")
 		return
 	}
 	m.live.mu.Lock()
@@ -303,6 +304,7 @@ func fmtKey(values ...int) string {
 // endVideo stops the publication and closes the encoder when no one watches.
 // The live loop calls it as it ends.
 func (m *Manager) endVideo() {
+	m.stopStream()
 	m.live.mu.Lock()
 	sink, enc := m.live.video.sink, m.live.video.enc
 	m.live.video.sink, m.live.video.only = nil, false

@@ -86,7 +86,7 @@ func TestLiveSFU(t *testing.T) {
 	pubMids := []string{offer.Mid}
 	defer func() { report(t, "close the published track", sfu.close(pub, pubMids)) }()
 	if tracks.SessionDescription == nil || tracks.SessionDescription.Type != "answer" || !videoOnly(tracks.SessionDescription.SDP, "recvonly") {
-		t.Fatal("the SFU's answer to the publication is not a receive-only H.264 video answer")
+		t.Fatal("the SFU's answer to the publication is not a receive-only " + Codec() + " video answer")
 	}
 	p.Answer(tracks.SessionDescription.SDP)
 	nextSignal(t, signals, "ready")
@@ -147,7 +147,7 @@ func TestLiveSFU(t *testing.T) {
 		var pulled sfuTracks
 		err = sfu.call("POST", "pull", "sessions/"+sub+"/tracks/new", sfuTracks{Tracks: []sfuTrack{{Location: "remote", SessionID: pub, TrackName: trackName}}}, &pulled)
 		if err == nil && (pulled.SessionDescription == nil || pulled.SessionDescription.Type != "offer" || !videoOnly(pulled.SessionDescription.SDP, "sendonly") || len(pulled.Tracks) != 1 || pulled.Tracks[0].ErrorCode != "") {
-			err = errors.New("the SFU's offer for a viewer is not one send-only H.264 video track")
+			err = errors.New("the SFU's offer for a viewer is not one send-only " + Codec() + " video track")
 		}
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadGateway)
@@ -230,8 +230,8 @@ func TestLiveSFU(t *testing.T) {
 	switch {
 	case got.Error != "":
 		t.Fatalf("the viewer failed: %s", got.Error)
-	case !strings.Contains(strings.ToLower(got.Codec), "h264"):
-		t.Fatalf("the viewer decoded %q, not H.264", got.Codec)
+	case !strings.Contains(strings.ToLower(got.Codec), strings.ToLower(strings.TrimPrefix(videoCodec, "video/"))):
+		t.Fatalf("the viewer decoded %q, not %s", got.Codec, Codec())
 	case got.Width != liveW || got.Height != liveH:
 		t.Fatalf("the viewer decoded %dx%d, want %dx%d", got.Width, got.Height, liveW, liveH)
 	case got.FramesDecoded < liveFPS*got.Seconds/2:
@@ -366,14 +366,15 @@ func videoOnly(sdp, direction string) bool {
 		return false
 	}
 	lines := strings.Split(strings.ReplaceAll(sdp, "\r\n", "\n"), "\n")
-	media, video, dir, h264 := 0, false, false, false
+	media, video, dir, codec := 0, false, false, false
 	for _, line := range lines {
 		media += map[bool]int{true: 1}[strings.HasPrefix(line, "m=")]
 		video = video || strings.HasPrefix(line, "m=video ")
 		dir = dir || line == "a="+direction
-		h264 = h264 || strings.Contains(strings.ToUpper(line), "H264/90000")
+		upper := strings.ToUpper(line)
+		codec = codec || strings.Contains(upper, "H264/90000") || strings.Contains(upper, "VP8/90000")
 	}
-	return media == 1 && video && dir && h264
+	return media == 1 && video && dir && codec
 }
 
 // liveSFU makes the Realtime SFU calls the Relay makes. Errors name the call

@@ -22,13 +22,9 @@ func toNV12(dst []byte, img *image.RGBA) {
 			dst[y*w+x+1] = luma(top[4*x+4:])
 			dst[(y+1)*w+x] = luma(bottom[4*x:])
 			dst[(y+1)*w+x+1] = luma(bottom[4*x+4:])
-			// The block's average colour; the sums are four times it.
-			chroma[y/2*w+x] = uint8((-38*r-74*g+112*b+512)>>10 + 128)
-			chroma[y/2*w+x+1] = uint8((112*r-94*g-18*b+512)>>10 + 128)
+			chroma[y/2*w+x], chroma[y/2*w+x+1] = chromaRGB(r, g, b)
 		}
 	}
 }
 
-func luma(p []byte) uint8 {
-	return uint8((66*int(p[0])+129*int(p[1])+25*int(p[2])+128)>>8 + 16)
-}
+func luma(p []byte) uint8 { return lumaRGB(int(p[0]), int(p[1]), int(p[2])) }

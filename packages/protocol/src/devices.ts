@@ -85,6 +85,19 @@ export type Device = {
   allow_unattended_desktop?: boolean;
   /** Live Desktop is on and this Agent takes input from it and can pause its AI. */
   live_control_available?: boolean;
+  /** Live Desktop can unlock this user's own lock screen (a Mac's Agent). */
+  desktop_unlock_available?: boolean;
+  /** Live Desktop can restart this computer (it may stay offline after,
+   * until someone signs in at it: Live Desktop's hello says so). */
+  desktop_restart_available?: boolean;
+  /** Live Desktop can set this computer up, with its password, to come back
+   * by itself after a restart, where it would stay offline (a Mac). */
+  desktop_restart_setup_available?: boolean;
+  /** Live Desktop can shut this computer down. */
+  desktop_shutdown_available?: boolean;
+  /** Restarting and shutting down need only the owner's confirmation, not
+   * the computer's password (a Windows computer). */
+  desktop_power_confirm?: boolean;
   /** Why this online computer offers no desktop control (Wayland, WSL, ...); null when it does or is not known. */
   desktop_unavailable?: DesktopUnavailable | null;
   execution_paused?: boolean;

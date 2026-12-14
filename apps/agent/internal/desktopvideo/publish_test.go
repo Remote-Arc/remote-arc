@@ -76,7 +76,7 @@ func TestPublisherSendsFramesAndKeyRequests(t *testing.T) {
 			t.Fatal("connected, but no video arrived", ctx.Err())
 		}
 	}
-	if track.Codec().MimeType != webrtc.MimeTypeH264 {
+	if track.Codec().MimeType != videoCodec {
 		t.Fatalf("codec %s", track.Codec().MimeType)
 	}
 

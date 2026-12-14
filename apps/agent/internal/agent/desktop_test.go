@@ -236,8 +236,8 @@ func TestDesktopVideoStepsAreLogged(t *testing.T) {
 	a.logVideo(desktopvideo.Signal{Action: "keyframe"})
 	got := out.String()
 	for _, want := range []string{
-		"info    Live Desktop video: offering H.264 to the Realtime SFU",
-		"success Live Desktop video: connected; sending H.264",
+		"info    Live Desktop video: offering " + desktopvideo.Codec() + " to the Realtime SFU",
+		"success Live Desktop video: connected; sending " + desktopvideo.Codec(),
 		"info    Live Desktop video: ended (no connection to the Realtime SFU in time (UDP may be blocked)); viewers use JPEG frames",
 	} {
 		if !strings.Contains(got, want) {

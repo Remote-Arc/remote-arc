@@ -34,9 +34,23 @@ export type DesktopCursorState = {
 /** A changed region in frame pixels: a base64 JPEG drawn at x, y over the
  * frame the message names, with protected windows already masked. */
 export type DesktopFramePatch = { x: number; y: number; w: number; h: number; data: string };
+/** Why a computer's screen cannot be used: this user's own screen is locked
+ * (screen), another person is signed in at it (other_user), or nobody is
+ * (login_window). Keep in step with apps/agent/internal/desktop/lock.go. */
+export const DESKTOP_LOCK_REASONS = ["screen", "other_user", "login_window"] as const;
+export type DesktopLockReason = (typeof DESKTOP_LOCK_REASONS)[number];
+/** The locks a live frame may show: this user's own lock screen, and a Mac's
+ * login window, which the login window helper shows to this user's Agent
+ * when nobody is signed in. Another person's session is never shown. */
+export const DESKTOP_PICTURE_LOCKS = ["screen", "login_window"] as const;
+export type DesktopPictureLock = (typeof DESKTOP_PICTURE_LOCKS)[number];
 export type DesktopFrameMessage = {
   type: "desktop_frame";
   state: "live" | "locked" | "unsupported" | "error";
+  /** Why the screen is locked: with state "locked" (no pixels), and with a
+   * live frame that shows this user's own lock screen ("screen") or the
+   * login window ("login_window"). */
+  lock?: DesktopLockReason;
   /** Base64 JPEG with protected windows masked: a whole frame. */
   data?: string;
   /** Instead of data: the regions that changed since frame base. */
@@ -104,10 +118,25 @@ export type LiveHelloMessage = {
   ai_control: boolean;
   /** This viewer may play the picture as video (video_start). */
   video?: boolean;
+  /** The owner can lock and unlock this computer's screen from here. */
+  screen_lock?: boolean;
+  /** What the owner can do to this computer's power from here. */
+  power?: DesktopPowerAction[];
+  /** The owner only confirms it, with no password (a Windows computer). */
+  power_confirm?: boolean;
+  /** After a restart the computer stays offline until someone signs in at
+   * it, so Live Desktop says so before the owner confirms. */
+  restart_offline?: boolean;
+  /** ... and the owner can set it up from here, with its password, to come
+   * back by itself (POST /api/devices/:id/desktop-restart-setup). */
+  restart_setup?: boolean;
 };
 
+/** Restart computer and Shut down computer in Live Desktop. */
+export type DesktopPowerAction = "restart" | "shutdown";
+
 /** Live Desktop video signaling (docs/live-computer.md). The Relay brokers
- * one H.264 publication per computer through the Realtime SFU; video never
+ * one video publication per computer through the Realtime SFU; video never
  * crosses the Relay socket. Relay to Agent: start, answer, stop. Agent to
  * Relay: offer, ready, ended. Relay to viewer: offer, connected, fallback. */
 export type DesktopVideoSignal = {
@@ -144,6 +173,25 @@ export type DesktopAgentMessage =
   | DesktopControlStateMessage
   | DesktopInputRefusedMessage
   | DesktopVideoSignal;
+
+/** POST /api/devices/:id/desktop-unlock (docs/live-computer.md): the owner
+ * unlocks this user's own lock screen from Live Desktop. An empty body asks
+ * the computer for a key made for this one request; the browser encrypts the
+ * password to it (as one-time secrets do) and sends the result with the
+ * handle, so the Relay never sees the password. No AI can call it. */
+export type DesktopUnlockPrepared = { handle: string; public_key: string; expires_at: string };
+export type DesktopUnlockRequest = { handle: string; epk: string; iv: string; ciphertext: string };
+export type DesktopUnlockResult = { ok: true; unlocked: true; was_locked: boolean };
+/** POST /api/devices/:id/desktop-lock: the owner locked the screen. */
+export type DesktopLockResult = { ok: true; locked: true; was_locked: boolean };
+/** POST /api/devices/:id/desktop-restart and desktop-shutdown: as unlocking,
+ * an empty body gets a key and the sealed password then starts it. The
+ * computer restarts or shuts down in_seconds later. */
+export type DesktopPowerResult = { ok: true; action: DesktopPowerAction; in_seconds: number };
+/** POST /api/devices/:id/desktop-restart-setup: as restarting, with a key
+ * and then the sealed password; the computer now comes back to Remote Arc
+ * by itself after a restart. */
+export type DesktopRestartSetupResult = { ok: true; set_up: true };
 
 /** Why a computer offers no desktop control, and so no Live Desktop, as its
  * Agent reports it (Unavailable in apps/agent/internal/desktop/platform.go).

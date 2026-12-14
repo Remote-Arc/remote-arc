@@ -136,3 +136,39 @@ func TestOpensWhatTheBrowserSeals(t *testing.T) {
 		t.Fatal("the vector's device key changed")
 	}
 }
+
+func TestReservedForOneUse(t *testing.T) {
+	s := New()
+	pub, err := s.PrepareFor(handle, "desktop_unlock")
+	if err != nil {
+		t.Fatal(err)
+	}
+	epk, iv, ct := seal(t, pub, handle, "correct horse")
+	if err := s.Deliver(handle, epk, iv, ct); err != nil {
+		t.Fatal(err)
+	}
+	// A command (start_process stdin_secret) cannot read it, and trying does not spend it.
+	if _, err := s.Take(handle); err == nil || !strings.HasPrefix(err.Error(), "SECRET_RESERVED") {
+		t.Fatalf("a reserved secret must refuse Take, got %v", err)
+	}
+	if _, err := s.TakeFor(handle, "other"); err == nil || !strings.HasPrefix(err.Error(), "SECRET_RESERVED") {
+		t.Fatalf("a reserved secret must refuse another use, got %v", err)
+	}
+	v, err := s.TakeFor(handle, "desktop_unlock")
+	if err != nil || v != "correct horse" {
+		t.Fatalf("got %q, %v", v, err)
+	}
+	if _, err := s.TakeFor(handle, "desktop_unlock"); err == nil || !strings.HasPrefix(err.Error(), "SECRET_NOT_FOUND") {
+		t.Fatalf("taken once only, got %v", err)
+	}
+	// An ordinary secret cannot be taken as an unlock password either.
+	other := "sec_bcdefghijklmnopqrstuvwxy"
+	pub, _ = s.Prepare(other)
+	epk, iv, ct = seal(t, pub, other, "sk-live")
+	if err := s.Deliver(other, epk, iv, ct); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.TakeFor(other, "desktop_unlock"); err == nil || !strings.HasPrefix(err.Error(), "SECRET_RESERVED") {
+		t.Fatalf("an AI's secret must not unlock the screen, got %v", err)
+	}
+}

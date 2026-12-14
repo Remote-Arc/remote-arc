@@ -39,7 +39,11 @@ func TestMacReadOnlyScriptsRun(t *testing.T) {
 		t.Fatalf("probe %s %v", out, err)
 	}
 	t.Logf("screen recording %v, accessibility %v", granted.Screen, granted.Input)
-	_ = p.Locked()
+	reason := p.LockReason()
+	if p.Locked() != (reason != "") {
+		t.Fatalf("Locked and LockReason %q disagree", reason)
+	}
+	t.Logf("lock reason %q", reason)
 	_ = p.LastUserInput()
 	if _, err := jxa("missing.js", time.Second); err == nil {
 		t.Fatal("a missing script is an error")

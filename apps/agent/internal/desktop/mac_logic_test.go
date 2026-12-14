@@ -235,18 +235,86 @@ func TestMacIdleAndLockFromIoreg(t *testing.T) {
 	console := func(entries string) []byte {
 		return []byte(`  | "IOConsoleUsers" = (` + entries + `)`)
 	}
-	me := `{"kCGSSessionUserIDKey"=501,"kCGSSessionOnConsoleKey"=Yes,"kCGSessionLoginDoneKey"=Yes}`
-	locked := `{"kCGSSessionUserIDKey"=501,"kCGSSessionOnConsoleKey"=Yes,"CGSSessionScreenIsLocked"=Yes}`
-	away := `{"kCGSSessionUserIDKey"=501,"kCGSSessionOnConsoleKey"=No}`
-	other := `{"kCGSSessionUserIDKey"=502,"kCGSSessionOnConsoleKey"=Yes}`
-	cases := map[string]bool{me: false, locked: true, away: true, other: true, other + "," + me: false}
+	me := `{"kCGSSessionUserIDKey"=501,"kCGSSessionUserNameKey"="example","kCGSSessionOnConsoleKey"=Yes,"kCGSessionLoginDoneKey"=Yes}`
+	locked := `{"kCGSSessionUserIDKey"=501,"kCGSSessionUserNameKey"="example","kCGSSessionOnConsoleKey"=Yes,"CGSSessionScreenIsLocked"=Yes}`
+	// Switched out by fast user switching: macOS also marks it locked.
+	away := `{"kCGSSessionUserIDKey"=501,"kCGSSessionUserNameKey"="example","kCGSSessionOnConsoleKey"=No,"CGSSessionScreenIsLocked"=Yes}`
+	other := `{"kCGSSessionUserIDKey"=502,"kCGSSessionUserNameKey"="guest","kCGSSessionOnConsoleKey"=Yes}`
+	// The login window's own session has no user name.
+	login := `{"kCGSSessionOnConsoleKey"=Yes,"kCGSSessionIDKey"=259}`
+	loginAway := `{"kCGSSessionOnConsoleKey"=No,"kCGSSessionIDKey"=259}`
+	// After a FileVault restart, with nobody signed in yet, the login window's
+	// session belongs to _windowserver and never finishes its login (macOS 27).
+	booted := `{"kCGSSessionOnConsoleKey"=Yes,"CGSSessionUniqueSessionUUID"="4652479B-1F75-4DF3-8B4A-EFA267514F6D","kSCSecuritySessionID"=100002,"kCGSessionLongUserNameKey"="Unknown User","kCGSSessionSecureInputPID"=180,"kCGSessionLoginDoneKey"=No,"kCGSSessionUserIDKey"=88,"kCGSSessionAuditIDKey"=100002,"kCGSSessionIDKey"=257,"kCGSSessionGroupIDKey"=88,"kCGSSessionUserNameKey"="unknown"}`
+	// People are signed in: a hidden account below 500, root, and someone
+	// still signing in.
+	hidden := `{"kCGSSessionOnConsoleKey"=Yes,"kCGSessionLoginDoneKey"=Yes,"kCGSSessionUserIDKey"=499,"kCGSSessionUserNameKey"="admin"}`
+	root := `{"kCGSSessionOnConsoleKey"=Yes,"kCGSessionLoginDoneKey"=No,"kCGSSessionUserIDKey"=0,"kCGSSessionUserNameKey"="root"}`
+	signingIn := `{"kCGSSessionOnConsoleKey"=Yes,"kCGSessionLoginDoneKey"=No,"kCGSSessionUserIDKey"=502,"kCGSSessionUserNameKey"="guest"}`
+	cases := map[string]string{
+		me:                                   "",
+		locked:                               LockScreen,
+		loginAway + "," + other + "," + away: LockOtherUser,
+		away:                                 LockLoginWindow,
+		login + "," + away:                   LockLoginWindow,
+		booted:                               LockLoginWindow,
+		booted + "," + away:                  LockLoginWindow,
+		hidden:                               LockOtherUser,
+		root:                                 LockOtherUser,
+		signingIn:                            LockOtherUser,
+		other + "," + me:                     "",
+		"":                                   LockLoginWindow,
+	}
 	for entries, want := range cases {
-		if got := macSessionLocked(console(entries), 501); got != want {
-			t.Fatalf("%s: locked=%v", entries, got)
+		if got := macLockReason(console(entries), 501); got != want {
+			t.Fatalf("%s: lock reason %q, want %q", entries, got, want)
 		}
 	}
-	if !macSessionLocked([]byte("no console"), 501) {
-		t.Fatal("no console user counts as locked")
+	// The login window helper acts only while nobody is at the screen,
+	// whichever account asks.
+	for entries, want := range map[string]bool{login + "," + away: true, away: true, "": true, booted: true, me: false, locked: false, loginAway + "," + other + "," + away: false, other: false, hidden: false, root: false, signingIn: false} {
+		if got := macLoginWindowShowing(console(entries)); got != want {
+			t.Fatalf("%s: login window %v, want %v", entries, got, want)
+		}
+	}
+	if macLoginWindowShowing([]byte("no console")) {
+		t.Fatal("unreadable console users never count as the login window")
+	}
+	if got := macLockReason([]byte("no console"), 501); got != LockScreen {
+		t.Fatalf("unreadable console users count as a locked screen, got %q", got)
+	}
+	// A session switched out still has a window server session, so desktop
+	// control reports it locked rather than unavailable; a daemon has none.
+	for entries, want := range map[string]bool{me: true, loginAway + "," + other + "," + away: true, other: false, login: false, "": false} {
+		if got := macHasSession(console(entries), 501); got != want {
+			t.Fatalf("%s: session %v, want %v", entries, got, want)
+		}
+	}
+	// macOS 27 left /dev/console root's after the owner's session came back
+	// to the screen; the console users still let the Agent serve it.
+	for name, c := range map[string]struct {
+		owner   int
+		entries string
+		uid     int
+		want    bool
+	}{
+		"owns the console":                {501, "", 501, true},
+		"console left root's, back at it": {0, me, 501, true},
+		"console left root's, locked":     {0, locked, 501, true},
+		"switched out":                    {502, loginAway + "," + other + "," + away, 501, true},
+		"another user's Agent":            {502, other, 501, false},
+		"no session at all":               {0, login, 501, false},
+		"a LaunchDaemon at login window":  {0, login, 0, false},
+	} {
+		if got := macServesDesktop(c.owner, console(c.entries), c.uid); got != c.want {
+			t.Fatalf("%s: serves %v, want %v", name, got, c.want)
+		}
+	}
+	if macServesDesktop(-1, []byte("no console"), 501) {
+		t.Fatal("nothing readable means no desktop control")
+	}
+	if macHasSession([]byte("no console"), 501) {
+		t.Fatal("unreadable console users mean no session")
 	}
 }
 

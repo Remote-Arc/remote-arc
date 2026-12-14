@@ -90,8 +90,9 @@ func TestNewChecksTheSize(t *testing.T) {
 		}
 	}
 	// macOS and Windows have a system encoder (Windows may lack Media
-	// Foundation, as N editions and some servers do); elsewhere there is none.
-	if runtime.GOOS != "darwin" && runtime.GOOS != "windows" {
+	// Foundation, as N editions and some servers do), and Linux the Agent's
+	// own VP8 encoder; elsewhere there is none.
+	if runtime.GOOS != "darwin" && runtime.GOOS != "windows" && runtime.GOOS != "linux" {
 		if _, err := New(Config{Width: 1280, Height: 720}); !errors.Is(err, ErrUnsupported) {
 			t.Fatalf("no system encoder here yet: %v", err)
 		}

@@ -74,8 +74,9 @@ func New(cfg config.Config, version string, background bool, log *journal.Journa
 	if cfg.Mode == "safe" {
 		mode = "safe"
 	}
-	a := &Agent{Config: cfg, Version: version, BackgroundProcess: background, Client: NewClient(), Core: execution.NewWithProcessHistory(mode, config.Dir(), cfg.DeviceID), Browser: browserrunner.New(), Desktop: desktop.New(), Sessions: codingagent.New(), Journal: log, Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}
+	a := &Agent{Config: cfg, Version: version, BackgroundProcess: background, Client: NewClient(), Core: execution.NewWithProcessHistory(mode, config.Dir(), cfg.DeviceID), Browser: browserrunner.New(), Desktop: newDesktop(), Sessions: codingagent.New(), Journal: log, Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}
 	a.Core.Transfers = newRelayTransfers(a)
+	a.Desktop.SetUnlockSecrets(a.takeUnlockSecret)
 	return a
 }
 
@@ -154,7 +155,7 @@ func (a *Agent) hello(ctx context.Context) map[string]any {
 			names = append(names, browserrunner.Tools...)
 		}
 		if a.desktopReady() {
-			names = append(names, desktop.Tools...)
+			names = append(names, a.desktopTools()...)
 		}
 		if a.remoteUpdateReady() {
 			names = append(names, UpdateTool)
@@ -304,11 +305,11 @@ func (a *Agent) dispatch(ctx context.Context, call protocol.Call, awake *power.M
 			return nil, errors.New("browser_runner requires terminal mode on this device.")
 		}
 		return a.Browser.Call(ctx, call.Tool, args, call.Policy)
-	case "desktop_snapshot", "desktop_act":
+	case "desktop_snapshot", "desktop_act", desktop.UnlockUse:
 		if !a.desktopReady() {
 			return nil, errors.New("DESKTOP_UNSUPPORTED: desktop control needs a Windows computer or a Linux X11 session, with the Agent in terminal mode.")
 		}
-		return a.Desktop.Call(ctx, call.Tool, args, call.Policy)
+		return a.desktopCall(ctx, call.Tool, args, call.Policy)
 	case "agent_session_start", "agent_session_input", "agent_session_read", "agent_session_stop":
 		// The Relay calls these for Agent Orchestration in the Dashboard.
 		if !a.agentSessionsReady() {
@@ -326,49 +327,11 @@ func (a *Agent) dispatch(ctx context.Context, call protocol.Call, awake *power.M
 		}
 		return a.workspace.Call(ctx, args, call.Policy)
 	case "set_background_agent":
-		a.settings.Lock()
-		defer a.settings.Unlock()
 		enabled, ok := args["enabled"].(bool)
 		if !ok {
 			return nil, errors.New("enabled must be a boolean.")
 		}
-		stopCurrent := !enabled && protocol.Bool(args, "stop_current")
-		if stopCurrent && a.Stop == nil {
-			return nil, errors.New("Current Agent cannot be stopped from this session.")
-		}
-		cfg := a.cfg()
-		cfg.BackgroundEnabled = &enabled
-		if stopCurrent {
-			cfg.ExecutionPaused = false
-		}
-		if e := a.Save(cfg); e != nil {
-			return nil, e
-		}
-		a.mu.Lock()
-		a.Config = cfg
-		a.mu.Unlock()
-		var status service.Status
-		var e error
-		if enabled {
-			status, e = a.Background.Enable(ctx)
-		} else {
-			e = a.Background.Disable(ctx)
-			status = a.Background.Status(ctx)
-		}
-		if e != nil {
-			return nil, e
-		}
-		if stopCurrent {
-			// Acknowledge over the existing WebSocket before closing the
-			// foreground OR background executor. Supervisor checks the persisted
-			// disabled setting and will not resurrect the stopped worker.
-			go func() { time.Sleep(750 * time.Millisecond); a.Stop() }()
-		}
-		b, _ := json.Marshal(status)
-		m := map[string]any{}
-		json.Unmarshal(b, &m)
-		m["desired_enabled"] = enabled
-		return m, nil
+		return a.setBackground(ctx, enabled, !enabled && protocol.Bool(args, "stop_current"))
 	default:
 		if a.Core == nil {
 			return nil, errors.New("Execution core unavailable while paused.")
@@ -722,7 +685,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 			if send(response) != nil {
 				cancel()
 			}
-			if (call.Tool == "set_background_agent" || call.Tool == "set_device_runtime") && err == nil {
+			if (call.Tool == "set_background_agent" || call.Tool == "set_device_runtime" || setsUp(call.Tool, call.Arguments)) && err == nil {
 				_ = send(a.hello(ctx))
 				if errors.Is(a.heartbeat(ctx), ErrRevoked) {
 					select {

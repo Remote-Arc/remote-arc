@@ -22,15 +22,19 @@ import (
 // mfEncoder runs one transform on its own locked thread; Encode hands it
 // frames one at a time.
 type mfEncoder struct {
-	cfg    Config
-	jobs   chan mfJob
-	done   chan struct{}
-	mu     sync.Mutex
-	closed bool
+	cfg Config
+	// hardware: the graphics card encodes, not the software encoder.
+	hardware bool
+	jobs     chan mfJob
+	done     chan struct{}
+	mu       sync.Mutex
+	closed   bool
 }
 
+// mfJob is one picture: an image, or a stream's NV12 picture.
 type mfJob struct {
 	img   *image.RGBA
+	nv12  []byte
 	key   bool
 	reply chan mfResult
 }
@@ -69,13 +73,18 @@ func (e *mfEncoder) run(started chan<- error) {
 	defer procMFShutdown.Call()
 	t := &mfTransform{cfg: e.cfg, start: time.Now()}
 	err := t.open()
+	e.hardware = t.async
 	started <- err
 	defer t.close()
 	if err != nil {
 		return
 	}
 	for job := range e.jobs {
-		frame, err := t.encode(job.img, job.key)
+		nv12 := job.nv12
+		if nv12 == nil {
+			nv12 = t.convert(job.img)
+		}
+		frame, err := t.encode(nv12, job.key)
 		job.reply <- mfResult{frame, err}
 	}
 }
@@ -84,14 +93,28 @@ func (e *mfEncoder) Encode(img *image.RGBA, key bool) (Frame, error) {
 	if !sized(img, e.cfg) {
 		return Frame{}, errors.New("DESKTOP_VIDEO_BAD_SIZE")
 	}
+	return e.do(mfJob{img: img, key: key})
+}
+
+// EncodeSurface encodes a stream's frame (screenstream_windows.go), which
+// is NV12 already.
+func (e *mfEncoder) EncodeSurface(s Surface, key bool) (Frame, error) {
+	surface, ok := s.(*nv12Surface)
+	if w, h := s.Size(); !ok || w != e.cfg.Width || h != e.cfg.Height || len(surface.nv12) != w*h*3/2 {
+		return Frame{}, errors.New("DESKTOP_VIDEO_BAD_SIZE")
+	}
+	return e.do(mfJob{nv12: surface.nv12, key: key})
+}
+
+func (e *mfEncoder) do(job mfJob) (Frame, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if e.closed {
 		return Frame{}, ErrEncode
 	}
-	reply := make(chan mfResult, 1)
-	e.jobs <- mfJob{img, key, reply}
-	r := <-reply
+	job.reply = make(chan mfResult, 1)
+	e.jobs <- job
+	r := <-job.reply
 	return r.frame, r.err
 }
 
@@ -115,13 +138,30 @@ type mfTransform struct {
 	outBuffer uintptr
 	nv12      []byte
 	params    [][]byte // the SPS and PPS, put ahead of key frames that lack them
+	forceKey  bool     // the next picture is a key frame
+	// A hardware encoder (mediafoundation_hw_windows.go) is asynchronous.
+	async     bool
+	activate  uintptr
+	events    uintptr
+	needInput int
 }
 
+// open starts the graphics card's encoder where Windows has one that works,
+// and the software encoder otherwise.
 func (t *mfTransform) open() error {
+	if tryHardware && t.openHardware() == nil && t.configure() == nil && t.probe() == nil {
+		return nil
+	}
+	t.close()
 	if hr, _, _ := procCoCreateInstance.Call(uintptr(unsafe.Pointer(&clsidH264Encoder)), 0, clsctxInprocServer, uintptr(unsafe.Pointer(&iidTransform)), uintptr(unsafe.Pointer(&t.transform))); hr != 0 || t.transform == 0 {
 		t.transform = 0
 		return ErrUnsupported
 	}
+	return t.configure()
+}
+
+// configure sets the transform up for this picture and starts it.
+func (t *mfTransform) configure() error {
 	if comCall(t.transform, mQueryInterface, uintptr(unsafe.Pointer(&iidCodecAPI)), uintptr(unsafe.Pointer(&t.codec))) != 0 {
 		t.codec = 0
 	}
@@ -129,6 +169,7 @@ func (t *mfTransform) open() error {
 	t.setCodec(&apiLowLatency, vtBool, 0xffff)
 	t.setCodec(&apiBPictures, vtUI4, 0)
 	t.setCodec(&apiGOPSize, vtUI4, uint64(max(1, int(t.cfg.KeyEvery.Seconds()*float64(t.cfg.FPS)))))
+	t.setHardwareRate()
 	// The output type goes first: Constrained Baseline, which browsers ask
 	// for, or Baseline where this Windows does not offer it.
 	if t.setOutput(profileConstrained) != nil && t.setOutput(profileBaseline) != nil {
@@ -226,20 +267,38 @@ func (t *mfTransform) close() {
 	release(t.codec)
 	release(t.transform)
 	t.outSample, t.outBuffer, t.codec, t.transform = 0, 0, 0, 0
+	t.closeHardware()
 }
 
-func (t *mfTransform) encode(img *image.RGBA, key bool) (Frame, error) {
+// convert is img as NV12, in a buffer the transform reuses.
+func (t *mfTransform) convert(img *image.RGBA) []byte {
+	if n := t.cfg.Width * t.cfg.Height * 3 / 2; len(t.nv12) != n {
+		t.nv12 = make([]byte, n)
+	}
+	toNV12(t.nv12, img)
+	return t.nv12
+}
+
+func (t *mfTransform) encode(nv12 []byte, key bool) (Frame, error) {
 	if t.transform == 0 {
 		return Frame{}, ErrEncode
 	}
-	if key {
+	if key || t.forceKey {
 		t.setCodec(&apiForceKeyFrame, vtUI4, 1)
+		t.forceKey = false
 	}
-	sample, err := t.inputSample(img)
+	sample, err := t.inputSample(nv12)
 	if err != nil {
 		return Frame{}, err
 	}
 	defer release(sample)
+	if t.async {
+		out, err := t.encodeAsync(sample)
+		if err != nil {
+			return Frame{}, err
+		}
+		return t.frame(out)
+	}
 	hr := comCall(t.transform, tProcessInput, 0, sample, 0)
 	var out []byte
 	if hr == notAccepting {
@@ -258,15 +317,11 @@ func (t *mfTransform) encode(img *image.RGBA, key bool) (Frame, error) {
 	return t.frame(out)
 }
 
-// inputSample holds img as NV12, stamped with the time since the encoder started.
-func (t *mfTransform) inputSample(img *image.RGBA) (uintptr, error) {
-	w, h := t.cfg.Width, t.cfg.Height
-	if len(t.nv12) != w*h*3/2 {
-		t.nv12 = make([]byte, w*h*3/2)
-	}
-	toNV12(t.nv12, img)
+// inputSample holds an NV12 picture, stamped with the time since the
+// encoder started.
+func (t *mfTransform) inputSample(nv12 []byte) (uintptr, error) {
 	var buffer, sample uintptr
-	if hr, _, _ := procMFCreateBuffer.Call(uintptr(len(t.nv12)), uintptr(unsafe.Pointer(&buffer))); hr != 0 || buffer == 0 {
+	if hr, _, _ := procMFCreateBuffer.Call(uintptr(len(nv12)), uintptr(unsafe.Pointer(&buffer))); hr != 0 || buffer == 0 {
 		return 0, ErrEncode
 	}
 	defer release(buffer)
@@ -274,9 +329,9 @@ func (t *mfTransform) inputSample(img *image.RGBA) (uintptr, error) {
 	if comCall(buffer, bLock, uintptr(unsafe.Pointer(&data)), 0, 0) != 0 || data == 0 {
 		return 0, ErrEncode
 	}
-	copy(bytesAt(data, len(t.nv12)), t.nv12)
+	copy(bytesAt(data, len(nv12)), nv12)
 	comCall(buffer, bUnlock)
-	if comCall(buffer, bSetCurrentLength, uintptr(len(t.nv12))) != 0 {
+	if comCall(buffer, bSetCurrentLength, uintptr(len(nv12))) != 0 {
 		return 0, ErrEncode
 	}
 	if hr, _, _ := procMFCreateSample.Call(uintptr(unsafe.Pointer(&sample))); hr != 0 || sample == 0 {
@@ -295,35 +350,42 @@ func (t *mfTransform) inputSample(img *image.RGBA) (uintptr, error) {
 // drain appends every encoded picture the transform has ready to out.
 func (t *mfTransform) drain(out []byte) ([]byte, error) {
 	for range 8 {
-		var buffer struct {
-			stream uint32
-			sample uintptr
-			status uint32
-			events uintptr
-		}
-		if t.outSample != 0 {
-			comCall(t.outBuffer, bSetCurrentLength, 0)
-			buffer.sample = t.outSample
-		}
-		var status uint32
-		hr := comCall(t.transform, tProcessOutput, 0, 1, uintptr(unsafe.Pointer(&buffer)), uintptr(unsafe.Pointer(&status)))
-		release(buffer.events)
-		if hr == needMoreInput {
-			return out, nil
-		}
-		if hr != 0 || buffer.sample == 0 {
-			return nil, ErrEncode
-		}
+		var done bool
 		var err error
-		out, err = appendSample(out, buffer.sample)
-		if buffer.sample != t.outSample {
-			release(buffer.sample)
-		}
-		if err != nil {
-			return nil, err
+		if out, done, err = t.takeOutput(out); err != nil || done {
+			return out, err
 		}
 	}
 	return out, nil
+}
+
+// takeOutput appends the transform's next encoded picture to out; done
+// means it had none.
+func (t *mfTransform) takeOutput(out []byte) ([]byte, bool, error) {
+	var buffer struct {
+		stream uint32
+		sample uintptr
+		status uint32
+		events uintptr
+	}
+	if t.outSample != 0 {
+		comCall(t.outBuffer, bSetCurrentLength, 0)
+		buffer.sample = t.outSample
+	}
+	var status uint32
+	hr := comCall(t.transform, tProcessOutput, 0, 1, uintptr(unsafe.Pointer(&buffer)), uintptr(unsafe.Pointer(&status)))
+	release(buffer.events)
+	if hr == needMoreInput {
+		return out, true, nil
+	}
+	if hr != 0 || buffer.sample == 0 {
+		return nil, false, ErrEncode
+	}
+	out, err := appendSample(out, buffer.sample)
+	if buffer.sample != t.outSample {
+		release(buffer.sample)
+	}
+	return out, false, err
 }
 
 func appendSample(out []byte, sample uintptr) ([]byte, error) {

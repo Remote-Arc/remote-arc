@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"hash/maphash"
+	"image"
 	"math"
 	"sync"
 	"time"
@@ -96,8 +97,16 @@ type liveState struct {
 	// pace sets the frame rate (live_pace.go). Both need a pacing Relay.
 	patch livePatchState
 	pace  livePace
-	// video is the H.264 publication, when the Relay started one (live_video.go).
+	// video is the video publication, when the Relay started one (live_video.go).
 	video liveVideo
+	// loginWindow shows and signs in at the Mac's login window (login_window.go).
+	loginWindow LoginWindowHelper
+	// stream sends the picture instead of captures where the platform
+	// streams its display (live_stream.go).
+	stream liveStream
+	// lockSince is when this user's screen was first seen locked, and wokeAt
+	// when its display was last woken for the lock screen (live_lock.go).
+	lockSince, wokeAt time.Time
 }
 
 // LiveMessages are the frame and pointer messages for the Relay.
@@ -113,7 +122,7 @@ func (m *Manager) liveOut() chan map[string]any {
 }
 
 func (m *Manager) runLive() {
-	if m.p.Ready() != nil || m.p.Start() != nil {
+	if !m.liveReady() {
 		m.emitLive(liveStatus(LiveStateUnsupported))
 		m.live.mu.Lock()
 		m.live.running = false
@@ -131,7 +140,7 @@ func (m *Manager) runLive() {
 			m.liveNote(frame, time.Since(lastFrame), sent)
 		}
 		// A frame carries the pointers; otherwise they are read every liveTick.
-		if !sent && time.Since(lastCursor) >= liveTick {
+		if !sent && time.Since(lastCursor) >= m.liveCursorEvery() {
 			lastCursor = time.Now()
 			if cursor := m.liveCursorChange(); cursor != nil {
 				m.emitLive(cursor)
@@ -162,30 +171,72 @@ func liveStatus(state string) map[string]any {
 // before encoding, and returns the frame with both pointers, or nil when the
 // screen has not changed since a recent frame.
 func (m *Manager) liveFrame() map[string]any {
-	if m.p.Locked() {
-		// Never capture the lock screen or a secure system prompt.
-		return liveStatus(LiveStateLocked)
+	reason, lockScreen := m.liveLockGate()
+	if reason == LockLoginWindow && m.loginWindowHelper() != nil {
+		m.stopStream()
+		return m.loginWindowFrame()
 	}
-	reads := m.readFrame()
+	if m.helperServes() {
+		// No screen of its own: nothing is captured. Someone just signed
+		// in (""), or another person is at the screen.
+		m.stopStream()
+		if reason == "" {
+			return nil
+		}
+		return liveLocked(reason)
+	}
+	streaming := reason == "" && m.liveStreamWanted()
+	if !streaming {
+		m.stopStream()
+	}
+	if reason != "" && !lockScreen {
+		// Never capture a secure system prompt, another user's session or
+		// the login window, nor a lock screen that cannot be shown.
+		return liveLocked(reason)
+	}
+	reads := m.readFrame(!streaming)
 	displays := reads.displays
 	if reads.displaysErr != nil || len(displays) == 0 {
-		return liveStatus(LiveStateError)
-	}
-	if reads.windowsErr != nil {
-		// Without the window list nothing can be masked: send no pixels.
 		return liveStatus(LiveStateError)
 	}
 	// One pointer read per frame: it picks the display and places both pointers.
 	cx, cy, cursorErr := reads.cx, reads.cy, reads.cursorErr
 	index := m.liveDisplayIndex(displays, cx, cy, cursorErr)
 	display := displays[index].Bounds
-	pixels, masked, err := m.captureMasked(display, reads.windows)
+	if streaming {
+		if msg, details, ok := m.liveStreamFrame(display, index, len(displays)); ok {
+			if msg == nil {
+				return nil
+			}
+			return m.liveFrameMessage(msg, details.width, details.height, index, len(displays), details.masked, "", cx, cy, cursorErr)
+		}
+		reads.windows, reads.windowsErr = m.p.Windows()
+	}
+	if reads.windowsErr != nil {
+		// Without the window list nothing can be masked: send no pixels.
+		return liveStatus(LiveStateError)
+	}
+	pixels, masked, err := m.captureMaskedAs(display, reads.windows, reason)
 	if errors.Is(err, errCaptureLocked) {
-		return liveStatus(LiveStateLocked)
+		if reason = m.lockReason(); reason == "" {
+			return nil // unlocked during the capture: the next frame shows it
+		}
+		return liveLocked(reason)
 	}
 	if err != nil {
 		return liveStatus(LiveStateError)
 	}
+	lock := ""
+	if lockScreen {
+		lock = LockScreen
+	}
+	return m.liveSend(pixels, display, index, len(displays), masked, lock, cx, cy, cursorErr)
+}
+
+// liveSend sends a captured picture of display: as video, as changed
+// regions or as a whole frame, or nothing when it has not changed. lock
+// marks a picture of a lock screen or the login window.
+func (m *Manager) liveSend(pixels *image.RGBA, display Rect, index, count, masked int, lock string, cx, cy int, cursorErr error) map[string]any {
 	width, height, quality := m.liveFrameSize(display)
 	if m.unchanged(pixels, display) {
 		m.liveVideoStill()
@@ -199,7 +250,7 @@ func (m *Manager) liveFrame() map[string]any {
 		m.live.mu.Lock()
 		m.live.display = display
 		m.live.mu.Unlock()
-		if msg = m.liveVideoDetails(width, height, index, len(displays), masked); msg == nil {
+		if msg = m.liveVideoDetails(width, height, index, count, masked); msg == nil {
 			return nil
 		}
 		width, height = width&^1, height&^1
@@ -215,9 +266,18 @@ func (m *Manager) liveFrame() map[string]any {
 		m.live.display = display
 		m.live.mu.Unlock()
 	}
+	return m.liveFrameMessage(msg, width, height, index, count, masked, lock, cx, cy, cursorErr)
+}
+
+// liveFrameMessage completes a live frame message with the frame's size,
+// display, masked windows and both pointers.
+func (m *Manager) liveFrameMessage(msg map[string]any, width, height, index, count, masked int, lock string, cx, cy int, cursorErr error) map[string]any {
 	msg["type"], msg["state"] = LiveFrameType, LiveStateLive
+	if lock != "" {
+		msg["lock"] = lock
+	}
 	msg["width"], msg["height"] = width, height
-	msg["display"] = map[string]any{"index": index, "count": len(displays)}
+	msg["display"] = map[string]any{"index": index, "count": count}
 	if masked > 0 {
 		msg["masked_windows"] = masked
 	}

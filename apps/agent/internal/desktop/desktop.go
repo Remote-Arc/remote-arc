@@ -149,17 +149,29 @@ type Manager struct {
 	live liveState
 	// ctl is the owner's shared control: remote input and pausing the AI.
 	ctl controlState
+	// unlockSecret takes the password the owner entered for an AI's unlock.
+	unlockSecret func(handle string) (string, error)
 }
 
 // New returns a Manager for this operating system.
 func New() *Manager { return newManager(newPlatform(), time.Now) }
+
+// Platform is what a Manager drives: the screen, its windows, the pointer
+// and the keys. A platform that can lock its screen or type on its lock
+// screen also has LockScreen() error or UnlockScreen(password string) error.
+type Platform = platform
+
+// NewOn returns a Manager that drives p instead of this computer's own
+// screen. The Agent uses New; NewOn is for tests in other packages that need
+// a desktop in a known state, such as a locked screen.
+func NewOn(p Platform) *Manager { return newManager(p, time.Now) }
 
 func newManager(p platform, now func() time.Time) *Manager {
 	return &Manager{p: p, now: now}
 }
 
 // Available reports whether this computer can serve desktop control at all.
-func (m *Manager) Available() bool { return m != nil && m.p.Ready() == nil }
+func (m *Manager) Available() bool { return m != nil && (m.p.Ready() == nil || m.helperServes()) }
 
 // UnavailableCode is empty when this computer can serve desktop control, or
 // says why it cannot (an Unavailable code).
@@ -168,7 +180,7 @@ func (m *Manager) UnavailableCode() string {
 		return ""
 	}
 	err := m.p.Ready()
-	if err == nil {
+	if err == nil || m.helperServes() {
 		return ""
 	}
 	var reason *Unavailable
@@ -184,8 +196,11 @@ func (m *Manager) Call(ctx context.Context, tool string, args map[string]any, po
 	if !policy.DesktopControlEnabled {
 		return nil, fail(ErrDisabled, "desktop control is turned off for this computer. The owner can turn it on in the Remote Arc Dashboard.")
 	}
-	if err := m.p.Ready(); err != nil {
-		return nil, fail(ErrUnsupported, err.Error())
+	if err := m.ready(); err != nil {
+		return nil, err
+	}
+	if tool == "desktop_act" && screenActions[protocol.OptionalString(args, "action")] {
+		return m.screenAction(ctx, args)
 	}
 	if err := m.p.Start(); err != nil {
 		return nil, fail(ErrUnsupported, err.Error())
@@ -195,8 +210,8 @@ func (m *Manager) Call(ctx context.Context, tool string, args map[string]any, po
 	if err := m.aiPausedErr(); err != nil {
 		return nil, err
 	}
-	if m.p.Locked() {
-		return nil, fail(ErrLocked, "the computer is locked or showing a secure system prompt. Ask the user to unlock it.")
+	if reason := m.lockReason(); reason != "" {
+		return nil, m.aiLockedError(reason)
 	}
 	switch tool {
 	case "desktop_snapshot":

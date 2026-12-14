@@ -41,6 +41,8 @@ type x11Platform struct {
 	injecting    atomic.Int32
 	lastUser     atomic.Int64
 	watching     sync.Once
+	// lockHint keeps logind's locked flag between the stream's checks.
+	lockHint lockedHint
 }
 
 func newPlatform() platform { return &x11Platform{} }
@@ -310,10 +312,15 @@ func (p *x11Platform) Cursor() (int, int, error) {
 
 // Locked is true when the session reports itself locked or a screen saver
 // covers the display.
-func (p *x11Platform) Locked() bool {
-	if info, err := screensaver.QueryInfo(p.conn, xproto.Drawable(p.root)).Reply(); err == nil && info.State == screensaver.StateOn {
-		return true
-	}
+func (p *x11Platform) Locked() bool { return p.saverOn() || sessionLocked() }
+
+func (p *x11Platform) saverOn() bool {
+	info, err := screensaver.QueryInfo(p.conn, xproto.Drawable(p.root)).Reply()
+	return err == nil && info.State == screensaver.StateOn
+}
+
+// sessionLocked is logind's locked flag for this session.
+func sessionLocked() bool {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	out, err := exec.CommandContext(ctx, "loginctl", "show-session", "self", "-p", "LockedHint").Output()

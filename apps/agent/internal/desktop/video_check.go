@@ -26,7 +26,7 @@ type videoCheck struct {
 	ok   bool // written before done is closed
 }
 
-// systemVideo checks this computer's own H.264 encoder, once per process.
+// systemVideo checks this computer's video encoder, once per process.
 var systemVideo = &videoCheck{run: encodesOneFrame, wait: videoCheckWait}
 
 // start begins the check if it has not begun.
@@ -54,7 +54,7 @@ func (c *videoCheck) passed() bool {
 	}
 }
 
-// encodesOneFrame starts the system encoder and encodes one frame.
+// encodesOneFrame starts this computer's encoder and encodes one frame.
 func encodesOneFrame() bool {
 	enc, err := desktopvideo.New(desktopvideo.Config{Width: 64, Height: 64})
 	if err != nil {
@@ -74,7 +74,7 @@ func (m *Manager) videoCheck() *videoCheck {
 	return systemVideo
 }
 
-// CheckVideo starts the system encoder check in the background, so it has
+// CheckVideo starts the encoder check in the background, so it has
 // usually finished by the time the Agent says hello.
 func (m *Manager) CheckVideo() {
 	if m != nil {
@@ -82,7 +82,7 @@ func (m *Manager) CheckVideo() {
 	}
 }
 
-// VideoAvailable reports whether this computer's own H.264 encoder works, so
+// VideoAvailable reports whether this computer's video encoder works, so
 // the Agent can offer video (desktop_video_v1). While the check is still
 // running after videoCheckWait it reports false: that hello leaves video out
 // and Live Desktop sends pictures, and the next hello offers video once the

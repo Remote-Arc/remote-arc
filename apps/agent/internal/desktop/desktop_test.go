@@ -185,6 +185,21 @@ func TestLockedComputerRefusesBothTools(t *testing.T) {
 	wantCode(t, err, ErrLocked)
 	_, err = act(m, map[string]any{"snapshot_id": "d1", "action": "click", "x": 1.0, "y": 1.0})
 	wantCode(t, err, ErrLocked)
+	f.locked = false
+	r := &reasonPlatform{fakePlatform: f}
+	m.p = r
+	for reason, says := range map[string]string{
+		LockScreen:      "Ask the user to unlock it",
+		LockOtherUser:   "another person is signed in",
+		LockLoginWindow: "at its login window",
+	} {
+		r.reason = reason
+		_, err = m.Call(context.Background(), "desktop_snapshot", map[string]any{}, enabled)
+		wantCode(t, err, ErrLocked)
+		if !strings.Contains(err.Error(), says) {
+			t.Fatalf("%s: the refusal says why: %v", reason, err)
+		}
+	}
 }
 
 func TestSnapshotScalesMasksAndHidesSecrets(t *testing.T) {

@@ -3,9 +3,12 @@ package agent
 import (
 	"context"
 	"encoding/json"
+	"errors"
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktop"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktopvideo"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/secrets"
 )
 
 // desktopReady advertises desktop control where the operating system
@@ -28,8 +31,16 @@ func (a *Agent) checkDesktopVideo() {
 // desktopCapabilities: desktop_control_v1 with desktop control;
 // desktop_view_v1, the owner's Live Desktop view (desktop_view);
 // desktop_input_v1, shared control from it (desktop_input, desktop_ai);
-// desktop_video_v1, its picture as H.264 from the system encoder
-// (desktop_video), where that encoder works.
+// desktop_video_v1, its picture as video (desktop_video): H.264 from the
+// system encoder, or VP8 from the Agent's own on Linux, where it works; desktop_unlock_v1, the owner
+// can lock and unlock this user's own screen from Live Desktop, and an AI
+// can with desktop_act (unlocking with a password the owner entered);
+// desktop_restart_v1 and desktop_shutdown_v1, the owner can restart or shut
+// down this computer from there (desktop_power.go), and no AI can;
+// desktop_restart_offline_v1 instead of desktop_restart_v1 where, after a
+// restart, the Agent stays offline until someone signs in at the computer
+// (a Relay that does not know it offers no Restart);
+// desktop_power_confirm_v1, they only confirm it, with no password (Windows).
 func (a *Agent) desktopCapabilities() []string {
 	if !a.desktopReady() {
 		return nil
@@ -38,7 +49,116 @@ func (a *Agent) desktopCapabilities() []string {
 	if a.Desktop.VideoAvailable() {
 		capabilities = append(capabilities, "desktop_video_v1")
 	}
+	if a.desktopUnlockReady() {
+		capabilities = append(capabilities, "desktop_unlock_v1")
+	}
+	offer := a.powerOffer()
+	switch {
+	case offer.Restart && offer.StaysOffline:
+		capabilities = append(capabilities, "desktop_restart_offline_v1")
+	case offer.Restart:
+		capabilities = append(capabilities, "desktop_restart_v1")
+	}
+	if offer.Restart && offer.StaysOffline && offer.SetUp {
+		capabilities = append(capabilities, "desktop_restart_setup_v1")
+	}
+	if offer.ShutDown {
+		capabilities = append(capabilities, "desktop_shutdown_v1")
+	}
+	if offer.NoPassword && (offer.Restart || offer.ShutDown) {
+		capabilities = append(capabilities, "desktop_power_confirm_v1")
+	}
 	return capabilities
+}
+
+// desktopTools are the desktop tools this Agent lists in its hello:
+// desktop_unlock, the owner's, where it can unlock, restart or shut down.
+func (a *Agent) desktopTools() []string {
+	if offer := a.powerOffer(); a.desktopUnlockReady() || offer.Restart || offer.ShutDown {
+		return append(append([]string{}, desktop.Tools...), desktop.UnlockUse)
+	}
+	return desktop.Tools
+}
+
+// desktopUnlockReady: this platform can lock its screen and type into its
+// lock screen, and one-time secrets carry the password to it.
+func (a *Agent) desktopUnlockReady() bool {
+	return a.desktopReady() && a.Core.Secrets != nil && a.Desktop.Unlockable() && a.Desktop.Lockable()
+}
+
+// desktopCall runs a desktop tool. desktop_unlock, which carries the
+// password with the call, is the owner's alone: the Relay marks the
+// Dashboard's unlock, restart and shutdown routes (ownerUnlock), which no
+// AI's call carries. An AI unlocks with desktop_act action=unlock and a
+// secret the owner entered for it (agent_secrets.go), so it never chooses or
+// tries a password, and it never restarts or shuts down from here.
+func (a *Agent) desktopCall(ctx context.Context, tool string, args map[string]any, policy protocol.Policy) (any, error) {
+	if tool != desktop.UnlockUse {
+		return a.Desktop.Call(ctx, tool, args, policy)
+	}
+	if !policy.OwnerUnlock {
+		return nil, errors.New("DESKTOP_UNLOCK_OWNER_ONLY: only the computer's owner can unlock it, from Live Desktop in the Remote Arc Dashboard.")
+	}
+	if action, _ := args["action"].(string); isPowerAction(action) {
+		return a.desktopPower(ctx, a.powerOffer(), action, args)
+	}
+	if !a.desktopUnlockReady() {
+		return nil, errors.New("DESKTOP_UNSUPPORTED: this computer cannot be unlocked from Remote Arc. Unlock it at the computer.")
+	}
+	if action, _ := args["action"].(string); action == "lock" {
+		wasLocked, err := a.Desktop.Lock(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if !wasLocked {
+			a.log("info", "Live Desktop: the owner locked the screen")
+		}
+		return map[string]any{"locked": true, "was_locked": wasLocked}, nil
+	}
+	handle, err := protocol.String(args, "handle")
+	if err != nil || !secrets.ValidHandle(handle) {
+		return nil, errors.New("DESKTOP_INVALID_REQUEST: handle must be a one-time secret handle.")
+	}
+	switch action, _ := args["action"].(string); action {
+	case "prepare":
+		// Refused before the owner types anything when there is nothing this
+		// computer can unlock and no login window to sign in at.
+		if err := a.Desktop.CanOwnerUnlock(); err != nil {
+			return nil, err
+		}
+		key, err := a.Core.Secrets.PrepareFor(handle, desktop.UnlockUse)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"handle": handle, "public_key": key}, nil
+	case "unlock":
+		if err := a.Core.Secrets.Deliver(handle, protocol.OptionalString(args, "epk"), protocol.OptionalString(args, "iv"), protocol.OptionalString(args, "ciphertext")); err != nil {
+			return nil, err
+		}
+		password, err := a.Core.Secrets.TakeFor(handle, desktop.UnlockUse)
+		if err != nil {
+			return nil, err
+		}
+		if a.Desktop.CanSignIn() == nil {
+			// The Mac's login window, after a restart (desktop/login_window.go).
+			if err := a.Desktop.SignIn(ctx, password); err != nil {
+				a.log("info", "Live Desktop: the owner's sign-in did not reach their desktop")
+				return nil, err
+			}
+			a.log("success", "Live Desktop: the owner signed in at the login window")
+			return map[string]any{"unlocked": true, "was_locked": true}, nil
+		}
+		wasLocked, err := a.Desktop.Unlock(ctx, password)
+		if err != nil {
+			a.log("info", "Live Desktop: the owner's unlock did not unlock the screen")
+			return nil, err
+		}
+		if wasLocked {
+			a.log("success", "Live Desktop: the owner unlocked the screen")
+		}
+		return map[string]any{"unlocked": true, "was_locked": wasLocked}, nil
+	}
+	return nil, errors.New("DESKTOP_INVALID_REQUEST: action must be prepare, unlock, lock, prepare_restart, restart, prepare_shutdown or shutdown.")
 }
 
 // desktopUnavailable says why this Agent serves no desktop control, for the
@@ -93,9 +213,9 @@ func (a *Agent) forwardDesktop(ctx context.Context, send func(any) error, cancel
 func (a *Agent) logVideo(signal desktopvideo.Signal) {
 	switch signal.Action {
 	case "offer":
-		a.log("info", "Live Desktop video: offering H.264 to the Realtime SFU")
+		a.log("info", "Live Desktop video: offering "+desktopvideo.Codec()+" to the Realtime SFU")
 	case "ready":
-		a.log("success", "Live Desktop video: connected; sending H.264")
+		a.log("success", "Live Desktop video: connected; sending "+desktopvideo.Codec())
 	case "ended":
 		a.log("info", "Live Desktop video: ended ("+signal.Reason+"); viewers use JPEG frames")
 	}
@@ -152,7 +272,7 @@ func (a *Agent) desktopMessage(kind string, data []byte) bool {
 	case desktopvideo.SignalType:
 		switch event.Action {
 		case "start":
-			a.log("info", "Live Desktop video: a viewer asked for H.264 video")
+			a.log("info", "Live Desktop video: a viewer asked for video")
 			a.Desktop.VideoStart(event.StreamID)
 		case "answer":
 			a.Desktop.VideoAnswer(event.StreamID, event.SDP)

@@ -140,7 +140,7 @@ func TestLiveVideoStartsOnlyWhileWatchedAndWhereTheEncoderWorks(t *testing.T) {
 	m.live.video.check = checked(false)
 	m.live.mu.Unlock()
 	m.VideoStart("s2")
-	if s := nextSignal(t, m); s.Action != "ended" || s.StreamID != "s2" || s.Reason != "this computer's H.264 encoder is not available" {
+	if s := nextSignal(t, m); s.Action != "ended" || s.StreamID != "s2" || s.Reason != "this computer's video encoder is not available" {
 		t.Fatalf("no system encoder: %+v", s)
 	}
 	m.live.mu.Lock()

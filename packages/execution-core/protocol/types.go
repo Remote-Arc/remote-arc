@@ -34,6 +34,10 @@ type Policy struct {
 	// DesktopControlEnabled is the owner's per-computer choice to let AI see
 	// the screen and use the mouse and keyboard. Absent means off.
 	DesktopControlEnabled bool `json:"desktopControlEnabled,omitempty"`
+	// OwnerUnlock marks the owner's own request, from Live Desktop in the
+	// Dashboard, to unlock this computer's screen. The Relay sets it only on
+	// that route; no AI's call carries it.
+	OwnerUnlock bool `json:"ownerUnlock,omitempty"`
 }
 
 func Normalize(p Policy) Policy {

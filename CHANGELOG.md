@@ -170,8 +170,7 @@ All notable changes to Remote Arc are documented here.
 ### Cloud service
 
 - Agent Orchestration (Beta): choose the model and reasoning effort for Claude Code, Codex and Gemini CLI. Before an agent starts, each computer and folder is checked (Git repository and branch, agent installed, version, signed in), with what to fix.
-- The desktop and mobile apps report their version when they sign in, and Admin shows them beside each person's Agent version.
-- Website downloads are counted per day and download, with nothing stored about the visitor, and Admin's overview shows the last 30 days.
+- Website downloads are counted per day and download, with nothing stored about the visitor.
 
 ### Website
 
@@ -198,7 +197,6 @@ All notable changes to Remote Arc are documented here.
 - Plans set how many background commands run at once across an account's computers; Free runs one.
 - Agent Orchestration in the Dashboard: agents side by side, with their replies, tool calls, approvals, usage and pull requests.
 - Gmail and Google Drive Apps use their own Google sign-in, separate from Remote Arc's Google login.
-- Failure records and alerts name the API route that failed.
 
 ### Website, Dashboard and billing
 
@@ -206,7 +204,7 @@ All notable changes to Remote Arc are documented here.
 - New routine offers two ways to make a routine.
 - Install commands recommend the curl installer first, and the first pairing steps are smoother.
 - The pairing page shows the background connection's state instead of a switch, has clearer permission cards and one guide button per AI client, and fits phones better. The theme switch has sun and moon icons.
-- Card-backed trials show in Admin, and trial emails follow the card-backed Pro trial.
+- Trial emails follow the card-backed Pro trial.
 
 ## 0.7.3 - 2026-11-16
 
@@ -220,9 +218,7 @@ All notable changes to Remote Arc are documented here.
 ### Cloud service
 
 - Missing, denied or wrong-kind paths from the Agent are reported to the AI client with those fixed codes, including from Agents before 0.7.3, instead of an unrecognised tool error.
-- In admin service health, those path errors are no longer listed as problems to investigate, and a failed device tool call is counted once instead of once for the device and again for MCP.
 - Fixed messages from Browser Runner and the Remote Arc Browser extension, such as a page that changed since it was read, a tab that is no longer shared or a browser that did not start, are reported with their codes instead of an unrecognised tool error, including from released Agents and extensions.
-- In admin service health, a computer that went to sleep with no call waiting no longer counts as a computer that failed calls; a call that reaches a sleeping computer is still reported as offline or timed out. Stale page references, closed browser sessions and wrong browser tools are no longer listed as problems to investigate.
 
 ### Website, Dashboard and billing
 
@@ -277,7 +273,7 @@ All notable changes to Remote Arc are documented here.
 ### Website, Dashboard and email
 
 - Free accounts see what happens after their 10,000 monthly calls before they reach it, and each pricing card shows the plan's full terms.
-- Lifecycle emails were redesigned; the welcome email follows setup progress, a reminder follows a day later if setup is unfinished, and the follow-ups admins send match them.
+- Lifecycle emails were redesigned: the welcome email follows setup progress, and a reminder follows a day later if setup is unfinished.
 - Overview shows size-matched loading placeholders.
 - Manage individual skills shows each switch with a plain name and help text instead of the MCP tool name.
 - A plan paid with Link from a US bank account is now granted. Before, the payment went through but the plan was not applied; refunds and disputes of such payments now also revoke what they granted.
@@ -309,12 +305,12 @@ All notable changes to Remote Arc are documented here.
 - Reconnect the Go Agent after suspension or long peer-signal gaps before reading buffered calls. Reject expired Relay dispatch deadlines before starting an operation, while retaining pairing and legacy compatibility.
 - Request macOS system sleep protection on AC power during explicitly authorized task keep-awake leases. Preserve bounded expiry, renewal and release; allow the display to sleep. A ten-minute closed-lid test passed on the tested Intel Mac; this does not enable an idle always-on mode or guarantee every Mac power state.
 - Package the post-0.6.5 native fixes in a new release: the complete Go runtime, browser cold-start and authorization handoff reliability, Windows file-replacement retries and owner-scoped one-time secret handoff.
-- Show expired device signals and unconfirmed execution responses, provide an owner-only connection recovery check, and surface device timeouts and failed keep-awake leases in Admin separately from HTTP server errors. Never automatically replay an uncertain operation.
+- Show expired device signals and unconfirmed execution responses, and provide an owner-only connection recovery check. Never automatically replay an uncertain operation.
 
-### Apps Beta, operations and website
+### Apps Beta and website
 
-- Add Google Apps Beta requests and operator admission while keeping basic Google sign-in separate. Apply the agreed seven-day Google invocation-content retention policy; Google Apps verification is still separate from Beta access.
-- Add per-user work and partial-cost insights, a compact monthly request estimate on the homepage, clearer support replies and unsubscribe pages, and a retryable task-page error fallback.
+- Add Google Apps Beta requests while keeping basic Google sign-in separate. Google Apps call contents are kept for seven days; Google Apps verification is still separate from Beta access.
+- Add a compact monthly request estimate on the homepage, clearer support replies and unsubscribe pages, and a retryable task-page error fallback.
 
 ## 0.6.5 - 2026-10-28
 
@@ -334,7 +330,7 @@ All notable changes to Remote Arc are documented here.
 - Hand off delayed browser verification, retain unverified final-submit records, support explicit waits for page/upload/network and user-completion conditions, and report missing fields/uploads after restart without storing their values.
 - Provide an owner-only, view-only browser stream while the Dashboard is watching, with bounded memory-only frames, heartbeat expiry and cancellable viewport capture. Remote input is not included.
 - Let managed process status wait locally for output or completion, up to 40 seconds. Preserve existing tools and policy grants during upgrades.
-- Add OpenFilm/HyperFrames video, map and Whisper guidance with size-aware download permission rules. Windows synthetic video/map/subtitle outputs were verified; Qwen/ACE, other OS media paths and production host discovery remain pending in #350.
+- Add OpenFilm/HyperFrames video, map and Whisper guidance with size-aware download permission rules. Windows synthetic video/map/subtitle outputs were verified; Qwen/ACE and the other systems' media paths are not yet verified.
 - The earlier 0.6.5-rc.1 prerelease qualified the tool-capability changes; this release updates stable downloads, npm latest and Homebrew formulas to 0.6.5.
 
 ### Video uploads and clearer setup on Windows and WSL
@@ -359,7 +355,7 @@ All notable changes to Remote Arc are documented here.
 
 - Keep Browser Runner task windows out of sight by default on desktop computers. Show or hide the same window without reopening the page or losing entered values, and return it out of sight when the user has finished a sign-in or other handoff. Computers without a display continue to use a windowless browser.
 - Fix Slack account confirmation, clickable association links and member lookup. Linked users use their own Arc account, device access and allowance; failed verification now returns an explanation instead of silently dropping the conversation.
-- Add immediate durable Slack processing receipts and optional native AI status. Target the newly received message when waking the queue, preserve leases through admission, and bound optional status calls so they cannot hold up normal replies.
+- Arc in Slack confirms each message at once and can show that it is working; these status updates never hold up a reply.
 - Align homepage actions, security information and Arc links on phones. Use balanced columns on wider iPads and a shared content column on smaller tablets; retain the same alignment in English and Chinese.
 - Replace the old stop/start upgrade instructions with one versioned command that hands over an older idle Agent, asks before interrupting active work, and preserves the device's recovery setting.
 - Rewrite Connect setup into four concrete steps and clarify when to use the default Runner, the browser extension or the advanced existing-Chrome connection.
@@ -458,9 +454,8 @@ All notable changes to Remote Arc are documented here.
 - Fix in-place upgrades from lease-owning older background Agents: a known older worker now performs a controlled stop, lease release, bundle replacement and verified restart instead of leaving the new CLI as a passive viewer.
 - Surface running Agent and installed recovery-bundle versions in Dashboard and flag devices that are behind the current CLI release.
 - Restore the shipped product boundary to controlled remote-computer access plus deterministic durable Tasks; autonomous ordinary-Chat reasoning remains experimental and is no longer advertised as production capability.
-- Hide experimental Agent Goal/source-decision tools from the production MCP surface while retaining the implementation behind an explicit deployment flag for continued research.
-- Keep core device discovery and computer tool calls compatible with production databases that have not yet received the optional background/task-permission migrations.
-- Let deploys continue with a database-compatible release while database changes wait for separately authorized credentials.
+- Hide experimental Agent Goal/source-decision tools from MCP.
+- Keep core device discovery and computer tool calls working while the service is being updated.
 
 ## 0.4.5 - 2026-10-06
 
@@ -478,9 +473,9 @@ All notable changes to Remote Arc are documented here.
 
 - Unify goal creation around objective, explicit decision executor, finite plan budget and independent triggers; retain command automation as an explicit code entry.
 - Add a versioned Dashboard contract and opt-in MCP goal contract while preserving legacy IDs and API defaults.
-- Repair registered task Cron dispatch; expose scheduler health and actual execution-start counts, preserve queued goal events on resume and meter planned hosted turns.
+- Scheduled tasks start on time again, and resumed goals keep their queued events.
 - Simplify device management, default to dark, fix monochrome client marks, move the tutorial to Connect AI and update platform/safety/task documentation.
-- Repair Security preview authorization/approval fixtures, share response types, and show a recoverable unavailable state for malformed or failed API responses instead of crashing. Keep preview security changes disabled.
+- Show a recoverable unavailable state for malformed or failed responses instead of crashing.
 
 - Retain the attached terminal and operation history when enabling recovery.
 - Use a single execution lease; additional terminals observe logs and the daemon takes over after an owner ends.
@@ -537,7 +532,7 @@ All notable changes to Remote Arc are documented here.
 
 ### Reliability and compatibility
 
-- Added production database changes for security attribution, enforced sensitive-path protection, and approval state.
+- Stored security attribution, enforced sensitive-path protection and approval state.
 - Added regression coverage for approval flows, scoped mutation, OAuth consent, grant revocation, automation behavior, and native execution across Linux, macOS, and Windows.
 - Kept terminal execution as a separate high-risk capability; Trusted Write Locations are not described as an operating-system sandbox.
 - Added compatibility handling so older agents that still report the legacy Workspace Scope error can trigger the new Approval Broker flow.

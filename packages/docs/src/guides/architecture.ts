@@ -125,8 +125,8 @@ export const architectureSections: DocSection[] = [
         zh: "跨对话的记忆只包括简短的个人笔记和近期工作摘要，你可以查看和删除。它不会镜像你的设备，也不会在每次模型调用时发送全部历史。",
       },
       {
-        en: "Every model request reserves budget before it is sent and settles the reported usage afterwards; a call with an uncertain outcome keeps its reservation. Your Credits, per-run limits and RemoteArc’s operating budget all bound cost, and no provider account is recharged automatically.",
-        zh: "每次模型请求在发出前先预留预算，结束后按报告的用量结算；结果不确定的调用会保留预留。你的 Credits、单次运行限制和 RemoteArc 的运营预算共同限制成本，不会自动给任何服务商账号充值。",
+        en: "Every model request reserves budget before it is sent and settles the reported usage afterwards; a call with an uncertain outcome keeps its reservation. Your Credits and per-run limits bound cost, and no provider account is recharged automatically.",
+        zh: "每次模型请求在发出前先预留预算，结束后按报告的用量结算；结果不确定的调用会保留预留。你的 Credits 和单次运行限制共同限制成本，不会自动给任何服务商账号充值。",
       },
     ],
   },

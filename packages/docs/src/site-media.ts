@@ -1,5 +1,5 @@
 /**
- * Website videos served from the remote-arc-public-media R2 bucket through the same
+ * Website videos served from the site's media storage through the same
  * approved /media/demo-gallery/ route as the use-case gallery. Filenames carry the first
  * 12 hex characters of their SHA-256; bytes stay outside Git.
  */

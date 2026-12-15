@@ -70,7 +70,7 @@ The receipt certifies only its declared checks. Inbox retrieval does not grade s
 
 ## Context reuse and memory
 
-`arc-task-state.ts` reconstructs goals, discoveries, learned schemas and completed/failed actions from persisted conversation history. `arc-chat-context.ts` fits a bounded prompt, retaining useful current observations before optional material. Large results are shortened structurally so resource identifiers survive; excerpts do not authorize inventing omitted data.
+The runtime reconstructs goals, discoveries, learned schemas and completed/failed actions from persisted conversation history, then fits a bounded prompt, retaining useful current observations before optional material. Large results are shortened structurally so resource identifiers survive; excerpts do not authorize inventing omitted data.
 
 Run-context fitting counts decoded message content rather than the extra JSON escaping used to transport it. Optional catalogs, old schemas and prose are shortened before the action ledger and device handles needed to continue. Financial reservations retain their independent conservative ceiling; this does not raise a plan's run allowance or funding cap.
 
@@ -114,23 +114,22 @@ The dispatcher is a shared server boundary, not an always-on scheduler employee.
 
 ## Billing, configuration and operating limits
 
-Hosted model use reserves and settles Credits and rated cost. Unknown outcomes retain reservations instead of being counted as free. Account plan versions and the commercial catalog are versioned records that operators edit and publish in Admin. Secrets are kept in protected server-side configuration, never in source.
+Hosted model use reserves and settles Credits and rated cost. Unknown outcomes retain reservations instead of being counted as free. Plans and prices are versioned records. Secrets are kept in protected server-side configuration, never in source.
 
-Hosted model use is also bounded by operating budgets that keep trial capacity separate from paid capacity, alongside user Credits, per-model limits, concurrency and task limits. Refunds do not erase model cost already incurred.
+Hosted model use is also bounded by user Credits, per-model limits, concurrency and task limits. Refunds do not erase model cost already incurred.
 
-Stripe Checkout collects payment; verified webhook/payment state grants the subscription and allowance. A return URL alone cannot activate a plan. Portal manages billing details and subscription lifecycle. Feedback reward campaigns have versioned terms, verified account identity, explicit admin review and atomic capped Connect-call grants. Email drafts and templates do not themselves authorize sends.
+Stripe Checkout collects payment; verified webhook/payment state grants the subscription and allowance. A return URL alone cannot activate a plan. Portal manages billing details and subscription lifecycle. Feedback rewards follow versioned terms, and each grant of Connect calls is capped.
 
 ## Security, observability and acceptance
 
-| Area                 | Evidence and boundary                                                                                                                                                                                                                                            |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tenant isolation     | Authenticated account ownership on conversation, App, device, skill and memory access                                                                                                                                                                            |
-| Device control       | Read-oriented initial setup; explicit local tools, trusted roots, sensitive paths and OS user authority                                                                                                                                                          |
-| Uncertainty          | Persisted dispatch state; no blind replay after an unconfirmed effect                                                                                                                                                                                            |
-| User experience      | One working indicator and final answer in chat; execution details fetched on demand in Activity                                                                                                                                                                  |
-| Operations           | Model usage and funding pools, trials, payment records, reviewed rewards and service health in Admin                                                                                                                                                             |
-| Tests                | Shared provider contracts, argument correction, duplicate prevention, context reuse, task scheduling, memory isolation, funding and billing lifecycle                                                                                                            |
-| Protected acceptance | Real model calls against synthetic mail, GitHub creation, successful/failed deployments, a scheduled Task through completion, and a selected imported Skill that creates its specified result; the evaluation enforces its explicit operator-approved ledger cap |
+| Area                 | Evidence and boundary                                                                                                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tenant isolation     | Authenticated account ownership on conversation, App, device, skill and memory access                                                                                                                                                       |
+| Device control       | Read-oriented initial setup; explicit local tools, trusted roots, sensitive paths and OS user authority                                                                                                                                     |
+| Uncertainty          | Persisted dispatch state; no blind replay after an unconfirmed effect                                                                                                                                                                       |
+| User experience      | One working indicator and final answer in chat; execution details fetched on demand in Activity                                                                                                                                             |
+| Tests                | Shared provider contracts, argument correction, duplicate prevention, context reuse, task scheduling, memory isolation, funding and billing lifecycle                                                                                       |
+| Protected acceptance | Real model calls against synthetic mail, GitHub creation, successful/failed deployments, a scheduled Task through completion, and a selected imported Skill that creates its specified result; the evaluation enforces a fixed spending cap |
 
 Fixtures test actual adapters/controller paths with controlled provider responses; they do not certify every real customer account, provider outage or all possible task categories. A production release must pass exact-commit CI and the applicable acceptance checks. Real customer actions require their authorization. Full two-way multi-agent collaboration, arbitrary engine installation and unconditional exactly-once third-party writes are not claimed.
 
@@ -142,7 +141,7 @@ Fixtures test actual adapters/controller paths with controlled provider response
 | `packages/protocol`                     | Shared tool, memory and run contracts |
 | `packages/docs`                         | Bilingual public documentation        |
 
-The hosted service's source is private. Its runtime, App adapters, scheduler, memory and billing are covered by automated tests with scripted models and synthetic provider fixtures, and a protected acceptance run uses real inference against synthetic accounts only with operator authorization. Do not put credentials into shell history, docs, test artifacts or issues. The older [system reference](system-architecture.en.md) remains useful for native execution details; use this document for the current platform topology and hosted-runtime contract.
+The hosted service's source is private. Its runtime, App adapters, scheduler, memory and billing are covered by automated tests with scripted models and synthetic provider fixtures, and a protected acceptance run uses real inference against synthetic accounts. Do not put credentials into shell history, docs, test artifacts or issues. The older [system reference](system-architecture.en.md) remains useful for native execution details; use this document for the current platform topology and hosted-runtime contract.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -150,8 +149,6 @@ go -C apps/agent test ./...
 go -C packages/execution-core test ./...
 ```
 
-## Operational recovery and user follow-ups
+## Recovery when no computer matches
 
 A no-match Fleet selection returns a structured dispatched:false observation containing only the account’s own device capabilities. Arc can adapt inferred platform requirements to available Windows/macOS/Linux devices without relaxing explicit user constraints or permissions. File/process arguments are validated before dispatch. The website journey and its exact acceptance limits are documented in [the feature map](feature-map/website-delivery.md).
-
-Admin follow-ups have editable HTML layouts, brand color, heading, intro, CTA label and up to three content cards, with a sandboxed live preview. The server validates the design, escapes content and restricts action links to the official site. Each draft stores the reviewed HTML/text snapshot; dispatch uses that exact saved content. Existing consent, suppression, cooldown, unknown-delivery and idempotency checks still apply. No email is sent by editing or previewing a design.

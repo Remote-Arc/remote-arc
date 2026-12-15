@@ -1,10 +1,10 @@
 # AI Teams feature map
 
-Status: Beta release candidate; production rollout is tracked separately from code verification.
+Status: Beta release candidate.
 
 ## Entry and user journey
 
-Open Tasks → AI teams, or /dashboard/agent/teams. The independent page has Conversations, Teams, Agents and Activity. Owned rooms have /dashboard/agent/teams?room=<id> links. A normal account session and branch migrations are required; model availability, current resource permissions and shared account Credits are checked independently.
+Open Tasks → AI teams, or /dashboard/agent/teams. The independent page has Conversations, Teams, Agents and Activity. Owned rooms have /dashboard/agent/teams?room=<id> links. A normal account session is required; model availability, current resource permissions and shared account Credits are checked independently.
 
 1. Add an agent with a name, role, configured model, avatar, instructions and scoped Apps/computers/skills. Saving creates no inference.
 2. Create a permanent Team, or start an ad hoc group with at least two agents. No Task or overnight mode is required.
@@ -22,4 +22,4 @@ Arc and agent chats can discover agents and delegate within authenticated author
 
 Automated tests exercise the real API and runtime with scripted models: ownership and request-origin checks, immutable profiles, Auto/explicit recipients, group creation, FIFO, peer handoffs, restart/idempotency, scope revocation, shared funded runs, hidden dispatch, return reports and 107-message pagination. Browser checks cover English/Chinese, light/dark and desktop/mobile, @ badges, group/DM switching, retry identity, draft retention and older history. No real emails, account writes, payments or paid-model calls are used.
 
-One active agent run per room; cross-room execution respects plan concurrency. Idle rooms do not infer. Routing is not guaranteed to understand every request. Cross-run goal continuation, chat-created teams, comprehensive usage/history filters and export remain incomplete. Optional task caps are not yet wired to every room run. Production migrations and protected rollout must finish before calling this deployed. This release uses scripted models and isolated browser fixtures; new live-model acceptance has not run because additional paid tests are not authorized.
+One active agent run per room; cross-room execution respects plan concurrency. Idle rooms do not infer. Routing is not guaranteed to understand every request. Cross-run goal continuation, chat-created teams, comprehensive usage/history filters and export remain incomplete. Optional task caps are not yet wired to every room run. This release is tested with scripted models and isolated browser fixtures, not live models.

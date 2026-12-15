@@ -20,3 +20,26 @@ func localDeadline(expiresAt string, offsetMillis int64) string {
 	}
 	return deadline.Add(time.Duration(offsetMillis) * time.Millisecond).UTC().Format(time.RFC3339Nano)
 }
+
+// relaySignal handles the Relay's notices that carry no work and reports
+// whether the message was one: a write approval waiting on this computer, and
+// live_changed, a list the desktop app shows (approvals, secret requests,
+// routines) that changed. The desktop app beside this Agent reloads when the
+// count in the local status changes, instead of asking the Relay on a timer
+// (apps/desktop/src/lib/live-signal.ts).
+func (a *Agent) relaySignal(control relayControl) bool {
+	switch control.Type {
+	case "approval_pending":
+		a.log("warn", ApprovalPendingLog)
+		if a.ApprovalPending != nil {
+			a.ApprovalPending()
+		}
+		return true
+	case "live_changed":
+		a.mu.Lock()
+		a.liveSequence++
+		a.mu.Unlock()
+		return true
+	}
+	return false
+}

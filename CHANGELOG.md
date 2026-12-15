@@ -4,6 +4,12 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Desktop app and Agent: changes show at once, with far fewer checks
+
+- On Windows and Mac, the desktop app's Overview shows a new approval or secret request, and one answered on the phone or in the Dashboard, as soon as it happens. Remote Arc tells the Agent on the computer, and the app reloads then, where before it checked every 15 seconds. A system notice for something waiting on the computer comes as soon as it is asked too, where before it could take up to a minute.
+- With that, the app checks by itself only to catch what Remote Arc does not announce, such as a change to the computer's settings from the Dashboard: once a minute while its window is in front, every 5 minutes behind other windows, and every 15 minutes for notices while it is minimized. An approval that runs out leaves the Overview when it ends.
+- This needs the Agent from this release. With an older Agent, or while the Agent is reconnecting, the app checks as often as before.
+
 ### Phone app: Live Desktop's computer controls and password card
 
 - On Live Desktop's page, Lock computer, Restart computer and Shut down computer sit above the picture, on the right, as in the Dashboard and in full screen. Before, they sat in the "Use mouse and keyboard" card under the picture, which now holds only that switch and Pause AI.

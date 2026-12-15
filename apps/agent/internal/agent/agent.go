@@ -60,6 +60,7 @@ type Agent struct {
 	connected          bool
 	connectedAt        string
 	connectionSequence uint64
+	liveSequence       uint64 // live_changed signals heard (relay_control.go)
 	workspace          workspace.Manager
 	settings           sync.Mutex
 	capacity           *capacityProbe
@@ -117,7 +118,7 @@ func (a *Agent) Status() map[string]any {
 	work["browserRunnerSessions"] = work["browser_runner_sessions"]
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return map[string]any{"activeWork": work, "executionPaused": a.WakeOnly || a.Config.ExecutionPaused, "engine": "go", "version": a.Version, "pid": os.Getpid(), "deviceId": a.Config.DeviceID, "mode": a.Config.Mode, "connected": a.connected, "connectedAt": a.connectedAt, "connectionSequence": a.connectionSequence, "fileDurability": config.FileDurability(), "undoDurability": config.UndoDurability(), "backgroundProcess": a.BackgroundProcess, "desktop": a.DesktopStatus()}
+	return map[string]any{"activeWork": work, "executionPaused": a.WakeOnly || a.Config.ExecutionPaused, "engine": "go", "version": a.Version, "pid": os.Getpid(), "deviceId": a.Config.DeviceID, "mode": a.Config.Mode, "connected": a.connected, "connectedAt": a.connectedAt, "connectionSequence": a.connectionSequence, "liveSequence": a.liveSequence, "fileDurability": config.FileDurability(), "undoDurability": config.UndoDurability(), "backgroundProcess": a.BackgroundProcess, "desktop": a.DesktopStatus()}
 }
 func (a *Agent) identityValid() bool {
 	saved, e := a.Load()
@@ -635,11 +636,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 			}
 			continue
 		}
-		if control.Type == "approval_pending" {
-			a.log("warn", ApprovalPendingLog)
-			if a.ApprovalPending != nil {
-				a.ApprovalPending()
-			}
+		if a.relaySignal(control) {
 			continue
 		}
 		var video browserrunner.VideoSignal

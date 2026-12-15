@@ -49,6 +49,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Arc 在回复即将结束时收到的新请求也能接着处理。其他账户的电脑响应慢时，你的智能体仍能更新进度。",
       },
       {
+        en: "When Claude Code sends its final reply as it exits, Agent Orchestration checks your Git changes only once.",
+        zh: "Claude Code 发出最后一条回复后立即退出时，Agent 编排只会读取一次 Git 变更摘要。",
+      },
+      {
         en: "When your AI stops a command running in the background, such as a dev server, it can start the next one right away instead of being asked to wait.",
         zh: "你的 AI 停掉一个在后台运行的命令（比如开发服务器）后，可以马上启动下一个，不用再等。",
       },

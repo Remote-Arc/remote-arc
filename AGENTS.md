@@ -1,13 +1,13 @@
-# Remote Arc
+# RemoteArc
 
-This repository holds the parts of Remote Arc that run on your computer or in
+This repository holds the parts of RemoteArc that run on your computer or in
 your browser: the Go Agent (`apps/agent`), the execution core
 (`packages/execution-core`), the `remotelink` CLI launcher (`packages/cli`), the
 browser extension, the MCP integration tests, the wire protocol and the
 built-in skills. The hosted service (Relay) and the website and dashboard front
 end are not here.
 
-It is exported from Remote Arc's private main repository, so it does not take
+It is exported from RemoteArc's private main repository, so it does not take
 pull requests directly. Open an issue, or attach a patch to one; accepted
 changes come back in a later export with your authorship kept.
 

@@ -1,6 +1,6 @@
 # Create and read back one exact GitHub issue
 
-Owner: Remote Arc. Version: 1.0.0. Skill: arc-verified-issue.
+Owner: RemoteArc. Version: 1.0.0. Skill: arc-verified-issue.
 
 Entrance: Arc Chat → Verified task → Create and verify a GitHub issue. Explicitly choose Account, Repository (owner/repo), Exact issue title and Exact issue body. Title is at most 200 characters; body is required, at most 4,000 characters and 6 KB UTF-8. Create issue and verify creates one issue subject to the repository's visibility and notification settings.
 

@@ -1,12 +1,12 @@
-# Remote Arc agent platform: architecture and execution contract
+# RemoteArc agent platform: architecture and execution contract
 
 Updated 26 November 2026. This is the current platform reference. The native device release (0.8.1) and a hosted service deployment have independent versions. See [user documentation](https://remotearc.app/docs/start-here), [public technical guide](https://remotearc.app/docs/architecture), [release status](https://remotearc.app/releases) and [security policy](../SECURITY.md).
 
 ## Product and responsibilities
 
-Remote Arc is infrastructure for agents to act on authorized cloud accounts and user-owned computers. **Arc** is the hosted personal-agent workspace. **Connect** lets compatible external AI clients use the same execution layer over MCP. MCP is an interoperability interface within the platform.
+RemoteArc is infrastructure for agents to act on authorized cloud accounts and user-owned computers. **Arc** is the hosted personal-agent workspace. **Connect** lets compatible external AI clients use the same execution layer over MCP. MCP is an interoperability interface within the platform.
 
-| Responsibility      | Model API / external reasoning host                              | Remote Arc                                                                              |
+| Responsibility      | Model API / external reasoning host                              | RemoteArc                                                                               |
 | ------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Understand and plan | Interpret the goal, select tools, assess observations, summarize | Build bounded context and expose validated tool contracts                               |
 | Authorization       | Propose an action; cannot grant itself authority                 | Verify account, OAuth scopes, entitlement, connection/device ownership and local policy |

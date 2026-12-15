@@ -75,7 +75,7 @@
     },
     {
       "name": "create_automation",
-      "title": "Create a persistent Remote Arc automation",
+      "title": "Create a persistent RemoteArc automation",
       "group": "tasks",
       "scopes": [
         "automation:write"
@@ -131,7 +131,7 @@
     },
     {
       "name": "find_skills",
-      "title": "Find Remote Arc skills for a task",
+      "title": "Find RemoteArc skills for a task",
       "group": "skills",
       "scopes": [
         "devices:read"
@@ -168,7 +168,7 @@
     },
     {
       "name": "get_automation",
-      "title": "Get a Remote Arc automation",
+      "title": "Get a RemoteArc automation",
       "group": "tasks",
       "scopes": [
         "automation:read"
@@ -216,7 +216,7 @@
     },
     {
       "name": "list_automations",
-      "title": "List persistent Remote Arc automations",
+      "title": "List persistent RemoteArc automations",
       "group": "tasks",
       "scopes": [
         "automation:read"
@@ -224,7 +224,7 @@
     },
     {
       "name": "list_devices",
-      "title": "List Remote Arc devices",
+      "title": "List RemoteArc devices",
       "group": "devices",
       "scopes": [
         "devices:read"
@@ -288,7 +288,7 @@
     },
     {
       "name": "read_skill",
-      "title": "Read a Remote Arc skill",
+      "title": "Read a RemoteArc skill",
       "group": "skills",
       "scopes": [
         "devices:read"
@@ -402,7 +402,7 @@
     },
     {
       "name": "undo_last_change",
-      "title": "Undo the last Remote Arc file change",
+      "title": "Undo the last RemoteArc file change",
       "group": "files",
       "scopes": [
         "computer:write"

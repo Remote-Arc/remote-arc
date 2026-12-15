@@ -1,6 +1,6 @@
 # Read and verify inbox excerpts
 
-Owner: Remote Arc. Version: 1.0.0. Skill: arc-verified-inbox.
+Owner: RemoteArc. Version: 1.0.0. Skill: arc-verified-inbox.
 
 Entrance: signed-in Arc Chat → Verified task → Read inbox excerpts. Choose an active Gmail/Outlook account, 1–5 messages and an optional provider query. Review and send. Opening the dialog or selecting @Verified inbox excerpts does not start the task or grant access.
 

@@ -7,13 +7,13 @@ Updated 2026-10-30.
 
 Keep local execution as the default, and do not call the existing path checks a sandbox. Build optional isolated execution as a separate feature, starting with running untrusted repositories, installing dependencies and unattended high-privilege commands. It is not a prerequisite for durable long-running tasks.
 
-Remote Arc's main value is access to the computers, repositories, dependencies and toolchains a user already has. Forcing all work into an isolated environment would change paths, runtimes, credentials, development-server ports and hardware access. Local execution is useful for trusted projects of your own. Work on untrusted code, or work that needs stricter limits on side effects, needs a separate OS execution boundary.
+RemoteArc's main value is access to the computers, repositories, dependencies and toolchains a user already has. Forcing all work into an isolated environment would change paths, runtimes, credentials, development-server ports and hardware access. Local execution is useful for trusted projects of your own. Work on untrusted code, or work that needs stricter limits on side effects, needs a separate OS execution boundary.
 
 ## What a sandbox is
 
 A sandbox is enforced at the point of execution by the OS or an independent virtual environment. It limits visible and writable folders, processes and devices, user identity, credentials, outbound network access and resource use. Absolute paths, symbolic links, child processes and network requests inside a command cannot bypass that boundary. Asking a model to "only change the project", checking the working directory, or matching dangerous command strings is not this kind of isolation.
 
-An AI host's own sandbox does not automatically cover remote MCP actions. When a host calls `start_process` on a target computer through Remote Arc, the real OS operation happens on that computer, not inside the host's sandbox.
+An AI host's own sandbox does not automatically cover remote MCP actions. When a host calls `start_process` on a target computer through RemoteArc, the real OS operation happens on that computer, not inside the host's sandbox.
 
 ## Current protections
 

@@ -22,7 +22,7 @@ export type DesktopViewerFramesMessage = { type: "frames"; patches?: boolean; ke
 export type DesktopViewQuality = "normal" | "low";
 /** A pointer position as fractions (0 to 1) of the frame's display. */
 export type DesktopPointer = { x: number; y: number };
-/** Who holds the one system pointer: Remote Arc's AI or the person. */
+/** Who holds the one system pointer: RemoteArc's AI or the person. */
 export type DesktopCursorState = {
   ai?: DesktopPointer & { action?: string; seq?: number; acting?: boolean };
   user?: DesktopPointer;
@@ -192,7 +192,7 @@ export type DesktopLockResult = { ok: true; locked: true; was_locked: boolean };
  * computer restarts or shuts down in_seconds later. */
 export type DesktopPowerResult = { ok: true; action: DesktopPowerAction; in_seconds: number };
 /** POST /api/devices/:id/desktop-restart-setup: as restarting, with a key
- * and then the sealed password; the computer now comes back to Remote Arc
+ * and then the sealed password; the computer now comes back to RemoteArc
  * by itself after a restart. */
 export type DesktopRestartSetupResult = { ok: true; set_up: true };
 

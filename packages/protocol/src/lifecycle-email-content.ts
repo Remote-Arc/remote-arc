@@ -198,8 +198,8 @@ function copy(content: LifecycleContent): Copy {
     ? {
         title: tr(`${aiTitle} is connected`, `${aiTitle} 已连接`),
         body: tr(
-          `Remote Arc is already added to ${aiInline}.`,
-          `${aiTitle} 里已经添加好 Remote Arc。`,
+          `RemoteArc is already added to ${aiInline}.`,
+          `${aiTitle} 里已经添加好 RemoteArc。`,
         ),
         icon: done,
       }
@@ -272,7 +272,7 @@ function copy(content: LifecycleContent): Copy {
       };
       const left = (connected ? 0 : 1) + (paired ? 0 : 1);
       return {
-        subject: tr("Welcome to Remote Arc", "欢迎使用 Remote Arc"),
+        subject: tr("Welcome to RemoteArc", "欢迎使用 RemoteArc"),
         preheader: ready
           ? tr("You are all set. Here is what to try first.", "一切就绪，看看可以先让它做什么。")
           : connected
@@ -309,8 +309,8 @@ function copy(content: LifecycleContent): Copy {
         hero: "welcome-hero.png",
         paragraphs: [
           tr(
-            "Remote Arc lets the AI you already use work on your computers, apps and browser, with permissions you control.",
-            "Remote Arc 让你已经在用的 AI 在你的电脑、应用和浏览器上干活，权限始终由你掌控。",
+            "RemoteArc lets the AI you already use work on your computers, apps and browser, with permissions you control.",
+            "RemoteArc 让你已经在用的 AI 在你的电脑、应用和浏览器上干活，权限始终由你掌控。",
           ),
         ],
         sections: [
@@ -339,8 +339,8 @@ function copy(content: LifecycleContent): Copy {
                     `用完后，只读取的工具会以每分钟 ${perMinute} 次继续运行，直到月度重置；修改文件、运行命令或在应用中操作的调用会暂停。`,
                   )
                 : tr(
-                    "If you run out, your AI's Remote Arc calls pause until the monthly reset.",
-                    "用完后，AI 的 Remote Arc 调用会暂停，直到月度重置。",
+                    "If you run out, your AI's RemoteArc calls pause until the monthly reset.",
+                    "用完后，AI 的 RemoteArc 调用会暂停，直到月度重置。",
                   )) +
               (content.proTrial
                 ? tr(
@@ -417,8 +417,8 @@ function copy(content: LifecycleContent): Copy {
             : tr("Your computer is one command away", "只差一条命令，就能接入你的电脑"),
         preheader: paired
           ? tr(
-              "One step left: add Remote Arc to the AI you use.",
-              "只差一步：在你常用的 AI 里添加 Remote Arc。",
+              "One step left: add RemoteArc to the AI you use.",
+              "只差一步：在你常用的 AI 里添加 RemoteArc。",
             )
           : tr(
               "Install the Agent and approve the pairing. It takes about a minute.",
@@ -435,8 +435,8 @@ function copy(content: LifecycleContent): Copy {
             : tr("Pair a computer to get started", "配对一台电脑，就可以开始了"),
         intro: paired
           ? tr(
-              "Add Remote Arc to the AI you use and sign in. There is no need to pair again.",
-              "在你常用的 AI 里添加 Remote Arc 并登录，无需再次配对。",
+              "Add RemoteArc to the AI you use and sign in. There is no need to pair again.",
+              "在你常用的 AI 里添加 RemoteArc 并登录，无需再次配对。",
             )
           : tr(
               "One command installs the Agent, then your AI can work on that computer.",
@@ -445,8 +445,8 @@ function copy(content: LifecycleContent): Copy {
         hero: "welcome-hero.png",
         paragraphs: [
           tr(
-            "Your Remote Arc account is ready, but setup is not finished yet. The step below usually takes about a minute.",
-            "你的 Remote Arc 账号已经开好，但设置还没完成。下面这一步通常一分钟左右就能完成。",
+            "Your RemoteArc account is ready, but setup is not finished yet. The step below usually takes about a minute.",
+            "你的 RemoteArc 账号已经开好，但设置还没完成。下面这一步通常一分钟左右就能完成。",
           ),
         ],
         sections: [
@@ -602,8 +602,8 @@ function copy(content: LifecycleContent): Copy {
                 `剩余额度用完后，只读取的工具会以每分钟 ${perMinute} 次的慢速通道继续运行；修改文件、运行命令或在应用中操作的调用会暂停，直到月度重置。`,
               )
             : tr(
-                "When the rest is used, your AI's Remote Arc calls pause until the reset: it cannot read or change files, run commands or act in an App.",
-                "剩余额度用完后，AI 的 Remote Arc 调用会暂停到月度重置：无法读取或修改文件、运行命令，也不能在应用中操作。",
+                "When the rest is used, your AI's RemoteArc calls pause until the reset: it cannot read or change files, run commands or act in an App.",
+                "剩余额度用完后，AI 的 RemoteArc 调用会暂停到月度重置：无法读取或修改文件、运行命令，也不能在应用中操作。",
               ),
         ],
         sections: [
@@ -678,8 +678,8 @@ function copy(content: LifecycleContent): Copy {
                 `在月度重置前，只读取的工具会以每分钟 ${perMinute} 次的慢速通道继续运行；修改文件、运行命令或在应用中操作的调用会暂停。`,
               )
             : tr(
-                "Until the reset, your AI's Remote Arc calls are paused: it cannot read or change files, run commands or act in an App.",
-                "在月度重置前，AI 的 Remote Arc 调用会暂停：无法读取或修改文件、运行命令，也不能在应用中操作。",
+                "Until the reset, your AI's RemoteArc calls are paused: it cannot read or change files, run commands or act in an App.",
+                "在月度重置前，AI 的 RemoteArc 调用会暂停：无法读取或修改文件、运行命令，也不能在应用中操作。",
               ),
         ],
         sections: [
@@ -920,7 +920,7 @@ function copy(content: LifecycleContent): Copy {
       const amount = dollars(payment.amountCents),
         days = payment.graceDays === 1 ? "1 day" : `${payment.graceDays} days`;
       return {
-        subject: tr("Your Remote Arc payment didn't go through", "你的 Remote Arc 付款未成功"),
+        subject: tr("Your RemoteArc payment didn't go through", "你的 RemoteArc 付款未成功"),
         preheader: tr(
           "Update your payment method to keep your plan.",
           "更新付款方式，即可保留你的套餐。",
@@ -935,8 +935,8 @@ function copy(content: LifecycleContent): Copy {
         hero: "trial-ending-hero.png",
         paragraphs: [
           tr(
-            `A payment of ${amount} for your Remote Arc subscription was declined. Update your payment method in Settings → Plan & usage, and the next automatic attempt will use it.`,
-            `你的 Remote Arc 订阅有一笔 ${amount} 的扣款被拒绝。请在“设置 → 套餐与用量”中更新付款方式，下一次自动扣款会使用新的付款方式。`,
+            `A payment of ${amount} for your RemoteArc subscription was declined. Update your payment method in Settings → Plan & usage, and the next automatic attempt will use it.`,
+            `你的 RemoteArc 订阅有一笔 ${amount} 的扣款被拒绝。请在“设置 → 套餐与用量”中更新付款方式，下一次自动扣款会使用新的付款方式。`,
           ),
         ],
         sections: [
@@ -1124,17 +1124,17 @@ export function lifecycleEmail(content: LifecycleContent) {
   const footer =
     (unsubscribe
       ? tr(
-          "You are receiving this because you have a Remote Arc account.",
-          "你收到这封邮件，是因为你注册了 Remote Arc 账号。",
+          "You are receiving this because you have a RemoteArc account.",
+          "你收到这封邮件，是因为你注册了 RemoteArc 账号。",
         )
       : content.kind === "payment_failed"
         ? tr(
-            "This is a billing notice for your Remote Arc account.",
-            "这是关于你 Remote Arc 账号付款的通知。",
+            "This is a billing notice for your RemoteArc account.",
+            "这是关于你 RemoteArc 账号付款的通知。",
           )
         : tr(
-            "This is a confirmation for your Remote Arc account.",
-            "这是你的 Remote Arc 账号确认邮件。",
+            "This is a confirmation for your RemoteArc account.",
+            "这是你的 RemoteArc 账号确认邮件。",
           )) +
     "<br>" +
     (unsubscribe
@@ -1142,7 +1142,7 @@ export function lifecycleEmail(content: LifecycleContent) {
       : "") +
     `<a href="https://remotearc.app${zh ? "/zh" : ""}/privacy" style="color:#71717a;text-decoration:underline">${tr("Privacy", "隐私政策")}</a>`;
   const signoff = tr("Questions? Just reply to this email.", "有任何问题，直接回复这封邮件即可。");
-  const team = tr("The Remote Arc team", "Remote Arc 团队");
+  const team = tr("The RemoteArc team", "RemoteArc 团队");
   const html = renderEmailShell({
     lang: zh ? "zh-CN" : "en",
     subject: c.subject,

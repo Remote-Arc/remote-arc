@@ -68,6 +68,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "Settings → Memory has a new Expertise section. With Software engineer on, Arc and AI connections such as ChatGPT read the project before changing your code, run the tests and tell you what they checked. It starts on.",
         zh: "设置 → 记忆里新增“专长”。“工程师”默认打开：Arc 和 ChatGPT 等 AI 连接改你的代码前会先读懂项目，改完运行测试，并告诉你查了什么。",
       },
+      {
+        en: "Emails, sign-in pages and what your AI reads about RemoteArc's tools now write the name as one word, RemoteArc.",
+        zh: "邮件、登录页和你的 AI 读到的工具说明里，名字统一写成一个词：RemoteArc。",
+      },
     ],
   },
   {

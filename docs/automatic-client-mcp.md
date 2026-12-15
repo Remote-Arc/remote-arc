@@ -9,23 +9,23 @@ Delivery and platform qualification remain tracked in
 ## User flow
 
 Run `remotelink` normally. The native Agent continues pairing/connecting as usual
-and independently attempts to register Remote Arc in supported installed Codex
+and independently attempts to register RemoteArc in supported installed Codex
 and Claude Code clients. The npm launcher runs that same Go entry point. A curl
 installer installs a binary; starting the installed binary invokes this behavior.
 The installer itself is not a new integration or startup gate.
 
-No separate setup command or Remote Arc confirmation screen is needed. A missing
+No separate setup command or RemoteArc confirmation screen is needed. A missing
 client produces an informational skip. A failed, locked, incompatible or slow
 client cannot prevent pairing, device connections, tool calls or shutdown. The
 optional task has a 30-second deadline, and each client runs independently.
 
 After a new registration, restart an already-open coding client and ask it to
-use Remote Arc. This registers the **local safe MCP**, with file/status tools;
+use RemoteArc. This registers the **local safe MCP**, with file/status tools;
 it does not silently add cloud OAuth, process/write permissions, browser tools,
 workspace trust or lifecycle Hooks. The paired device's dashboard policy remains
 independent. Already configured cloud MCP/Connectors keep their existing features.
 
-Existing Remote Arc registrations are detected by endpoint/launch command,
+Existing RemoteArc registrations are detected by endpoint/launch command,
 including custom names and disabled entries. They are kept without enabling,
 changing or adding another entry. Current project/local MCP definitions are
 also checked. If a cloud connector list is unavailable or a renamed connector

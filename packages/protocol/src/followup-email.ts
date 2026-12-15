@@ -116,7 +116,7 @@ export function renderFollowupEmail(value: FollowupEmail) {
   const rewardNote =
     view.asksForFeedback && rewardCalls
       ? tr(
-          `Feedback rewards: sign in on the feedback page and answer ${FEEDBACK_INTERVIEW_QUESTIONS.length} short questions about how you use Remote Arc. Once we approve your answers, you get ${rewardCalls} extra Connect calls.`,
+          `Feedback rewards: sign in on the feedback page and answer ${FEEDBACK_INTERVIEW_QUESTIONS.length} short questions about how you use RemoteArc. Once we approve your answers, you get ${rewardCalls} extra Connect calls.`,
           `反馈奖励：登录后在反馈页回答 ${FEEDBACK_INTERVIEW_QUESTIONS.length} 个关于你使用情况的问题，审核通过即可获得 ${rewardCalls} 次额外 Connect 调用。`,
         )
       : "";
@@ -128,7 +128,7 @@ export function renderFollowupEmail(value: FollowupEmail) {
       "Questions? Just reply to this email. We read every reply.",
       "有任何问题，直接回复这封邮件即可，每封回复我们都会看。",
     ),
-    team = tr("The Remote Arc team", "Remote Arc 团队");
+    team = tr("The RemoteArc team", "RemoteArc 团队");
   const text = [
     headline,
     intro,
@@ -140,7 +140,7 @@ export function renderFollowupEmail(value: FollowupEmail) {
     rewardNote,
     label + ": " + href,
     `${signoff}\n${team}`,
-    "Remote Arc · " + value.replyTo,
+    "RemoteArc · " + value.replyTo,
     tr("Stop follow-up emails:", "停止接收回访邮件："),
     unsubscribe,
   ]

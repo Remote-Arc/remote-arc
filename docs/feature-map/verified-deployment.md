@@ -1,6 +1,6 @@
 # Verify an exact deployment's readiness
 
-Owner: Remote Arc. Version: 1.0.0. Skill: arc-verified-deployment.
+Owner: RemoteArc. Version: 1.0.0. Skill: arc-verified-deployment.
 
 Entrance: Arc Chat → Verified task → Verify deployment readiness. Choose a connected Vercel Account, exact Deployment ID and optional team ID, then Run verification. No deployment is selected implicitly from a different project/account.
 

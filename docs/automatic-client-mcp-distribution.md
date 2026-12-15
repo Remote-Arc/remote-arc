@@ -1,7 +1,7 @@
 # Client MCP distribution qualification — 22 October 2026
 
 Scope: [#254](https://github.com/Remote-Arc/remote-arc/issues/254). All cases use
-fresh temporary Codex/Claude/Remote Arc profiles, synthetic loopback device
+fresh temporary Codex/Claude/RemoteArc profiles, synthetic loopback device
 credentials and an actual device file read. No account credentials or model
 turns are used. Codex verifies tools through its app-server; Claude verifies a
 connection with `mcp get`, not a tool call through a Claude model session.

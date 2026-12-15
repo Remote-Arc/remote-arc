@@ -528,7 +528,7 @@ export type AiConnection = {
   lastDeviceId: string | null;
   /** Computers this connection may not use. Empty: every computer, including new ones. */
   excludedDeviceIds: string[];
-  /** Remote Arc's own phone or desktop app: signed in as the person, not an AI. */
+  /** RemoteArc's own phone or desktop app: signed in as the person, not an AI. */
   firstParty: boolean;
 };
 
@@ -617,7 +617,7 @@ export type AgentToRelayMessage =
 export const DEFAULT_RELAY_URL = "wss://remotearc.app";
 
 /** Connect tool capabilities are shared by every account. Plans retain their
- * existing call/device limits and separate Remote Arc-hosted model access. */
+ * existing call/device limits and separate RemoteArc-hosted model access. */
 export type AccountPlan = "free" | "connect" | "plus";
 
 export type AccountFeature =

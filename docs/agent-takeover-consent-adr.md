@@ -28,7 +28,7 @@ header read, scoped file check, managed binding or continuation step.
 Apply backups, conflict checks, redaction and revision validation automatically.
 Return a concise result and a repair/uninstall path. Diffs and dry-run remain
 optional diagnostics, not mandatory user gates. Ask only for genuinely missing
-information or a provider-enforced trust action that Remote Arc cannot perform.
+information or a provider-enforced trust action that RemoteArc cannot perform.
 Current project/task scope still determines which records are relevant. Cloud
 transfer and paid target use follow the requested operation and current account
 policy; normal local setup does not enable them.
@@ -70,7 +70,7 @@ source session. #45 supplies redaction; it is a prerequisite to history capture.
   inspect unknown external effects before retry. A successful tool acknowledgement
   or assistant sentence does not certify the whole task.
 - #259 honors native lifecycle Hook trust requirements without adding a second
-  Remote Arc approval screen. Codex ties
+  RemoteArc approval screen. Codex ties
   non-managed hook trust to the current definition; plugin installation is not
   approval to run changed hooks. See [Codex hooks](https://learn.chatgpt.com/docs/hooks).
   Claude's [SDK hooks](https://code.claude.com/docs/en/agent-sdk/hooks) are scoped

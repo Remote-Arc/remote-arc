@@ -1,6 +1,6 @@
 # Consent, boundaries and receipts
 
-Owner: Remote Arc. Version: 1.0.0.
+Owner: RemoteArc. Version: 1.0.0.
 
 1. Opening a verified-task dialog is read-only. A user must choose an account and review exact fields before sending. Switching task type clears the account. Imported skill text never creates this frozen scope.
 2. The server validates schema, account/provider ownership and all needed App operations before creating a run. Current permissions are checked again by normal App dispatch. User, provider, file and skill content cannot broaden this authority.

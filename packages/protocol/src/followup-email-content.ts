@@ -115,8 +115,8 @@ export function followupPresentation(
           "电脑已就绪，下一步连接你的 AI",
         ),
         intro: tr(
-          "Add Remote Arc to the AI you use and sign in. There is no need to pair again.",
-          "在你常用的 AI 里添加 Remote Arc 并登录，无需再次配对。",
+          "Add RemoteArc to the AI you use and sign in. There is no need to pair again.",
+          "在你常用的 AI 里添加 RemoteArc 并登录，无需再次配对。",
         ),
         hero: "welcome-hero.png",
         stepsLabel: tr("One step left", "只差一步"),
@@ -152,8 +152,8 @@ export function followupPresentation(
         eyebrow: tr("First result", "第一个结果"),
         headline: tr("Try a result you can check", "试一个能检查的结果"),
         intro: tr(
-          "Each of these shows Remote Arc working from start to finish.",
-          "每一个都能完整体验 Remote Arc 从开始到完成的工作方式。",
+          "Each of these shows RemoteArc working from start to finish.",
+          "每一个都能完整体验 RemoteArc 从开始到完成的工作方式。",
         ),
         hero: "welcome-hero.png",
         stepsLabel: tr("Ideas to try", "可以先试试"),
@@ -296,14 +296,14 @@ export function followupPresentation(
         eyebrow: tr("Your workflow", "你的工作场景"),
         headline: tr("What would you hand off to your AI?", "你想把什么交给 AI？"),
         intro: tr(
-          "Tell us one task, and we will help you see whether Remote Arc fits.",
-          "告诉我们一件事，我们帮你判断 Remote Arc 是否合适。",
+          "Tell us one task, and we will help you see whether RemoteArc fits.",
+          "告诉我们一件事，我们帮你判断 RemoteArc 是否合适。",
         ),
       });
     case "use-case":
       return feedback("Share your use case", "分享使用场景", {
         eyebrow: tr("Your use case", "使用场景"),
-        headline: tr("What do you use Remote Arc for?", "你平时用 Remote Arc 做什么？"),
+        headline: tr("What do you use RemoteArc for?", "你平时用 RemoteArc 做什么？"),
         intro: tr(
           "A sentence or two about a recent task is enough.",
           "一两句话介绍最近的一个任务就够了。",
@@ -313,7 +313,7 @@ export function followupPresentation(
       // "experience", and any template added without its own presentation.
       return feedback("Share your feedback", "填写体验反馈", {
         eyebrow: tr("Quick question", "想听听你的体验"),
-        headline: tr("How has Remote Arc been working for you?", "Remote Arc 用起来怎么样？"),
+        headline: tr("How has RemoteArc been working for you?", "RemoteArc 用起来怎么样？"),
         intro: tr(
           "A few minutes of feedback helps us decide what to improve next.",
           "花几分钟告诉我们，帮我们决定下一步改进什么。",

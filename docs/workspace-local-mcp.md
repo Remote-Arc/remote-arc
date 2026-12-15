@@ -22,7 +22,7 @@ connection, hook or configuration edit is needed.
 The existing execution-core policy checks canonical paths and sensitive files
 on every call. Out-of-scope paths and symlink targets are denied, and directory
 listing omits protected entries. Known private Codex/Claude roots (including
-absolute environment overrides) and Remote Arc pairing storage remain blocked;
+absolute environment overrides) and RemoteArc pairing storage remain blocked;
 workspace consent is separate from session import. Status reports the resolved
 root and whether it remains available. A replaced root is rejected. The
 [automatic Codex registration](codex-local-integration.md) additionally pins a

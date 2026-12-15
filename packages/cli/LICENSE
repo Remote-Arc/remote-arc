@@ -1,8 +1,8 @@
-Remote Arc Proprietary Source License
+RemoteArc Proprietary Source License
 
-Copyright (c) 2026 Remote Arc. All rights reserved.
+Copyright (c) 2026 RemoteArc. All rights reserved.
 
-This repository contains source code and related materials for Remote Arc.
+This repository contains source code and related materials for RemoteArc.
 The source is made publicly viewable for transparency, security review,
 interoperability, and evaluation. It is not open-source software.
 
@@ -10,28 +10,28 @@ interoperability, and evaluation. It is not open-source software.
 
 You may:
 - view and inspect the source code;
-- use the official Remote Arc hosted service and officially distributed
-  Remote Arc software in accordance with the applicable Terms of Service;
+- use the official RemoteArc hosted service and officially distributed
+  RemoteArc software in accordance with the applicable Terms of Service;
 - make reasonable internal copies solely for security review, evaluation,
   backup, or interoperability testing.
 
 2. Restrictions
 
 Except where required by applicable law or expressly authorized in writing
-by Remote Arc, you may not:
+by RemoteArc, you may not:
 - modify, adapt, translate, or create derivative works from this software;
 - copy, publish, redistribute, sublicense, sell, lease, or commercially
   exploit this software or substantial portions of it;
 - operate or offer a competing hosted service based on this software;
 - remove or alter copyright, trademark, attribution, or proprietary notices;
-- use the Remote Arc name, logos, or other brand assets in a way that suggests
-  endorsement, affiliation, or an official Remote Arc product.
+- use the RemoteArc name, logos, or other brand assets in a way that suggests
+  endorsement, affiliation, or an official RemoteArc product.
 
 3. Contributions
 
 Unless a separate written agreement states otherwise, submitting a
-contribution does not grant you rights to Remote Arc trademarks or proprietary
-service infrastructure. Remote Arc may require a contributor license agreement
+contribution does not grant you rights to RemoteArc trademarks or proprietary
+service infrastructure. RemoteArc may require a contributor license agreement
 before accepting substantial contributions.
 
 4. Third-party software
@@ -64,6 +64,6 @@ ARISING FROM OR RELATED TO THIS SOFTWARE OR SERVICE.
 8. Commercial licensing
 
 For permissions beyond this license, including modification, redistribution,
-embedding, white-labeling, or commercial licensing, contact Remote Arc through:
+embedding, white-labeling, or commercial licensing, contact RemoteArc through:
 
 https://remotearc.app/support

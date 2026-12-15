@@ -1,4 +1,4 @@
-// How Remote Arc releases compare, shared by the Relay (which computers run an
+// How RemoteArc releases compare, shared by the Relay (which computers run an
 // older Agent) and the desktop app (whether a newer app is out).
 
 type Release = [number, number, number, number, number];

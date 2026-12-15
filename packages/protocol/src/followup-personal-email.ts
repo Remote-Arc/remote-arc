@@ -71,12 +71,12 @@ export function renderPersonalFollowupEmail(value: PersonalFollowupEmail) {
     '<div style="max-width:620px;padding:20px 20px 28px;font:15px/1.6 -apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;color:#1f2328">',
     paragraphs,
     '<p style="margin:28px 0 0;padding-top:12px;border-top:1px solid #e5e7eb;font-size:12px;line-height:1.5;color:#6b7280">',
-    "Remote Arc · " + escape(reply) + " ",
+    "RemoteArc · " + escape(reply) + " ",
     '<a href="' + escape(unsubscribe.href) + '" style="color:#6b7280;text-decoration:underline">',
     escape(stop) + "</a></p>",
     "</div></body></html>",
   ].join("");
-  const text = [body, "--", "Remote Arc · " + reply, stop + ": " + unsubscribe.href].join("\n\n");
+  const text = [body, "--", "RemoteArc · " + reply, stop + ": " + unsubscribe.href].join("\n\n");
   return { html, text };
 }
 

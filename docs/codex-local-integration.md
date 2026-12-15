@@ -34,7 +34,7 @@ and does not execute them. A custom installation can use
 Windows npm `.cmd` wrappers are not qualified by this slice; native Codex Desktop
 locations are detected separately.
 
-Normal setup runs directly without additional Remote Arc preview/approval
+Normal setup runs directly without additional RemoteArc preview/approval
 screens. It does not install Hooks, pair a cloud device or enable write/process
 tools. Provider trust and managed policies retain authority. This first slice
 declines managed profiles; it does not attempt to bypass enterprise settings.
@@ -76,13 +76,13 @@ remove the original owned registration when the project is unavailable.
 
 ## Recovery and clean uninstall
 
-Remote Arc keeps a bounded durable ownership/undo record under its local
+RemoteArc keeps a bounded durable ownership/undo record under its local
 `integrations/codex` directory. Before a write it stores the desired registration,
 the previously observed entry, original entry state (absent for a new owned
 registration), transaction stage and binary fingerprint. This is entry-level
 recovery; unrelated configuration and credentials are not copied into its record.
 
-Competing Remote Arc setup actions use a local lease. Every configuration write
+Competing RemoteArc setup actions use a local lease. Every configuration write
 uses the provider revision, and the current entry must still match owned state.
 An interrupted retry reads actual state: an already-applied registration is
 verified rather than written again. `changed: null` means dispatch outcome was

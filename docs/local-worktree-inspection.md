@@ -52,7 +52,7 @@ Renames are deliberately represented as deletion/addition, avoiding heuristic
 rename inference. Conflicts keep unmerged status and conflict-index evidence.
 Raw file bytes and conversation bodies have no response fields. Path names and
 hashes themselves are local metadata: do not publish the full output from a
-private project without the owner's intent. Remote Arc persists nothing here;
+private project without the owner's intent. RemoteArc persists nothing here;
 any shell-redirection output is owned/deleted by its caller.
 
 ## Bounds and exclusions
@@ -62,7 +62,7 @@ any shell-redirection output is owned/deleted by its caller.
   30 seconds. Blocking OS file I/O can exceed the context deadline.
 - Hash at most 1 MiB per changed regular file and 8 MiB per observation.
   Files too large or exceeding the total budget are explicitly incomplete.
-- Remote Arc does not hash sensitive-policy paths, private Codex/Claude/state
+- RemoteArc does not hash sensitive-policy paths, private Codex/Claude/state
   directories, symlinks, nested repositories, non-regular files or submodules.
   Missing files are verified deletions only when Git reports a deletion.
 - Ignored files, clean-file bytes, ignored/assume-unchanged/skip-worktree state
@@ -70,7 +70,7 @@ any shell-redirection output is owned/deleted by its caller.
   optimizations still apply. `ok` means complete **within this declared scope**,
   not that every byte in the project was inventoried or the task is complete.
 - Git may inspect repository-wide metadata/files to compute status even when
-  the returned manifest and Remote Arc content hashes are scoped to a subdirectory.
+  the returned manifest and RemoteArc content hashes are scoped to a subdirectory.
   Two equal reads cannot defeat a malicious local writer or an ABA mutation.
   This is not an OS sandbox.
 - Non-UTF-8 Git paths and unsupported porcelain output are unavailable, never

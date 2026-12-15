@@ -1,6 +1,6 @@
 # Security
 
-Remote Arc lets AI clients work on real computers. Access is split into separate
+RemoteArc lets AI clients work on real computers. Access is split into separate
 credentials, checked by the cloud service on every call and checked again on
 the computer itself.
 
@@ -10,7 +10,7 @@ the computer itself.
 2. **An OAuth 2.1 grant** lets one AI client, such as ChatGPT, act for you. You can revoke it without touching your computers.
 3. **A per-computer credential** lets one paired computer connect. Removing a computer stops it before its next call.
 4. **The cloud service** checks the account, the client's grant and the computer's permissions on every call, and forwards a call only to that account's own computers.
-5. **The computer's permissions** decide which Remote Arc tools it offers at all.
+5. **The computer's permissions** decide which RemoteArc tools it offers at all.
 6. **Trusted Write Locations** keep supported file changes inside the folders you choose.
 7. **Approvals** pause a supported change outside those folders until you allow that one change.
 8. **Sensitive paths** are blocked on the computer itself, whatever was allowed elsewhere.
@@ -56,18 +56,18 @@ remain an independent boundary.
 
 Neither preset is a full operating-system sandbox. Once terminal execution is
 enabled, commands can access resources with the permissions of the local OS
-user. When Trusted Write Locations exist, Remote Arc requires terminal calls to
+user. When Trusted Write Locations exist, RemoteArc requires terminal calls to
 provide an in-scope working directory, but this does not prevent the shell
 command from referencing another absolute path, credential, child process or
 external service.
 
 ## Local Undo
 
-Before supported `write_file` and `edit_block` operations, Remote Arc stores
+Before supported `write_file` and `edit_block` operations, RemoteArc stores
 the previous file state under `~/.remotearc/undo` on the device. Snapshots are
-not uploaded to Remote Arc Cloud.
+not uploaded to RemoteArc Cloud.
 
-Undo verifies that the file still matches the state produced by the Remote Arc
+Undo verifies that the file still matches the state produced by the RemoteArc
 edit before restoring it. If the file changed again afterward, automatic undo is
 refused rather than overwriting newer work.
 
@@ -92,7 +92,7 @@ Condition watches use a secret URL, of which only a one-way hash is kept. Treat 
 
 Task contracts, commands, trigger details, run status and short error and decision summaries are stored with your account. Agent Goals also keep factual working memory, short observations and completion evidence so they can continue. Observations can contain file contents and captured command output, and a pending source decision can contain the proposed edit until it is used. This is separate from the metadata-only operational audit, so it must not be described as zero task-content retention.
 
-A goal is scoped to its account and, when created through MCP, to that AI client. When a step's outcome is unknown after an interruption, it inspects the current state instead of repeating the step. Cancelling or pausing stops further steps before cleanup. Remote Arc does not claim exactly-once effects on the computer across an interrupted network call.
+A goal is scoped to its account and, when created through MCP, to that AI client. When a step's outcome is unknown after an interruption, it inspects the current state instead of repeating the step. Cancelling or pausing stops further steps before cleanup. RemoteArc does not claim exactly-once effects on the computer across an interrupted network call.
 
 Task events sent to an MCP client go only to HTTPS callbacks, are signed in the Standard Webhooks format, carry stable event IDs, are retried a limited number of times, and stop when the client's access is revoked.
 
@@ -102,7 +102,7 @@ permission and task opt-in. Task-scoped helpers expire unless the task renews
 them, and pause, cancel or completion releases them. The helper prevents idle
 sleep on supported awake devices; it cannot power on a shut-down computer.
 
-A background agent configured to start at login can keep reconnecting while the computer is awake. Remote Arc does not claim that a sleeping, powered-off or network-disconnected computer remains online.
+A background agent configured to start at login can keep reconnecting while the computer is awake. RemoteArc does not claim that a sleeping, powered-off or network-disconnected computer remains online.
 
 ## Reporting a vulnerability
 

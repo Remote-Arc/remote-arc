@@ -1,19 +1,19 @@
 <div align="center">
 
-<img src="./assets/plugin-logo.svg" alt="Remote Arc" width="92" />
+<img src="./assets/plugin-logo.svg" alt="RemoteArc" width="92" />
 
-# Remote Arc
+# RemoteArc
 
 <!-- product-intro:start -->
 
 **Agent infrastructure for real work across your apps and computers.**
 
-Arc is your hosted AI agent. Connect brings the same authorized Apps and device execution to the AI client you already use. Remote Arc manages the context, permissions, persistent work, device placement and usage around model decisions so work can proceed from a request to an inspectable result.
+Arc is your hosted AI agent. Connect brings the same authorized Apps and device execution to the AI client you already use. RemoteArc manages the context, permissions, persistent work, device placement and usage around model decisions so work can proceed from a request to an inspectable result.
 <!-- product-intro:end -->
 
 [Website](https://remotearc.app) · [Connect your AI](https://remotearc.app/connect-ai) · [Downloads](https://remotearc.app/downloads) · [User guide](https://remotearc.app/docs/start-here) · [Security](./SECURITY.md)
 
-This repository holds the parts of Remote Arc that run on your computer and in your browser: the native device Agent, its Execution Core, the `remotelink` installer, the Chrome Companion, the first-party Skills, and the plugin manifests for AI clients.
+This repository holds the parts of RemoteArc that run on your computer and in your browser: the native device Agent, its Execution Core, the `remotelink` installer, the Chrome Companion, the first-party Skills, and the plugin manifests for AI clients.
 
 <sub>Source available for transparency and security review under a [proprietary license](./LICENSE). Not open-source licensed.</sub>
 
@@ -30,9 +30,9 @@ This repository holds the parts of Remote Arc that run on your computer and in y
 
 </div>
 
-## What Remote Arc does
+## What RemoteArc does
 
-Remote Arc lets ChatGPT, Claude, Codex, Cursor and other MCP clients work on Windows, macOS and Linux computers you pair, under permissions you set per computer. Each computer connects outward to Remote Arc, so it needs no open inbound port or VPN. The MCP endpoint is `https://mcp.remotearc.app/mcp`.
+RemoteArc lets ChatGPT, Claude, Codex, Cursor and other MCP clients work on Windows, macOS and Linux computers you pair, under permissions you set per computer. Each computer connects outward to RemoteArc, so it needs no open inbound port or VPN. The MCP endpoint is `https://mcp.remotearc.app/mcp`.
 
 <!-- product-overview:start -->
 
@@ -48,9 +48,9 @@ Arc keeps a delegated responsibility together: its sources, instructions, conver
 **Free** has monthly Connect call and data-transfer allowances and up to 2 computers. **Pro** and **Max** add computer use, more computers, Arc-hosted AI and monthly AI model credits, and either can be tried for 7 days. Existing subscriptions keep their purchased terms until changed. Users never supply a model API key. Current prices and allowances are on the [pricing page](https://remotearc.app/pricing); third-party App charges are separate. Preview environments use simulated data.
 <!-- product-overview:end -->
 
-## Add Remote Arc to your AI client
+## Add RemoteArc to your AI client
 
-The [setup guide](https://remotearc.app/connect-ai) has the current steps for each client. Remote Arc signs you in with OAuth; you never paste an API key.
+The [setup guide](https://remotearc.app/connect-ai) has the current steps for each client. RemoteArc signs you in with OAuth; you never paste an API key.
 
 | File                          | Used by                                                    |
 | ----------------------------- | ---------------------------------------------------------- |
@@ -108,7 +108,7 @@ The existing `remotelink-go` formula remains available for upgrades; install one
 
 <!-- prettier-ignore-end -->
 
-Every installer checks SHA256 before it runs anything. Standalone binaries for each platform, `SHA256SUMS` and release notes are on the [latest release](https://github.com/Remote-Arc/remote-arc/releases/latest). Starting the Agent opens browser pairing; approve it with the same Remote Arc account, then choose the computer's permissions in the [Dashboard](https://agent.remotearc.app/devices).
+Every installer checks SHA256 before it runs anything. Standalone binaries for each platform, `SHA256SUMS` and release notes are on the [latest release](https://github.com/Remote-Arc/remote-arc/releases/latest). Starting the Agent opens browser pairing; approve it with the same RemoteArc account, then choose the computer's permissions in the [Dashboard](https://agent.remotearc.app/devices).
 
 If you tapped `yaohuangguan/remote-arc` before 0.7.1, re-tap once: `brew untap yaohuangguan/remote-arc`, then run the Homebrew commands above.
 
@@ -176,14 +176,14 @@ pnpm run ci
 
 CI runs the Agent and MCP integration tests on Ubuntu, Windows and macOS.
 
-This repository is published from Remote Arc's main repository. Issues are welcome; a pull request may be applied there rather than merged here.
+This repository is published from RemoteArc's main repository. Issues are welcome; a pull request may be applied there rather than merged here.
 
 ## License
 
-Remote Arc is **source-available, not open source** for current releases.
+RemoteArc is **source-available, not open source** for current releases.
 
 The current source is licensed under the
-[Remote Arc Proprietary Source License](./LICENSE). Viewing and security review
+[RemoteArc Proprietary Source License](./LICENSE). Viewing and security review
 are permitted, but modification, redistribution, white-labeling, and commercial
 exploitation require written permission.
 

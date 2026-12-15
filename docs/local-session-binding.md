@@ -16,7 +16,7 @@ remotelink takeover session --workspace /absolute/project \
 ```
 
 These are low-level adapter commands. Selecting the project/task authorizes
-the related reads; they add no Remote Arc approval or preview step. A future
+the related reads; they add no RemoteArc approval or preview step. A future
 continuation flow must select the source unambiguously and check its result.
 
 ## Source contract

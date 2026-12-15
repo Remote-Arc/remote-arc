@@ -1,6 +1,6 @@
 # Arc feature map
 
-Product owner: Remote Arc. Contract version: 1.0.0. Updated 20 October 2026.
+Product owner: RemoteArc. Contract version: 1.0.0. Updated 20 October 2026.
 
 This map describes the user entrance, scope, expected result, verification and recovery for supported journeys. It is maintained alongside the implementation and regressions; a test command passing does not certify arbitrary customer accounts. Use synthetic accounts/provider HTTP for automated acceptance. A live Issue creation requires the user's reviewed repository, title and body.
 

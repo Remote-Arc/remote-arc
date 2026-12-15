@@ -1,4 +1,4 @@
-// Sharing a computer with another Remote Arc account (Devices, the ⋮ menu on
+// Sharing a computer with another RemoteArc account (Devices, the ⋮ menu on
 // a computer). The owner picks one access level per person. The Relay lets that
 // person's own AI use only the level's tools, and only where the computer's own
 // settings allow them too: Trusted Locations, protected paths and switched-off

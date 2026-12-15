@@ -1,4 +1,4 @@
-/** Shared layout for Remote Arc emails: table-based for mail clients, inline
+/** Shared layout for RemoteArc emails: table-based for mail clients, inline
  * styles only, light colour scheme. Callers pass escaped or trusted HTML for
  * `body`, `signoff` and `footer`; every other field is plain text.
  *
@@ -314,7 +314,7 @@ export function renderEmailShell(shell: EmailShell) {
 
   const brand = table(
     "",
-    `<tr><td width="26" valign="middle"><img src="https://remotearc.app/remote-arc-192.png" width="26" height="26" alt="" style="display:block;border:0;border-radius:7px"></td><td valign="middle" style="padding-left:10px;font-size:15px;line-height:26px;font-weight:600;letter-spacing:-0.1px;color:${color.title}">Remote Arc</td></tr>`,
+    `<tr><td width="26" valign="middle"><img src="https://remotearc.app/remote-arc-192.png" width="26" height="26" alt="" style="display:block;border:0;border-radius:7px"></td><td valign="middle" style="padding-left:10px;font-size:15px;line-height:26px;font-weight:600;letter-spacing:-0.1px;color:${color.title}">RemoteArc</td></tr>`,
     null,
   );
   const heading =

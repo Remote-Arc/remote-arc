@@ -93,7 +93,7 @@ task export, accessible Git/PR changes or explicitly supported API output. The
 separates local/worktree execution from a cloud task's own files and services;
 local files, processes and sign-ins do not automatically move to it.
 
-This is a limit on Remote Arc's qualified adapter, not a universal claim that no
+This is a limit on RemoteArc's qualified adapter, not a universal claim that no
 cloud API exists. #263 must verify any specific cloud endpoint and account
 entitlement before use. No credential scraping, private sandbox access, hidden
 reasoning import or invented uncommitted state is an acceptable fallback.

@@ -100,7 +100,11 @@ export const promoFilm = (language: string) =>
 export type YouTubeFilm = {
   id: string;
   youtubeId: string;
-  /** The title on YouTube, which the regression check compares. */
+  /**
+   * The title exactly as YouTube shows it, which the regression check compares.
+   * The videos were published as "Remote Arc", so this keeps the two words until
+   * they are renamed on YouTube; the site shows its own localized label instead.
+   */
   title: string;
   poster: string;
   duration: number;
@@ -109,7 +113,7 @@ export type YouTubeFilm = {
 export const COMPUTER_USE_FILM: YouTubeFilm = {
   id: "computer-use-film",
   youtubeId: "qRRHeOuFg_U",
-  title: "Let your AI use the apps that have no API | RemoteArc Computer Use",
+  title: "Let your AI use the apps that have no API | Remote Arc Computer Use",
   poster: "/films/computer-use.webp",
   duration: 30.0,
 };
@@ -117,7 +121,7 @@ export const COMPUTER_USE_FILM: YouTubeFilm = {
 export const ORCHESTRATION_FILM: YouTubeFilm = {
   id: "orchestration-film",
   youtubeId: "ltoBWMI-lJc",
-  title: "Claude Code, Codex and Gemini CLI, side by side | RemoteArc Agent Orchestration",
+  title: "Claude Code, Codex and Gemini CLI, side by side | Remote Arc Agent Orchestration",
   poster: "/films/orchestration.webp",
   duration: 53.7,
 };

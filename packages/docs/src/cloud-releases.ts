@@ -57,6 +57,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "你的 AI 停掉一个在后台运行的命令（比如开发服务器）后，可以马上启动下一个，不用再等。",
       },
       {
+        en: "Your AI sees how long a command may run before it starts one, so it can put longer work, such as a build, in the background the first time.",
+        zh: "你的 AI 运行命令前就能看到命令最多能运行多久，构建这类较长的工作第一次就能放到后台。",
+      },
+      {
         en: "Tool calls from your AI start faster: the checks before each call finish sooner, and what is allowed and counted stays the same.",
         zh: "你的 AI 调用工具时开始得更快：每次调用前的检查完成得更快，允许什么、怎么计数都和以前一样。",
       },

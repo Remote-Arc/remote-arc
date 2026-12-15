@@ -14,6 +14,10 @@ All notable changes to Remote Arc are documented here.
 - On iPhone and iPad, the header of every page you open from a tab (a computer, Live Desktop, an agent, an Arc conversation, Settings and the rest) is now frosted glass, like the tab pages' header and tab bar: the page scrolls under it and shows through, blurred. Before, it was a solid bar. Android keeps its solid bars.
 - On iOS 26 and later, the Agents tab's past sessions and new agent buttons sit together in one glass button, like the back and menu buttons on the pages you open, and the tab pages' header is as tall as theirs.
 
+### Phone app: tab pages open at the top
+
+- On iPhone and iPad, Overview sometimes opened scrolled down, with its first card half under the header. The tab pages now always open at the top.
+
 ## 0.9.2 - 2026-12-15
 
 ### Agent: smooth, sharp Live Desktop video on Mac, Windows and Linux

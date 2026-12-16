@@ -25,17 +25,16 @@ type cgPoint struct{ X, Y float64 }
 type cgRect struct{ X, Y, W, H float64 }
 
 const (
-	cfUTF8          = 0x08000100 // kCFStringEncodingUTF8
-	cfSInt64        = 4          // kCFNumberSInt64Type
-	cfFloat64       = 6          // kCFNumberFloat64Type
-	cgOnScreenOnly  = 1          // kCGWindowListOptionOnScreenOnly
-	cgNoDesktop     = 16         // kCGWindowListExcludeDesktopElements
-	cgHIDState      = 1          // kCGEventSourceStateHIDSystemState
-	cgAnyInput      = ^uint32(0) // kCGAnyInputEventType
-	cgMaxDisplays   = 32
-	cgShortString   = 256
-	cgLongString    = 4096
-	screenSaverName = "ScreenSaverEngine"
+	cfUTF8         = 0x08000100 // kCFStringEncodingUTF8
+	cfSInt64       = 4          // kCFNumberSInt64Type
+	cfFloat64      = 6          // kCFNumberFloat64Type
+	cgOnScreenOnly = 1          // kCGWindowListOptionOnScreenOnly
+	cgNoDesktop    = 16         // kCGWindowListExcludeDesktopElements
+	cgHIDState     = 1          // kCGEventSourceStateHIDSystemState
+	cgAnyInput     = ^uint32(0) // kCGAnyInputEventType
+	cgMaxDisplays  = 32
+	cgShortString  = 256
+	cgLongString   = 4096
 )
 
 var errCG = errors.New("CoreGraphics could not be read")

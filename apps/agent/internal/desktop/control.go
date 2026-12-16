@@ -58,11 +58,37 @@ type controlState struct {
 	lastRemote time.Time
 	// pausing stops AI input at its next step while a pause waits for it.
 	pausing atomic.Bool
-	// queue runs viewer input in order, off the Relay connection's read loop.
-	queue chan func()
+	// queue runs viewer input in order, off the Relay connection's read loop
+	// (control_queue.go).
+	queue     *inputQueue
+	queueOnce sync.Once
 	// generation changes when the Relay connection ends, so input queued
-	// before that is never sent after its keys were released.
-	generation int64
+	// before that is never sent after its keys were released. It is read
+	// without mu, so queuing input never waits for input being sent.
+	generation atomic.Int64
+}
+
+// keyboardWindowLister is a platform that can list the windows, with the one
+// keys go to in front, faster than Windows: a Mac reads it in-process,
+// where its Windows runs a script for every key (mac_front_darwin.go).
+type keyboardWindowLister interface {
+	KeyboardWindows() ([]Window, error)
+}
+
+// ownerSender is a platform with a faster path for the owner's own input
+// from a viewer. The checks that stop an AI's action when the person moves
+// the pointer are not needed for the person's own input (macOS).
+type ownerSender interface {
+	SendOwner(steps []Step) (int, error)
+}
+
+// sendOwner sends a viewer's input, which nothing stops part way.
+func sendOwner(p platform, steps []Step) {
+	if owner, ok := p.(ownerSender); ok {
+		_, _ = owner.SendOwner(steps)
+		return
+	}
+	_, _ = p.Send(steps, func() bool { return false })
 }
 
 // ControlMessages are control changes for the Relay to pass to viewers.
@@ -151,34 +177,30 @@ func (m *Manager) aiPausedErr() error {
 }
 
 // QueueInput sends a viewer's input, or ends its session when end is set, in
-// order and without holding up the caller: a long text never delays the
-// Relay connection's other messages. A full queue refuses the input.
+// order and without holding up the caller: a long text, or a computer slower
+// than the mouse, never delays the Relay connection's other messages. Moves
+// waiting their turn collapse into the newest (control_queue.go). A full
+// queue refuses other input; an end waits for room.
 func (m *Manager) QueueInput(session string, seq int64, event map[string]any, end bool) {
 	if m == nil {
 		return
 	}
-	m.ctl.mu.Lock()
-	if m.ctl.queue == nil {
-		m.ctl.queue = make(chan func(), inputQueueSize)
-		go func(jobs chan func()) {
-			for job := range jobs {
-				job()
-			}
-		}(m.ctl.queue)
-	}
-	jobs, generation := m.ctl.queue, m.ctl.generation
-	m.ctl.mu.Unlock()
-	if end {
-		jobs <- func() { m.EndInput(session) } // waits for room: held keys must be released
+	m.ctl.queueOnce.Do(func() { m.ctl.queue = newInputQueue(inputQueueSize, m.runInput) })
+	job := &inputJob{session: session, seq: seq, event: event, end: end, generation: m.ctl.generation.Load()}
+	if m.ctl.queue.add(job) {
 		return
 	}
-	select {
-	case jobs <- func() { m.remoteInput(session, seq, event, generation) }:
-	default:
-		m.ctl.mu.Lock()
-		m.emitControlLocked(map[string]any{"type": InputRefusedType, "session": session, "error": ErrInvalidRequest + ": input is arriving faster than the computer can take it; it was dropped."})
-		m.ctl.mu.Unlock()
+	m.ctl.mu.Lock()
+	m.emitControlLocked(map[string]any{"type": InputRefusedType, "session": session, "error": ErrInvalidRequest + ": input is arriving faster than the computer can take it; it was dropped."})
+	m.ctl.mu.Unlock()
+}
+
+func (m *Manager) runInput(job *inputJob) {
+	if job.end {
+		m.EndInput(job.session)
+		return
 	}
+	m.remoteInput(job.session, job.seq, job.event, job.generation)
 }
 
 // EndInput releases every key and button a viewer held, when it leaves.
@@ -202,7 +224,7 @@ func (m *Manager) EndAllInput() {
 	}
 	m.ctl.mu.Lock()
 	defer m.ctl.mu.Unlock()
-	m.ctl.generation++
+	m.ctl.generation.Add(1)
 	for id, s := range m.ctl.sessions {
 		m.releaseLocked(s)
 		delete(m.ctl.sessions, id)
@@ -223,7 +245,7 @@ func (m *Manager) releaseLocked(s *inputSession) {
 		if own, _ := m.ownInput(); own != nil {
 			p = own
 		}
-		_, _ = p.Send(steps, func() bool { return false })
+		sendOwner(p, steps)
 	}
 }
 
@@ -271,7 +293,7 @@ func (m *Manager) remoteInput(session string, seq int64, event map[string]any, g
 	}
 	m.ctl.mu.Lock()
 	defer m.ctl.mu.Unlock()
-	if generation >= 0 && generation != m.ctl.generation {
+	if generation >= 0 && generation != m.ctl.generation.Load() {
 		return
 	}
 	s := m.sessionLocked(session)
@@ -303,7 +325,7 @@ func (m *Manager) remoteInput(session string, seq int64, event map[string]any, g
 		return
 	}
 	if len(steps) > 0 {
-		_, _ = p.Send(steps, func() bool { return false })
+		sendOwner(p, steps)
 	}
 }
 
@@ -406,7 +428,14 @@ func remotePoint(p platform, event map[string]any) (int, int, error) {
 
 // remoteKeyboardTarget refuses typing into a protected window.
 func remoteKeyboardTarget(p platform) error {
-	windows, err := p.Windows()
+	var windows []Window
+	var err error
+	if fast, ok := p.(keyboardWindowLister); ok {
+		windows, err = fast.KeyboardWindows()
+	}
+	if windows == nil || err != nil {
+		windows, err = p.Windows()
+	}
 	if err != nil {
 		return fmt.Errorf("could not identify the foreground window: %v", err)
 	}

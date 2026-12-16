@@ -44,6 +44,22 @@ func TestMacReadOnlyScriptsRun(t *testing.T) {
 		t.Fatalf("Locked and LockReason %q disagree", reason)
 	}
 	t.Logf("lock reason %q", reason)
+	// Typing's in-process reads run on a real Mac without failing.
+	if windows, err := p.KeyboardWindows(); err == nil {
+		front := 0
+		for _, w := range windows {
+			if w.Foreground {
+				front++
+			}
+		}
+		if front > 1 {
+			t.Fatalf("one window at most has the keys: %+v", windows)
+		}
+		t.Logf("keys go to %d of %d windows", front, len(windows))
+	} else {
+		t.Logf("no window list in-process (%v): windows.js answers", err)
+	}
+	t.Logf("keys go straight to apps: %v", macKeysGoStraight())
 	_ = p.LastUserInput()
 	if _, err := jxa("missing.js", time.Second); err == nil {
 		t.Fatal("a missing script is an error")

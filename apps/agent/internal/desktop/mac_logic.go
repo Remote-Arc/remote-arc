@@ -81,7 +81,54 @@ func typedTextFollows(steps []Step, i int) bool {
 	return false
 }
 
-// macBatches turns steps into JXA operations. A held modifier becomes a flag
+// macInputState is what turning steps into operations carries from one step
+// to the next: the modifiers and the button held, the pointer, and the
+// button last released there with its click count. An AI's action starts
+// from nothing; the owner's input, which comes one event at a time, carries
+// it from one event to the next (ownerBatches).
+type macInputState struct {
+	flags        int64
+	x, y         int
+	held, lastUp string
+	clicks       int
+	// upAt is when the owner last released a button.
+	upAt time.Time
+}
+
+// macDoubleClick is how soon after a release the owner's next press there
+// continues a double or triple click, as macOS's default double-click speed.
+const macDoubleClick = 500 * time.Millisecond
+
+// macBatches turns an action's steps into operations, starting from nothing.
+func macBatches(steps []Step) ([]macBatch, error) {
+	var state macInputState
+	return state.batches(steps)
+}
+
+// ownerBatches turns one event of the owner's input into operations, after
+// the events before it: a button pressed in one event and released in a
+// later one drags the moves between, a modifier pressed before a key is
+// held on it, and a press within macDoubleClick of the last release at the
+// same point is the next click of a double click, as macOS counts a
+// person's clicks.
+func (st *macInputState) ownerBatches(steps []Step, now time.Time) ([]macBatch, error) {
+	if now.Sub(st.upAt) > macDoubleClick {
+		st.lastUp = ""
+	}
+	batches, err := st.batches(steps)
+	if err != nil {
+		return nil, err
+	}
+	for _, step := range steps {
+		if step.Kind == StepButtonUp {
+			st.upAt = now
+		}
+	}
+	return batches, nil
+}
+
+// batches turns steps into JXA operations, from st, and leaves st as the
+// steps leave it; on an error st is unchanged. A held modifier becomes a flag
 // on the next key or click, consecutive characters become one text operation
 // (the pauses between them are left to the system), and a typed Enter or Tab
 // with more typed text after it joins that text: the text is pasted, and an
@@ -90,12 +137,11 @@ func typedTextFollows(steps []Step, i int) bool {
 // is carried onto button events, which CoreGraphics needs. A move while a
 // button is held is a drag, and a press where the last one was released
 // counts as the next click of a double or triple click.
-func macBatches(steps []Step) ([]macBatch, error) {
+func (st *macInputState) batches(steps []Step) ([]macBatch, error) {
 	batches := []macBatch{}
 	current := macBatch{}
-	var flags int64
-	x, y := 0, 0
-	held, lastUp, clicks := "", "", 0
+	flags, x, y := st.flags, st.x, st.y
+	held, lastUp, clicks := st.held, st.lastUp, st.clicks
 	text := []uint16{}
 	textSteps := 0
 	flushText := func() {
@@ -183,6 +229,8 @@ func macBatches(steps []Step) ([]macBatch, error) {
 		}
 	}
 	flush()
+	st.flags, st.x, st.y = flags, x, y
+	st.held, st.lastUp, st.clicks = held, lastUp, clicks
 	return batches, nil
 }
 
@@ -203,6 +251,20 @@ type macWindow struct {
 	Foreground bool    `json:"foreground"`
 }
 
+// macScreenSaver is the screen saver's process, and the owner of its window.
+const macScreenSaver = "ScreenSaverEngine"
+
+// macScreenSaverShown reports whether the screen saver has a window on the
+// screen, which counts as locked.
+func macScreenSaverShown(raw []macWindow) bool {
+	for _, w := range raw {
+		if strings.EqualFold(w.Owner, macScreenSaver) {
+			return true
+		}
+	}
+	return false
+}
+
 // parseMacWindows reads the window script's JSON: on-screen windows, front
 // to back. Menu bars, the Dock and other system layers are left out, except
 // a password or sign-in prompt, which must stay visible to be protected.
@@ -212,6 +274,23 @@ func parseMacWindows(data []byte) ([]Window, error) {
 		return nil, fmt.Errorf("could not read the window list: %v", err)
 	}
 	return macWindowsFrom(raw), nil
+}
+
+// macKeyboardWindows is the window list (macWindowsFrom) with the window
+// keys go to marked in front: the first one, front to back, of the ordinary
+// windows and every protected app's window at any layer. The front window
+// is the key window of the app in front, and a password prompt or a
+// password manager's panel floating over it counts as where keys go, so
+// typing is refused there too. windows.js marks the front app's own first
+// ordinary window instead, which missed a system password prompt (above
+// the ordinary windows); it needs a script, where this needs only the
+// window list read in-process.
+func macKeyboardWindows(raw []macWindow) []Window {
+	windows := macWindowsFrom(raw)
+	for i := range windows {
+		windows[i].Foreground = i == 0
+	}
+	return windows
 }
 
 // macWindowsFrom keeps the windows desktop control works with from a

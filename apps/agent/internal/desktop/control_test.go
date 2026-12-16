@@ -3,7 +3,9 @@ package desktop
 import (
 	"context"
 	"errors"
+	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -251,11 +253,71 @@ func TestQueuedInputRunsInOrderAndNeverAfterTheConnectionEnds(t *testing.T) {
 	}
 
 	// Input queued before the connection dropped is not sent after it.
-	generation := m.ctl.generation
+	generation := m.ctl.generation.Load()
 	m.EndAllInput()
 	m.remoteInput("s2", 1, map[string]any{"kind": "key", "key": "ctrl", "down": true}, generation)
 	if len(sentSteps(f)) != 4 {
 		t.Fatalf("a key from the old connection was pressed: %+v", sentSteps(f))
+	}
+}
+
+func moveTo(x, y float64) map[string]any {
+	return map[string]any{"kind": "move", "x": x, "y": y, "display": 0.0}
+}
+
+// A computer slower than the mouse (a Mac posting through osascript took
+// 100 to 300 ms a move) must not fall behind it: moves waiting their turn
+// collapse into the newest, the Relay connection is never held up, and a
+// click after them is neither refused nor reordered.
+func TestPointerMovesNeverBackUpBehindASlowComputer(t *testing.T) {
+	m, f, _ := fixture(t)
+	drainControl(m)
+	busy, release := make(chan struct{}), make(chan struct{})
+	var first sync.Once
+	defer func() {
+		select {
+		case <-release:
+		default:
+			close(release)
+		}
+	}()
+	// The computer takes its time with the first move.
+	f.onSend = func(int) { first.Do(func() { close(busy); <-release }) }
+	m.QueueInput("s1", 1, moveTo(0.1, 0.1), false)
+	<-busy
+	queued := make(chan struct{})
+	go func() {
+		for i := 2; i <= 200; i++ {
+			m.QueueInput("s1", int64(i), moveTo(float64(i)/1000, 0.2), false)
+		}
+		m.QueueInput("s1", 201, map[string]any{"kind": "down", "x": 0.5, "y": 0.5, "display": 0.0}, false)
+		m.QueueInput("s1", 202, moveTo(0.6, 0.6), false)
+		m.QueueInput("s1", 203, moveTo(0.7, 0.7), false)
+		m.QueueInput("s1", 204, map[string]any{"kind": "up", "x": 0.7, "y": 0.7, "display": 0.0}, false)
+		close(queued)
+	}()
+	select {
+	case <-queued:
+	case <-time.After(2 * time.Second):
+		t.Fatal("queuing input waited for the computer, holding up the Relay connection")
+	}
+	close(release)
+	waitFor(t, func() bool {
+		sent := sentSteps(f)
+		return len(sent) > 0 && sent[len(sent)-1].Kind == StepButtonUp
+	})
+	want := []Step{
+		{Kind: StepMove, X: 273, Y: 153}, // the move the computer was busy with
+		{Kind: StepMove, X: 546, Y: 307}, // the newest of the 199 that waited
+		{Kind: StepMove, X: 1366, Y: 768}, {Kind: StepButtonDown, Button: "left"},
+		{Kind: StepMove, X: 1912, Y: 1075}, // the newest of 0.6 and 0.7, after the press
+		{Kind: StepMove, X: 1912, Y: 1075}, {Kind: StepButtonUp, Button: "left"},
+	}
+	if got := sentSteps(f); !reflect.DeepEqual(got, want) {
+		t.Fatalf("sent\n%+v\nwant\n%+v", got, want)
+	}
+	if refused := drainControl(m); len(refused) != 0 {
+		t.Fatalf("no input was refused: %v", refused)
 	}
 }
 

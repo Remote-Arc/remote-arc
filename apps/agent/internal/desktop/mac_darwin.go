@@ -20,14 +20,20 @@ import (
 	"time"
 )
 
-// macPlatform serves desktop control on macOS through the system's own
-// osascript (JavaScript for Automation, which reaches CoreGraphics and
+// macPlatform serves desktop control on macOS through CoreGraphics, reached
+// in-process through purego (mac_cg_darwin.go, mac_input_darwin.go), and the
+// system's own osascript (JavaScript for Automation, which also reaches
 // AppKit) and screencapture, so the Agent stays a single binary built
 // without cgo. Coordinates are points, the unit CoreGraphics events use;
 // screenshots are scaled from Retina pixels to points.
 type macPlatform struct {
 	mu      sync.Mutex
 	checked time.Time
+
+	// owner is what the owner's input from Live Desktop holds from one event
+	// to the next (SendOwner).
+	ownerMu sync.Mutex
+	owner   macInputState
 
 	// lastInjected and lastUser are unix nanoseconds, as on Linux: the HID
 	// idle timer cannot tell posted input from a person's.
@@ -204,9 +210,14 @@ func (p *macPlatform) Windows() ([]Window, error) {
 // read: the screenshot and coordinates carry the work, as on Linux.
 func (p *macPlatform) Elements(Window, int) ([]Element, bool, error) { return nil, false, nil }
 
+// WindowAt reads the window list in-process where it can (cgWindows), as
+// windows.js lists it but without titles or which app is in front, which
+// finding the window under a point does not use; otherwise from windows.js.
 func (p *macPlatform) WindowAt(x, y int) (Window, error) {
-	windows, err := p.Windows()
-	if err != nil {
+	var windows []Window
+	if raw, err := cgWindows(); err == nil {
+		windows = macWindowsFrom(raw)
+	} else if windows, err = p.Windows(); err != nil {
 		return Window{}, err
 	}
 	for _, w := range windows {
@@ -243,7 +254,16 @@ func ioregOutput(args ...string) ([]byte, error) {
 func (p *macPlatform) Locked() bool { return p.LockReason() != "" }
 
 // LockReason says why the screen cannot be used (macLockReason), or "".
+// Live Desktop asks before every input event, so the usual answer, this
+// user's own session on the screen, unlocked and with no screen saver, is
+// read in-process (as StreamCheck reads it); anything else is read from
+// ioreg and pgrep, which take a few tens of milliseconds.
 func (p *macPlatform) LockReason() string {
+	if cgSessionUsable() {
+		if raw, err := cgWindows(); err == nil && !macScreenSaverShown(raw) {
+			return ""
+		}
+	}
 	console, err := ioregOutput("-n", "Root", "-d", "1", "-l")
 	if err != nil {
 		return LockScreen
@@ -251,7 +271,7 @@ func (p *macPlatform) LockReason() string {
 	if reason := macLockReason(console, os.Getuid()); reason != "" {
 		return reason
 	}
-	if exec.Command("/usr/bin/pgrep", "-x", "ScreenSaverEngine").Run() == nil {
+	if exec.Command("/usr/bin/pgrep", "-x", macScreenSaver).Run() == nil {
 		return LockScreen
 	}
 	return ""
@@ -303,48 +323,6 @@ func (p *macPlatform) LastUserInput() time.Time {
 		return time.Unix(0, nanos)
 	}
 	return time.Time{}
-}
-
-// Send posts input in batches, one osascript run each, and checks for the
-// person between batches; the script itself stops if the pointer moves.
-func (p *macPlatform) Send(steps []Step, abort func() bool) (int, error) {
-	batches, err := macBatches(steps)
-	if err != nil {
-		return 0, err
-	}
-	sent, placed := 0, ""
-	for _, batch := range batches {
-		if abort() {
-			return sent, nil
-		}
-		ops, err := json.Marshal(batch.ops)
-		if err != nil {
-			return sent, err
-		}
-		p.lastInjected.Store(time.Now().UnixNano())
-		out, err := jxa("input.js", 60*time.Second, string(ops), placed)
-		p.lastInjected.Store(time.Now().UnixNano())
-		if err != nil {
-			return sent, err
-		}
-		var result struct {
-			Done   int
-			Moved  bool
-			Placed bool
-			X, Y   int
-		}
-		if err := json.Unmarshal(out, &result); err != nil {
-			return sent, fmt.Errorf("could not read the input result: %v", err)
-		}
-		if result.Moved || result.Done < len(batch.ops) {
-			return sent, nil
-		}
-		sent += batch.steps
-		if result.Placed {
-			placed = fmt.Sprintf(`{"x":%d,"y":%d}`, result.X, result.Y)
-		}
-	}
-	return sent, nil
 }
 
 // Focus brings the window's app to the front. Raising one window of several

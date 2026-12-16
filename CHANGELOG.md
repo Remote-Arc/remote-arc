@@ -4,6 +4,13 @@ All notable changes to Remote Arc are documented here.
 
 ## 0.9.3 - 2026-12-16
 
+### Agent: Live Desktop keeps up with your mouse on a Mac
+
+- On a Mac, the pointer now follows your mouse in Live Desktop, and a click lands where and when you make it. Before, each move took the Agent up to a quarter of a second to send, so the pointer fell seconds behind and clicks made meanwhile could be dropped. Moving to the top of the screen shows the menu bar, or a full screen window's title bar and buttons, as it does at the computer.
+- Dragging (a window, a selection), double-clicking and shortcuts such as Command-W now work from Live Desktop on a Mac.
+- Typing from Live Desktop on a Mac keeps up with you: each character took about 0.4 seconds, and now appears as you type. While an input method such as Chinese Pinyin is the Mac's input source, what you type is still pasted, so it is never taken into the input method, and a quick burst goes in together instead of piling up.
+- On every computer, when the computer is slower than your mouse, the pointer goes straight to where your mouse is instead of replaying the way there, and a quick mouse no longer crowds out your clicks and keys.
+
 ### Desktop app and Agent: changes show at once, with far fewer checks
 
 - On Windows and Mac, the desktop app's Overview shows a new approval or secret request, and one answered on the phone or in the Dashboard, as soon as it happens. RemoteArc tells the Agent on the computer, and the app reloads then, where before it checked every 15 seconds. A system notice for something waiting on the computer comes as soon as it is asked too, where before it could take up to a minute.
@@ -51,6 +58,7 @@ All notable changes to Remote Arc are documented here.
 
 - A computer's Live Desktop button now opens its screen straight in full screen, turned to fit the phone, with the controls floating over it on dark frosted glass. × closes it. Until the picture comes, a card in its place says why, with RemoteArc's loading animation while it connects, and Unlock computer or Try again where they help.
 - The controls are one row of plain white icons, none louder than the others: the microphone for a voice command (Unlock computer instead at its lock screen), Pause AI, and a … menu with Type a command, which screen to follow, Data saver, Lock, Restart and Shut down, and how the picture stays private. A step an AI asks you to do shows over the picture with its two answers.
+- The status is a small dot and the delay ("● 32 ms") in the bottom left corner, which stays when the controls hide, instead of a glass banner across the top of the picture.
 
 ### Phone app: a more native iPhone app
 

@@ -55,6 +55,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "Opening Live Desktop on a Mac that is waking from its screen saver shows the screen loading, then the picture, instead of saying for a moment that the computer is locked.",
         zh: "在刚从屏幕保护程序唤醒的 Mac 上打开实时桌面时，会先显示正在加载，然后出现画面，不会再短暂地提示电脑已锁定。",
       },
+      {
+        en: "When you use a computer in Live Desktop, your pointer follows your mouse at once. In full screen the status is a small dot and the delay in a corner, and the top edge stays the computer's, so its menu bar and window buttons can be clicked.",
+        zh: "在实时桌面里使用电脑时，指针会立即跟上鼠标。全屏时，状态变成角落里的小圆点和延迟；屏幕顶部留给电脑，菜单栏和窗口按钮可以直接点。",
+      },
       { en: "Security improvements.", zh: "安全性改进。" },
       {
         en: "Arc can pick up a new request that arrives while it is finishing a reply. Agent progress keeps updating when a computer is slow to respond.",

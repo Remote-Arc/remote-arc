@@ -4,7 +4,6 @@ package desktop
 
 import (
 	"image"
-	"strings"
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktopvideo"
 )
@@ -36,10 +35,8 @@ func (p *macPlatform) StreamCheck() streamCheck {
 	if err != nil || displaysErr != nil || !usable || check.from == 0 {
 		return check
 	}
-	for _, w := range raw {
-		if strings.EqualFold(w.Owner, screenSaverName) {
-			return check
-		}
+	if macScreenSaverShown(raw) {
+		return check
 	}
 	check.usable, check.windows, check.displays = true, macWindowsFrom(raw), displayBounds(displays)
 	return check

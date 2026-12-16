@@ -76,11 +76,11 @@ jobs:
   # A sync/pr-<number> branch mirrors a private pull request. ci.yml's `public-ci`
   # does not wait for this workflow, so report its result to the private commit
   # as its own `public-client-mcp` status. It is not a required check: path
-  # filters mean most pull requests never run it. Needs the export App, like
+  # filters mean most pull requests never run it. Needs the report App, like
   # ci.yml's report job; a cancelled run reports nothing.
   report:
     needs: real-clients
-    if: ${{ !cancelled() && !github.event.repository.private && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/sync/') && vars.EXPORT_APP_ID != '' }}
+    if: ${{ !cancelled() && !github.event.repository.private && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/sync/') && (vars.REPORT_APP_ID || vars.EXPORT_APP_ID) != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -92,8 +92,8 @@ jobs:
       - id: app
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ vars.EXPORT_APP_ID }}
-          private-key: ${{ secrets.EXPORT_APP_PRIVATE_KEY }}
+          app-id: ${{ vars.REPORT_APP_ID || vars.EXPORT_APP_ID }}
+          private-key: ${{ secrets.REPORT_APP_PRIVATE_KEY || secrets.EXPORT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ vars.PRIVATE_REPOSITORY }}
           permission-statuses: write

@@ -61,8 +61,12 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "例程可以按你的时区，每天或在你选的星期几的某个时间运行；如果你要求，电脑关机时还能换你的另一台电脑运行。Arc 例程运行失败后会在下次时间再试，连续三次失败才会暂停。",
       },
       {
-        en: "Voice commands in Live Desktop, on the Dashboard and in the phone app: say what to do on that computer, such as “Minimize Safari”, and watch the AI do it. You can correct or stop it, and it asks before sending, buying, deleting or posting.",
-        zh: "实时桌面支持语音指令（Dashboard 和手机 App）：说出要在这台电脑上做什么，比如“把 Safari 缩小”，看着 AI 去做。可以随时修改或停下；发送、购买、删除或发布之前仍会先问你。",
+        en: "Voice commands in Live Desktop (Dashboard and phone app): say what to do on that computer, such as “Minimize Safari”, and the AI starts as soon as you stop. You can correct or stop it; it asks before sending, buying, deleting or posting.",
+        zh: "实时桌面支持语音指令（Dashboard 和手机 App）：说出要在这台电脑上做什么，比如“把 Safari 缩小”，说完 AI 马上开始做。可以随时修改或停下；发送、购买、删除或发布之前仍会先问你。",
+      },
+      {
+        en: "When the screen changes under one of Arc's actions on a computer's desktop, Arc looks again and carries on instead of stopping.",
+        zh: "Arc 在电脑桌面上操作时，如果屏幕刚好变了，会重新看一眼再继续，而不是直接停下。",
       },
       {
         en: "Voice commands use Arc Credits for what they do.",

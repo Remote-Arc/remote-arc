@@ -39,6 +39,12 @@ All notable changes to Remote Arc are documented here.
 - On Live Desktop's page, Voice command under the picture, or the microphone beside Pause AI in full screen, lets you say what to do on that computer, such as "Minimize Safari", and watch the AI do it. A smaller button beside it types a command instead. It shows while the picture is live, the computer is unlocked and the AI is not paused.
 - What you said shows for two seconds with Edit, Cancel and Send now, then goes without another tap. Say or type a new command to replace the one running, or stop it any time. A command keeps going only while Live Desktop stays open on that computer. It uses Arc Credits for what it does and asks before sending, buying, deleting or posting.
 
+### Phone app: a calmer Live Desktop page
+
+- Opening Live Desktop on a Mac that is waking from its screen saver shows a loading ring, then the picture. Before, it said for a moment that the computer was locked. It says so only once that is certain.
+- How the picture stays private now opens from the info button beside the pointer colours, instead of a paragraph under every view. The status is one short line, with the delay beside which screen is shown, and the picture has no dark frame around it.
+- Which screen to follow is one segmented control, and Full screen and Data saver share a row, each easy to tap.
+
 ### Phone app: Live Desktop's computer controls and password card
 
 - On Live Desktop's page, Lock computer, Restart computer and Shut down computer sit above the picture, on the right, as in the Dashboard and in full screen. Before, they sat in the "Use mouse and keyboard" card under the picture, which now holds only that switch and Pause AI.

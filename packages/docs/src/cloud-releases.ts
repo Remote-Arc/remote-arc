@@ -51,6 +51,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "What you said shows for two seconds to cancel or correct, or type it instead. Speak again to change it, or stop it any time. It uses Arc Credits for what it does and asks before sending, buying, deleting or posting.",
         zh: "识别出的话先显示两秒，可以取消或修改，也可以直接打字。执行中再说一句就能改指令，也随时可以停下。按实际用量扣 Arc Credits；发送、购买、删除或发布之前，仍会先问你。",
       },
+      {
+        en: "Opening Live Desktop on a Mac that is waking from its screen saver shows the screen loading, then the picture, instead of saying for a moment that the computer is locked.",
+        zh: "在刚从屏幕保护程序唤醒的 Mac 上打开实时桌面时，会先显示正在加载，然后出现画面，不会再短暂地提示电脑已锁定。",
+      },
       { en: "Security improvements.", zh: "安全性改进。" },
       {
         en: "Arc can pick up a new request that arrives while it is finishing a reply. Agent progress can update while another account's computer is slow to respond.",

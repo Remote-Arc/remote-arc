@@ -144,11 +144,15 @@ export type Device = {
   background_connected_at?: string | null;
   agent_version?: string | null;
   /**
-   * The newer Agent release this computer can update to (the Relay's own), or
-   * null when it runs the latest or its version is unknown. Whether the update
-   * can start remotely is agent_update_available.
+   * The newer Agent release this computer can update to: the release of the
+   * owner's update channel, or the newest one when it runs an archived release
+   * (release-channel.ts). Null when it runs that release or a newer one, or its
+   * version is unknown. Whether the update can start remotely is
+   * agent_update_available.
    */
   agent_update_version?: string | null;
+  /** The running release as Latest, LTS or Archived; null for a plain or unknown one. */
+  agent_release_status?: "latest" | "lts" | "archived" | null;
   agent_pid?: number | null;
   connected_at?: string | null;
   automation_permissions?: DeviceTaskPermissions;

@@ -109,6 +109,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Arc 快要回复完时你发的新消息，不会再被漏掉。",
       },
       {
+        en: "Agent and desktop app releases are now marked LTS or Archived. You're reminded to update only when a new LTS release is out, unless you turn on Every new release in Settings > Devices.",
+        zh: "Agent 和桌面 App 的版本现在分为 LTS 和已归档。默认只在有新的 LTS 版本时提醒你更新；在「设置 > 设备」打开「获取每个新版本」后，每个新版本都会提醒。",
+      },
+      {
+        en: "A computer on an archived release, which is no longer supported, is always reminded to update.",
+        zh: "运行已归档版本（不再支持）的电脑总会收到更新提醒。",
+      },
+      {
         en: "The privacy policy and terms are updated.",
         zh: "隐私政策和服务条款已更新。",
       },

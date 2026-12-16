@@ -2,6 +2,14 @@
 
 All notable changes to Remote Arc are documented here.
 
+## Unreleased
+
+### Agent and desktop app: LTS releases, and update reminders for them only
+
+- Releases are now Latest, LTS or Archived, as the website's releases page shows. An LTS release has run for a while without serious problems.
+- The Dashboard, the phone app and the desktop app now remind you to update a computer, or the desktop app itself, only when a new LTS release is out. To be reminded of every release, turn on Every new release in Settings > Devices.
+- A computer on an archived release, which is no longer supported, is always reminded to update.
+
 ## 0.9.3 - 2026-12-16
 
 ### Agent: Live Desktop keeps up with your mouse on a Mac

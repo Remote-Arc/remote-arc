@@ -21,3 +21,7 @@ export function isOlderRelease(running: string | null | undefined, target: strin
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i]! < b[i]!;
   return false;
 }
+
+/** Sorts versions newest first; unparsable ones keep their order. */
+export const newestFirst = (a: string, b: string) =>
+  isOlderRelease(a, b) ? 1 : isOlderRelease(b, a) ? -1 : 0;

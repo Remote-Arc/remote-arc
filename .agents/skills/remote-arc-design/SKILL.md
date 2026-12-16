@@ -280,7 +280,8 @@ the apps, this skill always leads.
    looks calm beside the page, tells a newcomer at once what it is and what to
    do, sits in the best place and order, and matches the same thing on the
    Dashboard, the phone and the desktop app. Fix what fails and look again.
-5. For a visible change, also: retake affected product screenshots, add the
-   release line in `packages/docs/src/cloud-releases.ts`, add or update a
+5. For a visible change, also: retake affected product screenshots, add a
+   release line in `packages/docs/src/cloud-releases.ts` if it changes what
+   the product does (looks and website copy get none), add or update a
    production regression check, and make the same change in the phone app
    unless the pull request says why not (`AGENTS.md`).

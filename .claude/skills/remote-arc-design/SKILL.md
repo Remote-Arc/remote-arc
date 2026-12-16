@@ -225,7 +225,8 @@ the apps, this skill always leads.
 3. Put the screenshot next to a neighbouring Remote Arc page. If yours looks
    like it belongs to another product, change it until it does not. Then
    remove one thing that does not help the person.
-4. For a visible change, also: retake affected product screenshots, add the
-   release line in `packages/docs/src/cloud-releases.ts`, add or update a
+4. For a visible change, also: retake affected product screenshots, add a
+   release line in `packages/docs/src/cloud-releases.ts` if it changes what
+   the product does (looks and website copy get none), add or update a
    production regression check, and make the same change in the phone app
    unless the pull request says why not (`AGENTS.md`).

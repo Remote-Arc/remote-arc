@@ -25,7 +25,9 @@ the computer itself.
 
 ## Local permissions
 
-Newly paired devices start with read-oriented skills only.
+When a computer is paired, reading files is always on, and file editing and terminal
+execution start on, limited to one trusted folder (the home folder unless the person
+picks another). Either can be turned off while pairing or later.
 
 The **Developer** preset adds file mutation plus conflict-safe Local Undo, and on
 Pro and Max also desktop control (screen, mouse and keyboard) where the computer

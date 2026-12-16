@@ -57,8 +57,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       },
       { en: "Security improvements.", zh: "安全性改进。" },
       {
-        en: "Arc can pick up a new request that arrives while it is finishing a reply. Agent progress can update while another account's computer is slow to respond.",
-        zh: "Arc 在回复即将结束时收到的新请求也能接着处理。其他账户的电脑响应慢时，你的智能体仍能更新进度。",
+        en: "Arc can pick up a new request that arrives while it is finishing a reply. Agent progress keeps updating when a computer is slow to respond.",
+        zh: "Arc 在回复即将结束时收到的新请求也能接着处理。电脑响应慢时，智能体进度也会继续更新。",
       },
       {
         en: "In Arc's model menu on the Dashboard and phone app, a GPT or Claude model now has an effort: Low, Medium or High. Higher effort thinks longer and uses more Credits; each token's price is unchanged. Paid-plan models say Pro / Max.",
@@ -107,6 +107,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "A Chrome browser's access is now Safe, which reads pages, or Full, which also clicks and fills them in, with no folder to set up. Developer or Full on a computer with no trusted folder asks you to choose one, then turns on.",
         zh: "Chrome 浏览器的权限现在分为 Safe 和 Full：Safe 读取网页，Full 还能点击和填写，不用设置文件夹。为还没有可信文件夹的电脑选择 Developer 或 Full 时，会先请你选一个文件夹，添加后自动开启。",
+      },
+      {
+        en: "The website now says plainly what each plan includes, what pairing turns on, when Credits expire, what we store and where each feature works, including Live Desktop on a locked Mac.",
+        zh: "官网现在讲清楚每个套餐包含什么、配对时默认开启哪些权限、Credits 何时到期、我们保存哪些内容，以及各功能在哪里可用，包括锁屏 Mac 上的实时桌面。",
+      },
+      {
+        en: "Pricing now shows that Free includes one Arc task to try, who can start a trial and how to cancel. The privacy policy and terms are updated: every service provider, deleting your account from the phone app, and what Pro and Max include.",
+        zh: "定价页现在写明 Free 可免费试用 1 次 Arc 任务、谁可以开始试用以及如何取消。隐私政策和服务条款已更新：列出全部服务商、说明可在手机 App 中删除账户，以及 Pro 和 Max 包含的内容。",
       },
     ],
   },

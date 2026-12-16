@@ -69,6 +69,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "在 Dashboard 和手机 App 的 Arc 模型菜单里，GPT 和 Claude 模型可以设置推理程度：低、中或高。推理程度越高，思考越久，消耗的 Credits 也越多；每个 token 的价格不变。需要付费套餐的模型标注为 Pro / Max。",
       },
       {
+        en: "In the phone app, Arc's model and effort sit in the message box beside “+”. Claude and ChatGPT open from rows of their own, so they no longer look like Arc's models. The four suggested questions take two rows on a phone and one on an iPad.",
+        zh: "手机 App 里，Arc 的模型和推理程度放进了输入框、“+”旁边。Claude 和 ChatGPT 改为在单独的一栏里打开，不会再被当成 Arc 的模型。四个推荐问题在手机上排成两行，在 iPad 上排成一行。",
+      },
+      {
         en: "The line under Arc's message box no longer repeats what the trial bar above it says about cards and payment.",
         zh: "Arc 消息框下方的提示不再重复上方试用栏里关于银行卡和付款的说明。",
       },

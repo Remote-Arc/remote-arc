@@ -40,9 +40,12 @@ All notable changes to Remote Arc are documented here.
 
 - Plan and usage now opens the Dashboard already signed in, with no second sign-in. On iPhone in the United States App Store, Manage on remotearc.app goes straight to plan management. Everywhere else, Open on remotearc.app opens the Dashboard's home. An account with a passkey is still asked for it there. If the link cannot be made, the same page opens and you sign in as usual.
 
-### Phone app: Arc's effort setting
+### Phone app: Arc's model and effort in the message box
 
-- When you choose a GPT or Claude model for Arc, the model list starts with Effort: Default, Low, Medium or High, as in the Dashboard's model menu. The model chip shows a chosen effort, such as "Claude Opus 5.5 · High". A model that needs a paid plan is marked Pro / Max. Higher effort thinks longer and uses more Credits. A conversation reopens on the effort its last message used, and Try again sends it with the effort the composer has now.
+- Arc's model is a button in the message box, beside "+", as on the Dashboard and in the desktop app. It shows the model's logo and name, and the effort when one is chosen, such as "Claude Opus 5.5 · High". "+" now adds photos, files, a place, and Apps, Agents or Skills.
+- The model list starts with Effort. For a GPT or Claude model, choose Default, Low, Medium or High right there, and Done closes the list; other models say they choose their own. Higher effort thinks longer and uses more Credits. A model that needs a paid plan is marked Pro / Max. A conversation reopens on the model and effort its last message used, and Try again sends it with the effort the message box has now.
+- Claude and ChatGPT are no longer choices beside Arc in the message box, where they looked like Arc's own models. Under your conversations, Ask from another app opens a new chat in the Claude or ChatGPT app, or its setup guide when RemoteArc is not connected there. What you type in Arc's message box stays for Arc. To use a Claude or GPT model in Arc, choose it in the message box.
+- Arc's four suggested questions take two rows on a phone in English as in Chinese, and one row on an iPad, with shorter names: Check computers, What can you do?, Connected apps and Check disk space.
 
 ### Phone app: Arc's models by maker, and a trial bar
 

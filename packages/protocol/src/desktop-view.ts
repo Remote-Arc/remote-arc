@@ -157,8 +157,9 @@ export type DesktopViewerVideoMessage =
   | { type: "video_stop" };
 
 /** The kinds of AI that use a computer's desktop: a person's AI client in a
- * conversation, Arc, a routine or an Agent Orchestration agent. */
-export const DESKTOP_CALLER_KINDS = ["conversation", "arc", "routine", "agent"] as const;
+ * conversation, Arc, a routine, an Agent Orchestration agent or a voice
+ * command the owner said in Live Desktop. */
+export const DESKTOP_CALLER_KINDS = ["conversation", "arc", "routine", "agent", "voice"] as const;
 export type DesktopCallerKind = (typeof DESKTOP_CALLER_KINDS)[number];
 
 /** Relay to viewer: which kind of AI uses the desktop now (one at a time),

@@ -39,14 +39,30 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     version: "2026.12.14",
     date: "2026-12-14",
     title: {
-      en: "Start the next background command as soon as you stop one",
-      zh: "停掉后台命令后，马上就能启动下一个",
+      en: "Tell Live Desktop what to do, and watch the AI do it",
+      zh: "在实时桌面里说出要做的事，看着 AI 完成",
     },
     changes: [
+      {
+        en: "Voice commands in Live Desktop, on the Dashboard and in the phone app: tap the microphone and say what to do on that computer, such as “Minimize Safari”, then watch the AI do it.",
+        zh: "实时桌面支持语音指令（Dashboard 和手机 App）：点麦克风，说出要在这台电脑上做什么，比如“把 Safari 缩小”，然后看着 AI 去做。",
+      },
+      {
+        en: "What you said shows for two seconds to cancel or correct, or type it instead. Speak again to change it, or stop it any time. It uses Arc Credits for what it does and asks before sending, buying, deleting or posting.",
+        zh: "识别出的话先显示两秒，可以取消或修改，也可以直接打字。执行中再说一句就能改指令，也随时可以停下。按实际用量扣 Arc Credits；发送、购买、删除或发布之前，仍会先问你。",
+      },
       { en: "Security improvements.", zh: "安全性改进。" },
       {
         en: "Arc can pick up a new request that arrives while it is finishing a reply. Agent progress can update while another account's computer is slow to respond.",
         zh: "Arc 在回复即将结束时收到的新请求也能接着处理。其他账户的电脑响应慢时，你的智能体仍能更新进度。",
+      },
+      {
+        en: "In Arc's model menu on the Dashboard and phone app, a GPT or Claude model now has an effort: Low, Medium or High. Higher effort thinks longer and uses more Credits; each token's price is unchanged. Paid-plan models say Pro / Max.",
+        zh: "在 Dashboard 和手机 App 的 Arc 模型菜单里，GPT 和 Claude 模型可以设置推理程度：低、中或高。推理程度越高，思考越久，消耗的 Credits 也越多；每个 token 的价格不变。需要付费套餐的模型标注为 Pro / Max。",
+      },
+      {
+        en: "The line under Arc's message box no longer repeats what the trial bar above it says about cards and payment.",
+        zh: "Arc 消息框下方的提示不再重复上方试用栏里关于银行卡和付款的说明。",
       },
       {
         en: "When Claude Code sends its final reply as it exits, Agent Orchestration checks your Git changes only once.",
@@ -75,6 +91,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "Settings → Memory has a new Expertise section. With Software engineer on, Arc and AI connections such as ChatGPT read the project before changing your code, run the tests and tell you what they checked. It starts on.",
         zh: "设置 → 记忆里新增“专长”。“工程师”默认打开：Arc 和 ChatGPT 等 AI 连接改你的代码前会先读懂项目，改完运行测试，并告诉你查了什么。",
+      },
+      {
+        en: "Soft light moves behind the headline and the arc on the home page. It stays still when you turn on Reduce Motion.",
+        zh: "首页标题和弧线背后的微光会缓缓流动。开启“减少动态效果”后，背景会保持静止。",
       },
       {
         en: "Emails, sign-in pages and what your AI reads about RemoteArc's tools now write the name as one word, RemoteArc.",

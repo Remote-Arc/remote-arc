@@ -2,13 +2,42 @@
 
 All notable changes to Remote Arc are documented here.
 
-## Unreleased
+## 0.9.3 - 2026-12-16
 
 ### Desktop app and Agent: changes show at once, with far fewer checks
 
-- On Windows and Mac, the desktop app's Overview shows a new approval or secret request, and one answered on the phone or in the Dashboard, as soon as it happens. Remote Arc tells the Agent on the computer, and the app reloads then, where before it checked every 15 seconds. A system notice for something waiting on the computer comes as soon as it is asked too, where before it could take up to a minute.
-- With that, the app checks by itself only to catch what Remote Arc does not announce, such as a change to the computer's settings from the Dashboard: once a minute while its window is in front, every 5 minutes behind other windows, and every 15 minutes for notices while it is minimized. An approval that runs out leaves the Overview when it ends.
+- On Windows and Mac, the desktop app's Overview shows a new approval or secret request, and one answered on the phone or in the Dashboard, as soon as it happens. RemoteArc tells the Agent on the computer, and the app reloads then, where before it checked every 15 seconds. A system notice for something waiting on the computer comes as soon as it is asked too, where before it could take up to a minute.
+- With that, the app checks by itself only to catch what RemoteArc does not announce, such as a change to the computer's settings from the Dashboard: once a minute while its window is in front, every 5 minutes behind other windows, and every 15 minutes for notices while it is minimized. An approval that runs out leaves the Overview when it ends.
 - This needs the Agent from this release. With an older Agent, or while the Agent is reconnecting, the app checks as often as before.
+
+### Desktop app: Arc works as it does on the Dashboard
+
+- On Windows and Mac, the model button under Arc's message box lists every model Arc offers, grouped by maker with its logo: Auto, OpenAI, Anthropic, Google and open models. A model that needs a paid plan is marked Pro / Max and cannot be chosen. A GPT or Claude model offers Effort: Default, Low, Medium or High, and the button shows the one chosen, such as "Claude Opus 5.5 · High". An opened conversation continues on its own model and effort.
+- "+" adds photos and files, up to three a message, and names an App, Agent or Skill for Arc to use; you can also paste or drop files, or type @ and a name. They show on your message once it is sent.
+- While Arc works, Stop run ends the run. When Arc asks before acting for you, a card shows the exact action, with Allow once and Don't allow. A run that failed, was stopped or may not have finished says so in the Dashboard's words, and a reply's thought process opens with a click.
+- A bar above the message box shows only when there is something to do: start your free trial, right in the app, or keep working as a trial ends, top up Credits or choose a plan, which open checkout in your browser.
+- Try again on a failed or stopped run sends the same request again, with its files, place and named Apps, Agents and Skills. After a run that may not have finished, Edit and send again puts the request back in the message box to check first. When Credits run out, the run says where to continue, and its error code folds under Error details.
+- "+" also adds a place: type a place or address, or, on Windows, use this computer's location. Voice input says how to start the system's dictation: the Windows logo key + H on Windows, the Microphone key on a Mac. Files or a place can go without text, with the Dashboard's request.
+- A picture on a message shows its preview, and every file its size. Click one to save it to Downloads: on a Mac the file says when it is saved; Windows lists it with its other downloads. A conversation stays at its newest message while its pictures load.
+- The sidebar writes the name as one word, RemoteArc.
+
+### Desktop app: a sidebar that collapses to its icons
+
+- On Windows and Mac, the sidebar starts collapsed to one icon per section, giving the page more room; hover an icon to see its name. The panel button beside the logo opens it, and the app remembers your choice. What waits for you on this computer shows as a count on its icon, open or collapsed, as in the Dashboard's sidebar.
+
+### Phone app: Arc's effort setting
+
+- When you choose a GPT or Claude model for Arc, the model list starts with Effort: Default, Low, Medium or High, as in the Dashboard's model menu. The model chip shows a chosen effort, such as "Claude Opus 5.5 · High". A model that needs a paid plan is marked Pro / Max. Higher effort thinks longer and uses more Credits. A conversation reopens on the effort its last message used, and Try again sends it with the effort the composer has now.
+
+### Phone app: Arc's models by maker, and a trial bar
+
+- Arc's model list groups the models by maker, as the Dashboard and the desktop app do: Auto, then OpenAI, Anthropic, Google and open models, each with its maker's logo.
+- A bar above Arc's message box shows only when there is something to know or do: before your trial, what it is, with Start free trial right in the app (no card needed); as a trial ends, the days left; when Credits run low, how many are left. The app sells nothing: in the United States App Store, the iPhone app also offers See plans, which opens the website.
+
+### Phone app: voice commands in Live Desktop
+
+- On Live Desktop's page, Voice command under the picture, or the microphone beside Pause AI in full screen, lets you say what to do on that computer, such as "Minimize Safari", and watch the AI do it. A smaller button beside it types a command instead. It shows while the picture is live, the computer is unlocked and the AI is not paused.
+- What you said shows for two seconds with Edit, Cancel and Send now, then goes without another tap. Say or type a new command to replace the one running, or stop it any time. A command keeps going only while Live Desktop stays open on that computer. It uses Arc Credits for what it does and asks before sending, buying, deleting or posting.
 
 ### Phone app: Live Desktop's computer controls and password card
 

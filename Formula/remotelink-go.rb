@@ -1,27 +1,27 @@
 class RemotelinkGo < Formula
   desc "Controlled remote computer access for AI"
   homepage "https://remotearc.app"
-  version "0.9.2"
+  version "0.9.3"
   conflicts_with "remotelink", because: "both install remotelink"
 
   on_macos do
     on_arm do
-      url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.2/remotelink-v0.9.2-darwin-arm64", using: :nounzip
-      sha256 "31209344330703042a0da0b7a2f675e0c453959fd92a95dfb31776d550dc1b26"
+      url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.3/remotelink-v0.9.3-darwin-arm64", using: :nounzip
+      sha256 "fb2afa2fb05a0fdb84365c0fb70c6505348d219a9e722bf4dc53460b81239e30"
     end
     on_intel do
-      url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.2/remotelink-v0.9.2-darwin-amd64", using: :nounzip
-      sha256 "3b9c80db3917b490feeb6b97d2aec43263cd4ac92331792c9c066e0ac0b85bb9"
+      url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.3/remotelink-v0.9.3-darwin-amd64", using: :nounzip
+      sha256 "7dfbfebcea17ec98b10f9999eda1043d8e5cbcbb79759af9b197b28670da2ae5"
     end
   end
   on_linux do
     on_arm do
-      url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.2/remotelink-v0.9.2-linux-arm64", using: :nounzip
-      sha256 "4d0182de860302c2c1238deddaf332e46b998ad1cc4d110c711a52e1353db9e1"
+      url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.3/remotelink-v0.9.3-linux-arm64", using: :nounzip
+      sha256 "ae2adcf07f69d024dd093caa5e473543e6716f640666b4e6b9a1821b8eedc39b"
     end
     on_intel do
-      url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.2/remotelink-v0.9.2-linux-amd64", using: :nounzip
-      sha256 "924181085d30c4036c96cf5c5d9cd552941dc2904d99933e7a6a5a775e33d57f"
+      url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.3/remotelink-v0.9.3-linux-amd64", using: :nounzip
+      sha256 "df9b246a88684df5070908af547f3f6d95a1c446212eaf46ecf63ef80ce4cacc"
     end
   end
 
@@ -31,6 +31,6 @@ class RemotelinkGo < Formula
   end
 
   test do
-    assert_equal "0.9.2", shell_output("#{bin}/remotelink --version").strip
+    assert_equal "0.9.3", shell_output("#{bin}/remotelink --version").strip
   end
 end

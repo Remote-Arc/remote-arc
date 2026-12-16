@@ -97,6 +97,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "设置 → 记忆里新增“专长”。“工程师”默认打开：Arc 和 ChatGPT 等 AI 连接改你的代码前会先读懂项目，改完运行测试，并告诉你查了什么。",
       },
       {
+        en: "While a Dashboard page or panel loads, the RemoteArc arc draws itself from one end to the other instead of showing “Loading…” text. Screen readers still say what is loading, and with Reduce Motion on it shows the whole mark, still.",
+        zh: "Dashboard 的页面或面板加载时，RemoteArc 的弧桥会从一端画到另一端，不再显示“加载中…”文字。读屏软件仍会读出正在加载什么；开启“减少动态效果”后显示完整、静止的标志。",
+      },
+      {
+        en: "On the website's home page, the RemoteArc mark at the top of the arc stays still: as each example request passes through it, a light runs across it and it glows, then the request carries on to its app or computer.",
+        zh: "官网首页弧线顶部的 RemoteArc 标志不再跳动：每个示例请求经过时，一道光从它身上流过、标志亮起，请求再继续去往对应的应用或电脑。",
+      },
+      {
         en: "One soft band of light sweeps behind the headline on the home page. It stays still when you turn on Reduce Motion.",
         zh: "首页标题背后有一道连贯的柔光缓缓流动。开启“减少动态效果”后，背景会保持静止。",
       },

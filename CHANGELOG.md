@@ -25,6 +25,10 @@ All notable changes to Remote Arc are documented here.
 
 - On Windows and Mac, the sidebar starts collapsed to one icon per section, giving the page more room; hover an icon to see its name. The panel button beside the logo opens it, and the app remembers your choice. What waits for you on this computer shows as a count on its icon, open or collapsed, as in the Dashboard's sidebar.
 
+### Desktop app: RemoteArc's loading animation
+
+- On Windows and Mac, while Arc's model and @ menus and the Devices settings load, the RemoteArc arc draws itself from one end to the other, as in the Dashboard, instead of "Loading…" text. Screen readers still say what is loading, and when the system is set to reduce motion it shows the whole mark, still.
+
 ### Phone app: the Dashboard, already signed in
 
 - Plan and usage now opens the Dashboard already signed in, with no second sign-in. On iPhone in the United States App Store, Manage on remotearc.app goes straight to plan management. Everywhere else, Open on remotearc.app opens the Dashboard's home. An account with a passkey is still asked for it there. If the link cannot be made, the same page opens and you sign in as usual.

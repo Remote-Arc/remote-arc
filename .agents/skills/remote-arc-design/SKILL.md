@@ -50,7 +50,18 @@ the old black-gold and navy themes.
   `#7dd3fc`), next to the word RemoteArc set in the "Arc Wordmark" face (Space
   Grotesk). Render it with `BrandWordmark` and the `.brand.brandHasWordmark`
   markup. Never redraw, recolour, outline, crop or animate the mark, and never
-  set the name in another face.
+  set the name in another face. The one place the mark moves is the loading
+  animation, `ArcLoading` (`components/arc-loading.tsx`, and its copy in the
+  desktop app): it draws the mark's own paths in its own colours, the bridge
+  from the left end, the return arc back, then the whole mark, and with
+  reduced motion it is the mark, still. Show every loading state with it
+  rather than "Loading…" text or another spinner, and never draw the logo
+  file (`remote-arc.svg`, or the app icon's tile) as a loader. Light may
+  pass over the mark without moving it: on the home page's arc
+  (`home-arc-horizon.tsx`) a request reaching the mark sends a light across
+  it, masked to its own shape, from the foot it came in by to the one it
+  leaves by, and the mark glows and settles. The mark never lifts, bounces
+  or scales.
 - **Name.** Write **RemoteArc** as one word everywhere: titles, metadata,
   store listings, the wordmark, interface text, docs and the copyright line.
   Keep "Remote Arc" only where text names what another program shows today

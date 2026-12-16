@@ -147,14 +147,33 @@ neighbouring page first.
 - **Radius** follows the level of the thing: small controls 5-7px, buttons and
   inputs 7-8px, cards and panels 10-12px, website stages 20-24px, pills 999px.
   Match the neighbour instead of picking a new number.
+- **Phone app:** sizes come from `apps/mobile/src/theme/metrics.ts` (radius
+  16 for cards and grouped lists, 12 for buttons, fields and segmented bars,
+  the 44pt touch size, spacing and iOS text styles), never a literal. A piece
+  of content is a `Card`, rows of one kind a `Group`, a choice of a few a
+  `Segmented`, and a decision with more than two answers a `Sheet`. Give
+  touch feedback through `lib/haptics.ts` only where something changed or was
+  decided (a switch, a segment, sending, allowing or refusing).
+  It should read as a native iPhone app: iOS's own neutral greys
+  (`palette.ts`: the grouped background, white or `#1c1c1e` surfaces with no
+  outline, the system's secondary text and separators), settings rows with
+  iOS Settings' coloured icon tiles and 17pt regular titles (`Row`), section
+  headings in sentence case as iOS 26 sets them, and colour only where it
+  means something (a state's dot, a problem). The RemoteArc mark and its
+  loading animation are drawn from the mark's own arcs (`arc-mark.ts`,
+  `BrandLogo`, `ArcLoading`), never a picture of the logo; a page or list
+  that is loading shows `ArcLoading`, and a spinner stays only inside a
+  button or row that is busy.
 - **Buttons:** desktop web buttons are 36px tall, 14px text, radius 7px. On
   phone widths, anything tappable is at least 44px tall. Label buttons with a
   verb and its object.
 - **Icons:** the web uses its own line set, `ProductIcon`
   (`apps/ui/src/components/product-icon.tsx`: 24px grid, 1.7 stroke, round
   joins, `currentColor`, 18px by default). Draw a missing icon there in the
-  same style instead of adding an icon library or emoji. The phone app uses
-  Ionicons through `components/icon.tsx`. An icon inside a button or link
+  same style instead of adding an icon library or emoji. The phone app names
+  icons as Ionicons through `components/icon.tsx`, which draws each as its SF
+  Symbol on iOS (`components/icon-symbols.ts`; map a new name there). Never
+  use text characters (●, ▾, ✓) as icons. An icon inside a button or link
   must say something: `arrowUpRight` (↗) means it opens somewhere else (the
   Dashboard from the website, Admin, docs, another site) and `download` means
   it downloads. Do not add a decorative arrow.
@@ -232,7 +251,7 @@ Remote Arc look like everyone else. Do not add them.
 
 The product already uses a few of these on purpose, and they stay where they
 are: small uppercase labels for sidebar groups, Dashboard page headers, the
-pricing page's plan names and product tags, and phone section headings; the
+pricing page's plan names and product tags; the
 website's white-and-grey two-sentence section headlines; " · " between facts in
 a Dashboard row's metadata line and in plan features. Use
 those components for the same job. Do not spread the style to new places, and

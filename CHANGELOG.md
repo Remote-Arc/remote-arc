@@ -44,14 +44,24 @@ All notable changes to Remote Arc are documented here.
 
 ### Phone app: voice commands in Live Desktop
 
-- On Live Desktop's page, Voice command under the picture, or the microphone beside Pause AI in full screen, lets you say what to do on that computer, such as "Minimize Safari", and watch the AI do it. A smaller button beside it types a command instead. It shows while the picture is live, the computer is unlocked and the AI is not paused.
+- In Live Desktop, the microphone beside Pause AI lets you say what to do on that computer, such as "Minimize Safari", and watch the AI do it. Type a command, in the … menu, types one instead. It shows while the picture is live, the computer is unlocked and the AI is not paused.
 - What you said shows for two seconds with Edit, Cancel and Send now, then goes without another tap. Say or type a new command to replace the one running, or stop it any time. A command keeps going only while Live Desktop stays open on that computer. It uses Arc Credits for what it does and asks before sending, buying, deleting or posting.
+
+### Phone app: Live Desktop opens in full screen
+
+- A computer's Live Desktop button now opens its screen straight in full screen, turned to fit the phone, with the controls floating over it on dark frosted glass. × closes it. Until the picture comes, a card in its place says why, with RemoteArc's loading animation while it connects, and Unlock computer or Try again where they help.
+- The controls are one row of plain white icons, none louder than the others: the microphone for a voice command (Unlock computer instead at its lock screen), Pause AI, and a … menu with Type a command, which screen to follow, Data saver, Lock, Restart and Shut down, and how the picture stays private. A step an AI asks you to do shows over the picture with its two answers.
+
+### Phone app: a more native iPhone app
+
+- On iPhone, every icon is now Apple's own SF Symbol, drawn at the same size and weight as the system's. Switches, segmented choices, sending a message and allowing or refusing a request tap back with the system's haptics.
+- Cards, lists, tiles, chips and tags share one look on every page: the same corners, spacing and text sizes, and every button, chip and link is at least 44 points tall to tap. Choices open as iOS action sheets, and renaming uses the system's own text prompt.
+- Lists read like the iPhone's own Settings: iOS's greys, groups without outlines, 17-point row titles and headings in sentence case. Colour now means something, such as a computer's state or a problem, instead of tinting every badge, time and banner.
+- Loading shows RemoteArc's mark drawing its own arcs, instead of a spinner, and the mark is drawn sharp at every size. The Computers tab no longer repeats its counts above the filter, and Arc, the Overview and a computer's update card drop explanations nobody needed.
 
 ### Phone app: a calmer Live Desktop page
 
 - Opening Live Desktop on a Mac that is waking from its screen saver shows a loading ring, then the picture. Before, it said for a moment that the computer was locked. It says so only once that is certain.
-- How the picture stays private now opens from the info button beside the pointer colours, instead of a paragraph under every view. The status is one short line, with the delay beside which screen is shown, and the picture has no dark frame around it.
-- Which screen to follow is one segmented control, and Full screen and Data saver share a row, each easy to tap.
 
 ### Phone app: Live Desktop's computer controls and password card
 

@@ -124,6 +124,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "Pricing now shows that Free includes one Arc task to try, who can start a trial and how to cancel. The privacy policy and terms are updated: every service provider, deleting your account from the phone app, and what Pro and Max include.",
         zh: "定价页现在写明 Free 可免费试用 1 次 Arc 任务、谁可以开始试用以及如何取消。隐私政策和服务条款已更新：列出全部服务商、说明可在手机 App 中删除账户，以及 Pro 和 Max 包含的内容。",
       },
+      {
+        en: "When your phone app is too old to open a notice, such as a request for a password, the notice says to update RemoteArc or answer in the Dashboard, instead of opening nothing when tapped.",
+        zh: "手机上的 App 版本太旧、打不开某条通知（比如向你索取密码的请求）时，通知会提示你更新 RemoteArc 或在 Dashboard 中处理，不再点开后什么都没有。",
+      },
     ],
   },
   {

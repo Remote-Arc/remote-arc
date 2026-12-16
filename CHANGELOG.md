@@ -77,6 +77,10 @@ All notable changes to Remote Arc are documented here.
 
 - On iPhone and iPad, Overview sometimes opened scrolled down, with its first card half under the header. The tab pages now always open at the top.
 
+### Phone app: a notice it cannot open says what to do
+
+- Tapping a notice from a newer RemoteArc that this version cannot open now says to update the app, with Open the Dashboard to answer it now, where before the tap opened nothing. RemoteArc also sends a phone whose app is too old for a notice, such as a password request, one that says to update RemoteArc or answer in the Dashboard.
+
 ## 0.9.2 - 2026-12-15
 
 ### Agent: smooth, sharp Live Desktop video on Mac, Windows and Linux

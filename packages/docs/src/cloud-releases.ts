@@ -97,8 +97,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "设置 → 记忆里新增“专长”。“工程师”默认打开：Arc 和 ChatGPT 等 AI 连接改你的代码前会先读懂项目，改完运行测试，并告诉你查了什么。",
       },
       {
-        en: "Soft light moves behind the headline and the arc on the home page. It stays still when you turn on Reduce Motion.",
-        zh: "首页标题和弧线背后的微光会缓缓流动。开启“减少动态效果”后，背景会保持静止。",
+        en: "One soft band of light sweeps behind the headline on the home page. It stays still when you turn on Reduce Motion.",
+        zh: "首页标题背后有一道连贯的柔光缓缓流动。开启“减少动态效果”后，背景会保持静止。",
       },
       {
         en: "Emails, sign-in pages and what your AI reads about RemoteArc's tools now write the name as one word, RemoteArc.",

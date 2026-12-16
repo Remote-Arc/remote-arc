@@ -44,10 +44,22 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     version: "2026.12.14",
     date: "2026-12-14",
     title: {
-      en: "Tell Live Desktop what to do, and watch the AI do it",
-      zh: "在实时桌面里说出要做的事，看着 AI 完成",
+      en: "Routines that run with your computers off, and voice commands in Live Desktop",
+      zh: "电脑关机也能运行的例程，以及实时桌面语音指令",
     },
     changes: [
+      {
+        en: "Routines can run with your computers off: App actions, checks of a public web page and notifications run on RemoteArc. The Routines page, in Connect and Arc, says where each one runs and whether a computer must be on.",
+        zh: "例程现在可以在电脑关机时运行：App 操作、检查公开网页和发送通知都由 RemoteArc 执行。Connect 和 Arc 里的“例程”页会写明每个例程在哪里运行、是否需要电脑开机。",
+      },
+      {
+        en: "On each App's page, set each action to Always allow (the default), Needs approval or Never. Never turns it off everywhere, and Needs approval stops a routine at that step until you confirm.",
+        zh: "在每个 App 的页面里，可以把每个操作设为“始终允许”（默认）、“需要批准”或“禁止”。“禁止”在任何地方都不能用；“需要批准”会让例程停在这一步，等你确认。",
+      },
+      {
+        en: "Routines can run every day or on the weekdays you choose, in your time zone, and, if you ask, on another of your computers when theirs is off. A failed Arc routine tries again next time and pauses after three failures in a row.",
+        zh: "例程可以按你的时区，每天或在你选的星期几的某个时间运行；如果你要求，电脑关机时还能换你的另一台电脑运行。Arc 例程运行失败后会在下次时间再试，连续三次失败才会暂停。",
+      },
       {
         en: "Voice commands in Live Desktop, on the Dashboard and in the phone app: say what to do on that computer, such as “Minimize Safari”, and watch the AI do it. You can correct or stop it, and it asks before sending, buying, deleting or posting.",
         zh: "实时桌面支持语音指令（Dashboard 和手机 App）：说出要在这台电脑上做什么，比如“把 Safari 缩小”，看着 AI 去做。可以随时修改或停下；发送、购买、删除或发布之前仍会先问你。",

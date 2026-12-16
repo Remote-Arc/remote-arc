@@ -7,21 +7,21 @@ class Remotelink < Formula
   on_macos do
     on_arm do
       url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.3/remotelink-v0.9.3-darwin-arm64", using: :nounzip
-      sha256 "fb2afa2fb05a0fdb84365c0fb70c6505348d219a9e722bf4dc53460b81239e30"
+      sha256 "4aca089216e393f46cb72aa01aece2a78b3c13503aec189583c1271c7f486b82"
     end
     on_intel do
       url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.3/remotelink-v0.9.3-darwin-amd64", using: :nounzip
-      sha256 "7dfbfebcea17ec98b10f9999eda1043d8e5cbcbb79759af9b197b28670da2ae5"
+      sha256 "1c44ffa258b5fda27bd311d54cce033d307775460f3a4e065a3958d0e600ea83"
     end
   end
   on_linux do
     on_arm do
       url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.3/remotelink-v0.9.3-linux-arm64", using: :nounzip
-      sha256 "ae2adcf07f69d024dd093caa5e473543e6716f640666b4e6b9a1821b8eedc39b"
+      sha256 "a874f57d3937721511b92e7220a99d2e5127a7292da19c1f4212e4b93f97095b"
     end
     on_intel do
       url "https://github.com/Remote-Arc/remote-arc/releases/download/remotelink-v0.9.3/remotelink-v0.9.3-linux-amd64", using: :nounzip
-      sha256 "df9b246a88684df5070908af547f3f6d95a1c446212eaf46ecf63ef80ce4cacc"
+      sha256 "5fde8277fd32f1b48b8c94ca0f6638e554501128084ee27cd37cfdb082e79787"
     end
   end
 

@@ -25,6 +25,10 @@ All notable changes to Remote Arc are documented here.
 
 - On Windows and Mac, the sidebar starts collapsed to one icon per section, giving the page more room; hover an icon to see its name. The panel button beside the logo opens it, and the app remembers your choice. What waits for you on this computer shows as a count on its icon, open or collapsed, as in the Dashboard's sidebar.
 
+### Phone app: the Dashboard, already signed in
+
+- Plan and usage now opens the Dashboard already signed in, with no second sign-in. On iPhone in the United States App Store, Manage on remotearc.app goes straight to plan management. Everywhere else, Open on remotearc.app opens the Dashboard's home. An account with a passkey is still asked for it there. If the link cannot be made, the same page opens and you sign in as usual.
+
 ### Phone app: Arc's effort setting
 
 - When you choose a GPT or Claude model for Arc, the model list starts with Effort: Default, Low, Medium or High, as in the Dashboard's model menu. The model chip shows a chosen effort, such as "Claude Opus 5.5 · High". A model that needs a paid plan is marked Pro / Max. Higher effort thinks longer and uses more Credits. A conversation reopens on the effort its last message used, and Try again sends it with the effort the composer has now.

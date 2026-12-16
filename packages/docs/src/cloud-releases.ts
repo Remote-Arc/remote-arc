@@ -57,6 +57,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "你的 AI 停掉一个在后台运行的命令（比如开发服务器）后，可以马上启动下一个，不用再等。",
       },
       {
+        en: "Wherever terminal commands are on, your AI can also check, read and stop the commands it runs in the background, including on a computer where you turned the terminal on while pairing. Devices no longer shows separate switches for them.",
+        zh: "只要电脑打开了终端命令，你的 AI 就能查看、读取和停止它在后台运行的命令，配对时打开终端的电脑也一样。“设备”里不再为这几项单独显示开关。",
+      },
+      {
         en: "Your AI sees how long a command may run before it starts one, so it can put longer work, such as a build, in the background the first time.",
         zh: "你的 AI 运行命令前就能看到命令最多能运行多久，构建这类较长的工作第一次就能放到后台。",
       },
@@ -75,6 +79,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "Emails, sign-in pages and what your AI reads about RemoteArc's tools now write the name as one word, RemoteArc.",
         zh: "邮件、登录页和你的 AI 读到的工具说明里，名字统一写成一个词：RemoteArc。",
+      },
+      {
+        en: "A Chrome browser's access is now Safe, which reads pages, or Full, which also clicks and fills them in, with no folder to set up. Developer or Full on a computer with no trusted folder asks you to choose one, then turns on.",
+        zh: "Chrome 浏览器的权限现在分为 Safe 和 Full：Safe 读取网页，Full 还能点击和填写，不用设置文件夹。为还没有可信文件夹的电脑选择 Developer 或 Full 时，会先请你选一个文件夹，添加后自动开启。",
       },
     ],
   },

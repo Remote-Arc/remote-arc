@@ -16,6 +16,36 @@ export const deviceKind = (device: { platform?: string | null }): DeviceKind =>
   device.platform === BROWSER_PLATFORM ? "browser" : "computer";
 export const isComputer = (device: { platform?: string | null }) =>
   deviceKind(device) === "computer";
+/** What a browser lets an AI read: its tabs and the pages they show. */
+export const BROWSER_READ_TOOLS = [
+  "browser_list_tabs",
+  "browser_get_current_tab",
+  "browser_read_page",
+  "browser_get_selected_text",
+  "browser_extract_links",
+  "browser_extract_table",
+] as const;
+/**
+ * Everything a browser can be allowed: reading pages, then clicking, filling
+ * in forms and opening tabs on sites the person allowed in Chrome. Opening
+ * tabs and page actions follow the click switch (device-permission.ts). A
+ * newly paired browser starts with all of it.
+ */
+export const BROWSER_DEVICE_TOOLS = [
+  ...BROWSER_READ_TOOLS,
+  "browser_click",
+  "browser_fill",
+  "browser_open_tab",
+  "browser_act",
+] as const;
+/**
+ * start_process runs a command, and these check, read and stop the commands it
+ * started in the background. They are part of the terminal: allowed wherever
+ * start_process is, with no switch of their own.
+ */
+export const TERMINAL_PROCESS_TOOLS = ["process_status", "process_output", "stop_process"] as const;
+export const followsTerminal = (tool: string) =>
+  (TERMINAL_PROCESS_TOOLS as readonly string[]).includes(tool);
 export type DeviceTaskPermissions = {
   background_tasks: boolean;
   scheduled_tasks: boolean;

@@ -89,6 +89,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "多人共用的 Mac 上有别人在用时，在实时桌面里点“解锁电脑”，会在对方旁边打开你自己的屏幕。需要 Agent 0.9.2，并打开这台 Mac 的“屏幕共享”。",
       },
       {
+        en: "A public status page shows whether each part of RemoteArc is working. A separate monitor checks every minute, and the page keeps the last 90 days.",
+        zh: "新增公开状态页，显示 RemoteArc 各项服务是否正常。独立监测每分钟检查一次，并保留过去 90 天的记录。",
+      },
+      {
         en: "Arc's GPT and Claude models have an effort setting: Low, Medium or High. Higher effort thinks longer and uses more Credits.",
         zh: "Arc 的 GPT 和 Claude 模型可以设置推理程度：低、中或高。推理程度越高，思考越久，消耗的 Credits 也越多。",
       },

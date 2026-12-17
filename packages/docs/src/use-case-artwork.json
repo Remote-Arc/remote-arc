@@ -96,11 +96,11 @@
     "label": "SERVER"
   },
   "browser-research": {
-    "kind": "research",
+    "kind": "tabs",
     "label": "WEB"
   },
   "remote-support": {
-    "kind": "inspect",
+    "kind": "health",
     "label": "SUPPORT"
   },
   "presentation-deck": {
@@ -120,7 +120,7 @@
     "label": "DEVICES"
   },
   "cloud-session": {
-    "kind": "devices",
+    "kind": "cloud",
     "label": "CLOUD"
   },
   "job-applications": {
@@ -136,11 +136,11 @@
     "label": "BLEND · PNG"
   },
   "video-analysis": {
-    "kind": "research",
-    "label": "REPORT"
+    "kind": "video-review",
+    "label": "VIDEO"
   },
   "remote-rescue": {
-    "kind": "inspect",
+    "kind": "rescue",
     "label": "RESCUE"
   },
   "server-troubleshooting": {

@@ -12,7 +12,7 @@ require (
 	github.com/pion/rtcp v1.2.16
 	github.com/pion/webrtc/v4 v4.2.0
 	github.com/yaohuangguan/remote-arc/packages/execution-core v0.0.0
-	golang.org/x/image v0.12.0
+	golang.org/x/image v0.48.0
 	golang.org/x/sys v0.50.0
 )
 

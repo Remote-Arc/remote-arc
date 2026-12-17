@@ -89,6 +89,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "手机 App 里，Arc 的模型和推理程度放进了输入框；Claude 和 ChatGPT 改为在单独的一栏里打开，不会再被当成 Arc 的模型。",
       },
       {
+        en: "Opening remotearc.app from the phone app asks for Face ID and signs you in, with no passkey step.",
+        zh: "从手机 App 打开 remotearc.app 时，验证 Face ID 后直接登录，不再需要 passkey 这一步。",
+      },
+      {
         en: "Settings → Memory → Expertise: with Software engineer on (the default), Arc and your AI read the project before changing code, run the tests and tell you what they checked.",
         zh: "设置 → 记忆 → 专长：“工程师”默认打开，Arc 和你的 AI 改代码前会先读懂项目，改完运行测试，并告诉你查了什么。",
       },

@@ -8,7 +8,8 @@ description: Remote Arc's design system and the rules every UI change follows - 
 Remote Arc already has a settled look. The signed-in product is quiet graphite
 on white, or neutral grey in dark mode. The website is always dark, in the
 same neutral greys, with the brand's sky as its one bright note. Inter carries
-all web text.
+the product's text; the website sets all of its text in Rack, our own face
+drawn from Geist.
 Real product screenshots stand in for illustration. Every UI change should
 make the product read as one thing, so fit this system instead of inventing a
 palette, typeface or layout for a page. Spend the effort on hierarchy, clarity
@@ -24,7 +25,7 @@ to judge a design.
 | Surface                                    | Tokens and source                                                                           | Theme                                                        | Font                     |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------ |
 | Dashboard, Arc, Agent Orchestration, admin | `--dash-*` in `apps/ui/src/styles/workspace-design.css`; dark from `theme/dark-palette.css` | Dark by default, light or system by choice, four dark levels | Inter (`--font-product`) |
-| Website, pricing, docs, releases, trust    | `--site-*` in `styles/marketing/marketing-design.css` and `marketing/home/`                 | Always dark                                                  | Inter                    |
+| Website, pricing, docs, releases, trust    | `--site-*` in `styles/marketing/marketing-design.css` and `marketing/home/`                 | Always dark                                                  | Rack                     |
 | Sign-in, pairing, OAuth consent            | The product's neutral tokens (`styles/auth/`)                                               | Follows the product                                          | Inter                    |
 | Pages outside the Dashboard (`/secret/`)   | The product's neutral tokens on a `workspaceSurface` root                                   | Follows the product                                          | Inter                    |
 | Chrome extension popup                     | Website dark tokens in `apps/browser-extension/popup.css`                                   | Dark only                                                    | Inter                    |
@@ -47,8 +48,8 @@ the old black-gold and navy themes.
 ## 2. Brand
 
 - **Logo.** The blue arc in `apps/ui/public/remote-arc.svg` (`#38bdf8` to
-  `#7dd3fc`), next to the word RemoteArc set in the "Arc Wordmark" face (Space
-  Grotesk). Render it with `BrandWordmark` and the `.brand.brandHasWordmark`
+  `#7dd3fc`), next to the word RemoteArc set in the "Arc Wordmark" face (Rack
+  Rounded at 560, `scripts/build-rack-rounded-font.py`). Render it with `BrandWordmark` and the `.brand.brandHasWordmark`
   markup. Never redraw, recolour, outline, crop or animate the mark, and never
   set the name in another face. The one place the mark moves is the loading
   animation, `ArcLoading` (`components/arc-loading.tsx`, and its copy in the
@@ -57,11 +58,10 @@ the old black-gold and navy themes.
   reduced motion it is the mark, still. Show every loading state with it
   rather than "Loading…" text or another spinner, and never draw the logo
   file (`remote-arc.svg`, or the app icon's tile) as a loader. Light may
-  pass over the mark without moving it: on the home page's arc
-  (`home-arc-horizon.tsx`) a request reaching the mark sends a light across
-  it, masked to its own shape, from the foot it came in by to the one it
-  leaves by, and the mark glows and settles. The mark never lifts, bounces
-  or scales.
+  run toward the mark without moving it: in the home hero's flow
+  (`home-hero-product.tsx`) a light runs along the line from your AI to the
+  mark and on to your computers and apps, and the mark stands still. The
+  mark never lifts, bounces or scales.
 - **Name.** Write **RemoteArc** as one word everywhere: titles, metadata,
   store listings, the wordmark, interface text, docs and the copyright line.
   Keep "Remote Arc" only where text names what another program shows today
@@ -102,10 +102,17 @@ the old black-gold and navy themes.
 
 ## 4. Type
 
-- **Web:** Inter only, with `font-feature-settings: "cv11", "ss01", "calt"`.
-  Chinese falls back to PingFang SC and Microsoft YaHei. Do not add a display
-  face, a serif, or a monospace for labels. Space Grotesk appears only inside
-  the wordmark.
+- **Product (Dashboard, Arc, admin, sign-in):** Inter only, with
+  `font-feature-settings: "cv11", "ss01", "calt"`.
+- **Website:** Rack for titles and text alike: Geist drawn 5% wider and a
+  little heavier, built by `scripts/build-rack-font.py` (rerun it to change
+  the face, never edit the file). `styles/marketing/site-type.css` loads it
+  and changes `--font-product` on `.publicPage`; the Relay preloads it.
+  Titles keep the weights and tracking in `page-title.css`; Chinese titles
+  are 700, so they take the system's bold Chinese face.
+- **Everywhere:** Chinese falls back to PingFang SC and Microsoft YaHei. Do
+  not add another face, or a monospace for labels. Rack Rounded appears only
+  in the wordmark; `index.html` preloads it.
 - **Phone and desktop apps:** the system font. Do not load Inter there.
 - **Monospace** (`ui-monospace`, Menlo) only for real code, commands, paths,
   IDs and tool output.
@@ -261,7 +268,7 @@ do not rework the existing ones in an unrelated change.
 
 If the user explicitly asks for a fresh look on a new marketing page, the
 frontend-design skill may set the layout and composition. Sections 2, 4, 6 and
-7 still apply: the logo and name, the dark site and its tokens, Inter, real
+7 still apply: the logo and name, the dark site and its tokens, Rack, real
 screenshots, the motion rules and the copy rules. In the signed-in product and
 the apps, this skill always leads.
 

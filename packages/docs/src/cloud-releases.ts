@@ -101,6 +101,22 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "对话很长时，Arc 会把较早的部分压缩成摘要（使用 Arc Credits），再接着摘要继续。",
       },
       {
+        en: "Arc can stop to ask you a few questions with choices, then carries on with your answers. Answer on the Dashboard, the phone or the desktop app: pick, write your own, or let Arc decide. Your phone gets a notice.",
+        zh: "Arc 可以停下来问你几个带选项的问题，拿到回答后接着做。在 Dashboard、手机或桌面 App 都能回答：选一项、自己写，或者让 Arc 决定。手机会收到通知。",
+      },
+      {
+        en: "After each reply, Arc can suggest what you might send next: press Tab, or tap Use suggestion on the phone, to use it. Each suggestion uses a few Arc Credits, and Settings can turn suggestions off.",
+        zh: "每次回复后，Arc 可以建议你接下来发送的内容：按 Tab，或在手机上轻点“使用建议”即可使用。每条建议会消耗少量 Arc Credits，可以在设置里关闭。",
+      },
+      {
+        en: "In Settings, choose a sans serif or serif typeface for Arc and, on larger screens, how wide the conversation is.",
+        zh: "在设置里可以为 Arc 选择无衬线或衬线字体，大屏幕上还能选择对话的宽度。",
+      },
+      {
+        en: "A ring beside Arc's Send button shows how many Credits you have left.",
+        zh: "Arc 发送按钮旁的圆环会显示你还剩多少 Credits。",
+      },
+      {
         en: "In the phone app, Arc's model and effort are in the message box, and Claude and ChatGPT open from their own rows instead of looking like Arc's models.",
         zh: "手机 App 里，Arc 的模型和推理程度放进了输入框；Claude 和 ChatGPT 改为在单独的一栏里打开，不会再被当成 Arc 的模型。",
       },

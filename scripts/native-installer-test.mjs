@@ -43,8 +43,11 @@ try {
     "rmdir",
     "shasum",
   ]) {
+    // The system's own tools come first, as on a user's machine: a wrapper
+    // earlier on this PATH may not work inside the restricted one.
     const path = spawnSync("/bin/sh", ["-c", "command -v " + tool], {
       encoding: "utf8",
+      env: { ...process.env, PATH: "/usr/bin:/bin:" + (process.env.PATH ?? "") },
     }).stdout.trim();
     assert.ok(path, tool + " is required by these tests");
     symlinkSync(path, join(bin, tool));

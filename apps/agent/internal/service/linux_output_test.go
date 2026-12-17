@@ -46,6 +46,11 @@ func TestLinuxUnitPassesSystemdVerify(t *testing.T) {
 	if err != nil {
 		t.Skip("systemd-analyze is unavailable")
 	}
+	// `systemd-analyze --user verify` needs a running systemd, which a
+	// container usually lacks; this is how sd_booted(3) tells.
+	if _, err := os.Stat("/run/systemd/system"); err != nil {
+		t.Skip("systemd is not running")
+	}
 	for _, suffix := range []string{"logs", "space percent% quote\" slash\\ unicode-日志"} {
 		t.Run(suffix, func(t *testing.T) {
 			dir := t.TempDir()

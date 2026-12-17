@@ -53,6 +53,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "在 Agent 编排里，Claude Code 的提问会显示成带选项的卡片，回答后它在同一次回复里继续。它和 Arc 的问题卡片现在一次问一个问题，发送前可以检查回答。它还会建议你的下一条消息。",
       },
       {
+        en: "In Agent Orchestration's Focus, Split and Grid, Send and Stop stay inside each agent's message box however narrow it is. A narrow box shows the mode as its icon; hover it to see the mode's name.",
+        zh: "在 Agent 编排的“主次”“左右”和“四宫格”布局里，无论 Agent 的消息框多窄，“发送”和“停止”都完整显示在框内。窄的消息框只显示模式图标，把指针移到上面即可看到模式名称。",
+      },
+      {
         en: "Routines can run with your computers off: App actions, checks of a public web page and notifications run on RemoteArc. The Routines page, in Connect and Arc, says where each one runs and whether a computer must be on.",
         zh: "例程现在可以在电脑关机时运行：App 操作、检查公开网页和发送通知都由 RemoteArc 执行。Connect 和 Arc 里的“例程”页会写明每个例程在哪里运行、是否需要电脑开机。",
       },

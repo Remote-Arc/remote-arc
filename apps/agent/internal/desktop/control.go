@@ -54,8 +54,11 @@ type controlState struct {
 	paused   bool
 	sessions map[string]*inputSession
 	out      chan map[string]any
-	// lastRemote is when a viewer last sent input, which speeds up frames.
-	lastRemote time.Time
+	// lastRemote is when a viewer last sent input, which speeds up frames;
+	// lastRemoteAct when it last clicked, pressed a key, typed or scrolled,
+	// which stops an AI's batch of actions (batch.go).
+	lastRemote    time.Time
+	lastRemoteAct time.Time
 	// pausing stops AI input at its next step while a pause waits for it.
 	pausing atomic.Bool
 	// queue runs viewer input in order, off the Relay connection's read loop
@@ -302,6 +305,9 @@ func (m *Manager) remoteInput(session string, seq int64, event map[string]any, g
 	}
 	s.lastSeq, s.seen = seq, m.now()
 	m.ctl.lastRemote = s.seen
+	if kind, _ := event["kind"].(string); kind != "move" {
+		m.ctl.lastRemoteAct = s.seen
+	}
 	refuse := func(err error) {
 		m.emitControlLocked(map[string]any{"type": InputRefusedType, "session": session, "error": err.Error()})
 	}

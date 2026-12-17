@@ -418,6 +418,7 @@ func (m *Manager) noteAICall() {
 	m.live.mu.Lock()
 	m.live.aiCall = m.now()
 	m.live.mu.Unlock()
+	m.warmApps()
 }
 
 // noteAIPointer records that the AI is about to send pointer input ending at

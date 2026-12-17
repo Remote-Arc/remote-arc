@@ -364,6 +364,7 @@ export const ARC_PREMIUM_MODELS = [
     cacheWrite5mMicrosPerMillion: 2500000,
     structuredOutput: true,
   },
+  // Over 100K prompt tokens, cache included, every rate is 5x for the whole request.
   {
     id: "claude-haiku-5-5",
     label: "Claude Haiku 5.5",
@@ -375,6 +376,14 @@ export const ARC_PREMIUM_MODELS = [
     cachedInputMicrosPerMillion: 10000,
     cacheWriteMicrosPerMillion: 200000,
     cacheWrite5mMicrosPerMillion: 125000,
+    longContext: {
+      thresholdTokens: 100000,
+      inputMicrosPerMillion: 500000,
+      outputMicrosPerMillion: 2500000,
+      cachedInputMicrosPerMillion: 50000,
+      cacheWriteMicrosPerMillion: 1000000,
+      cacheWrite5mMicrosPerMillion: 625000,
+    },
     structuredOutput: true,
   },
   {

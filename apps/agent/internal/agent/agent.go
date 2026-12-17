@@ -310,7 +310,7 @@ func (a *Agent) dispatch(ctx context.Context, call protocol.Call, awake *power.M
 		if !a.desktopReady() {
 			return nil, errors.New("DESKTOP_UNSUPPORTED: desktop control needs a Windows computer or a Linux X11 session, with the Agent in terminal mode.")
 		}
-		return a.desktopCall(ctx, call.Tool, args, call.Policy)
+		return a.desktopCall(ctx, call.Tool, args, call.Policy, remaining)
 	case "agent_session_start", "agent_session_input", "agent_session_read", "agent_session_stop":
 		// The Relay calls these for Agent Orchestration in the Dashboard.
 		if !a.agentSessionsReady() {

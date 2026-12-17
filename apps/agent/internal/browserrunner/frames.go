@@ -301,19 +301,29 @@ func (s *session) frameOffset(ctx context.Context, frameID string) (float64, flo
 // snapshotFrames reads in-scope child frames into the page snapshot. Frames
 // from sites outside allowed_origins are listed but never read or acted on,
 // except embedded CAPTCHA providers approved for the top-level site.
+//
+// The frames share what is left of max_elements (budget), and together add at
+// most half of max_text, so the snapshot keeps the size it was asked for.
 func (s *session) snapshotFrames(ctx context.Context, page map[string]any, id string, budget, maxText int) {
 	s.snapFrames = map[string]string{}
 	elements, _ := page["elements"].([]any)
 	text, _ := page["text"].(string)
+	textBudget := max(200, maxText/2)
+	truncated := func(key string) { page[key] = true }
 	frames := []map[string]any{}
 	for i, f := range s.childFrames() {
 		prefix := fmt.Sprintf("f%d", i+1)
 		entry := map[string]any{"frame": prefix, "origin": originOf(f.url), "in_scope": s.readableFrame(f), "authentication": map[string]any{"otp": s.codesAllowed(f.url), "captcha": s.captchaFrame(f)}}
 		frames = append(frames, entry)
-		if !s.readableFrame(f) || budget <= 0 || !s.frameVisible(ctx, f) {
+		if !s.readableFrame(f) || !s.frameVisible(ctx, f) {
 			continue
 		}
-		r, e := s.helperIn(ctx, f.id, "snapshot", map[string]any{"snapshot_id": id, "ref_prefix": prefix, "max_elements": max(10, budget), "max_text": max(200, maxText/2), "allow_codes": s.codesAllowed(f.url), "allow_captcha": s.captchaAllowed()}, true)
+		if budget <= 0 {
+			// No room is left for this frame's fields or text.
+			truncated("elements_truncated")
+			continue
+		}
+		r, e := s.helperIn(ctx, f.id, "snapshot", map[string]any{"snapshot_id": id, "ref_prefix": prefix, "max_elements": max(10, budget), "max_text": max(200, textBudget), "allow_codes": s.codesAllowed(f.url), "allow_captcha": s.captchaAllowed()}, true)
 		if e != nil {
 			entry["error"] = clip(e.Error(), 120)
 			continue
@@ -324,6 +334,14 @@ func (s *session) snapshotFrames(ctx context.Context, page map[string]any, id st
 		}
 		s.snapFrames[prefix] = f.id
 		subEls, _ := sub["elements"].([]any)
+		// The page script lists at least 10 elements; keep only what fits.
+		if len(subEls) > budget {
+			subEls = subEls[:budget]
+			truncated("elements_truncated")
+		}
+		if sub["elements_truncated"] == true {
+			truncated("elements_truncated")
+		}
 		for _, el := range subEls {
 			if m, ok := el.(map[string]any); ok {
 				m["frame"] = prefix
@@ -331,8 +349,20 @@ func (s *session) snapshotFrames(ctx context.Context, page map[string]any, id st
 			}
 		}
 		budget -= len(subEls)
+		if sub["text_truncated"] == true {
+			truncated("text_truncated")
+		}
 		if t, _ := sub["text"].(string); strings.TrimSpace(t) != "" {
-			text += "\n\n[" + prefix + " " + originOf(f.url) + "]\n" + t
+			if textBudget <= 0 {
+				truncated("text_truncated")
+			} else {
+				if runes := []rune(t); len(runes) > textBudget {
+					t = string(runes[:textBudget])
+					truncated("text_truncated")
+				}
+				textBudget -= len([]rune(t))
+				text += "\n\n[" + prefix + " " + originOf(f.url) + "]\n" + t
+			}
 		}
 		// Hosted application forms carry their own sign-in walls and CAPTCHAs.
 		for _, key := range []string{"blockers", "attention", "captcha"} {

@@ -2,7 +2,13 @@
 
 All notable changes to Remote Arc are documented here.
 
-## Unreleased
+## 0.9.4 - Unreleased
+
+### Agent: an AI opens and quits apps in one step
+
+- An AI using your computer's desktop, such as a voice command in Live Desktop or Arc, can now open an installed app by its name, or a website in your default browser, without clicking through the Dock, Start or a launcher. It can quit an app the way the app's own Quit does, so the app can still ask to save. This works on Windows, Mac and Linux.
+- It can also do several steps at once, such as opening an app, waiting for its window and typing into it. It stops as soon as you use the computer, at the computer or from Live Desktop, when you pause it, or when the screen is not what it expected, and looks again. It never types into a window another app brought up meanwhile.
+- It never opens a password manager or Remote Arc itself, and never quits those or the system's own apps, such as Finder or File Explorer.
 
 ### Agent and desktop app: LTS releases, and update reminders for them only
 

@@ -57,16 +57,24 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "在每个 App 的页面里，可以把每个操作设为“始终允许”（默认）、“需要批准”或“禁止”。“禁止”在任何地方都不能用；“需要批准”会让例程停在这一步，等你确认。",
       },
       {
+        en: "New routines wait for your confirmation on every run before a step your AI marked as sending, publishing, paying or deleting outside your computer, unless you ask otherwise when you create one. Existing routines are unchanged.",
+        zh: "新建的例程遇到 AI 标记为会在电脑之外发送、发布、付款或删除的步骤时，每次运行都会先等你确认，除非你在创建时另有要求。已有的例程不受影响。",
+      },
+      {
         en: "Routines can run every day or on the weekdays you choose, in your time zone, and, if you ask, on another of your computers when theirs is off. A failed Arc routine tries again next time and pauses after three failures in a row.",
         zh: "例程可以按你的时区，每天或在你选的星期几的某个时间运行；如果你要求，电脑关机时还能换你的另一台电脑运行。Arc 例程运行失败后会在下次时间再试，连续三次失败才会暂停。",
       },
       {
-        en: "Voice commands in Live Desktop (Dashboard and phone app): say what to do on that computer, such as “Minimize Safari”, and the AI starts as soon as you stop. You can correct or stop it; it asks before sending, buying, deleting or posting.",
-        zh: "实时桌面支持语音指令（Dashboard 和手机 App）：说出要在这台电脑上做什么，比如“把 Safari 缩小”，说完 AI 马上开始做。可以随时修改或停下；发送、购买、删除或发布之前仍会先问你。",
+        en: "Voice commands in Live Desktop (Dashboard and phone app): say what to do, such as “Minimize Safari”, and the AI starts when you stop, one command after another. You can correct or stop it. It asks before it sends, buys, deletes or posts.",
+        zh: "实时桌面支持语音指令（Dashboard 和手机 App）：说出要在这台电脑上做什么，比如“把 Safari 缩小”，说完 AI 马上开始做，一条接一条说也不用等。可以随时修改或停下；发送、购买、删除或发布之前仍会先问你。",
       },
       {
         en: "When the screen changes under one of Arc's actions on a computer's desktop, Arc looks again and carries on instead of stopping.",
         zh: "Arc 在电脑桌面上操作时，如果屏幕刚好变了，会重新看一眼再继续，而不是直接停下。",
+      },
+      {
+        en: "With the latest Agent, voice commands and Arc open and quit apps and websites on a computer directly and do several steps at once, so “Open Photos” takes seconds.",
+        zh: "电脑装上最新的 Agent 后，语音指令和 Arc 可以直接打开、退出应用和网站，还能一次做完几步，“打开照片”这样的指令几秒就完成。",
       },
       {
         en: "Voice commands use Arc Credits for what they do.",
@@ -83,6 +91,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "Arc's GPT and Claude models have an effort setting: Low, Medium or High. Higher effort thinks longer and uses more Credits.",
         zh: "Arc 的 GPT 和 Claude 模型可以设置推理程度：低、中或高。推理程度越高，思考越久，消耗的 Credits 也越多。",
+      },
+      {
+        en: "Arc keeps the whole conversation in mind, so a follow-up such as “and the second one?” or “OK” continues where you left off. Earlier messages no longer count toward a new request's own limit, so a long chat does not stop early.",
+        zh: "Arc 会记住整段对话：像“那第二个呢？”或“好的”这样的追问会接着之前的话题。早前的消息不再计入每次新请求自己的上限，长对话不会提前停下。",
+      },
+      {
+        en: "When a chat gets very long, Arc summarizes the earlier part, using Arc Credits, and continues from the summary.",
+        zh: "对话很长时，Arc 会把较早的部分压缩成摘要（使用 Arc Credits），再接着摘要继续。",
       },
       {
         en: "In the phone app, Arc's model and effort are in the message box, and Claude and ChatGPT open from their own rows instead of looking like Arc's models.",

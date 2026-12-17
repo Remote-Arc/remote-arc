@@ -152,7 +152,8 @@ type Manager struct {
 	// unlockSecret takes the password the owner entered for an AI's unlock.
 	unlockSecret func(handle string) (string, error)
 	// own is the owner's own session beside another person's (own_session.go).
-	own ownState
+	own  ownState
+	apps appCache // the installed apps open picks from (launch.go)
 }
 
 // New returns a Manager for this operating system.

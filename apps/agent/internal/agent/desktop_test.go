@@ -291,3 +291,15 @@ func TestDesktopStatusForTheTray(t *testing.T) {
 	}
 	bare.SetAIPaused(true) // must not panic without a desktop manager
 }
+
+func TestDesktopCallsStopBeforeTheRelayStopsWaiting(t *testing.T) {
+	for remaining, want := range map[time.Duration]time.Duration{
+		45 * time.Second: 42 * time.Second, // time left for the answer to reach the Relay
+		10 * time.Second: 7 * time.Second,
+		5 * time.Second:  5 * time.Second, // too little to keep any back
+	} {
+		if got := desktopDeadline(remaining); got != want {
+			t.Fatalf("%v left: want %v, got %v", remaining, want, got)
+		}
+	}
+}

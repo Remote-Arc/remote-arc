@@ -98,7 +98,7 @@ func TestDesktopUnlockIsTheOwnersAlone(t *testing.T) {
 	a := plainDesktopAgent(t)
 	const handle = "sec_ffffffffffffffffffffffff"
 	args := map[string]any{"handle": handle, "action": "prepare"}
-	_, err := a.desktopCall(context.Background(), "desktop_unlock", args, protocol.Policy{DesktopControlEnabled: true})
+	_, err := a.desktopCall(context.Background(), "desktop_unlock", args, protocol.Policy{DesktopControlEnabled: true}, 0)
 	if err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNLOCK_OWNER_ONLY") {
 		t.Fatalf("an AI's call must be refused, got %v", err)
 	}
@@ -106,7 +106,7 @@ func TestDesktopUnlockIsTheOwnersAlone(t *testing.T) {
 		t.Fatalf("the refused call must not have prepared a key: %v", err)
 	}
 	// Locking from Live Desktop goes the same way; an AI locks with desktop_act.
-	if _, err := a.desktopCall(context.Background(), "desktop_unlock", map[string]any{"action": "lock"}, protocol.Policy{DesktopControlEnabled: true}); err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNLOCK_OWNER_ONLY") {
+	if _, err := a.desktopCall(context.Background(), "desktop_unlock", map[string]any{"action": "lock"}, protocol.Policy{DesktopControlEnabled: true}, 0); err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNLOCK_OWNER_ONLY") {
 		t.Fatalf("an AI's lock through the owner's tool must be refused, got %v", err)
 	}
 	// The owner's call still needs a computer that can type into its lock
@@ -118,7 +118,7 @@ func TestDesktopUnlockIsTheOwnersAlone(t *testing.T) {
 	if slices.Contains(a.hello(context.Background())["tools"].([]string), "desktop_unlock") {
 		t.Fatal("desktop_unlock is listed only where the screen can be unlocked")
 	}
-	_, err = a.desktopCall(context.Background(), "desktop_unlock", map[string]any{"handle": "sec_gggggggggggggggggggggggg", "action": "prepare"}, protocol.Policy{OwnerUnlock: true})
+	_, err = a.desktopCall(context.Background(), "desktop_unlock", map[string]any{"handle": "sec_gggggggggggggggggggggggg", "action": "prepare"}, protocol.Policy{OwnerUnlock: true}, 0)
 	if err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNSUPPORTED") {
 		t.Fatalf("got %v", err)
 	}

@@ -162,7 +162,7 @@ func TestPowerIsTheOwnersAndOnlyWhatIsOffered(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 	for _, action := range []string{"prepare_restart", "restart", "prepare_shutdown", "shutdown"} {
-		_, err := a.desktopCall(ctx, "desktop_unlock", map[string]any{"action": action, "handle": "sec_rrrrrrrrrrrrrrrrrrrrrrrr"}, protocol.Policy{DesktopControlEnabled: true, AllowPowerCommands: true})
+		_, err := a.desktopCall(ctx, "desktop_unlock", map[string]any{"action": action, "handle": "sec_rrrrrrrrrrrrrrrrrrrrrrrr"}, protocol.Policy{DesktopControlEnabled: true, AllowPowerCommands: true}, 0)
 		if err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNLOCK_OWNER_ONLY") {
 			t.Fatalf("%s: an AI's call must be refused, got %v", action, err)
 		}
@@ -241,7 +241,7 @@ func TestOwnerSetsUpTheComputerToComeBackWithAPasswordSealedForIt(t *testing.T) 
 		t.Fatalf("the refused call must not have made a key: %v", err)
 	}
 	for _, action := range []string{"prepare_restart_setup", "restart_setup"} {
-		_, err := a.desktopCall(ctx, "desktop_unlock", map[string]any{"action": action, "handle": "sec_xxxxxxxxxxxxxxxxxxxxxxxx"}, protocol.Policy{DesktopControlEnabled: true, AllowPowerCommands: true})
+		_, err := a.desktopCall(ctx, "desktop_unlock", map[string]any{"action": action, "handle": "sec_xxxxxxxxxxxxxxxxxxxxxxxx"}, protocol.Policy{DesktopControlEnabled: true, AllowPowerCommands: true}, 0)
 		if err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNLOCK_OWNER_ONLY") {
 			t.Fatalf("%s: an AI's call must be refused, got %v", action, err)
 		}

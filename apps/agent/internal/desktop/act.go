@@ -136,18 +136,49 @@ func (s *snapshot) target(args map[string]any, xKey, yKey string) (int, int, err
 }
 
 func (m *Manager) actLocked(ctx context.Context, args map[string]any) (any, error) {
+	if _, ok := args["actions"]; ok {
+		return m.batchLocked(ctx, args)
+	}
 	action := protocol.OptionalString(args, "action")
 	id := protocol.OptionalString(args, "snapshot_id")
-	if id == "" {
-		return nil, fail(ErrInvalidRequest, "snapshot_id is required: take desktop_snapshot first and act on what it shows")
+	var snap *snapshot
+	if id != "" {
+		var err error
+		if snap, err = m.findLocked(id); err != nil {
+			return nil, err
+		}
 	}
-	snap, err := m.findLocked(id)
+	var result map[string]any
+	var err error
+	switch {
+	case action == "open":
+		result, _, err = m.openLocked(ctx, args)
+	case action == "quit":
+		result, err = m.quitLocked(ctx, snap, args)
+	case action == "wait_for":
+		result, _, err = m.waitForLocked(ctx, args)
+	case snap == nil:
+		return nil, fail(ErrInvalidRequest, "snapshot_id is required: take desktop_snapshot first and act on what it shows")
+	default:
+		result, err = m.stepLocked(ctx, snap, args, snap.foreground)
+	}
 	if err != nil {
 		return nil, err
 	}
+	return m.afterLocked(action, args, result)
+}
+
+// stepLocked runs one action on snapshot snap; keys go only to keysTo. snap
+// is nil in a batch whose earlier action brought up the window keys go to.
+func (m *Manager) stepLocked(ctx context.Context, snap *snapshot, args map[string]any, keysTo Window) (map[string]any, error) {
+	action := protocol.OptionalString(args, "action")
+	var err error
 	var steps []Step
 	var pointX, pointY int
 	pointer := pointerActions[action]
+	if snap == nil && (pointer || action == "focus_window") {
+		return nil, fail(ErrInvalidRequest, "snapshot_id is required for "+action+": take desktop_snapshot first")
+	}
 	if pointer {
 		if pointX, pointY, err = snap.target(args, "x", "y"); err != nil {
 			return nil, err
@@ -216,7 +247,7 @@ func (m *Manager) actLocked(ctx context.Context, args map[string]any) (any, erro
 		if err := m.waitLocked(ctx, time.Duration(ms)*time.Millisecond); err != nil {
 			return nil, err
 		}
-		return m.afterLocked(action, 0, 0, args)
+		return map[string]any{"action": action, "done": true}, nil
 	default:
 		return nil, fail(ErrInvalidRequest, "action must be click, double_click, right_click, move, drag, scroll, type, key, focus_window or wait")
 	}
@@ -227,7 +258,7 @@ func (m *Manager) actLocked(ctx context.Context, args map[string]any) (any, erro
 		if err := m.sameWindowLocked(snap, pointX, pointY); err != nil {
 			return nil, err
 		}
-	} else if err := m.keyboardTargetLocked(snap); err != nil {
+	} else if err := m.keyboardTargetLocked(keysTo, snap); err != nil {
 		return nil, err
 	}
 	if pointer {
@@ -261,7 +292,7 @@ func (m *Manager) actLocked(ctx context.Context, args map[string]any) (any, erro
 	case err != nil:
 		return nil, fmt.Errorf("could not send input after %d of %d steps: %v", sent, len(steps), err)
 	case complete:
-		return m.afterLocked(action, sent, len(steps), args)
+		return map[string]any{"action": action, "done": true, "steps": sent}, nil
 	case ctx.Err() != nil:
 		return nil, ctx.Err()
 	case moved:
@@ -378,9 +409,10 @@ func allowedAtOn(p platform, x, y int) error {
 	return nil
 }
 
-// keyboardTargetLocked refuses typing when focus moved since the snapshot or
-// is on a blocked app, so keys never land somewhere the AI has not seen.
-func (m *Manager) keyboardTargetLocked(snap *snapshot) error {
+// keyboardTargetLocked refuses typing when focus moved from keysTo (the
+// snapshot's window in front, or the one the batch's own last action brought
+// up) or is on a blocked app, so keys never land somewhere the AI has not seen.
+func (m *Manager) keyboardTargetLocked(keysTo Window, snap *snapshot) error {
 	windows, err := m.p.Windows()
 	if err != nil {
 		return fmt.Errorf("could not identify the foreground window: %v", err)
@@ -392,15 +424,19 @@ func (m *Manager) keyboardTargetLocked(snap *snapshot) error {
 		if blockedApps[w.App] {
 			return fail(ErrAppBlocked, w.App+" is protected: Remote Arc never types into password managers or system security prompts. Ask the user to do this step.")
 		}
-		if w.Handle != snap.foreground.Handle {
-			return fail(ErrFocusChanged, "a different window is in front than in snapshot "+snap.id+". Take a new desktop_snapshot, then focus the intended window.")
+		if w.Handle != keysTo.Handle {
+			seen := "the batch's last action left"
+			if snap != nil && keysTo.Handle == snap.foreground.Handle {
+				seen = "snapshot " + snap.id + " showed"
+			}
+			return fail(ErrFocusChanged, "a different window is in front than "+seen+". Take a new desktop_snapshot, then focus the intended window.")
 		}
 		return nil
 	}
 	return fail(ErrFocusChanged, "no window has keyboard focus. Click the intended window first.")
 }
 
-func (m *Manager) focusLocked(snap *snapshot, args map[string]any) (any, error) {
+func (m *Manager) focusLocked(snap *snapshot, args map[string]any) (map[string]any, error) {
 	ref := protocol.OptionalString(args, "ref")
 	n, err := strconv.Atoi(strings.TrimPrefix(ref, "w"))
 	if !strings.HasPrefix(ref, "w") || err != nil || n < 1 || n > len(snap.windows) {
@@ -413,13 +449,13 @@ func (m *Manager) focusLocked(snap *snapshot, args map[string]any) (any, error) 
 	if err := m.p.Focus(w); err != nil {
 		return nil, fmt.Errorf("could not bring the window to the front: %v", err)
 	}
-	return m.afterLocked("focus_window", 0, 0, args)
+	return map[string]any{"action": "focus_window", "done": true}, nil
 }
 
-func (m *Manager) afterLocked(action string, sent, total int, args map[string]any) (any, error) {
-	result := map[string]any{"action": action, "done": true}
-	if total > 0 {
-		result["steps"] = sent
+// afterLocked is an action's result, with a new snapshot when args asks.
+func (m *Manager) afterLocked(action string, args map[string]any, result map[string]any) (any, error) {
+	if result == nil {
+		result = map[string]any{"action": action, "done": true}
 	}
 	if protocol.Bool(args, "snapshot") {
 		// Give the application a moment to draw the result of the input.

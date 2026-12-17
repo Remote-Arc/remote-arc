@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"time"
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktop"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktopvideo"
@@ -42,7 +43,9 @@ func (a *Agent) checkDesktopVideo() {
 // desktop_restart_offline_v1 instead of desktop_restart_v1 where, after a
 // restart, the Agent stays offline until someone signs in at the computer
 // (a Relay that does not know it offers no Restart);
-// desktop_power_confirm_v1, they only confirm it, with no password (Windows).
+// desktop_power_confirm_v1, they only confirm it, with no password (Windows);
+// desktop_actions_v2, desktop_act opens and quits apps, waits for windows and
+// runs several actions in one call (desktop/launch.go, desktop/batch.go).
 func (a *Agent) desktopCapabilities() []string {
 	if !a.desktopReady() {
 		return nil
@@ -50,6 +53,9 @@ func (a *Agent) desktopCapabilities() []string {
 	capabilities := []string{"desktop_control_v1", "desktop_view_v1", "desktop_input_v1", "private_file_v1"}
 	if a.Desktop.VideoAvailable() {
 		capabilities = append(capabilities, "desktop_video_v1")
+	}
+	if a.Desktop.AppsAvailable() {
+		capabilities = append(capabilities, "desktop_actions_v2")
 	}
 	if a.desktopUnlockReady() {
 		capabilities = append(capabilities, "desktop_unlock_v1")
@@ -91,14 +97,34 @@ func (a *Agent) desktopUnlockReady() bool {
 	return a.desktopReady() && a.Core.Secrets != nil && a.Desktop.Unlockable() && a.Desktop.Lockable()
 }
 
+// desktopReplyTime is how long before the Relay stops waiting a desktop call
+// stops, so its answer, with what it did, still reaches the Relay.
+const desktopReplyTime = 3 * time.Second
+
+// desktopDeadline is how long a desktop call may run when the Relay waits
+// remaining for it.
+func desktopDeadline(remaining time.Duration) time.Duration {
+	if remaining > 2*desktopReplyTime {
+		return remaining - desktopReplyTime
+	}
+	return remaining
+}
+
 // desktopCall runs a desktop tool. desktop_unlock, which carries the
 // password with the call, is the owner's alone: the Relay marks the
 // Dashboard's unlock, restart and shutdown routes (ownerUnlock), which no
 // AI's call carries. An AI unlocks with desktop_act action=unlock and a
 // secret the owner entered for it (agent_secrets.go), so it never chooses or
 // tries a password, and it never restarts or shuts down from here.
-func (a *Agent) desktopCall(ctx context.Context, tool string, args map[string]any, policy protocol.Policy) (any, error) {
+func (a *Agent) desktopCall(ctx context.Context, tool string, args map[string]any, policy protocol.Policy, remaining time.Duration) (any, error) {
 	if tool != desktop.UnlockUse {
+		if remaining > 0 {
+			// Several actions in one call stop, and say how far they got,
+			// before the Relay stops waiting for the answer.
+			var cancel context.CancelFunc
+			ctx, cancel = context.WithTimeout(ctx, desktopDeadline(remaining))
+			defer cancel()
+		}
 		return a.Desktop.Call(ctx, tool, args, policy)
 	}
 	if !policy.OwnerUnlock {

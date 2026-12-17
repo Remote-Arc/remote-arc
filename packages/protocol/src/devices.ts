@@ -128,6 +128,8 @@ export type Device = {
   /** Restarting and shutting down need only the owner's confirmation, not
    * the computer's password (a Windows computer). */
   desktop_power_confirm?: boolean;
+  /** desktop_act opens and quits apps and runs batches of actions. */
+  desktop_actions_available?: boolean;
   /** Why this online computer offers no desktop control (Wayland, WSL, ...); null when it does or is not known. */
   desktop_unavailable?: DesktopUnavailable | null;
   execution_paused?: boolean;

@@ -103,6 +103,9 @@ func TestHelloOffersTheOwnersLockAndPowerWhereTheyWork(t *testing.T) {
 	if slices.Contains(capabilities, "desktop_shutdown_v1") {
 		t.Fatal("shutting down is not offered here")
 	}
+	if slices.Contains(capabilities, "desktop_actions_v2") {
+		t.Fatal("this screen cannot open apps, so open and quit are not offered")
+	}
 	if a.desktopUnavailable() != "" || a.DesktopStatus() == nil {
 		t.Fatal("desktop control is served")
 	}

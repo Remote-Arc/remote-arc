@@ -4,6 +4,14 @@ All notable changes to Remote Arc are documented here.
 
 ## 0.9.4 - Unreleased
 
+### Desktop app: Arc's questions one at a time
+
+- When Arc asks you questions, the desktop app now shows one at a time, with the questions' headers in a row and a review of your answers before you send them, as the Dashboard and the phone app do.
+
+### Agent: Claude Code's suggested next message
+
+- After each reply, Claude Code running in Agent Orchestration can suggest what you might send next. The Dashboard and the phone app offer it above the message box, and it is sent only if you choose it. This needs the Agent from this release; Claude Code's questions with choices work with earlier Agents too.
+
 ### Agent: an AI opens and quits apps in one step
 
 - An AI using your computer's desktop, such as a voice command in Live Desktop or Arc, can now open an installed app by its name, or a website in your default browser, without clicking through the Dock, Start or a launcher. It can quit an app the way the app's own Quit does, so the app can still ask to save. This works on Windows, Mac and Linux.

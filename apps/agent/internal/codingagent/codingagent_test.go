@@ -40,7 +40,7 @@ func TestHelperClaude(t *testing.T) {
 		json.Unmarshal(in.Bytes(), &line)
 		switch line["type"] {
 		case "control_request":
-			out.Encode(map[string]any{"type": "control_response", "response": map[string]any{"subtype": "success", "request_id": line["request_id"]}})
+			out.Encode(map[string]any{"type": "control_response", "response": map[string]any{"subtype": "success", "request_id": line["request_id"], "asked": line["request"]}})
 		case "user":
 			text := line["message"].(map[string]any)["content"].(string)
 			if text == "run the tests" {
@@ -163,6 +163,10 @@ func TestSessionRunsClaudeAsTheAgentSDKDoesAndPushesWhatItPrints(t *testing.T) {
 	}
 	if strings.Contains(args, "whoami") {
 		t.Fatal("the message reached the command line")
+	}
+	// Initialized as the Agent SDK does, asking for a suggested next message after each reply.
+	if !contains(lines, `"asked":{"promptSuggestions":true,"subtype":"initialize"}`) {
+		t.Fatalf("initialize did not ask for prompt suggestions: %v", lines)
 	}
 	// The policy resolves the folder (macOS /private, Windows 8.3 short names),
 	// so compare the directories, not their spelling.

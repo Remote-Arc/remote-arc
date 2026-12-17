@@ -8,7 +8,7 @@
 // --output-format stream-json and --permission-prompt-tool=stdio, so a tool
 // call its permission mode does not allow arrives as a control_request
 // (subtype can_use_tool) that waits for a control_response on stdin (checked
-// against Claude Code 2.1.330). The process is started directly, never
+// against Claude Code 2.1.330; AskUserQuestion too, answered in updatedInput). The process is started directly, never
 // through a shell: the person's words, the permission rules and the session
 // id are arguments or stdin lines, never parts of a command line.
 package codingagent
@@ -242,8 +242,8 @@ func (m *Manager) start(args map[string]any, p protocol.Policy) (any, error) {
 	go func() { defer s.readers.Done(); m.readOut(s, stdout) }()
 	go func() { defer s.readers.Done(); m.readErr(s, stderr) }()
 	go m.wait(s)
-	// As the Agent SDK does: initialize, then the first message.
-	if err := m.write(s, map[string]any{"type": "control_request", "request_id": "init-" + s.id, "request": map[string]any{"subtype": "initialize"}}); err != nil {
+	// As the Agent SDK does: initialize, asking for a suggested next message after each reply (prompt_suggestion, checked against 2.1.351), then the first message.
+	if err := m.write(s, map[string]any{"type": "control_request", "request_id": "init-" + s.id, "request": map[string]any{"subtype": "initialize", "promptSuggestions": true}}); err != nil {
 		return nil, err
 	}
 	if err := m.write(s, userMessage(prompt)); err != nil {

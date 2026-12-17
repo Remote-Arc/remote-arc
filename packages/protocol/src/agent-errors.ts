@@ -52,6 +52,8 @@ export type AgentRequestCause =
   | "messageFailed"
   | "computerGone"
   | "nothingToApprove"
+  | "questionGone"
+  | "answersInvalid"
   | "upgradeRequired"
   | "githubRequired"
   | "gitNoChanges"
@@ -107,6 +109,8 @@ const REQUEST_CAUSES: Record<string, AgentRequestCause> = {
   AGENT_MESSAGE_FAILED: "messageFailed",
   DEVICE_NOT_FOUND: "computerGone",
   NO_APPROVAL_PENDING: "nothingToApprove",
+  NO_QUESTION_PENDING: "questionGone",
+  INVALID_AGENT_ANSWERS: "answersInvalid",
   PLAN_UPGRADE_REQUIRED: "upgradeRequired",
   AGENT_GITHUB_REQUIRED: "githubRequired",
   AGENT_GIT_NO_CHANGES: "gitNoChanges",

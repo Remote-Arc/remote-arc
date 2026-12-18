@@ -77,6 +77,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "实时桌面支持语音指令（Dashboard 和手机 App）：说出要在这台电脑上做什么，比如“把 Safari 缩小”，说完 AI 马上开始做，一条接一条说也不用等。可以随时修改或停下；发送、购买、删除或发布之前仍会先问你。",
       },
       {
+        en: "Once your account uses passkeys, the iPhone and iPad app's Settings can add one for that device, so signing in there takes Face ID or Touch ID instead of a QR code scanned with another device.",
+        zh: "账号开启 Passkey 后，可以在 iPhone 和 iPad 应用的“设置”里为这台设备添加 Passkey。之后在这台设备上登录，用面容 ID 或触控 ID 验证即可，不用再拿另一台设备扫二维码。",
+      },
+      {
         en: "When the screen changes under one of Arc's actions on a computer's desktop, Arc looks again and carries on instead of stopping.",
         zh: "Arc 在电脑桌面上操作时，如果屏幕刚好变了，会重新看一眼再继续，而不是直接停下。",
       },

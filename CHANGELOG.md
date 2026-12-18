@@ -2,15 +2,7 @@
 
 All notable changes to Remote Arc are documented here.
 
-## 0.9.4 - Unreleased
-
-### Desktop app: Arc's questions one at a time
-
-- When Arc asks you questions, the desktop app now shows one at a time, with the questions' headers in a row and a review of your answers before you send them, as the Dashboard and the phone app do.
-
-### Agent: Claude Code's suggested next message
-
-- After each reply, Claude Code running in Agent Orchestration can suggest what you might send next. The Dashboard and the phone app offer it above the message box, and it is sent only if you choose it. This needs the Agent from this release; Claude Code's questions with choices work with earlier Agents too.
+## 0.9.4 - 2026-12-18
 
 ### Agent: an AI opens and quits apps in one step
 
@@ -18,11 +10,43 @@ All notable changes to Remote Arc are documented here.
 - It can also do several steps at once, such as opening an app, waiting for its window and typing into it. It stops as soon as you use the computer, at the computer or from Live Desktop, when you pause it, or when the screen is not what it expected, and looks again. It never types into a window another app brought up meanwhile.
 - It never opens a password manager or Remote Arc itself, and never quits those or the system's own apps, such as Finder or File Explorer.
 
+### Desktop app: Arc's questions one at a time
+
+- When Arc asks you questions, the desktop app now shows one at a time, with the questions' headers in a row and a review of your answers before you send them, as the Dashboard and the phone app do.
+
+### Desktop app: Arc's suggestions, typeface and Credits
+
+- After each reply, Arc can suggest what you might send next: press Tab to use it. Each suggestion uses a few Arc Credits, and Settings can turn suggestions off.
+- In Settings, choose a sans serif or serif typeface for Arc and how wide the conversation is. The choice is saved to your account, so the Dashboard and the phone app match.
+- A ring beside Arc's Send button shows how many Credits you have left.
+
+### Agent: Claude Code's suggested next message
+
+- After each reply, Claude Code running in Agent Orchestration can suggest what you might send next. The Dashboard and the phone app offer it above the message box, and it is sent only if you choose it. This needs the Agent from this release; Claude Code's questions with choices work with earlier Agents too.
+
 ### Agent and desktop app: LTS releases, and update reminders for them only
 
 - Releases are now Latest, LTS or Archived, as the website's releases page shows. An LTS release has run for a while without serious problems.
 - The Dashboard, the phone app and the desktop app now remind you to update a computer, or the desktop app itself, only when a new LTS release is out. To be reminded of every release, turn on Every new release in Settings > Devices.
 - A computer on an archived release, which is no longer supported, is always reminded to update.
+
+### Phone app: Arc's questions, suggestions and Credits
+
+- When Arc asks you questions with choices, the phone app shows one at a time, with a review of your answers before you send them. Pick a choice, write your own, or let Arc decide.
+- After each reply, Arc can suggest what you might send next: tap Use suggestion to put it in the message box. Settings can turn suggestions off and choose Arc's typeface.
+- A ring beside Arc's Send button shows how many Credits you have left.
+
+### Phone app: Claude Code's questions in Agent Orchestration
+
+- Claude Code's questions with choices show as a card you answer one at a time, and Claude Code carries on in the same reply.
+
+### Phone app: the Dashboard with Face ID
+
+- Opening remotearc.app from the phone app asks for Face ID, Touch ID or your passcode and signs you in, with no passkey step.
+
+### Phone app: voice commands go as soon as you stop
+
+- In Live Desktop, a voice command is sent the moment you stop speaking. Words the phone was unsure of still wait for Send.
 
 ## 0.9.3 - 2026-12-16
 

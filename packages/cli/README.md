@@ -64,16 +64,16 @@ download), see [Downloads](https://remotearc.app/downloads).
 <!-- latest-release:start -->
 ## Latest release
 
-**remotearc 0.9.3 — Agent: Live Desktop keeps up with your mouse on a Mac**
+**remotearc 0.9.4 — Agent: an AI opens and quits apps in one step**
 
-Published 2026-12-16
+Published 2026-12-18
 
-- On a Mac, the pointer in Live Desktop now follows your mouse, and clicks land where and when you make them. Moving to the top of the screen shows the menu bar, as it does at the computer.
-- Dragging, double-clicking and shortcuts such as Command-W now work from Live Desktop on a Mac.
-- Typing from Live Desktop on a Mac now keeps up with you, and goes in as typed even while an input method such as Chinese Pinyin is on.
-- On every computer, a fast mouse no longer makes the pointer lag behind or crowd out your clicks and keys.
-- On Windows and Mac, the desktop app's Overview shows a new approval or secret request, or one answered on the phone or in the Dashboard, as soon as it happens. System notices for something waiting on the computer also arrive at once. This needs the Agent from this release.
-- On Windows and Mac, Arc's model menu lists every model Arc offers, grouped by maker. GPT and Claude models offer an effort setting (Default, Low, Medium or High), and a model that needs a paid plan is marked Pro / Max.
+- An AI using your computer's desktop, such as a voice command in Live Desktop or Arc, can now open an installed app by its name, or a website in your default browser, without clicking through the Dock, Start or a launcher. It can quit an app the way the app's own Quit does, so the app can still ask to save. This works on Windows, Mac and Linux.
+- It can also do several steps at once, such as opening an app, waiting for its window and typing into it. It stops as soon as you use the computer, at the computer or from Live Desktop, when you pause it, or when the screen is not what it expected, and looks again. It never types into a window another app brought up meanwhile.
+- It never opens a password manager or Remote Arc itself, and never quits those or the system's own apps, such as Finder or File Explorer.
+- When Arc asks you questions, the desktop app now shows one at a time, with the questions' headers in a row and a review of your answers before you send them, as the Dashboard and the phone app do.
+- After each reply, Arc can suggest what you might send next: press Tab to use it. Each suggestion uses a few Arc Credits, and Settings can turn suggestions off.
+- In Settings, choose a sans serif or serif typeface for Arc and how wide the conversation is. The choice is saved to your account, so the Dashboard and the phone app match.
 
 See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

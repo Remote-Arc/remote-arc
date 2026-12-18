@@ -2,6 +2,7 @@ package desktopvideo
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"time"
 
@@ -132,5 +133,61 @@ func TestRTPTicksStayExactForDays(t *testing.T) {
 		if want := rtpTicks(after, 90000); track.ticks != want {
 			t.Fatalf("after %v the track is at %d ticks, want %d", after, track.ticks, want)
 		}
+	}
+}
+
+// Smooth motion is captured at the display's steady pace but checked and
+// encoded in varying time. Each frame is stamped with when its picture was
+// on the screen, not when it was sent, so the player shows it as evenly as
+// the display did; and two frames never share a stamp.
+func TestStampedTrackStampsFramesWhenTheyWereShown(t *testing.T) {
+	track, err := newStampedTrack()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stamps := []uint64{}
+	start := time.Now()
+	vsync := 16_666_667 * time.Nanosecond // 1/60 s, rounded up to whole ticks
+	for i, shown := range []time.Duration{0, vsync, 2 * vsync, 3 * vsync, 3 * vsync, 4 * vsync} {
+		if err := track.write([]byte{byte(i)}, start.Add(shown)); err != nil {
+			t.Fatal(err)
+		}
+		stamps = append(stamps, track.ticks)
+	}
+	want := []uint64{0, 1500, 3000, 4500, 4501, 6000}
+	if !slices.Equal(stamps, want) {
+		t.Fatalf("stamps %v, want %v: the display's pace, and a frame shown at the same moment a tick later", stamps, want)
+	}
+}
+
+// A frame that says when it was shown is stamped then, however late it is
+// written; one that does not, or says a time still to come, is stamped
+// when it is written.
+func TestPublisherStampsAFrameWithWhenItWasShown(t *testing.T) {
+	p := &Publisher{}
+	track, err := newStampedTrack()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.track = track
+	shown := time.Now().Add(-40 * time.Millisecond)
+	for _, f := range []Frame{
+		{Data: []byte{1}, At: shown},
+		{Data: []byte{2}, At: shown.Add(16_666_667 * time.Nanosecond)},
+	} {
+		time.Sleep(15 * time.Millisecond) // encoding takes a while, unevenly
+		if err := p.Write(f); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if track.ticks != 1500 {
+		t.Fatalf("the second frame is stamped %d ticks after the first, want 1500 (1/60 s)", track.ticks)
+	}
+	before := track.ticks
+	if err := p.Write(Frame{Data: []byte{3}, At: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if moved := time.Duration(track.ticks-before) * time.Second / 90000; moved > time.Second {
+		t.Fatalf("a frame from the future moved the stamp %v ahead", moved)
 	}
 }

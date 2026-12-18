@@ -42,6 +42,9 @@ type Config struct {
 type Frame struct {
 	Data []byte
 	Key  bool
+	// At is when the picture was on the screen, for its RTP timestamp; zero
+	// for a picture sent again, which is stamped when it is sent.
+	At time.Time
 }
 
 // Encoder encodes frames of one size, one at a time.

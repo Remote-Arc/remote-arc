@@ -13,14 +13,16 @@ import (
 // rtpMTU is the largest RTP packet sent, as pion's own sample tracks use.
 const rtpMTU = 1200
 
-// stampedTrack sends encoded frames, each stamped with the time it is
-// written. A viewer's player shows a frame at the time its RTP timestamp
-// gives, measured from the frames before it. Frames here come when the
-// screen changes, not at a steady rate, so each one must say when it was
-// sent: pion's sample track stamps a frame with the gap after the one before,
-// which a writer only knows once the next frame is due, so a burst after a
-// still screen would run a whole pause ahead of the clock and be held back
-// by that much.
+// stampedTrack sends encoded frames, each stamped with the time the writer
+// gives: when its picture was on the screen. A viewer's player shows a
+// frame at the time its RTP timestamp gives, measured from the frames before
+// it. Frames here come when the screen changes, not at a steady rate, so
+// each one must say when it was captured: pion's sample track stamps a frame
+// with the gap after the one before, which a writer only knows once the next
+// frame is due, so a burst after a still screen would run a whole pause
+// ahead of the clock and be held back by that much. Stamped when it is sent
+// instead, a frame carries the time it took to check and encode, which
+// varies, and the player shows smooth motion unevenly.
 type stampedTrack struct {
 	*webrtc.TrackLocalStaticRTP
 
@@ -46,15 +48,20 @@ func newStampedTrack() (*stampedTrack, error) {
 	return &stampedTrack{TrackLocalStaticRTP: track, packetizer: packetizer, clockRate: codec.ClockRate}, nil
 }
 
-// write sends one frame stamped at, which never goes back.
+// write sends one frame stamped at. Stamps only go forward, by at least a
+// tick: a player takes packets with the same timestamp for one frame.
 func (t *stampedTrack) write(data []byte, at time.Time) error {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	if t.start.IsZero() {
+	first := t.start.IsZero()
+	if first {
 		t.start = at
 	}
 	// Counted from the first frame, so rounding never adds up.
 	ticks := rtpTicks(at.Sub(t.start), t.clockRate)
+	if !first && ticks <= t.ticks {
+		ticks = t.ticks + 1
+	}
 	if ticks > t.ticks {
 		t.packetizer.SkipSamples(uint32(ticks - t.ticks))
 		t.ticks = ticks

@@ -333,7 +333,7 @@ func (m *Manager) runStream(run *streamRun, st screenStreamer, stream screenStre
 				run.end(liveStreamRetry)
 				return
 			}
-			if !m.writeStream(run, enc, last, key, false) {
+			if !m.writeStream(run, enc, last, key, time.Time{}) {
 				return
 			}
 			wroteAt = m.now()
@@ -341,6 +341,7 @@ func (m *Manager) runStream(run *streamRun, st screenStreamer, stream screenStre
 		}
 		// This check comes after the frame arrived, so after its picture.
 		check := st.StreamCheck()
+		shownAt := streamShownAt(frame.At(), check.to, time.Now())
 		checks = append(checks, check)
 		if len(checks) > liveStreamChecks {
 			checks = checks[1:]
@@ -362,7 +363,7 @@ func (m *Manager) runStream(run *streamRun, st screenStreamer, stream screenStre
 			run.end(liveStreamBroken)
 			return
 		}
-		if !m.writeStream(run, enc, frame, last == nil || sink.TakeKey(), true) {
+		if !m.writeStream(run, enc, frame, last == nil || sink.TakeKey(), shownAt) {
 			frame.Release()
 			return
 		}
@@ -404,22 +405,37 @@ func streamWindows(checks []streamCheck, at uint64) ([][]Window, bool) {
 	return nil, false
 }
 
-// writeStream encodes a frame and sends it. Anything that goes wrong ends
-// the publication, as for a captured frame, and the viewers go back to JPEG.
-func (m *Manager) writeStream(run *streamRun, enc desktopvideo.SurfaceEncoder, frame streamFrame, key, changed bool) bool {
+// streamShownAt is when a frame shown at at, on the clock of a check that
+// ended at checked (wall-clock now), was on the screen: the frame's RTP
+// timestamp. A frame stamped when it is sent would carry the time it took
+// to check, mask and encode, which varies, and smooth motion would play
+// unevenly. A frame not shown yet counts as shown now.
+func streamShownAt(at, checked uint64, now time.Time) time.Time {
+	if at == 0 || at >= checked {
+		return now
+	}
+	return now.Add(-time.Duration(checked - at))
+}
+
+// writeStream encodes a frame and sends it, stamped with shownAt, when its
+// picture was on the screen; zero for the last picture sent again, which is
+// stamped when it is sent. Anything that goes wrong ends the publication,
+// as for a captured frame, and the viewers go back to JPEG.
+func (m *Manager) writeStream(run *streamRun, enc desktopvideo.SurfaceEncoder, frame streamFrame, key bool, shownAt time.Time) bool {
 	out, err := enc.EncodeSurface(frame, key)
 	if err != nil {
 		run.key.sink.Stop()
 		run.end(liveStreamBroken)
 		return false
 	}
+	out.At = shownAt
 	if run.key.sink.Write(out) != nil {
 		// The publication ended; the next one may stream again.
 		run.key.sink.Stop()
 		run.end(liveStreamRetry)
 		return false
 	}
-	if changed {
+	if !shownAt.IsZero() {
 		m.live.mu.Lock()
 		m.live.pace.changedAt = m.now()
 		m.live.mu.Unlock()

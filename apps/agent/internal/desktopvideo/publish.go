@@ -106,7 +106,8 @@ func (p *Publisher) Ready() bool {
 // TakeKey reports whether a viewer asked for a key frame since the last call.
 func (p *Publisher) TakeKey() bool { return p.wantKey.Swap(false) }
 
-// Write sends one encoded frame, stamped with the time it is sent.
+// Write sends one encoded frame, stamped with when its picture was on the
+// screen (f.At), or when it is sent if that is not known.
 func (p *Publisher) Write(f Frame) error {
 	p.mu.Lock()
 	track := p.track
@@ -114,7 +115,11 @@ func (p *Publisher) Write(f Frame) error {
 	if track == nil || len(f.Data) == 0 {
 		return nil
 	}
-	return track.write(f.Data, time.Now())
+	at := time.Now()
+	if !f.At.IsZero() && f.At.Before(at) {
+		at = f.At
+	}
+	return track.write(f.Data, at)
 }
 
 // Done is closed once the publication has ended and said so to the Relay.

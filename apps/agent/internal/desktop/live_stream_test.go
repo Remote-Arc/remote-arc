@@ -512,6 +512,56 @@ func TestStreamSendsAStillFrameAgainWhileTheEncoderSharpensIt(t *testing.T) {
 	}
 }
 
+// A streamed frame is stamped with when its picture was on the screen,
+// read on the stream's own clock by the check made as it arrives, not when
+// it is sent after its checks and encoding; the same picture sent again
+// while the encoder sharpens it is stamped when it is sent.
+func TestStreamStampsAFrameWithWhenItWasShown(t *testing.T) {
+	m, p, sink, surfaces, _ := streamFixture(t)
+	m.liveFrame()
+	p.mu.Lock()
+	p.clock += uint64(liveStreamCompose + 50*time.Millisecond)
+	// The check made as it arrives ends 2 ms on: 30 ms after the picture.
+	frame := &fakeFrame{width: 2560, height: 1440, at: p.clock - uint64(28*time.Millisecond)}
+	p.mu.Unlock()
+	before := time.Now()
+	p.current().frames <- frame
+	enc := (*surfaces)[0]
+	waitEncoded(t, enc, 1)
+	enc.mu.Lock()
+	enc.refine = 1
+	enc.mu.Unlock()
+	waitEncoded(t, enc, 2)
+	after := time.Now()
+	written := sink.written()
+	if len(written) < 2 {
+		t.Fatalf("%d frames written", len(written))
+	}
+	if at := written[0].At; at.Before(before.Add(-30*time.Millisecond)) || at.After(after.Add(-30*time.Millisecond)) {
+		t.Fatalf("stamped %v after the frame was sent for, want 30 ms before the check that followed it", at.Sub(before))
+	}
+	if !written[1].At.IsZero() {
+		t.Fatal("the same picture sent again is stamped when it is sent")
+	}
+}
+
+func TestStreamShownAt(t *testing.T) {
+	now := time.Now()
+	for _, c := range []struct {
+		at, checked uint64
+		want        time.Time
+	}{
+		{at: 5_000_000, checked: 25_000_000, want: now.Add(-20 * time.Millisecond)},
+		{at: 25_000_000, checked: 25_000_000, want: now},
+		{at: 40_000_000, checked: 25_000_000, want: now}, // not shown yet
+		{at: 0, checked: 25_000_000, want: now},          // not known
+	} {
+		if got := streamShownAt(c.at, c.checked, now); !got.Equal(c.want) {
+			t.Errorf("shown at %d, checked at %d: %v, want %v", c.at, c.checked, got.Sub(now), c.want.Sub(now))
+		}
+	}
+}
+
 // Protected windows are masked at their place in the frame, rounded
 // outwards, and counted once each; others, minimized ones and ones off the
 // display are not.

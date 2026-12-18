@@ -1,0 +1,136 @@
+package desktopvideo
+
+import (
+	"context"
+	"testing"
+	"time"
+
+	"github.com/pion/webrtc/v4"
+)
+
+// A viewer's player shows each frame at the time its RTP timestamp gives,
+// so the timestamps must follow the clock: a frame sent after a still
+// screen, and the frames right after it, are stamped as far apart as they
+// were sent. Stamped with the gap before the previous frame instead, the
+// frames that follow a pause run a whole pause ahead of the clock and the
+// player holds them back by that much, which is a click that shows late.
+func TestPublisherStampsFramesWhenTheyAreSent(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	signals := make(chan Signal, 8)
+	p := publish("stream-clock", func(s Signal) bool { signals <- s; return true }, nil)
+	defer p.Stop()
+	next := func() Signal {
+		select {
+		case s := <-signals:
+			return s
+		case <-ctx.Done():
+			t.Fatal("no signal", ctx.Err())
+		}
+		return Signal{}
+	}
+	offer := next()
+	receiver, err := webrtc.NewPeerConnection(webrtc.Configuration{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer receiver.Close()
+	stamps := make(chan uint32, 64)
+	receiver.OnTrack(func(track *webrtc.TrackRemote, _ *webrtc.RTPReceiver) {
+		var last uint32
+		first := true
+		for {
+			packet, _, err := track.ReadRTP()
+			if err != nil {
+				return
+			}
+			if first || packet.Timestamp != last {
+				first, last = false, packet.Timestamp
+				stamps <- packet.Timestamp
+			}
+		}
+	})
+	p.Answer(answerFrom(t, receiver, offer.SDP))
+	if ready := next(); ready.Action != "ready" {
+		t.Fatalf("ready after the answer: %+v", ready)
+	}
+	frame := Frame{Data: []byte{0x10, 0x02, 0x00, 0x9d, 0x01, 0x2a, 1, 2, 3, 4}, Key: true}
+	// Frames until the receiver has the track, then a still screen, then a
+	// click's burst of frames.
+	var sentAt []time.Time
+	var got []uint32
+	for len(got) == 0 {
+		sentAt = append(sentAt, time.Now())
+		if err := p.Write(frame); err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case s := <-stamps:
+			got = append(got, s)
+		case <-time.After(30 * time.Millisecond):
+		case <-ctx.Done():
+			t.Fatal("no video arrived", ctx.Err())
+		}
+	}
+	// Later frames are compared from the last one written so far.
+	sentAt = sentAt[len(sentAt)-1:]
+	for len(stamps) > 0 {
+		got = []uint32{<-stamps}
+	}
+	for _, gap := range []time.Duration{900 * time.Millisecond, 30 * time.Millisecond, 30 * time.Millisecond, 30 * time.Millisecond} {
+		time.Sleep(gap)
+		sentAt = append(sentAt, time.Now())
+		if err := p.Write(frame); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for len(got) < len(sentAt) {
+		select {
+		case s := <-stamps:
+			got = append(got, s)
+		case <-ctx.Done():
+			t.Fatalf("%d of %d frames arrived", len(got), len(sentAt))
+		}
+	}
+	for i := 1; i < len(sentAt); i++ {
+		sent := sentAt[i].Sub(sentAt[i-1])
+		stamped := time.Duration(got[i]-got[i-1]) * time.Second / 90000
+		if diff := stamped - sent; diff > 15*time.Millisecond || diff < -15*time.Millisecond {
+			t.Errorf("frame %d was sent %v after the one before, but stamped %v after it", i, sent.Round(time.Millisecond), stamped.Round(time.Millisecond))
+		}
+	}
+}
+
+// A publication can stay open for days while someone keeps Live Desktop
+// open; its frames must still be stamped further on.
+func TestRTPTicksStayExactForDays(t *testing.T) {
+	for _, c := range []struct {
+		d    time.Duration
+		want uint64
+	}{
+		{-time.Second, 0},
+		{0, 0},
+		{11112 * time.Nanosecond, 1},
+		{33 * time.Millisecond, 2970},
+		{time.Second, 90000},
+		{57 * time.Hour, 57 * 3600 * 90000},
+		{30*24*time.Hour + 500*time.Millisecond, 30*24*3600*90000 + 45000},
+	} {
+		if got := rtpTicks(c.d, 90000); got != c.want {
+			t.Errorf("%v is %d ticks, want %d", c.d, got, c.want)
+		}
+	}
+	track, err := newStampedTrack()
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	for _, after := range []time.Duration{0, 56 * time.Hour, 58 * time.Hour, 58*time.Hour + 16*time.Millisecond} {
+		if err := track.write([]byte{1, 2, 3}, start.Add(after)); err != nil {
+			t.Fatal(err)
+		}
+		if want := rtpTicks(after, 90000); track.ticks != want {
+			t.Fatalf("after %v the track is at %d ticks, want %d", after, track.ticks, want)
+		}
+	}
+}

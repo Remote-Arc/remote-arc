@@ -2,6 +2,12 @@
 
 All notable changes to Remote Arc are documented here.
 
+## 0.9.5 - Unreleased
+
+### Agent: Live Desktop shows your clicks sooner
+
+- In Live Desktop, what you change on the computer with a click, a key or the scroll wheel now shows as soon as the picture arrives, instead of up to about a second later. The delay was longest after the screen had been still, and grew the more you used it. This is the same in the Dashboard, the phone app and the desktop app.
+
 ## 0.9.4 - 2026-12-18
 
 ### Agent: an AI opens and quits apps in one step

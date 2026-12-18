@@ -9,7 +9,6 @@ import (
 
 	"github.com/pion/rtcp"
 	"github.com/pion/webrtc/v4"
-	"github.com/pion/webrtc/v4/pkg/media"
 )
 
 // SignalType is the Relay message type for Live Desktop video signaling.
@@ -49,8 +48,7 @@ type Publisher struct {
 
 	mu      sync.Mutex
 	reason  string
-	track   *webrtc.TrackLocalStaticSample
-	last    time.Time
+	track   *stampedTrack
 	keyAt   time.Time
 	wantKey atomic.Bool
 	done    chan struct{}
@@ -108,21 +106,15 @@ func (p *Publisher) Ready() bool {
 // TakeKey reports whether a viewer asked for a key frame since the last call.
 func (p *Publisher) TakeKey() bool { return p.wantKey.Swap(false) }
 
-// Write sends one encoded frame. Its duration is the time since the last one.
+// Write sends one encoded frame, stamped with the time it is sent.
 func (p *Publisher) Write(f Frame) error {
 	p.mu.Lock()
 	track := p.track
-	now := time.Now()
-	duration := time.Second / defaultFPS
-	if !p.last.IsZero() {
-		duration = min(max(now.Sub(p.last), time.Millisecond), time.Second)
-	}
-	p.last = now
 	p.mu.Unlock()
 	if track == nil || len(f.Data) == 0 {
 		return nil
 	}
-	return track.WriteSample(media.Sample{Data: f.Data, Duration: duration})
+	return track.write(f.Data, time.Now())
 }
 
 // Done is closed once the publication has ended and said so to the Relay.
@@ -163,7 +155,7 @@ func (p *Publisher) run() {
 		return
 	}
 	defer pc.Close()
-	track, err := webrtc.NewTrackLocalStaticSample(trackCodec(), "screen", "desktop")
+	track, err := newStampedTrack()
 	if err != nil {
 		p.fail("the video track did not start")
 		return

@@ -10,6 +10,7 @@ require (
 	github.com/jezek/xgb v1.3.1
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	github.com/pion/rtcp v1.2.16
+	github.com/pion/rtp v1.8.27
 	github.com/pion/webrtc/v4 v4.2.0
 	github.com/yaohuangguan/remote-arc/packages/execution-core v0.0.0
 	golang.org/x/image v0.48.0
@@ -28,7 +29,6 @@ require (
 	github.com/pion/logging v0.2.4 // indirect
 	github.com/pion/mdns/v2 v2.1.0 // indirect
 	github.com/pion/randutil v0.1.0 // indirect
-	github.com/pion/rtp v1.8.27 // indirect
 	github.com/pion/sctp v1.9.0 // indirect
 	github.com/pion/sdp/v3 v3.0.17 // indirect
 	github.com/pion/srtp/v3 v3.0.9 // indirect

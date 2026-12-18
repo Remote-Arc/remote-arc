@@ -64,16 +64,15 @@ download), see [Downloads](https://remotearc.app/downloads).
 <!-- latest-release:start -->
 ## Latest release
 
-**remotearc 0.9.4 — Agent: an AI opens and quits apps in one step**
+**remotearc 0.9.5 — Agent: Live Desktop shows your clicks sooner, and motion smoothly**
 
-Published 2026-12-18
+Published 2026-12-19
 
-- An AI using your computer's desktop, such as a voice command in Live Desktop or Arc, can now open an installed app by its name, or a website in your default browser, without clicking through the Dock, Start or a launcher. It can quit an app the way the app's own Quit does, so the app can still ask to save. This works on Windows, Mac and Linux.
-- It can also do several steps at once, such as opening an app, waiting for its window and typing into it. It stops as soon as you use the computer, at the computer or from Live Desktop, when you pause it, or when the screen is not what it expected, and looks again. It never types into a window another app brought up meanwhile.
-- It never opens a password manager or Remote Arc itself, and never quits those or the system's own apps, such as Finder or File Explorer.
-- When Arc asks you questions, the desktop app now shows one at a time, with the questions' headers in a row and a review of your answers before you send them, as the Dashboard and the phone app do.
-- After each reply, Arc can suggest what you might send next: press Tab to use it. Each suggestion uses a few Arc Credits, and Settings can turn suggestions off.
-- In Settings, choose a sans serif or serif typeface for Arc and how wide the conversation is. The choice is saved to your account, so the Dashboard and the phone app match.
+- In Live Desktop, what you change on the computer with a click, a key or the scroll wheel now shows as soon as the picture arrives, instead of up to about a second later. The delay was longest after the screen had been still, and grew the more you used it. This is the same in the Dashboard, the phone app and the desktop app.
+- Animations, scrolling and video on the computer now play more evenly in Live Desktop.
+- A voice command or Arc that opens a website, such as “Open YouTube”, is done as soon as the browser has the address and is in front, instead of waiting for the page to load. Saying it again while that site is already the tab in front no longer takes several seconds. When more steps follow in the same go, such as typing into the page, it still waits for the new tab first.
+- Once your account uses passkeys, Settings offers Add a passkey for this iPhone, and iOS creates it with Face ID. Signing in on the phone then uses Face ID instead of a QR code meant for another device.
+- When a Live Desktop voice command hears nothing, or speech recognition fails, the phone app now says what to fix and offers Type instead.
 
 See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

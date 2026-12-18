@@ -2,7 +2,7 @@
 
 All notable changes to Remote Arc are documented here.
 
-## 0.9.5 - Unreleased
+## 0.9.5 - 2026-12-19
 
 ### Agent: Live Desktop shows your clicks sooner, and motion smoothly
 
@@ -12,6 +12,14 @@ All notable changes to Remote Arc are documented here.
 ### Agent: opening a website by voice finishes sooner
 
 - A voice command or Arc that opens a website, such as “Open YouTube”, is done as soon as the browser has the address and is in front, instead of waiting for the page to load. Saying it again while that site is already the tab in front no longer takes several seconds. When more steps follow in the same go, such as typing into the page, it still waits for the new tab first.
+
+### Phone app: a passkey for this iPhone
+
+- Once your account uses passkeys, Settings offers Add a passkey for this iPhone, and iOS creates it with Face ID. Signing in on the phone then uses Face ID instead of a QR code meant for another device.
+
+### Phone app: voice commands say when nothing was heard
+
+- When a Live Desktop voice command hears nothing, or speech recognition fails, the phone app now says what to fix and offers Type instead.
 
 ## 0.9.4 - 2026-12-18
 

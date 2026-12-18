@@ -152,7 +152,7 @@ func (m *Manager) actLocked(ctx context.Context, args map[string]any) (any, erro
 	var err error
 	switch {
 	case action == "open":
-		result, _, err = m.openLocked(ctx, args)
+		result, _, err = m.openLocked(ctx, args, true)
 	case action == "quit":
 		result, err = m.quitLocked(ctx, snap, args)
 	case action == "wait_for":

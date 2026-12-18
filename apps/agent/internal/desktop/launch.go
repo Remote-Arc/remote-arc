@@ -119,10 +119,22 @@ func webAddress(target string) (string, error) {
 // openWait is how long open waits for an app to come to the front.
 var openWait = 4 * time.Second
 
+// browserApps are browsers by their app or process name (appKey): one in
+// front after a web address was handed over has it.
+var browserApps = map[string]bool{
+	"safari": true, "google chrome": true, "chrome": true, "google-chrome": true,
+	"microsoft edge": true, "msedge": true, "firefox": true, "firefox-esr": true,
+	"arc": true, "brave browser": true, "brave": true, "opera": true, "vivaldi": true,
+	"chromium": true, "chromium-browser": true,
+}
+
 // openLocked starts an installed app or opens a web address, then waits up
 // to openWait for it to come to the front. It returns the window that came
-// to the front for it, if one did.
-func (m *Manager) openLocked(ctx context.Context, args map[string]any) (map[string]any, *Window, error) {
+// to the front for it, if one did. last says nothing follows in this call:
+// a voice command's "打开 YouTube" is done once the browser in front has the
+// address, without waiting for the page to load and the screen to settle.
+// Before keys in a batch, open waits for the new tab, as they go to it.
+func (m *Manager) openLocked(ctx context.Context, args map[string]any, last bool) (map[string]any, *Window, error) {
 	target := strings.TrimSpace(protocol.OptionalString(args, "target"))
 	if target == "" || len([]rune(target)) > 300 {
 		return nil, nil, fail(ErrInvalidRequest, "open needs target: an installed app's name, such as Safari, or a web address")
@@ -155,7 +167,11 @@ func (m *Manager) openLocked(ctx context.Context, args map[string]any) (map[stri
 		result["address"] = address
 		// The browser is in front once the window in front is a new one, or
 		// the same browser window showing a new tab.
-		w, met = m.waitChange(ctx, before, openWait)
+		if last {
+			w, met = m.waitBrowser(ctx, before, openWait)
+		} else {
+			w, met = m.waitChange(ctx, before, openWait)
+		}
 	} else {
 		if app == nil {
 			apps, err := m.installedApps(ctx, l)
@@ -213,6 +229,23 @@ func (m *Manager) waitChange(ctx context.Context, before Window, d time.Duration
 			return w, false
 		}
 		time.Sleep(100 * time.Millisecond)
+	}
+}
+
+// waitBrowser waits up to d for a browser, or any window new since before,
+// to be in front once the address was handed over. A browser that was in
+// front already has it in a new tab, whatever that tab's title.
+func (m *Manager) waitBrowser(ctx context.Context, before Window, d time.Duration) (Window, bool) {
+	end := time.Now().Add(d)
+	for {
+		w := m.front()
+		if w.Handle != 0 && (w.Handle != before.Handle || w.Title != before.Title || browserApps[appKey(w.App)]) {
+			return w, true
+		}
+		if !time.Now().Before(end) || ctx.Err() != nil || m.ctl.pausing.Load() {
+			return w, false
+		}
+		time.Sleep(50 * time.Millisecond)
 	}
 }
 

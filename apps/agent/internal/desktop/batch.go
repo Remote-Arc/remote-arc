@@ -210,7 +210,7 @@ func (m *Manager) batchLocked(ctx context.Context, args map[string]any) (any, er
 				return stop(i, action, err.Error())
 			}
 		}
-		result, target, err := m.batchStepLocked(ctx, snap, action, keysTo)
+		result, target, err := m.batchStepLocked(ctx, snap, action, keysTo, i == len(actions)-1)
 		if err != nil {
 			if i == 0 {
 				return nil, err
@@ -284,13 +284,13 @@ func sameApp(a, b Window) bool {
 	return (a.PID != 0 && a.PID == b.PID) || (a.App != "" && appKey(a.App) == appKey(b.App))
 }
 
-// batchStepLocked runs one action of a batch. It returns the window the
-// action brought to the front for keys, if it brought one: open's app,
-// wait_for's window, focus_window's.
-func (m *Manager) batchStepLocked(ctx context.Context, snap *snapshot, action map[string]any, keysTo *Window) (map[string]any, *Window, error) {
+// batchStepLocked runs one action of a batch, the batch's last when last.
+// It returns the window the action brought to the front for keys, if it
+// brought one: open's app, wait_for's window, focus_window's.
+func (m *Manager) batchStepLocked(ctx context.Context, snap *snapshot, action map[string]any, keysTo *Window, last bool) (map[string]any, *Window, error) {
 	switch protocol.OptionalString(action, "action") {
 	case "open":
-		return m.openLocked(ctx, action)
+		return m.openLocked(ctx, action, last)
 	case "quit":
 		result, err := m.quitLocked(ctx, snap, action)
 		return result, nil, err

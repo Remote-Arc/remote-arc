@@ -89,8 +89,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Arc 在电脑桌面上操作时，如果屏幕刚好变了，会重新看一眼再继续，而不是直接停下。",
       },
       {
-        en: "With the latest Agent, voice commands and Arc open and quit apps and websites directly and do several steps at once. Common commands such as “Open YouTube”, “Close the tab” or “Scroll down”, spoken or typed, are done the moment you finish.",
-        zh: "电脑装上最新的 Agent 后，语音指令和 Arc 可以直接打开、退出应用和网站，还能一次做完几步。“打开 YouTube”“关闭标签页”“向下滚动”这类常用指令，说完或打完字就立刻完成。",
+        en: "With the latest Agent, voice commands and Arc open and quit apps and websites directly and do several steps at once. Common ones, such as “Open YouTube” or “Close the tab”, now finish sooner, even when speech recognition misspells the site.",
+        zh: "电脑装上最新的 Agent 后，语音指令和 Arc 可以直接打开、退出应用和网站，还能一次做完几步。“打开 YouTube”“关闭标签页”这类常用指令现在完成得更快，语音识别把网站名写错时也能认出来。",
       },
       {
         en: "Voice commands use Arc Credits for what they do.",

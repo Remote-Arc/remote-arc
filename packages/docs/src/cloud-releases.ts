@@ -81,6 +81,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "语音指令没有听到声音，或麦克风、语音识别用不了时，会说明原因，并可以改为打字输入指令。",
       },
       {
+        en: "Arc starts on what you send sooner, in a chat and from a voice command.",
+        zh: "你在对话里发出消息或说出语音指令后，Arc 会更快开始处理。",
+      },
+      {
         en: "Once your account uses passkeys, the iPhone and iPad app's Settings can add one for that device, so signing in there takes Face ID or Touch ID instead of a QR code scanned with another device.",
         zh: "账号开启 Passkey 后，可以在 iPhone 和 iPad 应用的“设置”里为这台设备添加 Passkey。之后在这台设备上登录，用面容 ID 或触控 ID 验证即可，不用再拿另一台设备扫二维码。",
       },

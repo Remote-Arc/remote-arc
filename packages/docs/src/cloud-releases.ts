@@ -89,8 +89,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "账号开启 Passkey 后，可以在 iPhone 和 iPad 应用的“设置”里为这台设备添加 Passkey。之后在这台设备上登录，用面容 ID 或触控 ID 验证即可，不用再拿另一台设备扫二维码。",
       },
       {
-        en: "When the screen changes under one of Arc's actions on a computer's desktop, Arc looks again and carries on instead of stopping.",
-        zh: "Arc 在电脑桌面上操作时，如果屏幕刚好变了，会重新看一眼再继续，而不是直接停下。",
+        en: "When the screen changes under one of Arc's actions on a computer's desktop, Arc looks again and carries on instead of stopping. Each of its actions on a computer also starts sooner.",
+        zh: "Arc 在电脑桌面上操作时，如果屏幕刚好变了，会重新看一眼再继续，而不是直接停下。它在电脑上的每一步操作也会更快开始。",
       },
       {
         en: "With the latest Agent, voice commands and Arc open and quit apps and websites directly and do several steps at once. Common ones, such as “Open YouTube” or “Close the tab”, now finish sooner, even when speech recognition misspells the site.",

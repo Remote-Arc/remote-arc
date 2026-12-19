@@ -2,6 +2,12 @@
 
 All notable changes to Remote Arc are documented here.
 
+## 0.9.6 - Unreleased
+
+### Desktop app: changes made elsewhere show at once
+
+- When an approval, a computer, a routine or an AI connection changes on the Dashboard, the phone or another computer, the desktop app now shows it as soon as it happens, instead of at its next check a minute later. While the app cannot get these updates, it checks as often as before.
+
 ## 0.9.5 - 2026-12-19
 
 ### Agent: Live Desktop shows your clicks sooner, and motion smoothly

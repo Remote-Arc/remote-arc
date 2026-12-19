@@ -1,13 +1,13 @@
 # RemoteArc Browser
 
-Chrome companion for Remote Arc (0.4.6). It lets an AI work in the user's own
+Chrome companion for Remote Arc (0.5.0). It lets an AI work in the user's own
 browser, on sites the user allowed, or on single tabs the user shares.
 
 ## Security model
 
 - No `<all_urls>` host permission, no Chrome `debugger` / CDP permission, no
-  cookies, history or password access. The `tabs` permission lets **Share all
-  tabs in this window** see which sites the window's tabs are on, so Chrome
+  cookies, history or password access. The `tabs` permission lets **Share
+  whole window** see which sites the window's tabs are on, so Chrome
   can ask for them in one prompt; tab addresses stay in the extension and the
   AI still sees only tabs that are shared.
 - The only fixed host permission is the Remote Arc relay. Every other site is
@@ -20,12 +20,12 @@ browser, on sites the user allowed, or on single tabs the user shares.
   moves between allowed sites; on any other site it is paused until the user
   allows that site. The AI never sees tabs it did not open or the user did not
   share.
-- A tab the user shares from the popup starts read-only. **Click & fill** is a
-  separate per-tab permission. A shared tab keeps access, and Click & fill if
+- The popup sets the tab in front to **Off**, **Read** or **Click & fill**.
+  Click & fill is a separate per-tab permission. A shared tab keeps access, and Click & fill if
   enabled, while it stays on the same origin. It loses access when it moves to
   another site, unless that site is allowed. Chrome's `activeTab` has the same
   limit.
-- **Share all tabs in this window** asks Chrome once for the sites of every
+- **Share whole window** asks Chrome once for the sites of every
   web page in the window, then shares each of those tabs with read and Click &
   fill, as on an allowed site. The sites stay in Allowed sites until the user
   removes them. Browser pages and tabs in other windows are left out.
@@ -61,6 +61,20 @@ browser, on sites the user allowed, or on single tabs the user shares.
   may ignore them; RemoteArc Browser Runner (`browser_runner_*`) covers those.
 - WebSocket device credentials are sent as a WebSocket subprotocol, not in
   the URL.
+- **Pause and Stop**: the popup can pause the AI on one tab, and **Stop all
+  access** ends every shared tab and holds the AI in the whole browser until
+  the user chooses Resume. Off or × on a tab ends its sharing, and the AI is
+  told not to reopen it. A held call fails with `TAB_PAUSED`, `TAB_STOPPED` or
+  `AI_STOPPED` and tells the AI to ask the user; the worker checks before
+  every step on the page, so a call already under way stops there, and
+  nothing read after the stop goes back. A paused tab also keeps the AI off
+  its site in other tabs. While the AI works on a page, a bar there
+  (`page-indicator.js`, in a closed shadow root) says so and offers Pause for
+  that tab and Stop all; only a real click counts, and the page can only take
+  access away. Stop all access is kept in local storage, so it holds after
+  Chrome restarts until Resume. What the AI last did in each tab, the pauses,
+  the tabs the user ended and the sites the AI asked for stay in session
+  storage, so they end with the browser session.
 
 ## Tools
 
@@ -80,11 +94,14 @@ browser.
 
 ## Tests
 
-- `pnpm test:browser`: page script and manifest checks in Node.
+- `pnpm test:browser`: page script, worker, manifest and wording checks in
+  Node.
 - `pnpm test:browser:e2e`: the extension in a real Chromium against local
   test sites and a stand-in Relay (orders sent once, a comment in a rich text
   box, a multi-page form, Enter to search, waiting, a site that is not
-  allowed). Set `REMOTEARC_E2E_CHROME` to use a specific browser.
+  allowed, pause and Stop all access). Set `REMOTEARC_E2E_CHROME` to use a
+  specific browser. It then runs `popup-test.mjs`: the popup, the approval
+  page and the page bar with Chrome's APIs stood in for.
 
 ## Load locally
 
@@ -99,4 +116,5 @@ version, see the Chrome Web Store release guide in the cloud repository
 3. Choose **Load unpacked**.
 4. Select `apps/browser-extension`.
 5. Open the extension and connect it to Remote Arc.
-6. Allow a site from the popup, or click **Share this tab** on a normal page.
+6. Allow a site from the popup, or choose **Read** or **Click & fill** for a
+   normal page.

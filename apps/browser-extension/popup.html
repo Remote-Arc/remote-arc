@@ -4,21 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>RemoteArc Browser</title>
+    <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <main>
-      <header>
-        <img src="remote-arc.svg" width="32" height="32" alt="" /><b>RemoteArc</b
-        ><span>Browser</span>
-      </header>
-      <section id="connection"></section>
-      <section id="site"></section>
-      <section id="tab"></section>
-      <section id="shared-tabs"></section>
-      <section id="sites"></section>
-      <p id="status" role="status"></p>
-    </main>
+    <main id="view" class="view"></main>
+    <p id="status" role="status" hidden></p>
     <script type="module" src="popup.js"></script>
   </body>
 </html>

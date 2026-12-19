@@ -1,6 +1,29 @@
 import { createRelayConnection } from "./relay-connection.js";
+import { originOf, patternOf, siteKey } from "./origins.js";
+import { deliverSecret, peekSecret, prepareSecret, spendSecret } from "./one-time-secrets.js";
+import {
+  activityKind,
+  assertNotHeld,
+  assertNotHeldNow,
+  endTab,
+  forgetTab,
+  holdState,
+  isPageRequest,
+  isPaused,
+  lastEndedTab,
+  noteActivity,
+  pageRequest,
+  pauseTab,
+  recentActivity,
+  resumeAll,
+  resumeTab,
+  stopAll,
+  unendTab,
+} from "./ai-activity.js";
+import { clearRequest, noteRequest, openRequests, reviewRequest } from "./site-requests.js";
+import { startPairing } from "./pairing.js";
+import { KEY_PATTERN, ledger, saveLedger, withLedgerLock } from "./submit-ledger.js";
 
-const API_ORIGIN = "https://mcp.remotearc.app";
 const READ_TOOLS = [
   "browser_list_tabs",
   "browser_get_current_tab",
@@ -15,8 +38,9 @@ const INTERACT_TOOLS = ["browser_click", "browser_fill", "browser_open_tab", "br
 const SECRET_TOOLS = ["secret_prepare", "secret_deliver"];
 const TOOLS = [...READ_TOOLS, ...INTERACT_TOOLS, ...SECRET_TOOLS];
 const VERSION = chrome.runtime.getManifest().version;
+// The bar that shows the AI at work goes into the page with the page script.
+const PAGE_SCRIPTS = ["page-indicator.js", "content-script.js"];
 
-let pairingTimer = null;
 // Tabs the AI may use, by tab id. mode "tab": shared by the user from the
 // popup; access ends when the tab leaves its page, unless the user allowed
 // the site. mode "site": on a site the user allowed (opened by Remote Arc, or
@@ -54,28 +78,7 @@ async function activeTab() {
   return tab || null;
 }
 
-const originOf = (url) => {
-  try {
-    const u = new URL(url);
-    return u.protocol === "http:" || u.protocol === "https:" ? u.origin : "";
-  } catch {
-    return "";
-  }
-};
-
 // ---- Sites the user allowed ---------------------------------------------
-
-// Chrome's host permissions name a scheme and host (any port), so sites are
-// kept the same way.
-const siteKey = (origin) => {
-  try {
-    const u = new URL(origin);
-    return u.protocol === "http:" || u.protocol === "https:" ? u.protocol + "//" + u.hostname : "";
-  } catch {
-    return "";
-  }
-};
-const patternOf = (origin) => siteKey(origin) + "/*";
 
 async function siteList() {
   const { raSites } = await storageGet("raSites");
@@ -132,7 +135,10 @@ async function forgetSite(origin) {
 // Chrome's own prompt grants the host permission; Remote Arc only records
 // which sites came from it.
 chrome.permissions.onAdded.addListener(async ({ origins }) => {
-  for (const pattern of origins || []) await rememberSite(pattern.replace(/\/\*$/, "/"));
+  for (const pattern of origins || []) {
+    await rememberSite(pattern.replace(/\/\*$/, "/"));
+    await clearRequest(pattern.replace(/\/\*$/, "/"));
+  }
 });
 chrome.permissions.onRemoved.addListener(async ({ origins }) => {
   await updateSites((sites) => {
@@ -147,12 +153,10 @@ const prompted = new Map();
 // SITE_NOT_ALLOWED so the AI asks the user and tries again.
 async function askForSite(origin) {
   const last = prompted.get(origin) || 0;
+  await noteRequest(origin);
   if (Date.now() - last > 60000) {
     prompted.set(origin, Date.now());
-    await chrome.tabs.create({
-      url: chrome.runtime.getURL("approve.html?origin=" + encodeURIComponent(origin)),
-      active: true,
-    });
+    await reviewRequest(origin);
   }
   throw new Error(
     "SITE_NOT_ALLOWED: " +
@@ -172,14 +176,24 @@ async function currentState(windowId) {
     connected: Boolean(creds.deviceId && creds.deviceToken),
     deviceName: creds.deviceName,
     socketConnected: relay.connected(),
-    activeTab: tab?.id ? { id: tab.id, url: tab.url, title: tab.title } : null,
+    activeTab: tab?.id
+      ? { id: tab.id, url: tab.url, title: tab.title, favIconUrl: tab.favIconUrl || "" }
+      : null,
     activeGrant: tab?.id ? grants.get(tab.id) || null : null,
     activeSite: origin ? { origin, allowed: await siteAllowed(origin) } : null,
     sites: Object.keys(await siteList()).sort(),
-    grants: Array.from(grants.values()),
+    grants: await Promise.all(
+      Array.from(grants.values()).map(async (grant) => ({
+        ...grant,
+        favIconUrl: (await chrome.tabs.get(grant.tabId).catch(() => null))?.favIconUrl || "",
+      })),
+    ),
     version: VERSION,
     allowCodes: await allowCodes(),
     windowShare: windowId !== undefined ? await windowShareTargets(windowId) : null,
+    hold: await holdState(),
+    activity: await recentActivity(),
+    requests: await openRequests(),
   };
 }
 
@@ -227,8 +241,11 @@ async function resolveSharedTab(tabId) {
   }
 
   if (!grant) {
+    // With no tab named, no tab is shared: the one the user ended last, if
+    // any, is the one the AI meant.
+    assertNotHeldNow(tabId ?? lastEndedTab());
     throw new Error(
-      "No matching shared tab. A shared tab stops being shared when it moves to another site. Ask the user to choose Share this tab or Allow AI on this site in the RemoteArc Browser popup, or open one with shared_tab_open, then call this again. Do not switch to remote debugging for this page: it asks the user to approve every step.",
+      "No matching shared tab. A shared tab stops being shared when it moves to another site. Ask the user to choose Read or Click & fill for the tab in the RemoteArc Browser popup, or to allow its site there, or open one with shared_tab_open, then call this again. Do not switch to remote debugging for this page: it asks the user to approve every step.",
     );
   }
 
@@ -237,6 +254,7 @@ async function resolveSharedTab(tabId) {
     await revokeGrant(grant.tabId);
     throw new Error("The shared tab is no longer available.");
   }
+  await assertNotHeld(tab.id);
 
   const origin = originOf(tab.url || "");
   if (grant.mode === "site") {
@@ -244,7 +262,7 @@ async function resolveSharedTab(tabId) {
     // even tell Remote Arc its address.
     if (!origin) {
       throw new Error(
-        "SITE_NOT_ALLOWED: this tab moved to a site that is not allowed for AI. Ask the user to open the RemoteArc Browser popup on that tab and choose Allow AI on this site, then call this again.",
+        "SITE_NOT_ALLOWED: this tab moved to a site that is not allowed for AI. Ask the user to open the RemoteArc Browser popup on that tab and allow its site there, then call this again.",
       );
     }
     if (!(await siteAllowed(origin))) await askForSite(origin);
@@ -259,7 +277,7 @@ async function resolveSharedTab(tabId) {
     const current = await followTab(grant, tab.url, tab.title);
     if (!current) {
       throw new Error(
-        "SITE_NOT_ALLOWED: this tab moved to another site, so it is no longer shared. Ask the user to open the RemoteArc Browser popup on that tab and choose Share this tab or Allow AI on this site, then call this again. Do not switch to remote debugging for this page: it asks the user to approve every step.",
+        "SITE_NOT_ALLOWED: this tab moved to another site, so it is no longer shared. Ask the user to open the RemoteArc Browser popup on that tab and choose Read or Click & fill, or allow its site, then call this again. Do not switch to remote debugging for this page: it asks the user to approve every step.",
       );
     }
     return { tab, grant: current };
@@ -289,6 +307,7 @@ async function followTab(grant, url, title) {
 
 async function listSharedTabs() {
   await restored;
+  const hold = await holdState();
   const items = [];
   for (const grant of grants.values()) {
     const tab = await chrome.tabs.get(grant.tabId).catch(() => null);
@@ -304,13 +323,32 @@ async function listSharedTabs() {
       permissions: grant.permissions || ["read"],
       mode: grant.mode || "tab",
       openedByRemoteArc: Boolean(grant.opened),
+      paused: hold.tabs.includes(grant.tabId),
     });
   }
   return { tabs: items, allowed_sites: Object.keys(await siteList()).sort(), version: VERSION };
 }
 
-const send = (tabId, tool, args = {}) =>
-  chrome.tabs.sendMessage(tabId, { source: "remote-arc-browser", tool, arguments: args });
+// Each step of work on a page is checked as it is sent, not only when the
+// call began: a stop, a pause or the end of sharing since then ends the call.
+const send = async (tabId, tool, args = {}) => {
+  const kind = activityKind(tool, args);
+  if (kind) {
+    assertNotHeldNow(tabId);
+    if (!grants.has(Number(tabId))) throw new Error("The shared tab is no longer available.");
+    noteActivity(tabId, kind);
+  }
+  return chrome.tabs.sendMessage(tabId, { source: "remote-arc-browser", tool, arguments: args });
+};
+
+// Pausing a tab holds the AI on its site: it may not carry on in another tab.
+function assertSiteNotPaused(origin) {
+  for (const grant of grants.values())
+    if (isPaused(grant.tabId) && siteKey(grant.origin) === siteKey(origin))
+      throw new Error(
+        "TAB_PAUSED: the user paused your AI on a tab of this site. Do not carry on in another tab: tell the user what you were doing and ask whether to continue. They resume it from the RemoteArc Browser button in Chrome's toolbar; then call this again.",
+      );
+}
 
 // The page script is injected again after each page load.
 async function ensureInjected(tabId) {
@@ -320,7 +358,7 @@ async function ensureInjected(tabId) {
   } catch {
     // not injected on this page yet
   }
-  await chrome.scripting.executeScript({ target: { tabId }, files: ["content-script.js"] });
+  await chrome.scripting.executeScript({ target: { tabId }, files: PAGE_SCRIPTS });
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -411,6 +449,7 @@ async function openTab(args, assertLive) {
   }
   if (url.protocol !== "https:" && url.protocol !== "http:")
     throw new Error("url must be a full http(s) address.");
+  assertSiteNotPaused(url.origin);
   if (!(await siteAllowed(url.origin))) await askForSite(url.origin);
   assertLive();
   const tab = await chrome.tabs.create({ url: url.href, active: Boolean(args.active) });
@@ -436,47 +475,21 @@ async function openTab(args, assertLive) {
     grantedAt: new Date().toISOString(),
     permissions: ["read", "interact"],
   };
+  // The page took a while to load: the user may have stopped or paused the
+  // AI since. The check and the grant run together, with no wait between.
+  assertLive();
+  assertNotHeldNow();
+  assertSiteNotPaused(origin);
   grants.set(tab.id, grant);
   await persistGrants();
-  await chrome.action.setBadgeText({ tabId: tab.id, text: "AI+" }).catch(() => undefined);
-  await chrome.action
-    .setBadgeBackgroundColor({ tabId: tab.id, color: "#76b900" })
-    .catch(() => undefined);
+  await showBadge(grant);
   const result = { ok: true, tabId: tab.id, url: now.url, title: now.title || "" };
   if (args.snapshot !== false) result.snapshot = await send(tab.id, "browser_read_page");
+  assertNotHeldNow(tab.id);
   return result;
 }
 
 // ---- Submits ---------------------------------------------------------------
-
-async function ledger() {
-  const { raSubmits } = await storageGet("raSubmits");
-  return raSubmits || {};
-}
-
-async function saveLedger(entries) {
-  const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
-  for (const [key, entry] of Object.entries(entries)) {
-    // Expire settled page metadata, never the used-key tombstone or an
-    // unresolved action. Resuming an old task must not send it a second time.
-    if (entry.at < weekAgo && ["succeeded", "failed"].includes(entry.status)) {
-      entries[key] = { at: entry.at, status: entry.status };
-    }
-  }
-  await storageSet({ raSubmits: entries });
-}
-
-const KEY_PATTERN = /^[A-Za-z0-9_.:-]{1,120}$/;
-
-// WebSocket calls can arrive together, including calls for different tabs.
-// Reserve and settle the shared ledger serially so storage read/modify/write
-// cannot admit the same key or target twice or overwrite another reservation.
-let ledgerUpdates = Promise.resolve();
-function withLedgerLock(operation) {
-  const next = ledgerUpdates.then(operation);
-  ledgerUpdates = next.catch(() => undefined);
-  return next;
-}
 
 // A final submit (order, pay, post, send, apply...) is sent once: it needs
 // effect=submit and a key, a key is never sent twice, and the same form and
@@ -553,154 +566,6 @@ async function confirmSubmit(args) {
 
 // ---- One-time secrets --------------------------------------------------------
 
-// A value the user typed into Remote Arc for one fill. The browser encrypts it
-// to a key made here for that request (P-256, HKDF-SHA-256, AES-256-GCM), so
-// the Relay forwards only ciphertext. It lives in session storage (memory,
-// out of reach of web pages and content scripts), is bound to one site, is
-// filled once, and expires after 10 minutes.
-const SECRET_HANDLE = /^sec_[a-z2-7]{24}$/;
-const SECRET_LIFETIME_MS = 10 * 60 * 1000;
-const subtle = globalThis.crypto.subtle;
-const encoder = new TextEncoder();
-const fromB64 = (text) => {
-  const binary = atob(String(text).replace(/-/g, "+").replace(/_/g, "/"));
-  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
-};
-const toB64 = (bytes) =>
-  btoa(String.fromCharCode(...new Uint8Array(bytes)))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-
-let secretUpdates = Promise.resolve();
-function withSecrets(change) {
-  const next = secretUpdates.then(async () => {
-    const { raSecrets } = await chrome.storage.session.get("raSecrets");
-    const items = raSecrets || {};
-    const now = Date.now();
-    for (const [handle, item] of Object.entries(items))
-      if (!(item.expires > now)) delete items[handle];
-    // Saved even when the change fails: a key used in a failed delivery is
-    // gone, so the same request cannot be tried again.
-    try {
-      return await change(items, now);
-    } finally {
-      await chrome.storage.session.set({ raSecrets: items });
-    }
-  });
-  secretUpdates = next.catch(() => undefined);
-  return next;
-}
-
-async function secretKey(privateKey, publicKey, handle) {
-  const bits = await subtle.deriveBits({ name: "ECDH", public: publicKey }, privateKey, 256);
-  const ikm = await subtle.importKey("raw", bits, "HKDF", false, ["deriveKey"]);
-  return subtle.deriveKey(
-    {
-      name: "HKDF",
-      hash: "SHA-256",
-      salt: new Uint8Array(),
-      info: encoder.encode("remote-arc one-time secret v1 " + handle),
-    },
-    ikm,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["decrypt"],
-  );
-}
-
-async function prepareSecret(args) {
-  const handle = String(args.handle || "");
-  const site = originOf(String(args.site || ""));
-  if (!SECRET_HANDLE.test(handle) || !site)
-    throw new Error("A one-time secret needs a handle and the site it is for.");
-  const pair = await subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, [
-    "deriveBits",
-  ]);
-  const privateJwk = await subtle.exportKey("jwk", pair.privateKey);
-  const publicKey = toB64(await subtle.exportKey("raw", pair.publicKey));
-  await withSecrets((items, now) => {
-    if (items[handle])
-      throw new Error("SECRET_EXISTS: this handle was already prepared in this browser.");
-    items[handle] = { site, key: privateJwk, expires: now + SECRET_LIFETIME_MS };
-  });
-  return { handle, public_key: publicKey };
-}
-
-async function deliverSecret(args) {
-  const handle = String(args.handle || "");
-  return withSecrets(async (items, now) => {
-    const item = items[handle];
-    if (!item?.key)
-      throw new Error(
-        "SECRET_NOT_FOUND: this request expired or was already used in this browser. Ask the user to start a new one.",
-      );
-    const jwk = item.key;
-    delete item.key;
-    try {
-      const privateKey = await subtle.importKey(
-        "jwk",
-        jwk,
-        { name: "ECDH", namedCurve: "P-256" },
-        false,
-        ["deriveBits"],
-      );
-      const epk = await subtle.importKey(
-        "raw",
-        fromB64(args.epk),
-        { name: "ECDH", namedCurve: "P-256" },
-        false,
-        [],
-      );
-      const key = await secretKey(privateKey, epk, handle);
-      const plain = await subtle.decrypt(
-        { name: "AES-GCM", iv: fromB64(args.iv), additionalData: encoder.encode(handle) },
-        key,
-        fromB64(args.ciphertext),
-      );
-      const value = new TextDecoder().decode(plain);
-      if (!value) throw new Error("empty");
-      Object.assign(item, { value, expires: now + SECRET_LIFETIME_MS });
-    } catch {
-      delete items[handle];
-      throw new Error(
-        "SECRET_UNREADABLE: the encrypted secret could not be opened in this browser. Ask the user to enter it again.",
-      );
-    }
-    return { handle, delivered: true };
-  });
-}
-
-// The value, for a fill on its own site. It is removed only once the fill
-// succeeds, so a stale ref can be fixed and retried.
-async function peekSecret(handle, url) {
-  return withSecrets((items) => {
-    const item = items[handle];
-    if (!item)
-      throw new Error(
-        "SECRET_NOT_FOUND: no secret " +
-          handle +
-          " is waiting in this browser. It is used once and expires after 10 minutes; ask the user again with request_secret.",
-      );
-    if (item.value === undefined)
-      throw new Error("SECRET_PENDING: the user has not entered " + handle + " yet.");
-    if (originOf(url || "") !== item.site)
-      throw new Error(
-        "SECRET_WRONG_SITE: " +
-          handle +
-          " may be filled only on " +
-          item.site +
-          ". Open that site in this tab first.",
-      );
-    return item.value;
-  });
-}
-
-const spendSecret = (handle) =>
-  withSecrets((items) => {
-    delete items[handle];
-  });
-
 // ---- shared_tab_act --------------------------------------------------------
 
 async function allowCodes() {
@@ -719,7 +584,18 @@ async function act(args, assertLive) {
     );
   }
   const tabId = tab.id;
-  assertLive();
+  // Before each step: the call is still live, and the user has not stopped,
+  // paused or ended this tab, or taken Click & fill away, since it began.
+  const check = () => {
+    assertLive();
+    assertNotHeldNow(tabId);
+    const current = grants.get(tabId);
+    if (current && !current.permissions?.includes("interact"))
+      throw new Error(
+        "Click & fill is not enabled for this tab. Ask the user to enable it in the RemoteArc Browser popup, or to allow the site.",
+      );
+  };
+  check();
 
   if (action === "close") {
     if (!grant.opened)
@@ -738,8 +614,10 @@ async function act(args, assertLive) {
     if (action === "navigate") {
       const target = originOf(String(args.url || ""));
       if (!target) throw new Error("url must be a full http(s) address.");
+      assertSiteNotPaused(target);
       if (!(await siteAllowed(target))) await askForSite(target);
-      assertLive();
+      check();
+      noteActivity(tabId, "navigate");
       await chrome.tabs.update(tabId, { url: String(args.url) });
       navigated = await settle(tabId, watch, 3000, 0, 0);
       result = { ok: true, action };
@@ -751,19 +629,24 @@ async function act(args, assertLive) {
           await chrome.tabs.goBack(tabId);
         } catch {
           await ensureInjected(tabId);
-          assertLive();
+          check();
           const r = await send(tabId, "ra_back");
           if (r?.error) throw new Error(r.error);
         }
-      } else await chrome.tabs.reload(tabId);
+      } else {
+        check();
+        await chrome.tabs.reload(tabId);
+      }
       navigated = await settle(tabId, watch, 2000, 150, 1500);
       result = { ok: true, action };
     } else if (action === "wait") {
+      noteActivity(tabId, "wait");
       const limit = Math.min(Math.max(Number(args.timeout_ms) || 10000, 250), 30000);
       const until = Date.now() + limit;
       let met = false;
       let state = null;
       while (Date.now() < until && !met) {
+        check();
         try {
           await ensureInjected(tabId);
           state = await send(tabId, "ra_state", { text: args.text || "" });
@@ -812,15 +695,15 @@ async function act(args, assertLive) {
           key: args.key,
         });
         if (kind?.error) throw new Error(kind.error);
-        assertLive();
+        check();
         effect = await guardFinal(args, kind, tab);
-        assertLive();
+        check();
         const response = await send(tabId, "ra_act", contentArgs);
         if (response?.error) throw new Error(response.error);
         navigated = await settle(tabId, watch, kind.may_navigate ? 1500 : 300, 150, 2000);
         result = response;
       } else {
-        assertLive();
+        check();
         const response = await send(tabId, "ra_act", contentArgs);
         if (response?.error) throw new Error(response.error);
         if (args.secret !== undefined) await spendSecret(String(args.secret));
@@ -839,6 +722,8 @@ async function act(args, assertLive) {
     };
     if (effect) out.effect = effect;
     if (args.snapshot) out.snapshot = await snapshotOf(tabId);
+    // Nothing read from the page goes back once the user has stopped it.
+    assertNotHeldNow(tabId);
     return out;
   } finally {
     watch.stop();
@@ -850,6 +735,7 @@ async function executeTool(tool, args, policy = {}, assertLive = () => {}) {
   args = { ...args, _auth: policy.browserAuth || {} };
   if (tool === "secret_prepare") return prepareSecret(args);
   if (tool === "secret_deliver") return deliverSecret(args);
+  await assertNotHeld();
   if (tool === "browser_list_tabs") return listSharedTabs();
   if (tool === "browser_open_tab") return openTab(args, assertLive);
   if (tool === "browser_act") return act(args, assertLive);
@@ -870,14 +756,16 @@ async function executeTool(tool, args, policy = {}, assertLive = () => {}) {
   if (!TOOLS.includes(tool)) throw new Error("Unsupported browser tool: " + tool);
   if (INTERACT_TOOLS.includes(tool) && !grant.permissions?.includes("interact")) {
     throw new Error(
-      "Click/fill is not enabled for this tab. Enable Browser Interact in the RemoteArc Browser popup.",
+      "Click & fill is not enabled for this tab. Ask the user to enable it in the RemoteArc Browser popup, or to allow the site.",
     );
   }
 
   await ensureInjected(tab.id);
+  assertLive();
   const response = await send(tab.id, tool, args);
 
   if (response?.error) throw new Error(response.error);
+  assertNotHeldNow(tab.id);
   if (tool === "browser_read_page") {
     const auth = policy.browserAuth || {};
     response.authentication = {
@@ -907,7 +795,7 @@ async function grantCurrentTab() {
 
   await chrome.scripting.executeScript({
     target: { tabId: tab.id },
-    files: ["content-script.js"],
+    files: PAGE_SCRIPTS,
   });
 
   const allowed = await siteAllowed(url.origin);
@@ -923,6 +811,7 @@ async function grantCurrentTab() {
 
   grants.set(tab.id, grant);
   await persistGrants();
+  await unendTab(tab.id);
   await showBadge(grant);
   return grant;
 }
@@ -979,6 +868,7 @@ async function shareWindowTabs(windowId) {
       permissions: ["read", "interact"],
     };
     grants.set(tab.id, grant);
+    await unendTab(tab.id);
     await showBadge(grant);
     shared += 1;
   }
@@ -994,7 +884,7 @@ async function showBadge(grant) {
     })
     .catch(() => undefined);
   await chrome.action
-    .setBadgeBackgroundColor({ tabId: grant.tabId, color: "#76b900" })
+    .setBadgeBackgroundColor({ tabId: grant.tabId, color: "#0369a1" })
     .catch(() => undefined);
 }
 
@@ -1017,12 +907,43 @@ async function setTabInteract(tabId, enabled) {
   return updated;
 }
 
+// The popup's Off / Read / Click & fill for the tab in front.
+async function setTabAccess(level) {
+  const tab = await activeTab();
+  if (level === "off") {
+    if (tab?.id) await endSharing(tab.id);
+    return { ok: true };
+  }
+  const grant = grants.get(tab?.id) || (await grantCurrentTab());
+  return setTabInteract(grant.tabId, level === "act");
+}
+
 async function revokeGrant(tabId) {
   const id = Number(tabId);
   if (!grants.has(id)) return;
-  await chrome.action.setBadgeText({ tabId: id, text: "" }).catch(() => undefined);
   grants.delete(id);
+  await chrome.action.setBadgeText({ tabId: id, text: "" }).catch(() => undefined);
   await persistGrants();
+  await forgetTab(id);
+}
+
+// The user ended this tab's sharing: the AI is told not to reopen it.
+async function endSharing(tabId) {
+  if (!grants.has(Number(tabId))) return;
+  await endTab(tabId);
+  await revokeGrant(tabId);
+}
+
+async function pauseShared(tabId) {
+  if (!grants.has(Number(tabId))) return { ok: false };
+  return pauseTab(tabId);
+}
+
+// Stop all access: the AI is held in the whole browser and every tab ends.
+async function stopEverything() {
+  await stopAll();
+  await revokeAllGrants();
+  return { ok: true };
 }
 
 async function revokeAllGrants() {
@@ -1039,63 +960,16 @@ async function removeSite(origin) {
   }
 }
 
-async function startPairing() {
-  const deviceName = "Chrome Browser";
-  const response = await fetch(API_ORIGIN + "/api/device/start", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      device_name: deviceName,
-      platform: "browser",
-      arch: "chrome",
-      hostname: "chrome-extension",
-    }),
-  });
-
-  if (!response.ok) throw new Error("Could not start RemoteArc pairing.");
-
-  const pair = await response.json();
-  await chrome.tabs.create({ url: pair.verification_uri_complete });
-
-  clearInterval(pairingTimer);
-  pairingTimer = setInterval(
-    async () => {
-      const tokenResponse = await fetch(API_ORIGIN + "/api/device/token", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          device_code: pair.device_code,
-          device_secret: pair.device_secret,
-        }),
-      }).catch(() => null);
-
-      if (!tokenResponse || tokenResponse.status === 428) return;
-
-      if (!tokenResponse.ok) {
-        clearInterval(pairingTimer);
-        pairingTimer = null;
-        return;
-      }
-
-      const token = await tokenResponse.json();
-      clearInterval(pairingTimer);
-      pairingTimer = null;
-
-      await storageSet({
-        deviceId: token.device_id,
-        deviceToken: token.device_token,
-        relayUrl: token.relay_url,
-        deviceName,
-      });
-      await connectSocket();
-    },
-    Math.max(2000, Number(pair.interval || 2) * 1000),
-  );
-
-  return { ok: true };
-}
-
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  // The bar this extension puts on a page can only take access away: pause
+  // its own tab, or stop the AI in the whole browser.
+  if (sender?.id === chrome.runtime.id && sender.tab?.id !== undefined && isPageRequest(message)) {
+    pageRequest(message, sender.tab.id, {
+      shared: (tabId) => grants.has(Number(tabId)),
+      stopEverything,
+    }).then(sendResponse, () => sendResponse({}));
+    return true;
+  }
   // Only the extension's own pages (popup, approval page) send these; a
   // message from a script running inside a website is ignored.
   const fromExtensionPage =
@@ -1103,15 +977,26 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender?.id !== chrome.runtime.id || !fromExtensionPage) return false;
   (async () => {
     if (message?.type === "browser-state") return currentState(message.windowId);
-    if (message?.type === "start-pairing") return startPairing();
+    if (message?.type === "start-pairing") return startPairing(connectSocket);
     if (message?.type === "grant-current-tab") return grantCurrentTab();
     if (message?.type === "share-window-tabs") return shareWindowTabs(message.windowId);
     if (message?.type === "set-tab-interact")
       return setTabInteract(message.tabId, Boolean(message.enabled));
+    if (message?.type === "set-tab-access") return setTabAccess(String(message.level));
+    if (message?.type === "pause-tab") return pauseShared(message.tabId);
+    if (message?.type === "resume-tab") return resumeTab(message.tabId);
+    if (message?.type === "resume-all") return resumeAll();
+    if (message?.type === "review-request") return reviewRequest(String(message.origin || ""));
+    if (message?.type === "dismiss-request") {
+      await clearRequest(String(message.origin || ""));
+      return { ok: true };
+    }
     if (message?.type === "site-allowed") {
       const origin = originOf(String(message.origin || ""));
-      if (origin && (await chrome.permissions.contains({ origins: [patternOf(origin)] })))
+      if (origin && (await chrome.permissions.contains({ origins: [patternOf(origin)] }))) {
         await rememberSite(origin);
+        await clearRequest(origin);
+      }
       return { ok: true, allowed: await siteAllowed(origin) };
     }
     if (message?.type === "remove-site") {
@@ -1123,18 +1008,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return { ok: true };
     }
     if (message?.type === "revoke-tab-id") {
-      await revokeGrant(message.tabId);
+      await endSharing(message.tabId);
       return { ok: true };
     }
     if (message?.type === "revoke-tab") {
       const tab = await activeTab();
-      if (tab?.id) await revokeGrant(tab.id);
+      if (tab?.id) await endSharing(tab.id);
       return { ok: true };
     }
     if (message?.type === "revoke-all-tabs") {
       await revokeAllGrants();
       return { ok: true };
     }
+    if (message?.type === "stop-all") return stopEverything();
     if (message?.type === "disconnect-browser") {
       relay.disconnect();
       await revokeAllGrants();
@@ -1166,6 +1052,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   if (grants.has(tabId)) revokeGrant(tabId);
+  unendTab(tabId);
 });
 
 // Pairing stores the credentials; connect as soon as they change.

@@ -315,7 +315,7 @@ assert.match(workerSource, /const grants = new Map\(\)/);
 assert.doesNotMatch(workerSource, /MAX_SHARED_TABS|sharedTabsLimit|grantLimit/);
 
 const manifest = JSON.parse(fs.readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
-assert.equal(manifest.version, "0.4.6");
+assert.equal(manifest.version, "0.5.0");
 // tabs lets Share all tabs see which sites a window's tabs are on, so Chrome
 // can be asked for them in one prompt. The AI still sees only shared tabs.
 assert.deepEqual(
@@ -444,15 +444,37 @@ const workerContext = vm.createContext({
     },
   },
 });
-const relaySource = fs.readFileSync(new URL("./relay-connection.js", import.meta.url), "utf8");
-vm.runInContext(
-  relaySource.replace("export function createRelayConnection", "function createRelayConnection"),
-  workerContext,
-);
-vm.runInContext(
-  workerSource.replace('import { createRelayConnection } from "./relay-connection.js";', ""),
-  workerContext,
-);
+// The worker's modules, loaded in import order. Each runs in its own scope,
+// as an ES module does, and puts what it exports where the worker finds it.
+const IMPORTS = /^import\s[^;]*?from\s+"\.\/[^"]+";\s*$/gm;
+function loadModule(file, context) {
+  const source = fs.readFileSync(new URL("./" + file, import.meta.url), "utf8");
+  const names = [
+    ...source.matchAll(/^export (?:async function|function|const|let|class) (\w+)/gm),
+  ].map((match) => match[1]);
+  const body = source
+    .replace(IMPORTS, "")
+    .replace(/^export (?=async |function |const |let |class )/gm, "");
+  vm.runInContext(
+    `Object.assign(globalThis, (() => {\n${body}\nreturn { ${names.join(", ")} };\n})());`,
+    context,
+    { filename: file },
+  );
+}
+for (const file of [
+  "origins.js",
+  "strings.js",
+  "one-time-secrets.js",
+  "ai-activity.js",
+  "site-requests.js",
+  "pairing.js",
+  "submit-ledger.js",
+  "relay-connection.js",
+])
+  loadModule(file, workerContext);
+vm.runInContext(workerSource.replace(IMPORTS, ""), workerContext, {
+  filename: "service-worker.js",
+});
 const tabForSubmit = { url: "https://example.com/shop" },
   effect = { kind: "final", target: "order-form", label: "Place order" };
 const submitArgs = (key) => ({ effect: "submit", idempotency_key: key });
@@ -588,7 +610,7 @@ await moveTab(3, "https://mail.example.com/inbox");
 assert.equal(grants.has(3), false, "coming back does not restore access");
 await assert.rejects(
   workerContext.resolveSharedTab(3),
-  /No matching shared tab[^]*Share this tab[^]*Do not switch to remote debugging/,
+  /No matching shared tab[^]*choose Read or Click & fill[^]*Do not switch to remote debugging/,
 );
 
 share(4, "https://mail.example.com/inbox");
@@ -833,6 +855,247 @@ assert.equal(
   assert.equal(sessionDisk.raSecrets[third], undefined, "expired secrets are removed");
 }
 
+// Pause, Stop all access, what the AI is doing and the sites it asked for.
+// The user's controls hold the AI back until the user lets it go on.
+{
+  const chrome = workerContext.chrome;
+  const run = (tool, args = {}) => workerContext.executeTool(tool, args, {});
+  const [onMessage] = chrome.runtime.onMessage.listeners;
+  const deliver = (message, sender) =>
+    new Promise((resolve) => {
+      if (!onMessage(message, sender, resolve)) resolve("ignored");
+    });
+  const popup = { id: "fixture", url: "chrome-extension://fixture/popup.html" };
+  const page = (tabId) => ({ id: "fixture", tab: { id: tabId }, url: "https://mail.example.com/" });
+  const indicator = () => sentToPage.filter((message) => message.tool === "ra_indicator");
+  const created = [];
+  chrome.tabs.create = async ({ url }) => {
+    created.push(url);
+    return { id: 900 + created.length, url };
+  };
+  chrome.tabs.update = async () => ({});
+
+  share(40, "https://mail.example.com/inbox", ["read", "interact"]);
+  share(41, "https://mail.example.com/sent", ["read", "interact"]);
+  injected.add(40);
+  injected.add(41);
+  sentToPage.length = 0;
+  await run("browser_read_page", { tab_id: 40 });
+  await flush();
+  assert.deepEqual(
+    { ...indicator()[0].arguments, words: undefined },
+    { state: "working", kind: "read", words: undefined },
+    "the page shows that the AI is reading it",
+  );
+  assert.equal(indicator()[0].arguments.words.pause, "Pause");
+  assert.equal((await workerContext.recentActivity())[40].kind, "read");
+  assert.equal(
+    (await workerContext.recentActivity(Date.now() + 60_000))[40],
+    undefined,
+    "a step fades from the popup after a few seconds",
+  );
+
+  // The bar on the page pauses its own tab; the AI is told to ask the user,
+  // and may not carry on on that site in another tab.
+  assert.equal((await deliver({ type: "ra-page-pause" }, page(40))).ok, true);
+  await assert.rejects(run("browser_read_page", { tab_id: 40 }), /^Error: TAB_PAUSED: /);
+  assert.equal((await run("browser_read_page", { tab_id: 41 })).text, "page text");
+  disk.raSites["https://mail.example.com"] = {};
+  await assert.rejects(
+    run("browser_open_tab", { url: "https://mail.example.com/new" }),
+    /^Error: TAB_PAUSED: /,
+  );
+  share(43, "https://news.example.org/today", ["read", "interact"]);
+  await assert.rejects(
+    run("browser_act", { tab_id: 43, action: "navigate", url: "https://mail.example.com/x" }),
+    /^Error: TAB_PAUSED: /,
+  );
+  assert.equal(created.length, 0);
+  const listed = (await run("browser_list_tabs")).tabs;
+  assert.equal(listed.find((tab) => tab.tabId === 40).paused, true);
+  assert.equal(listed.find((tab) => tab.tabId === 41).paused, false);
+  assert.equal((await deliver({ type: "resume-tab", tabId: 40 }, popup)).ok, true);
+  assert.equal((await run("browser_read_page", { tab_id: 40 })).text, "page text");
+
+  // A page can only take access away, never ask for more, and Pause on a
+  // page whose tab is not shared holds nothing.
+  assert.equal(await deliver({ type: "stop-all" }, page(40)), "ignored");
+  assert.equal(await deliver({ type: "resume-all" }, page(40)), "ignored");
+  assert.equal(
+    await deliver({ type: "ra-page-stop" }, { ...page(40), id: "another-extension" }),
+    "ignored",
+  );
+  assert.equal(grants.has(40), true);
+  assert.equal((await deliver({ type: "ra-page-pause" }, page(77))).ok, false);
+  assert.deepEqual([...(await workerContext.holdState()).tabs], []);
+
+  // A stop while a step is under way ends the call there: nothing more is
+  // done on the page, and nothing read from it goes back.
+  pageAnswer = async () => {
+    await deliver({ type: "stop-all" }, popup);
+    return { ok: true, action: "fill" };
+  };
+  sentToPage.length = 0;
+  await assert.rejects(
+    run("browser_act", { tab_id: 40, action: "fill", ref: "e1", value: "x", snapshot: true }),
+    /^Error: AI_STOPPED: /,
+  );
+  pageAnswer = null;
+  assert.equal(
+    sentToPage.some((message) => message.tool === "browser_read_page"),
+    false,
+    "the page is not read after the stop",
+  );
+  assert.equal(
+    indicator().at(-1).arguments.state,
+    "ended",
+    "the bar on the page is not shown again",
+  );
+  await deliver({ type: "resume-all" }, popup);
+
+  // A tab that finishes loading after Stop all access is not shared.
+  const createTab = chrome.tabs.create;
+  chrome.tabs.create = async ({ url }) => {
+    const tab = { id: 950, url, title: "Mail", status: "loading", windowId: 9 };
+    fakeTabs.set(950, tab);
+    return tab;
+  };
+  const opening = run("browser_open_tab", { url: "https://mail.example.com/new" });
+  while (!fakeTabs.has(950)) await flush();
+  await deliver({ type: "stop-all" }, popup);
+  fakeTabs.get(950).status = "complete";
+  await assert.rejects(opening, /^Error: AI_STOPPED: /);
+  assert.equal(grants.has(950), false);
+  chrome.tabs.create = createTab;
+  await deliver({ type: "resume-all" }, popup);
+
+  // Stop on the page stops the AI in the whole browser, as Stop all access
+  // does, so it cannot carry on in another tab or open the site again.
+  share(40, "https://mail.example.com/inbox", ["read", "interact"]);
+  share(41, "https://mail.example.com/sent", ["read", "interact"]);
+  sentToPage.length = 0;
+  await deliver({ type: "ra-page-stop" }, page(40));
+  assert.equal(grants.size, 0, "Stop on the page ends access on every tab");
+  assert.equal(indicator().at(-1).arguments.state, "ended");
+  await assert.rejects(
+    run("browser_open_tab", { url: "https://mail.example.com/new" }),
+    /^Error: AI_STOPPED: /,
+  );
+  await deliver({ type: "resume-all" }, popup);
+
+  // Stop all access ends every tab and holds the AI until Resume, so it
+  // cannot open a new tab on an allowed site in place of the shared ones.
+  share(40, "https://mail.example.com/inbox", ["read", "interact"]);
+  disk.raSites["https://allowed.example.org"] = {};
+  assert.equal((await deliver({ type: "stop-all" }, popup)).ok, true);
+  assert.equal(grants.size, 0);
+  await assert.rejects(run("browser_list_tabs"), /^Error: AI_STOPPED: /);
+  await assert.rejects(
+    run("browser_open_tab", { url: "https://allowed.example.org/" }),
+    /^Error: AI_STOPPED: /,
+  );
+  assert.equal(created.length, 0);
+  const stoppedState = await workerContext.currentState();
+  assert.equal(stoppedState.hold.all, true);
+
+  // The stop holds after Chrome restarts or the extension updates: a worker
+  // that starts again with empty session storage still sees it.
+  const restarted = vm.createContext({
+    console,
+    chrome: {
+      storage: {
+        local: { get: async () => structuredClone(disk), set: async () => undefined },
+        session: { get: async () => ({}), set: async () => undefined },
+      },
+      tabs: { sendMessage: async () => undefined },
+    },
+  });
+  for (const file of ["strings.js", "ai-activity.js"]) loadModule(file, restarted);
+  assert.equal((await restarted.holdState()).all, true);
+  await assert.rejects(restarted.assertNotHeld(), /^Error: AI_STOPPED: /);
+
+  const kept = await run("secret_prepare", {
+    handle: "sec_stopstopstopstopstopstop",
+    site: "https://mail.example.com",
+  });
+  assert.equal(
+    kept.handle,
+    "sec_stopstopstopstopstopstop",
+    "a secret the user sends still arrives",
+  );
+  await deliver({ type: "resume-all" }, popup);
+  assert.equal(disk.raStopped, false);
+  assert.deepEqual([...(await run("browser_list_tabs")).tabs], []);
+
+  // Off, Read and Click & fill in the popup set the tab in front.
+  const query = chrome.tabs.query;
+  chrome.tabs.query = async (filter) =>
+    filter.active ? [fakeTabs.get(42)] : query.call(chrome.tabs, filter);
+  fakeTabs.set(42, { id: 42, url: "https://mail.example.com/drafts", title: "Drafts" });
+  await deliver({ type: "set-tab-access", level: "read" }, popup);
+  assert.deepEqual([...grants.get(42).permissions], ["read"]);
+  await deliver({ type: "set-tab-access", level: "act" }, popup);
+  assert.deepEqual([...grants.get(42).permissions].sort(), ["interact", "read"]);
+  await deliver({ type: "set-tab-access", level: "read" }, popup);
+  assert.deepEqual([...grants.get(42).permissions], ["read"]);
+  await deliver({ type: "pause-tab", tabId: 42 }, popup);
+  await deliver({ type: "set-tab-access", level: "off" }, popup);
+  assert.equal(grants.has(42), false);
+  assert.deepEqual(
+    [...(await workerContext.holdState()).tabs],
+    [],
+    "a tab that is no longer shared forgets its pause",
+  );
+  // The AI is told the user ended it, and not to open it again on its own.
+  await assert.rejects(run("browser_read_page", { tab_id: 42 }), /^Error: TAB_STOPPED: /);
+  await assert.rejects(run("browser_read_page"), /^Error: TAB_STOPPED: /);
+  await deliver({ type: "set-tab-access", level: "read" }, popup);
+  injected.add(42);
+  assert.equal((await run("browser_read_page", { tab_id: 42 })).text, "page text");
+  share(41, "https://mail.example.com/sent", ["read"]);
+  await deliver({ type: "revoke-tab-id", tabId: 41 }, popup);
+  await assert.rejects(run("browser_read_page", { tab_id: 41 }), /^Error: TAB_STOPPED: /);
+  for (const listener of chrome.tabs.onRemoved.listeners) listener(41);
+  await flush();
+  await assert.rejects(
+    run("browser_read_page", { tab_id: 41 }),
+    /^Error: No matching shared tab\./,
+    "a closed tab is forgotten",
+  );
+  await deliver({ type: "set-tab-access", level: "off" }, popup);
+  chrome.tabs.query = query;
+
+  // A site the AI asks for waits in the popup until the user answers.
+  await assert.rejects(
+    run("browser_open_tab", { url: "https://shop.example.net/cart" }),
+    /SITE_NOT_ALLOWED/,
+  );
+  await assert.rejects(
+    run("browser_open_tab", { url: "https://shop.example.net/orders" }),
+    /SITE_NOT_ALLOWED/,
+  );
+  assert.deepEqual(created, [
+    "chrome-extension://fixture/approve.html?origin=https%3A%2F%2Fshop.example.net",
+  ]);
+  assert.deepEqual(
+    [...(await workerContext.currentState()).requests.map((item) => item.origin)],
+    ["https://shop.example.net"],
+  );
+  assert.match(
+    (await deliver({ type: "review-request", origin: "javascript:alert(1)" }, popup)).error,
+    /not valid/,
+  );
+  for (const listener of chrome.permissions.onAdded.listeners)
+    await listener({ origins: ["https://shop.example.net/*"] });
+  assert.deepEqual([...(await workerContext.openRequests())], [], "allowing the site answers it");
+  await assert.rejects(run("browser_open_tab", { url: "https://other.example.net/" }));
+  await deliver({ type: "dismiss-request", origin: "https://other.example.net" }, popup);
+  assert.deepEqual([...(await workerContext.openRequests())], [], "Not now answers it too");
+  await assert.rejects(run("browser_open_tab", { url: "https://tickets.example.net/" }));
+  await deliver({ type: "site-allowed", origin: "https://tickets.example.net" }, popup);
+  assert.deepEqual([...(await workerContext.openRequests())], [], "and so does Allow");
+}
+
 // Exercise a suspended browser, an old close arriving late, and an action
 // whose permission check takes it beyond the deadline.
 {
@@ -887,10 +1150,7 @@ assert.equal(
       intervals.delete(fn);
     },
   });
-  vm.runInContext(
-    relaySource.replace("export function createRelayConnection", "function createRelayConnection"),
-    context,
-  );
+  loadModule("relay-connection.js", context);
   const creds = { deviceId: "browser", deviceToken: "fake", relayUrl: "ws://localhost" };
   let dispatched = 0;
   let finish;
@@ -975,6 +1235,64 @@ assert.equal(
   assert.equal(sockets.length, 3);
 }
 
+// Every word the extension shows is in English and Chinese, with the same
+// {names} in both, and every word on the list is shown somewhere.
+{
+  const { LANGUAGES, say, wordsFor } = await import("./strings.js");
+  assert.deepEqual(LANGUAGES, ["en", "zh"]);
+  const en = wordsFor("en");
+  const zh = wordsFor("zh");
+  assert.deepEqual(Object.keys(zh).sort(), Object.keys(en).sort());
+  const names = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+  for (const key of Object.keys(en)) {
+    assert.ok(en[key].trim() && zh[key].trim(), key);
+    assert.deepEqual(names(zh[key]), names(en[key]), key);
+  }
+  assert.equal(say("site.allow", { site: "linear.app" }, "zh"), "允许整个 linear.app");
+  assert.equal(say("tab.pause", {}, "fr"), "Pause", "another language falls back to English");
+
+  const quoted = new Set();
+  for (const file of [
+    "popup-view.js",
+    "popup.js",
+    "approve.js",
+    "approve.html",
+    "ai-activity.js",
+  ]) {
+    const source = fs.readFileSync(new URL("./" + file, import.meta.url), "utf8");
+    for (const match of source.matchAll(/"([a-z]+\.[A-Za-z0-9]+)"/g)) quoted.add(match[1]);
+    for (const match of source.matchAll(/say\("([^"]+)"[,)]/g))
+      assert.ok(match[1] in en, file + " shows a word that is not on the list: " + match[1]);
+  }
+  for (const level of ["off", "read", "act"])
+    quoted.add("level." + level).add(`level.${level}Note`);
+  const { activityKind } = await import("./ai-activity.js");
+  const kinds = new Set(["navigate", "wait"]);
+  for (const tool of ["browser_read_page", "browser_click", "browser_fill"])
+    kinds.add(activityKind(tool));
+  for (const action of [
+    "click",
+    "check",
+    "uncheck",
+    "fill",
+    "fill_form",
+    "select",
+    "press",
+    "scroll",
+  ])
+    kinds.add(activityKind("ra_act", { action }));
+  assert.equal(activityKind("ra_ping"), "", "the worker's own checks are not shown");
+  for (const kind of kinds) {
+    assert.ok(`doing.${kind}` in en, kind);
+    quoted.add(`doing.${kind}`);
+  }
+  assert.deepEqual(
+    Object.keys(en).filter((key) => !quoted.has(key)),
+    [],
+    "every word on the list is shown somewhere",
+  );
+}
+
 process.stdout.write(
-  "Remote Arc browser connection, deadlines, capability, concurrent submit, durable ledger, shared tab navigation, snapshot order, share-all and one-time secret tests passed\n",
+  "Remote Arc browser connection, deadlines, capability, concurrent submit, durable ledger, shared tab navigation, snapshot order, share-all, one-time secret, pause, stop-all, activity, site request and wording tests passed\n",
 );

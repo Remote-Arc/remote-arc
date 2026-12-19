@@ -292,7 +292,7 @@ try {
   );
   for (let i = 0; i < 100 && !hello; i++) await new Promise((r) => setTimeout(r, 100));
   assert.ok(hello, "extension did not connect to the Relay");
-  assert.equal(hello.device.agentVersion, "browser-0.4.6");
+  assert.equal(hello.device.agentVersion, "browser-0.5.0");
   assert.ok(hello.tools.includes("browser_open_tab") && hello.tools.includes("browser_act"));
   assert.ok(hello.capabilities.includes("browser_act_v1"));
 
@@ -582,7 +582,8 @@ try {
   assert.equal(await approve.locator("header b").innerText(), "RemoteArc");
   assert.ok(context.pages().length > before);
   assert.match(decodeURIComponent(approve.url()), /origin=http:\/\/localhost:/);
-  assert.match(await approve.textContent("#site"), /http:\/\/localhost:/);
+  assert.equal(await approve.textContent("#site"), "localhost");
+  assert.equal(await approve.locator("#allow").innerText(), "Allow localhost");
 
   const tabs = (await ok("browser_list_tabs")).tabs;
   assert.equal(tabs.length, 1);
@@ -658,7 +659,7 @@ try {
   );
   const shareAll = popup.locator("#share-window");
   await shareAll.waitFor();
-  assert.match(await shareAll.textContent(), /Share all \d+ tabs? in this window/);
+  assert.equal((await shareAll.textContent()).trim(), "Share whole window");
   await shareAll.click();
   await popup.locator("#status", { hasText: /Shared \d+ tab/ }).waitFor();
   const sharedDash = (await ok("browser_list_tabs")).tabs.find((t) => t.url === BASE + "/dash");
@@ -686,6 +687,23 @@ try {
     snapshot_id: dash.snapshotId,
     ref: ref(dash, "button", "Edit DKIM"),
   });
+  // The page shows that the AI is at work, in a bar the page cannot reach.
+  const bar = userTab.locator("remote-arc-indicator");
+  await bar.waitFor({ state: "attached" });
+  assert.equal(await bar.evaluate((host) => host.shadowRoot), null);
+
+  // Pause holds the AI on this tab only; the AI is told to ask the user.
+  const fromPopup = (message) => popup.evaluate((m) => chrome.runtime.sendMessage(m), message);
+  await fromPopup({ type: "pause-tab", tabId: sharedDash.tabId });
+  await fails("browser_read_page", { tab_id: sharedDash.tabId }, /TAB_PAUSED/);
+  assert.equal(
+    (await ok("browser_list_tabs")).tabs.find((t) => t.tabId === sharedDash.tabId).paused,
+    true,
+  );
+  await fromPopup({ type: "resume-tab", tabId: sharedDash.tabId });
+  await ok("browser_read_page", { tab_id: sharedDash.tabId });
+  const popupState = await fromPopup({ type: "browser-state" });
+  assert.equal(popupState.activity[sharedDash.tabId].kind, "read", "the popup shows the step");
   await popup.close();
   await userTab.close();
   for (
@@ -790,6 +808,19 @@ try {
   // Only tabs Remote Arc opened can be closed by the AI.
   await ok("browser_act", { tab_id: tab, action: "close" });
   assert.deepEqual((await ok("browser_list_tabs")).tabs, []);
+
+  // Stop all access ends every tab and holds the AI everywhere until Resume.
+  await ok("browser_open_tab", { url: BASE + "/shop" });
+  const controls = await context.newPage();
+  await controls.goto(`chrome-extension://${extensionId}/popup.html`);
+  await controls.getByRole("button", { name: "Stop all access" }).click();
+  await controls.getByRole("button", { name: "Resume" }).waitFor();
+  await fails("browser_list_tabs", {}, /AI_STOPPED/);
+  await fails("browser_open_tab", { url: BASE + "/shop" }, /AI_STOPPED/);
+  await controls.getByRole("button", { name: "Resume" }).click();
+  await controls.getByRole("button", { name: "Stop all access" }).waitFor();
+  assert.deepEqual((await ok("browser_list_tabs")).tabs, [], "Stop all access ended every tab");
+  await controls.close();
   console.log("Remote Arc browser extension end-to-end tests passed");
 } catch (error) {
   failed = true;

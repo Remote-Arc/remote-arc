@@ -185,6 +185,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "Routines, Agent Orchestration, Security's requests and the menu's counts update the moment something changes, in every open Dashboard. Expired requests leave as they expire; a computer connecting or disconnecting shows at once.",
         zh: "例行任务、Agent 编排、安全页面的审批和密钥请求，以及菜单上的计数，一有变化就在所有打开的控制台里更新。过期的请求到期即消失，电脑连接或断开也会立即显示。",
       },
+      {
+        en: "RemoteArc Browser 0.5.0 sets each tab to Off, Read or Click & fill, shows what your AI is doing there, and lets you pause it on a tab or stop it in the whole browser, from the extension or from a bar on the page it is using.",
+        zh: "RemoteArc Browser 0.5.0 可以把每个标签页设为“关闭”“只读”或“点击和填写”，显示 AI 正在那里做什么，还能在某个标签页上暂停它，或在整个浏览器里停止它；在扩展里或 AI 正在使用的页面上的提示条里都能操作。",
+      },
     ],
   },
   {

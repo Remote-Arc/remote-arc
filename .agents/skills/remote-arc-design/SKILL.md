@@ -49,8 +49,18 @@ the old black-gold and navy themes.
 
 - **Logo.** The blue arc in `apps/ui/public/remote-arc.svg` (`#38bdf8` to
   `#7dd3fc`), next to the word RemoteArc set in the "Arc Wordmark" face (Rack
-  Rounded at 560, `scripts/build-rack-rounded-font.py`). Render it with `BrandWordmark` and the `.brand.brandHasWordmark`
-  markup. Never redraw, recolour, outline, crop or animate the mark, and never
+  Rounded at 560, `scripts/build-rack-rounded-font.py`). On the web, render
+  it with `Brand` (`components/public-layout.tsx`; pass `href` for another
+  destination), never by setting the name beside the mark yourself:
+  `tests/site/brand-lockup.spec.ts` fails on a page that does. Outside the web
+  app each surface draws its own copy, so a change to the logo updates every
+  one: the Relay's sign-in pages (`apps/relay/src/auth/auth-page.ts`), the
+  page shell before the app loads (`site/marketing-shell.ts`), the status page
+  (`uptime/status-style.ts`), the desktop app (`styles/shell.css`), the Chrome
+  extension (`popup.css` and its own font file) and the emails, which show it
+  as an image (`emailWordmark`, redrawn by `pnpm --filter @remotearc/ui
+  email-art`). The phone app sets the name in the system font. Never redraw,
+  recolour, outline, crop or animate the mark, and never
   set the name in another face. The one place the mark moves is the loading
   animation, `ArcLoading` (`components/arc-loading.tsx`, and its copy in the
   desktop app): it draws the mark's own paths in its own colours, the bridge

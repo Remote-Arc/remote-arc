@@ -42,23 +42,22 @@ its light tokens are unused.
 
 | Token / value        | Dark                                                             | Used for                    |
 | -------------------- | ---------------------------------------------------------------- | --------------------------- |
-| `--site-ink`         | `#eeeef1`                                                        | Text                        |
-| `--site-muted`       | `#9c9ca6`                                                        | Secondary text              |
-| `--site-line`        | `#2a2a30`                                                        | Borders                     |
-| `--site-canvas`      | `#111114`                                                        | Page background             |
-| `--site-surface`     | `#19191e`                                                        | Cards, panels               |
-| `--site-subtle`      | `#1d1d23`                                                        | Quiet fills                 |
+| `--site-ink`         | `--ra-dark-text` (`#ededed`)                                     | Text                        |
+| `--site-muted`       | `--ra-dark-muted` (`#a3a3a3`)                                    | Secondary text              |
+| `--site-line`        | `--ra-dark-line` (`#323232`)                                     | Borders                     |
+| `--site-canvas`      | `--ra-dark-canvas` (`#111111`)                                   | Page background             |
+| `--site-surface`     | `--ra-dark-surface` (`#1a1a1a`)                                  | Cards, panels               |
+| `--site-subtle`      | `--ra-dark-subtle` (`#232323`)                                   | Quiet fills                 |
+| `--site-sky`         | `#7dd3fc`                                                        | Focus ring                  |
 | `--home-cyan`        | `#7dd3fc`                                                        | Brand sky accent            |
-| `--home-violet`      | `#a78bfa`                                                        | End of the brand gradient   |
-| Hero gradient        | `90deg, #7dd3fc, #93a5ff 70%, #a78bfa`                           | Home headline's second line |
-| `--pricing-accent`   | `90deg, #7dd3fc, #a78bfa`                                        | Pricing highlight           |
+| `--pricing-accent`   | `#7dd3fc`                                                        | Recommended plan            |
 | `--home-radius`      | `24px` (`20px` on phones)                                        | Large stages and showcases  |
 | `--home-section-gap` | `clamp(88px, 11vw, 148px)`                                       | Space between home sections |
 | Content width        | 1280px (`padding-inline: max(24px, calc((100vw - 1280px) / 2))`) | Every public page           |
 
-Product tags, which say which product a line belongs to (pricing and home
-plan cards): Remote MCP `#7dd3fc`, Agent Orchestration `#a3b1ff`, Arc
-`#c4b5fd`.
+The greys are the Dashboard's default dark depth (`styles/theme/dark-palette.css`);
+the website always uses that depth. Product tags, which say which product a
+line belongs to (pricing and home plan cards), are `--site-muted` text.
 
 The Chrome extension popup and approve page use the website's dark tokens
 (`apps/browser-extension/popup.css`).

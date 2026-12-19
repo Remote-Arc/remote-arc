@@ -6,8 +6,10 @@ description: Remote Arc's design system and the rules every UI change follows - 
 # Remote Arc design
 
 Remote Arc already has a settled look. The signed-in product is quiet graphite
-on white, or neutral grey in dark mode. The website is always dark, with the
-brand's sky-to-violet light as its one bright note. Inter carries all web text.
+on white, or neutral grey in dark mode. The website is always dark, in the
+same neutral greys, with the brand's sky as its one bright note. Inter carries
+the product's text; the website sets all of its text in Rack, our own face
+drawn from Geist.
 Real product screenshots stand in for illustration. Every UI change should
 make the product read as one thing, so fit this system instead of inventing a
 palette, typeface or layout for a page. Spend the effort on hierarchy, clarity
@@ -23,11 +25,19 @@ to judge a design.
 | Surface                                    | Tokens and source                                                                           | Theme                                                        | Font                     |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------ |
 | Dashboard, Arc, Agent Orchestration, admin | `--dash-*` in `apps/ui/src/styles/workspace-design.css`; dark from `theme/dark-palette.css` | Dark by default, light or system by choice, four dark levels | Inter (`--font-product`) |
-| Website, pricing, docs, releases, trust    | `--site-*` in `styles/marketing/marketing-design.css` and `marketing/home/`                 | Always dark                                                  | Inter                    |
+| Website, pricing, docs, releases, trust    | `--site-*` in `styles/marketing/marketing-design.css` and `marketing/home/`                 | Always dark                                                  | Rack                     |
 | Sign-in, pairing, OAuth consent            | The product's neutral tokens (`styles/auth/`)                                               | Follows the product                                          | Inter                    |
+| Pages outside the Dashboard (`/secret/`)   | The product's neutral tokens on a `workspaceSurface` root                                   | Follows the product                                          | Inter                    |
 | Chrome extension popup                     | Website dark tokens in `apps/browser-extension/popup.css`                                   | Dark only                                                    | Inter                    |
 | Phone app                                  | `apps/mobile/src/theme/palette.ts`                                                          | Follows the system                                           | System font              |
 | Desktop app                                | `apps/desktop/src/styles.css`, components in `styles/kit.css`                               | Follows the system or Settings                               | System font              |
+
+A page of the product that stands outside the Dashboard's frame (sign-in,
+pairing, consent, the page an AI links to for a secret) gets the product's
+neutral greys only when its path is in the product list in both
+`apps/ui/index.html` and `app/theme.tsx`, and its root carries
+`workspaceSurface` (the `--dash-*` tokens). Miss either and it falls back to
+the old navy and teal: check a new page on a host other than the Dashboard's.
 
 Rules that cut across all of them are in `docs/dashboard-design.md` (reading
 scale, dark levels, the switch, empty states). Do not take colours from
@@ -38,24 +48,47 @@ the old black-gold and navy themes.
 ## 2. Brand
 
 - **Logo.** The blue arc in `apps/ui/public/remote-arc.svg` (`#38bdf8` to
-  `#7dd3fc`), next to the word RemoteArc set in the "Arc Wordmark" face (Space
-  Grotesk). Render it with `BrandWordmark` and the `.brand.brandHasWordmark`
-  markup. Never redraw, recolour, outline, crop or animate the mark, and never
-  set the name in another face.
-- **Name.** Write **RemoteArc** as one word in titles, metadata, store listings
-  and the wordmark. "Remote Arc" survives only as the alternate name in
-  structured data and in older prose. Products are named Remote MCP, Agent
-  Orchestration, Arc, Live Desktop and RemoteArc Browser.
+  `#7dd3fc`), next to the word RemoteArc set in the "Arc Wordmark" face (Rack
+  Rounded at 560, `scripts/build-rack-rounded-font.py`). On the web, render
+  it with `Brand` (`components/public-layout.tsx`; pass `href` for another
+  destination), never by setting the name beside the mark yourself:
+  `tests/site/brand-lockup.spec.ts` fails on a page that does. Outside the web
+  app each surface draws its own copy, so a change to the logo updates every
+  one: the Relay's sign-in pages (`apps/relay/src/auth/auth-page.ts`), the
+  page shell before the app loads (`site/marketing-shell.ts`), the status page
+  (`uptime/status-style.ts`), the desktop app (`styles/shell.css`), the Chrome
+  extension (`popup.css` and its own font file) and the emails, which show it
+  as an image (`emailWordmark`, redrawn by `pnpm --filter @remotearc/ui
+  email-art`). The phone app sets the name in the system font. Never redraw,
+  recolour, outline, crop or animate the mark, and never
+  set the name in another face. The one place the mark moves is the loading
+  animation, `ArcLoading` (`components/arc-loading.tsx`, and its copy in the
+  desktop app): it draws the mark's own paths in its own colours, the bridge
+  from the left end, the return arc back, then the whole mark, and with
+  reduced motion it is the mark, still. Show every loading state with it
+  rather than "Loading…" text or another spinner, and never draw the logo
+  file (`remote-arc.svg`, or the app icon's tile) as a loader. Light may
+  run toward the mark without moving it: in the home hero's flow
+  (`home-hero-product.tsx`) a light runs along the line from your AI to the
+  mark and on to your computers and apps, and the mark stands still. The
+  mark never lifts, bounces or scales.
+- **Name.** Write **RemoteArc** as one word everywhere: titles, metadata,
+  store listings, the wordmark, interface text, docs and the copyright line.
+  Keep "Remote Arc" only where text names what another program shows today
+  (the Mac app in System Settings and the disk image, the Slack bot) until that
+  app is renamed, and in past release notes. Products are named Remote MCP,
+  Agent Orchestration, Arc, Live Desktop and RemoteArc Browser.
 - **Sky** (`#0284c7` on light, `#38bdf8` / `#7dd3fc` on dark) is the brand
   colour. Use it for links, focus, selection and small highlights, not for big
   fills or every button.
-- **The sky-to-violet gradient** (`#7dd3fc` to `#a78bfa`) belongs to the
-  website. It appears on the home headline's second line and the pricing
-  highlight. Use it once per page at most, on a whole line or a thin accent,
-  never on a single word, and never inside the signed-in product (Arc has its
-  own soft glow, `--arc-glow-a` / `--arc-glow-b`).
-- **Product tags** mark which product a line belongs to on plan cards: Remote
-  MCP `#7dd3fc`, Agent Orchestration `#a3b1ff`, Arc `#c4b5fd`.
+- **The website wears the Dashboard's greys.** Its `--site-*` tokens read
+  `--ra-dark-*` from `styles/theme/dark-palette.css`, so the site and the
+  product are one neutral grey. Sky is its only brand colour: the hero arc,
+  the footer's arc over the RemoteArc name, the logo, status and active
+  states, and the recommended plan. No violet, and no gradient text, borders
+  or badges.
+- **Product tags** on plan cards (Connect, Agent Orchestration, Arc) are
+  `--site-muted` text. The name tells the products apart, not a colour.
 - **Third-party marks** (Claude, ChatGPT, Gemini, apps, operating systems) keep
   their own colours on a neutral tile. Use the files in `apps/ui/public/`
   (`ai-*.svg`, `app-brands/`, `platform-brands/`, `SystemLogo`).
@@ -79,10 +112,17 @@ the old black-gold and navy themes.
 
 ## 4. Type
 
-- **Web:** Inter only, with `font-feature-settings: "cv11", "ss01", "calt"`.
-  Chinese falls back to PingFang SC and Microsoft YaHei. Do not add a display
-  face, a serif, or a monospace for labels. Space Grotesk appears only inside
-  the wordmark.
+- **Product (Dashboard, Arc, admin, sign-in):** Inter only, with
+  `font-feature-settings: "cv11", "ss01", "calt"`.
+- **Website:** Rack for titles and text alike: Geist drawn 5% wider and a
+  little heavier, built by `scripts/build-rack-font.py` (rerun it to change
+  the face, never edit the file). `styles/marketing/site-type.css` loads it
+  and changes `--font-product` on `.publicPage`; the Relay preloads it.
+  Titles keep the weights and tracking in `page-title.css`; Chinese titles
+  are 700, so they take the system's bold Chinese face.
+- **Everywhere:** Chinese falls back to PingFang SC and Microsoft YaHei. Do
+  not add another face, or a monospace for labels. Rack Rounded appears only
+  in the wordmark; `index.html` preloads it.
 - **Phone and desktop apps:** the system font. Do not load Inter there.
 - **Monospace** (`ui-monospace`, Menlo) only for real code, commands, paths,
   IDs and tool output.
@@ -103,6 +143,9 @@ the old black-gold and navy themes.
   near-zero tracking (`-0.01em`), because square characters touch otherwise.
 - Keep body text under about 75 characters per line, with line-height 1.5-1.7.
   Use `text-wrap: balance` on headings that may wrap on phones.
+- A centred section headline stays on one line when it fits: give it the
+  section's width, not a narrow `em` or pixel cap, and let only the paragraph
+  under it keep a reading width. It wraps, balanced, only when it is too long.
 
 ## 5. Layout and components
 
@@ -121,14 +164,33 @@ neighbouring page first.
 - **Radius** follows the level of the thing: small controls 5-7px, buttons and
   inputs 7-8px, cards and panels 10-12px, website stages 20-24px, pills 999px.
   Match the neighbour instead of picking a new number.
+- **Phone app:** sizes come from `apps/mobile/src/theme/metrics.ts` (radius
+  16 for cards and grouped lists, 12 for buttons, fields and segmented bars,
+  the 44pt touch size, spacing and iOS text styles), never a literal. A piece
+  of content is a `Card`, rows of one kind a `Group`, a choice of a few a
+  `Segmented`, and a decision with more than two answers a `Sheet`. Give
+  touch feedback through `lib/haptics.ts` only where something changed or was
+  decided (a switch, a segment, sending, allowing or refusing).
+  It should read as a native iPhone app: iOS's own neutral greys
+  (`palette.ts`: the grouped background, white or `#1c1c1e` surfaces with no
+  outline, the system's secondary text and separators), settings rows with
+  iOS Settings' coloured icon tiles and 17pt regular titles (`Row`), section
+  headings in sentence case as iOS 26 sets them, and colour only where it
+  means something (a state's dot, a problem). The RemoteArc mark and its
+  loading animation are drawn from the mark's own arcs (`arc-mark.ts`,
+  `BrandLogo`, `ArcLoading`), never a picture of the logo; a page or list
+  that is loading shows `ArcLoading`, and a spinner stays only inside a
+  button or row that is busy.
 - **Buttons:** desktop web buttons are 36px tall, 14px text, radius 7px. On
   phone widths, anything tappable is at least 44px tall. Label buttons with a
   verb and its object.
 - **Icons:** the web uses its own line set, `ProductIcon`
   (`apps/ui/src/components/product-icon.tsx`: 24px grid, 1.7 stroke, round
   joins, `currentColor`, 18px by default). Draw a missing icon there in the
-  same style instead of adding an icon library or emoji. The phone app uses
-  Ionicons through `components/icon.tsx`. An icon inside a button or link
+  same style instead of adding an icon library or emoji. The phone app names
+  icons as Ionicons through `components/icon.tsx`, which draws each as its SF
+  Symbol on iOS (`components/icon-symbols.ts`; map a new name there). Never
+  use text characters (●, ▾, ✓) as icons. An icon inside a button or link
   must say something: `arrowUpRight` (↗) means it opens somewhere else (the
   Dashboard from the website, Admin, docs, another site) and `download` means
   it downloads. Do not add a decorative arrow.
@@ -137,6 +199,11 @@ neighbouring page first.
   `:focus-visible`, never bare `:focus`.
 - **Switches:** only the one switch, with a readable name and its effect
   written next to it (`docs/dashboard-design.md`).
+- **Counts on menu items:** what waits behind an item shows as a small count
+  floating on its icon's top-right corner (`styles/dashboard/nav-count.css`),
+  the same in the open sidebar, the collapsed one and the phone's bottom bar.
+  Never put it in the row beside the name, where a long name and its Beta mark
+  push it to a second line. Add an item's count in `nav-badges.ts`.
 - **Pricing:** plan names, prices and features come from the catalog and
   `features/marketing/plan-copy.ts` and `plan-card-features.ts`. The home
   cards are a subset of the pricing cards. Never type plan terms into a
@@ -201,7 +268,7 @@ Remote Arc look like everyone else. Do not add them.
 
 The product already uses a few of these on purpose, and they stay where they
 are: small uppercase labels for sidebar groups, Dashboard page headers, the
-pricing page's plan names and product tags, and phone section headings; the
+pricing page's plan names and product tags; the
 website's white-and-grey two-sentence section headlines; " · " between facts in
 a Dashboard row's metadata line and in plan features. Use
 those components for the same job. Do not spread the style to new places, and
@@ -211,7 +278,7 @@ do not rework the existing ones in an unrelated change.
 
 If the user explicitly asks for a fresh look on a new marketing page, the
 frontend-design skill may set the layout and composition. Sections 2, 4, 6 and
-7 still apply: the logo and name, the dark site and its tokens, Inter, real
+7 still apply: the logo and name, the dark site and its tokens, Rack, real
 screenshots, the motion rules and the copy rules. In the signed-in product and
 the apps, this skill always leads.
 
@@ -225,7 +292,12 @@ the apps, this skill always leads.
 3. Put the screenshot next to a neighbouring Remote Arc page. If yours looks
    like it belongs to another product, change it until it does not. Then
    remove one thing that does not help the person.
-4. For a visible change, also: retake affected product screenshots, add a
+4. Review it as its designer, not only its tester (`AGENTS.md`). Right data
+   and no errors is the start, not the end. Check that it follows this skill,
+   looks calm beside the page, tells a newcomer at once what it is and what to
+   do, sits in the best place and order, and matches the same thing on the
+   Dashboard, the phone and the desktop app. Fix what fails and look again.
+5. For a visible change, also: retake affected product screenshots, add a
    release line in `packages/docs/src/cloud-releases.ts` if it changes what
    the product does (looks and website copy get none), add or update a
    production regression check, and make the same change in the phone app

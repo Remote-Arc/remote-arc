@@ -260,9 +260,18 @@ func TestE2EActTimings(t *testing.T) {
 	if coldFill > 4*time.Second {
 		t.Errorf("cold first fill took %s", coldFill)
 	}
+	// waited is the time the Runner itself chose to wait after each act. It
+	// does not grow when a busy machine is slow to answer, so it is held to
+	// tight bounds in every build.
+	var waited time.Duration
+	actTraced = func(_ string, tr *actTrace) { waited = tr.waited }
+	t.Cleanup(func() { actTraced = nil })
+	waits := map[string]time.Duration{}
 	act := func(label string, a map[string]any) time.Duration {
+		waited = -1
 		_, d := h.timed("browser_runner_act", merge(map[string]any{"session_id": "pace", "snapshot_id": sid}, a))
-		t.Logf("%-28s %6d ms", label, d.Milliseconds())
+		t.Logf("%-28s %6d ms (waited %d ms)", label, d.Milliseconds(), waited.Milliseconds())
+		waits[label] = waited
 		return d
 	}
 	var fills time.Duration
@@ -284,16 +293,33 @@ func TestE2EActTimings(t *testing.T) {
 		t.Fatalf("SPA step did not render: %v", after["text"])
 	}
 	// Clicks that change only the current view used to wait 2.5 s for a
-	// navigation that never came. Bounds are loose for slow CI machines.
-	for name, d := range map[string]time.Duration{"dropdown toggle": toggle, "in-page anchor": anchor, "option": option} {
-		if d > 1500*time.Millisecond {
-			t.Errorf("%s click took %s", name, d)
+	// navigation that never came. The Runner's own wait shows that whatever
+	// the machine's speed, so it is checked in every build.
+	for label, most := range map[string]time.Duration{"click custom dropdown": 600 * time.Millisecond, "click in-page anchor": 600 * time.Millisecond, "click dropdown option": 600 * time.Millisecond, "click SPA continue": time.Second} {
+		if w := waits[label]; w < 0 || w > most {
+			t.Errorf("%s waited %s (at most %s)", label, w, most)
 		}
 	}
-	if spa > 2*time.Second {
-		t.Errorf("single-page Continue took %s", spa)
+	// Elapsed time is what a user feels, and it also catches our own page
+	// scripts (classify, the page-state probe, the settle poll) growing slow.
+	// Under the race detector on a busy runner one page call can take most of
+	// a second, so there it only catches a hang.
+	clickCap, spaCap, fillsCap := 1500*time.Millisecond, 2*time.Second, 2*time.Second
+	if raceBuild {
+		clickCap, spaCap, fillsCap = 8*time.Second, 8*time.Second, 8*time.Second
 	}
-	if fills > 2*time.Second {
-		t.Errorf("5 fills took %s", fills)
+	for name, c := range map[string]struct{ d, most time.Duration }{"dropdown toggle": {toggle, clickCap}, "in-page anchor": {anchor, clickCap}, "option": {option, clickCap}, "single-page Continue": {spa, spaCap}} {
+		if c.d > c.most {
+			t.Errorf("%s click took %s (at most %s)", name, c.d, c.most)
+		}
+	}
+	// A fill settles after 60 ms when nothing else happens on the page.
+	for label, w := range waits {
+		if strings.HasPrefix(label, "fill ") && (w < 0 || w > 300*time.Millisecond) {
+			t.Errorf("%s waited %s (at most 300ms)", label, w)
+		}
+	}
+	if fills > fillsCap {
+		t.Errorf("5 fills took %s (at most %s)", fills, fillsCap)
 	}
 }

@@ -679,237 +679,6 @@ func (s *session) mark() navMark {
 	return navMark{s.epoch, s.loads, s.routes, time.Now()}
 }
 
-// navWindowLong is how long a navigation may take to begin after an action
-// that is expected to navigate (a link, a submit, a declared navigation).
-const navWindowLong = 2500 * time.Millisecond
-
-// settlePlan says how long to wait after an action, by what the action can
-// do. Waits end as soon as the page is still; the durations are upper bounds.
-type settlePlan struct {
-	// expectNav: the action may navigate, so absence of change is not taken
-	// as done until navWindow has passed.
-	expectNav bool
-	// navWindow is how long a document navigation may take to begin.
-	navWindow time.Duration
-	// minWait is the least time given for the action to take effect.
-	minWait time.Duration
-	// quiet is how long the DOM must be unchanged with no request the
-	// action started still running.
-	quiet time.Duration
-	// noisyAfter stops waiting for the DOM to be still on pages that never
-	// are (tickers, animations) once no request is outstanding.
-	noisyAfter time.Duration
-	// limit bounds the wait for outstanding requests.
-	limit time.Duration
-}
-
-var (
-	// fill, select, check: the field updates synchronously; a change handler
-	// may still validate, reveal fields or submit a GET form.
-	settleField = settlePlan{navWindow: 100 * time.Millisecond, minWait: 60 * time.Millisecond, quiet: 60 * time.Millisecond, noisyAfter: 400 * time.Millisecond, limit: 2 * time.Second}
-	// between the fields of one fill_form call.
-	settleStep = settlePlan{navWindow: 50 * time.Millisecond, minWait: 20 * time.Millisecond, quiet: 40 * time.Millisecond, noisyAfter: 250 * time.Millisecond, limit: 1500 * time.Millisecond}
-	// a click or key on something that does not navigate (radio, option,
-	// tab, menu, dropdown toggle): wait for what it opens to render.
-	settleToggle = settlePlan{navWindow: 200 * time.Millisecond, minWait: 150 * time.Millisecond, quiet: 100 * time.Millisecond, noisyAfter: time.Second, limit: 4 * time.Second}
-	// links, Next/Continue and declared navigations.
-	settleNav = settlePlan{expectNav: true, navWindow: navWindowLong, minWait: 400 * time.Millisecond, quiet: 150 * time.Millisecond, noisyAfter: navWindowLong, limit: 10 * time.Second}
-	// submits: same, with more time for a confirmation page to begin loading.
-	settleSubmit = settlePlan{expectNav: true, navWindow: navWindowLong, minWait: 1200 * time.Millisecond, quiet: 200 * time.Millisecond, noisyAfter: navWindowLong, limit: 15 * time.Second}
-	// uploads: a form may read the file (resume parsing) and fill fields.
-	settleUpload = settlePlan{navWindow: 100 * time.Millisecond, minWait: 150 * time.Millisecond, quiet: 200 * time.Millisecond, noisyAfter: time.Second, limit: 8 * time.Second}
-)
-
-// actPlan picks how long to wait after one act from what it can do.
-func actPlan(action, key, effect string, mayNavigate bool) settlePlan {
-	activates := action == "click" || (action == "press" && (key == "Enter" || key == "Space"))
-	switch {
-	case effect == "submit":
-		return settleSubmit
-	case effect == "navigation", activates && mayNavigate:
-		return settleNav
-	case action == "click" || action == "press":
-		return settleToggle
-	default:
-		return settleField
-	}
-}
-
-// domState reports how long the DOM of a frame ("" for the page) has been
-// unchanged and how many changes it has seen.
-func (s *session) domState(ctx context.Context, frameID string) (idle time.Duration, changes int, ok bool) {
-	r, e := s.helperIn(ctx, frameID, "quiet", nil, true)
-	if e != nil {
-		return 0, 0, false
-	}
-	var q struct {
-		Idle    float64 `json:"idle"`
-		Changes int     `json:"changes"`
-	}
-	if json.Unmarshal(r.Result.Value, &q) != nil {
-		return 0, 0, false
-	}
-	return time.Duration(q.Idle) * time.Millisecond, q.Changes, true
-}
-
-// stepView tells one page of a form from the next: its field names and
-// headings, never values.
-type stepView struct {
-	Fields   string   `json:"fields"`
-	Headings []string `json:"headings"`
-	Title    string   `json:"title"`
-	ok       bool
-}
-
-func (s *session) stepState(ctx context.Context) stepView {
-	var v stepView
-	if r, e := s.helper(ctx, "step_state", nil, true); e == nil && json.Unmarshal(r.Result.Value, &v) == nil {
-		v.ok = true
-	}
-	return v
-}
-
-// evidence names the page a step led to: its first new heading, else its
-// first heading, else its title.
-func (v stepView) evidence(prev stepView) string {
-	seen := map[string]bool{}
-	for _, h := range prev.Headings {
-		seen[h] = true
-	}
-	for _, h := range v.Headings {
-		if !seen[h] {
-			return h
-		}
-	}
-	if len(v.Headings) > 0 {
-		return v.Headings[0]
-	}
-	return v.Title
-}
-
-// pending counts the page's data requests started since t that are still
-// running. Requests open for over 20 s (long polling, streams) are ignored.
-func (s *session) pending(t time.Time) (open int, any bool) {
-	s.ev.Lock()
-	defer s.ev.Unlock()
-	now := time.Now()
-	for id, at := range s.requests {
-		if now.Sub(at) > 20*time.Second {
-			delete(s.requests, id)
-			continue
-		}
-		if !at.Before(t) {
-			open++
-		}
-	}
-	return open, !s.lastRequest.Before(t)
-}
-
-// settle waits after an action until the page has taken it in: a document
-// load is followed to the end; otherwise it returns once requests the action
-// started are done and the DOM is still, within the plan's bounds. A
-// navigation that begins after it returns is caught by the next call
-// (STALE_REF), never acted through. It reports whether the document changed.
-func (s *session) settle(ctx context.Context, mark navMark, frameID string, domBefore int, p settlePlan) bool {
-	start := time.Now()
-	for {
-		if ctx.Err() != nil || !s.live() {
-			return false
-		}
-		elapsed := time.Since(start)
-		s.ev.Lock()
-		committed := s.epoch != mark.epoch
-		loadStarted := s.loads != mark.loads
-		routed := s.routes != mark.routes
-		s.ev.Unlock()
-		if committed {
-			return s.waitSettled(ctx, mark, p.navWindow)
-		}
-		if loadStarted && !routed {
-			if s.waitSettled(ctx, mark, p.navWindow) {
-				return true
-			}
-			// The load ended without a new document. Unless it was a
-			// same-document navigation (pushState), it was blocked or a
-			// download, and the page is as it was.
-			s.ev.Lock()
-			routed = s.routes != mark.routes
-			s.ev.Unlock()
-			if !routed {
-				return false
-			}
-		}
-		open, requested := s.pending(mark.at)
-		if elapsed >= p.minWait {
-			idle, changes, ok := s.domState(ctx, frameID)
-			if !ok {
-				// The document went away under us: a navigation is starting.
-				time.Sleep(40 * time.Millisecond)
-				continue
-			}
-			still := open == 0 && idle >= p.quiet
-			happened := routed || requested || changes != domBefore
-			if still && (!p.expectNav || happened || elapsed >= p.navWindow) {
-				return false
-			}
-			if open == 0 && elapsed >= p.noisyAfter && (!p.expectNav || elapsed >= p.navWindow) {
-				return false
-			}
-		}
-		if elapsed >= p.limit {
-			return false
-		}
-		time.Sleep(30 * time.Millisecond)
-	}
-}
-
-// waitSettled waits for a navigation that may follow an action, then for the
-// document to finish loading. navWindow is how long a navigation may take to
-// begin.
-func (s *session) waitSettled(ctx context.Context, mark navMark, navWindow time.Duration) bool {
-	start := time.Now()
-	navigated := false
-	for time.Since(start) < 20*time.Second {
-		if ctx.Err() != nil || !s.live() {
-			return navigated
-		}
-		s.ev.Lock()
-		navigated = s.epoch != mark.epoch
-		started := navigated || s.loads != mark.loads
-		loading := s.loading
-		routed := s.routes != mark.routes
-		s.ev.Unlock()
-		// A same-document navigation (pushState, hash) also reports loading;
-		// it leaves no document to wait for.
-		if started && !navigated && !loading && routed {
-			return false
-		}
-		// A load that started (even one later blocked by scope) is followed
-		// to the end; only a page that never began loading times out early.
-		if !started && time.Since(start) > navWindow {
-			return false
-		}
-		if started && !navigated && !loading && time.Since(start) > navWindow {
-			return false
-		}
-		if navigated && !loading {
-			r, e := s.helper(ctx, "probe", nil, true)
-			if e == nil {
-				var p struct {
-					Ready string `json:"ready"`
-				}
-				_ = json.Unmarshal(r.Result.Value, &p)
-				if p.Ready == "complete" || (p.Ready == "interactive" && time.Since(start) > 8*time.Second) {
-					time.Sleep(150 * time.Millisecond)
-					return true
-				}
-			}
-		}
-		time.Sleep(100 * time.Millisecond)
-	}
-	return navigated
-}
-
 func (s *session) navigate(ctx context.Context, target string) (map[string]any, error) {
 	if !s.scope.Allows(target) {
 		return nil, fmt.Errorf("OUT_OF_SCOPE: %s is not in allowed_origins %v. Ask the user to start a task that includes this site.", originOf(target), s.scope.Strings())
@@ -1177,6 +946,7 @@ func (s *session) act(ctx context.Context, a actRequest) (result map[string]any,
 		startLoads, startEpoch := s.loads, s.epoch
 		s.ev.Unlock()
 		r, e := s.helperIn(ctx, frameID, "locate", ref, true)
+		tracePhase(ctx, "locate")
 		if e != nil {
 			return nil, false, e
 		}
@@ -1197,6 +967,7 @@ func (s *session) act(ctx context.Context, a actRequest) (result map[string]any,
 				// and risking a second final submit as a fallback.
 				minimized, loc.Reachable = true, false
 			}
+			tracePhase(ctx, "window")
 		}
 		if frameID != "" {
 			// Aim at the element through the frame's position in the page;
@@ -1209,6 +980,7 @@ func (s *session) act(ctx context.Context, a actRequest) (result map[string]any,
 		}
 		if loc.Reachable {
 			_, _ = s.helperIn(ctx, frameID, "arm_click", ref, true)
+			tracePhase(ctx, "arm_click")
 			for i, t := range []string{"mouseMoved", "mousePressed", "mouseReleased"} {
 				p := map[string]any{"type": t, "x": loc.X, "y": loc.Y, "button": "left", "clickCount": 1}
 				if t == "mouseMoved" {
@@ -1217,7 +989,9 @@ func (s *session) act(ctx context.Context, a actRequest) (result map[string]any,
 				if i == 1 {
 					dispatched = true
 				}
-				if e := s.conn.Call(ctx, "Input.dispatchMouseEvent", p, nil); e != nil {
+				e := s.conn.Call(ctx, "Input.dispatchMouseEvent", p, nil)
+				tracePhase(ctx, t)
+				if e != nil {
 					return nil, dispatched, e
 				}
 			}
@@ -1228,7 +1002,9 @@ func (s *session) act(ctx context.Context, a actRequest) (result map[string]any,
 			moved := s.loads != startLoads || s.epoch != startEpoch
 			s.ev.Unlock()
 			if !moved {
-				if r, e := s.helperIn(ctx, frameID, "click_seen", ref, true); e == nil && string(r.Result.Value) == "false" {
+				r, e := s.helperIn(ctx, frameID, "click_seen", ref, true)
+				tracePhase(ctx, "click_seen")
+				if e == nil && string(r.Result.Value) == "false" {
 					if a.Effect == "submit" {
 						// Never risk a second submit: report and let the
 						// caller inspect the page first.
@@ -1245,7 +1021,7 @@ func (s *session) act(ctx context.Context, a actRequest) (result map[string]any,
 			// Covered by an overlay (cookie banner, sticky header): fall back
 			// to a DOM click on the exact element the model chose.
 			dispatched = true
-			if _, e := s.helperIn(ctx, frameID, "jsclick", ref, true); e != nil {
+			if e := s.tracedJSClick(ctx, frameID, ref, minimized); e != nil {
 				return nil, true, e
 			}
 			if minimized {

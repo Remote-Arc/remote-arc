@@ -297,7 +297,10 @@ func (m *Manager) Call(ctx context.Context, tool string, args map[string]any, p 
 			}
 		}
 	case "browser_runner_act":
+		ctx = withActTrace(ctx)
+		defer logSlowAct(ctx, s.cp.SessionID, protocol.OptionalString(args, "action"))
 		hidAgain = s.hideAfterUser(ctx)
+		tracePhase(ctx, "hide_window")
 		// One action tool keeps the surface small for every AI host:
 		// page actions on snapshot refs, plus navigate, upload and wait.
 		switch protocol.OptionalString(args, "action") {
@@ -706,6 +709,7 @@ func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map
 			Kind           string          `json:"kind"`
 			Target         json.RawMessage `json:"target"`
 		}
+		tracePhase(ctx, "classify")
 		if e := json.Unmarshal(risk.Result.Value, &classification); e != nil || len(classification.Target) == 0 {
 			return nil, errors.New("browser_runner could not classify this control, so it was not clicked. Take a new snapshot and try again.")
 		}
@@ -780,6 +784,7 @@ func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map
 	frameID, _ := s.refFrame(req.Ref)
 	_, domBefore, _ := s.domState(ctx, frameID)
 	mark := s.mark()
+	tracePhase(ctx, "dom_before")
 	out, dispatched, err := s.act(ctx, req)
 	navigated := false
 	if dispatched && s.live() {
@@ -787,6 +792,7 @@ func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map
 		// An action inside an embedded form changes that frame, not the page.
 		if frameID != "" && !navigated && effect != "none" {
 			s.settleFrame(ctx, frameID)
+			tracePhase(ctx, "settle_frame")
 		}
 	}
 	if eff != nil {
@@ -808,6 +814,7 @@ func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map
 	}
 	if dispatched && s.live() && (effect == "submit" || effect == "navigation" || navigated) {
 		s.scanAfterAction(ctx)
+		tracePhase(ctx, "scan")
 		if s.cp.State == StateNeedsUser && eff != nil {
 			eff.Status, eff.NothingSent, eff.SettledBy, eff.Evidence = EffectUnverified, false, "", ""
 			delete(s.unsent, eff.Key)
@@ -854,60 +861,6 @@ func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map
 		out["dialogs"] = d
 	}
 	return out, nil
-}
-
-// settleEffect records what the page itself shows after a submit click on
-// the top-level page. If nothing left the page (no request of any kind, no
-// navigation), the effect stays unverified but is marked nothing_sent: the
-// same key may be clicked again for as long as that stays true. It is never
-// marked not sent, because a step the click opened (a CAPTCHA challenge, a
-// confirmation) may still send it. If a form step was sent and the next step
-// opened (its fields differ), the step is confirmed with the new page's
-// heading. Everything else stays for the caller to confirm. Clicks inside
-// embedded frames are not settled here: their requests are not observed.
-func (s *session) settleEffect(ctx context.Context, eff *Effect, mark navMark, navigated bool, frameID string, before stepView) {
-	if frameID != "" {
-		return
-	}
-	s.ev.Lock()
-	moved := s.loads != mark.loads || s.routes != mark.routes || s.epoch != mark.epoch
-	s.ev.Unlock()
-	if _, sent := s.pending(mark.at); !navigated && !moved && !sent {
-		eff.NothingSent = true
-		if s.unsent == nil {
-			s.unsent = map[string]navMark{}
-		}
-		s.unsent[eff.Key] = mark
-		return
-	}
-	if eff.Kind != "step" || !before.ok {
-		return
-	}
-	if after := s.stepState(ctx); after.ok && after.Fields != before.Fields {
-		eff.Status, eff.SettledBy, eff.Evidence = EffectConfirmed, "runner", clip(after.evidence(before), 300)
-	}
-}
-
-// stillUnsent reports whether a submit that sent nothing at its click has
-// still sent nothing: no request has left the page and it has not navigated
-// since. Only this session's observation counts; after a restart the answer
-// is no, and the submit is treated as possibly sent.
-func (s *session) stillUnsent(e *Effect) bool {
-	if s.cp.State == StateNeedsUser || !e.NothingSent || e.Status != EffectUnverified {
-		return false
-	}
-	m, ok := s.unsent[e.Key]
-	if !ok {
-		return false
-	}
-	s.ev.Lock()
-	moved := s.loads != m.loads || s.routes != m.routes || s.epoch != m.epoch
-	s.ev.Unlock()
-	if moved {
-		return false
-	}
-	_, sent := s.pending(m.at)
-	return !sent
 }
 
 // blocking returns a final submit that must be settled before another submit

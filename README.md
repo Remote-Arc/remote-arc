@@ -158,7 +158,7 @@ Every `remotelink` release is built and published from this repository by the Pu
 
 ## Build and test
 
-Requirements: Node.js 24+, pnpm 10.17 and Go 1.25 (toolchain 1.25.5).
+Requirements: Node.js 24+, pnpm 10.34 and Go 1.25 (toolchain 1.25.5).
 
 ```bash
 git clone https://github.com/Remote-Arc/remote-arc.git

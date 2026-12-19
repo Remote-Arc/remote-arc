@@ -182,8 +182,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       },
       { en: "Security improvements.", zh: "安全性改进。" },
       {
-        en: "Agent Orchestration, Security's approvals and secret requests, and the menu's counts update the moment something changes, in every open Dashboard. Expired requests leave as they expire; a computer connecting or disconnecting shows at once.",
-        zh: "Agent 编排、安全页面的审批和密钥请求，以及菜单上的计数，一有变化就在所有打开的控制台里更新。过期的请求到期即消失，电脑连接或断开也会立即显示。",
+        en: "Routines, Agent Orchestration, Security's requests and the menu's counts update the moment something changes, in every open Dashboard. Expired requests leave as they expire; a computer connecting or disconnecting shows at once.",
+        zh: "例行任务、Agent 编排、安全页面的审批和密钥请求，以及菜单上的计数，一有变化就在所有打开的控制台里更新。过期的请求到期即消失，电脑连接或断开也会立即显示。",
       },
     ],
   },

@@ -15,7 +15,7 @@ import (
 )
 
 // codeSite asks for an emailed one-time code after the email step, as the
-// PageUp identity page did for Jenny's Linfox draft.
+// identity page of a job application site does.
 func codeSite(t *testing.T) (string, func() string) {
 	var mu sync.Mutex
 	got := ""

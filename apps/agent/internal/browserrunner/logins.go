@@ -41,7 +41,7 @@ func saveLoginsAllowed() bool {
 var unsafeName = regexp.MustCompile(`[^A-Za-z0-9_.@-]+`)
 
 // loginName names a saved sign-in after the profile and the site, for
-// example jenny-nzlinfox-identity.login.pageuppeople.com.
+// example riley-northwind-identity.login.hiring.example.test.
 func loginName(profile, host string) string {
 	n := strings.Trim(unsafeName.ReplaceAllString(profile+"-"+host, "-"), "-.")
 	if len(n) > 100 {

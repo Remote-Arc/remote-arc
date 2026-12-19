@@ -22,19 +22,19 @@ func TestProfilesAreListedFromEarlierTasks(t *testing.T) {
 		}
 	}
 	t0 := time.Date(2026, 10, 23, 1, 0, 0, 0, time.UTC)
-	save("jenny-linfox-apply", "jenny", true, []string{"https://careers.pageuppeople.com"}, t0)
-	save("jenny-linfox-login", "jenny", false, []string{"https://nzlinfox-identity.login.pageuppeople.com", "https://careers.pageuppeople.com"}, t0.Add(time.Hour))
+	save("riley-northwind-apply", "riley", true, []string{"https://careers.hiring.example.test"}, t0)
+	save("riley-northwind-login", "riley", false, []string{"https://northwind-identity.login.hiring.example.test", "https://careers.hiring.example.test"}, t0.Add(time.Hour))
 	save("sam-clearpoint", "sam-clearpoint", true, []string{"https://jobs.lever.co"}, t0.Add(30*time.Minute))
 	save("gone", "gone", true, []string{"https://example.com"}, t0)
 	_ = os.RemoveAll(profilePath("gone")) // forgotten: its profile was deleted
 
 	got := profileInfos()
-	if len(got) != 2 || got[0].Profile != "jenny" || got[1].Profile != "sam-clearpoint" {
+	if len(got) != 2 || got[0].Profile != "riley" || got[1].Profile != "sam-clearpoint" {
 		t.Fatalf("profiles: %+v", got)
 	}
 	j := got[0]
-	if fmt.Sprint(j.Tasks) != "[jenny-linfox-apply jenny-linfox-login]" || fmt.Sprint(j.Sites) != "[https://careers.pageuppeople.com https://nzlinfox-identity.login.pageuppeople.com]" {
-		t.Fatalf("jenny: %+v", j)
+	if fmt.Sprint(j.Tasks) != "[riley-northwind-apply riley-northwind-login]" || fmt.Sprint(j.Sites) != "[https://careers.hiring.example.test https://northwind-identity.login.hiring.example.test]" {
+		t.Fatalf("riley: %+v", j)
 	}
 	if j.Headless || !got[1].Headless {
 		t.Fatalf("profiles report how their last task ran: %+v", got)
@@ -45,9 +45,9 @@ func TestProfilesAreListedFromEarlierTasks(t *testing.T) {
 // closing a visible window the user signed in through.
 func TestE2EResumeKeepsTheBrowserMode(t *testing.T) {
 	h, _, base, _ := newHarness(t)
-	h.call("browser_runner_start", map[string]any{"task_id": "keep", "profile": "jenny", "allowed_origins": []any{base}, "start_url": base + "/"})
+	h.call("browser_runner_start", map[string]any{"task_id": "keep", "profile": "riley", "allowed_origins": []any{base}, "start_url": base + "/"})
 	out := h.call("browser_runner_start", map[string]any{"task_id": "keep", "allowed_origins": []any{base}})
-	if out["resumed"] != true || out["profile"] != "jenny" || out["headless"] != true {
+	if out["resumed"] != true || out["profile"] != "riley" || out["headless"] != true {
 		t.Fatalf("resume: %v", out)
 	}
 	list := h.call("browser_runner_status", map[string]any{})

@@ -9,9 +9,9 @@ import (
 	"testing"
 )
 
-// stepsATS is a PageUp-style application: every page posts to the same URL,
+// stepsATS is an applicant-tracking-style application: every page posts to the same URL,
 // a sign-in on an identity host comes first, a page can come back with an
-// error, and the last page has the one final submit.
+// error, and the last page h one final submit.
 type stepsATS struct {
 	mu    sync.Mutex
 	posts map[string]int
@@ -116,13 +116,13 @@ func effectOf(t *testing.T, out map[string]any) map[string]any {
 	return e
 }
 
-// Signing in is repeated whenever a session expires (Jenny's Linfox draft
+// Signing in is repeated whenever a session expires (a job application draft
 // hit SUBMIT_ALREADY_RECORDED on the identity page). It needs no submit key
 // and is never recorded as a one-time submit.
 func TestE2ESignInStepsCanBeRepeated(t *testing.T) {
 	h, ats, act, fresh, base := stepsStart(t, "/login")
 	sid, snap := fresh()
-	act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "textbox", "email"), "action": "fill", "value": "jenny@example.test"})
+	act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "textbox", "email"), "action": "fill", "value": "riley@example.test"})
 	out := act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "continue"), "action": "click"})
 	if out["sign_in_step"] == nil || out["effect"] != nil || !strings.Contains(fmt.Sprint(out["url"]), "/apply/form") {
 		t.Fatalf("sign-in click: %v", out)
@@ -131,8 +131,8 @@ func TestE2ESignInStepsCanBeRepeated(t *testing.T) {
 	// submit with a key.
 	act(map[string]any{"action": "navigate", "url": base + "/login"})
 	sid, snap = fresh()
-	act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "textbox", "email"), "action": "fill", "value": "jenny@example.test"})
-	again := act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "continue"), "action": "click", "effect": "submit", "idempotency_key": "jenny-login-2"})
+	act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "textbox", "email"), "action": "fill", "value": "riley@example.test"})
+	again := act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "continue"), "action": "click", "effect": "submit", "idempotency_key": "riley-login-2"})
 	if again["sign_in_step"] == nil || again["effect"] != nil {
 		t.Fatalf("second sign-in: %v", again)
 	}
@@ -153,12 +153,12 @@ func TestE2EFormStepsSettleThemselvesAndFinalStaysOnce(t *testing.T) {
 
 	sid, snap := fresh()
 	act(map[string]any{"snapshot_id": sid, "action": "fill_form", "fields": []any{
-		map[string]any{"ref": ref(t, snap, "textbox", "full name"), "action": "fill", "value": "Jenny Example"},
+		map[string]any{"ref": ref(t, snap, "textbox", "full name"), "action": "fill", "value": "Riley Example"},
 		map[string]any{"ref": ref(t, snap, "textbox", "phone"), "action": "fill", "value": "021 000 000"},
 	}})
 	cont := map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "continue"), "action": "click"}
 	h.fail("browser_runner_act", merge(map[string]any{"session_id": "steps"}, cont), "SUBMIT_EFFECT_REQUIRED")
-	e := effectOf(t, act(merge(cont, map[string]any{"effect": "submit", "idempotency_key": "jenny-step-1"})))
+	e := effectOf(t, act(merge(cont, map[string]any{"effect": "submit", "idempotency_key": "riley-step-1"})))
 	if e["status"] != EffectConfirmed || e["settled_by"] != "runner" || e["kind"] != "step" || e["evidence"] != "Eligibility" {
 		t.Fatalf("step 1 did not settle itself: %v", e)
 	}
@@ -166,13 +166,13 @@ func TestE2EFormStepsSettleThemselvesAndFinalStaysOnce(t *testing.T) {
 	// Sent without an answer: the page comes back with an error. The step
 	// stays unverified but does not hold up fixing and sending it again.
 	sid, snap = fresh()
-	e = effectOf(t, act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "save and continue"), "action": "click", "effect": "submit", "idempotency_key": "jenny-step-2"}))
+	e = effectOf(t, act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "save and continue"), "action": "click", "effect": "submit", "idempotency_key": "riley-step-2"}))
 	if e["status"] != EffectUnverified || e["kind"] != "step" {
 		t.Fatalf("step returned with an error: %v", e)
 	}
 	sid, snap = fresh()
 	act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "radio", "resident"), "action": "check"})
-	e = effectOf(t, act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "save and continue"), "action": "click", "effect": "submit", "idempotency_key": "jenny-step-2b"}))
+	e = effectOf(t, act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "save and continue"), "action": "click", "effect": "submit", "idempotency_key": "riley-step-2b"}))
 	if e["status"] != EffectConfirmed || e["evidence"] != "Review" {
 		t.Fatalf("fixed step: %v", e)
 	}
@@ -180,12 +180,12 @@ func TestE2EFormStepsSettleThemselvesAndFinalStaysOnce(t *testing.T) {
 	// The final submit: once, confirmed by the caller.
 	sid, snap = fresh()
 	act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "checkbox", "declare"), "action": "check"})
-	final := map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "submit application"), "action": "click", "effect": "submit", "idempotency_key": "jenny-final"}
+	final := map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "submit application"), "action": "click", "effect": "submit", "idempotency_key": "riley-final"}
 	e = effectOf(t, act(final))
 	if e["status"] != EffectUnverified || e["kind"] != nil || e["settled_by"] != nil {
 		t.Fatalf("final submit settled itself: %v", e)
 	}
-	h.call("browser_runner_confirm", map[string]any{"session_id": "steps", "idempotency_key": "jenny-final", "outcome": "confirmed", "evidence": "Application reference ACME-77"})
+	h.call("browser_runner_confirm", map[string]any{"session_id": "steps", "idempotency_key": "riley-final", "outcome": "confirmed", "evidence": "Application reference ACME-77"})
 	if ats.count("step3") != 1 {
 		t.Fatalf("final submit sent %d times", ats.count("step3"))
 	}
@@ -195,15 +195,15 @@ func TestE2EFormStepsSettleThemselvesAndFinalStaysOnce(t *testing.T) {
 	for i := 0; i < 2; i++ {
 		act(map[string]any{"action": "navigate", "url": base + "/apply/form"})
 		sid, snap = fresh()
-		act(map[string]any{"snapshot_id": sid, "action": "fill_form", "fields": []any{map[string]any{"ref": ref(t, snap, "textbox", "full name"), "action": "fill", "value": "Jenny Example"}}})
-		e = effectOf(t, act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "continue"), "action": "click", "effect": "submit", "idempotency_key": fmt.Sprintf("jenny-step-1-again-%d", i)}))
+		act(map[string]any{"snapshot_id": sid, "action": "fill_form", "fields": []any{map[string]any{"ref": ref(t, snap, "textbox", "full name"), "action": "fill", "value": "Riley Example"}}})
+		e = effectOf(t, act(map[string]any{"snapshot_id": sid, "ref": ref(t, snap, "button", "continue"), "action": "click", "effect": "submit", "idempotency_key": fmt.Sprintf("riley-step-1-again-%d", i)}))
 		if e["status"] != EffectConfirmed {
 			t.Fatalf("re-saving step 1 (%d): %v", i, e)
 		}
 	}
 	act(map[string]any{"action": "navigate", "url": base + "/apply/form"})
 	sid, snap = fresh()
-	h.fail("browser_runner_act", map[string]any{"session_id": "steps", "snapshot_id": sid, "ref": ref(t, snap, "button", "continue"), "action": "click", "effect": "submit", "idempotency_key": "jenny-step-1-fourth"}, "already sent 3 times")
+	h.fail("browser_runner_act", map[string]any{"session_id": "steps", "snapshot_id": sid, "ref": ref(t, snap, "button", "continue"), "action": "click", "effect": "submit", "idempotency_key": "riley-step-1-fourth"}, "already sent 3 times")
 	if ats.count("step1") != 3 || ats.count("step3") != 1 {
 		t.Fatalf("server saw step1=%d step3=%d", ats.count("step1"), ats.count("step3"))
 	}

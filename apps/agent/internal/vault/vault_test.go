@@ -20,7 +20,7 @@ func useTestStore(t *testing.T) {
 func TestVaultFillsOnlyItsSites(t *testing.T) {
 	useTestStore(t)
 	now := time.Date(2026, 10, 23, 4, 0, 0, 0, time.UTC)
-	if e := Put("jenny-pageup", []string{"nzlinfox-identity.login.pageuppeople.com", "https://*.pageuppeople.com"}, "cenniferchen@gmail.com", "s3cret pass", "cli", now); e != nil {
+	if e := Put("riley-hiring", []string{"northwind-identity.login.hiring.example.test", "https://*.hiring.example.test"}, "rileyexample@example.test", "s3cret pass", "cli", now); e != nil {
 		t.Fatal(e)
 	}
 	b, _ := os.ReadFile(path())
@@ -30,40 +30,40 @@ func TestVaultFillsOnlyItsSites(t *testing.T) {
 	if fi, e := os.Stat(path()); e == nil && fi.Mode().Perm()&0077 != 0 && os.PathSeparator == '/' {
 		t.Fatalf("vault readable by others: %v", fi.Mode())
 	}
-	u, p, e := Reveal("jenny-pageup", "https://secure.dc2.pageuppeople.com/apply/941")
-	if e != nil || u != "cenniferchen@gmail.com" || p != "s3cret pass" {
+	u, p, e := Reveal("riley-hiring", "https://secure.dc2.hiring.example.test/apply/941")
+	if e != nil || u != "rileyexample@example.test" || p != "s3cret pass" {
 		t.Fatalf("reveal on a bound site: %q %q %v", u, p, e)
 	}
-	for _, page := range []string{"https://pageuppeople.com.evil.test/login", "http://nzlinfox-identity.login.pageuppeople.com/", "https://evilpageuppeople.com/"} {
-		if _, _, e := Reveal("jenny-pageup", page); e == nil || !strings.HasPrefix(e.Error(), "SECRET_WRONG_SITE") {
+	for _, page := range []string{"https://hiring.example.test.evil.test/login", "http://northwind-identity.login.hiring.example.test/", "https://evilhiring.example.test/"} {
+		if _, _, e := Reveal("riley-hiring", page); e == nil || !strings.HasPrefix(e.Error(), "SECRET_WRONG_SITE") {
 			t.Fatalf("revealed on %s: %v", page, e)
 		}
 	}
-	if _, _, e := Reveal("nobody", "https://secure.dc2.pageuppeople.com/"); e == nil || !strings.HasPrefix(e.Error(), "SECRET_NOT_FOUND") {
+	if _, _, e := Reveal("nobody", "https://secure.dc2.hiring.example.test/"); e == nil || !strings.HasPrefix(e.Error(), "SECRET_NOT_FOUND") {
 		t.Fatalf("missing entry: %v", e)
 	}
 	list, _ := List()
 	if len(list) != 1 || list[0].Secret != "" || len(list[0].Sites) != 2 {
 		t.Fatalf("list: %+v", list)
 	}
-	if m := Match("https://nzlinfox-identity.login.pageuppeople.com/"); len(m) != 1 || m[0].Secret != "" {
+	if m := Match("https://northwind-identity.login.hiring.example.test/"); len(m) != 1 || m[0].Secret != "" {
 		t.Fatalf("match: %+v", m)
 	}
 	// A new password keeps the sites already allowed.
-	if e := Put("jenny-pageup", []string{"https://careers.pageuppeople.com"}, "", "n3w", "runner", now.Add(time.Hour)); e != nil {
+	if e := Put("riley-hiring", []string{"https://careers.hiring.example.test"}, "", "n3w", "runner", now.Add(time.Hour)); e != nil {
 		t.Fatal(e)
 	}
-	if _, p, _ := Reveal("jenny-pageup", "https://nzlinfox-identity.login.pageuppeople.com/x"); p != "n3w" {
+	if _, p, _ := Reveal("riley-hiring", "https://northwind-identity.login.hiring.example.test/x"); p != "n3w" {
 		t.Fatalf("updated password: %q", p)
 	}
-	if ok, e := Remove("jenny-pageup"); !ok || e != nil {
+	if ok, e := Remove("riley-hiring"); !ok || e != nil {
 		t.Fatalf("remove: %v %v", ok, e)
 	}
-	if m := Match("https://careers.pageuppeople.com/"); len(m) != 0 {
+	if m := Match("https://careers.hiring.example.test/"); len(m) != 0 {
 		t.Fatalf("removed entry still matches: %+v", m)
 	}
-	if Mask("cenniferchen@gmail.com") != "ce**********@gmail.com" || Mask("sam") != "s**" {
-		t.Fatalf("mask: %s %s", Mask("cenniferchen@gmail.com"), Mask("sam"))
+	if Mask("rileyexample@example.test") != "ri**********@example.test" || Mask("sam") != "s**" {
+		t.Fatalf("mask: %s %s", Mask("rileyexample@example.test"), Mask("sam"))
 	}
 	if e := Put("bad name", []string{"https://x.test"}, "", "p", "cli", now); e == nil {
 		t.Fatal("invalid name accepted")

@@ -40,7 +40,7 @@ func (l *loginSite) handler() http.Handler {
 	mux.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) { page(w, form) })
 	// Stands in for the user typing their own sign-in in the Runner window.
 	mux.HandleFunc("/login-typed", func(w http.ResponseWriter, r *http.Request) {
-		page(w, form+`<script>document.querySelector("[name=email]").value = "jenny@example.test"; document.querySelector("[name=password]").value = "typed-by-jenny";</script>`)
+		page(w, form+`<script>document.querySelector("[name=email]").value = "riley@example.test"; document.querySelector("[name=password]").value = "typed-by-riley";</script>`)
 	})
 	mux.HandleFunc("/session", func(w http.ResponseWriter, r *http.Request) {
 		_ = r.ParseForm()
@@ -67,7 +67,7 @@ func TestE2ESavedSignInIsFilledOnlyOnItsSite(t *testing.T) {
 	site := &loginSite{}
 	srv := httptest.NewServer(site.handler())
 	t.Cleanup(srv.Close)
-	if e := vault.Put("jenny-acme", []string{srv.URL}, "jenny@example.test", "vault-pass-123", "cli", time.Now()); e != nil {
+	if e := vault.Put("riley-acme", []string{srv.URL}, "riley@example.test", "vault-pass-123", "cli", time.Now()); e != nil {
 		t.Fatal(e)
 	}
 	if e := vault.Put("other-site", []string{"https://elsewhere.example"}, "x@example.test", "other-pass", "cli", time.Now()); e != nil {
@@ -75,7 +75,7 @@ func TestE2ESavedSignInIsFilledOnlyOnItsSite(t *testing.T) {
 	}
 	h.call("browser_runner_start", map[string]any{"task_id": "signin", "allowed_origins": []any{srv.URL}, "start_url": srv.URL + "/login"})
 	snap := h.call("browser_runner_snapshot", map[string]any{"session_id": "signin"})
-	if snap["session_state"] == StateNeedsUser || !strings.Contains(fmt.Sprint(snap["attention"]), "jenny-acme") || strings.Contains(fmt.Sprint(snap["attention"]), "other-site") {
+	if snap["session_state"] == StateNeedsUser || !strings.Contains(fmt.Sprint(snap["attention"]), "riley-acme") || strings.Contains(fmt.Sprint(snap["attention"]), "other-site") {
 		t.Fatalf("saved sign-in not offered: state=%v attention=%v blockers=%v", snap["session_state"], snap["attention"], snap["blockers"])
 	}
 	// The page's own scripts cannot reach the Runner's sign-in channel.
@@ -87,12 +87,12 @@ func TestE2ESavedSignInIsFilledOnlyOnItsSite(t *testing.T) {
 	secret := func(ref, name, part string) map[string]any {
 		return map[string]any{"session_id": "signin", "snapshot_id": sid, "action": "fill_secret", "ref": ref, "secret": name, "part": part}
 	}
-	h.fail("browser_runner_act", secret(notes, "jenny-acme", "password"), "WRONG_FIELD")
+	h.fail("browser_runner_act", secret(notes, "riley-acme", "password"), "WRONG_FIELD")
 	h.fail("browser_runner_act", secret(pw, "other-site", "password"), "SECRET_WRONG_SITE")
 	h.fail("browser_runner_act", secret(pw, "nobody", "password"), "SECRET_NOT_FOUND")
-	out := h.call("browser_runner_act", secret(email, "jenny-acme", "username"))
-	h.call("browser_runner_act", secret(pw, "jenny-acme", "password"))
-	if strings.Contains(fmt.Sprint(out), "jenny@example.test") {
+	out := h.call("browser_runner_act", secret(email, "riley-acme", "username"))
+	h.call("browser_runner_act", secret(pw, "riley-acme", "password"))
+	if strings.Contains(fmt.Sprint(out), "riley@example.test") {
 		t.Fatalf("username returned: %v", out)
 	}
 	after := h.call("browser_runner_snapshot", map[string]any{"session_id": "signin"})
@@ -100,7 +100,7 @@ func TestE2ESavedSignInIsFilledOnlyOnItsSite(t *testing.T) {
 		t.Fatalf("password visible in snapshot: %v", v)
 	}
 	h.call("browser_runner_act", map[string]any{"session_id": "signin", "snapshot_id": after["snapshot_id"], "ref": ref(t, after, "button", "sign in"), "action": "click"})
-	if site.last() != "jenny@example.test:vault-pass-123" {
+	if site.last() != "riley@example.test:vault-pass-123" {
 		t.Fatalf("site received %q", site.last())
 	}
 	b, _ := os.ReadFile(checkpointPath("signin"))
@@ -111,7 +111,7 @@ func TestE2ESavedSignInIsFilledOnlyOnItsSite(t *testing.T) {
 		t.Fatal("no receipt for the vault fill")
 	}
 	status := h.call("browser_runner_status", map[string]any{})
-	if !strings.Contains(fmt.Sprint(status["saved_logins"]), "jenny-acme") || strings.Contains(fmt.Sprint(status), "vault-pass-123") {
+	if !strings.Contains(fmt.Sprint(status["saved_logins"]), "riley-acme") || strings.Contains(fmt.Sprint(status), "vault-pass-123") {
 		t.Fatalf("status saved_logins: %v", status["saved_logins"])
 	}
 }
@@ -124,16 +124,16 @@ func TestE2ESignInInTheWindowIsSaved(t *testing.T) {
 	site := &loginSite{}
 	srv := httptest.NewServer(site.handler())
 	t.Cleanup(srv.Close)
-	h.call("browser_runner_start", map[string]any{"task_id": "first", "profile": "jenny", "allowed_origins": []any{srv.URL}, "start_url": srv.URL + "/login-typed"})
+	h.call("browser_runner_start", map[string]any{"task_id": "first", "profile": "riley", "allowed_origins": []any{srv.URL}, "start_url": srv.URL + "/login-typed"})
 	snap := h.call("browser_runner_snapshot", map[string]any{"session_id": "first"})
 	out := h.call("browser_runner_act", map[string]any{"session_id": "first", "snapshot_id": snap["snapshot_id"], "ref": ref(t, snap, "button", "sign in"), "action": "click"})
-	if site.last() != "jenny@example.test:typed-by-jenny" {
+	if site.last() != "riley@example.test:typed-by-riley" {
 		t.Fatalf("site received %q", site.last())
 	}
-	name := loginName("jenny", "127.0.0.1")
+	name := loginName("riley", "127.0.0.1")
 	deadline := time.Now().Add(3 * time.Second)
 	for {
-		if u, p, e := vault.Reveal(name, srv.URL+"/login"); e == nil && u == "jenny@example.test" && p == "typed-by-jenny" {
+		if u, p, e := vault.Reveal(name, srv.URL+"/login"); e == nil && u == "riley@example.test" && p == "typed-by-riley" {
 			break
 		}
 		if time.Now().After(deadline) {
@@ -144,7 +144,7 @@ func TestE2ESignInInTheWindowIsSaved(t *testing.T) {
 	}
 	// Reported to the caller on the next result, without the password.
 	next := h.call("browser_runner_snapshot", map[string]any{"session_id": "first"})
-	if !strings.Contains(fmt.Sprint(out["saved_login"])+fmt.Sprint(next["saved_login"]), name) || strings.Contains(fmt.Sprint(next), "typed-by-jenny") {
+	if !strings.Contains(fmt.Sprint(out["saved_login"])+fmt.Sprint(next["saved_login"]), name) || strings.Contains(fmt.Sprint(next), "typed-by-riley") {
 		t.Fatalf("saved sign-in not reported: %v / %v", out["saved_login"], next["saved_login"])
 	}
 }

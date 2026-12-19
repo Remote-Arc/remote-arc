@@ -54,10 +54,10 @@ func TestFirstReadableSkipsMissingAndBlankFiles(t *testing.T) {
 	if err := os.WriteFile(blank, []byte("\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(real, []byte("4c4c4544004b5a1080524ac04f585a32\n"), 0o600); err != nil {
+	if err := os.WriteFile(real, []byte("0123456789abcdef0123456789abcdef\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if got := firstReadable([]string{filepath.Join(dir, "missing"), blank, real}); got != "4c4c4544004b5a1080524ac04f585a32\n" {
+	if got := firstReadable([]string{filepath.Join(dir, "missing"), blank, real}); got != "0123456789abcdef0123456789abcdef\n" {
 		t.Fatalf("firstReadable = %q", got)
 	}
 	if got := firstReadable([]string{filepath.Join(dir, "missing"), blank}); got != "" {

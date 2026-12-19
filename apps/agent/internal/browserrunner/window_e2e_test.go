@@ -102,7 +102,7 @@ func TestE2EHiddenWindowShowsAndHidesInPlace(t *testing.T) {
 	if snap["session_state"] != StateActive {
 		t.Fatalf("state after sign-in: %v", snap["session_state"])
 	}
-	out := h.call("browser_runner_act", map[string]any{"session_id": "quiet", "snapshot_id": snap["snapshot_id"], "ref": ref(t, snap, "textbox", "full name"), "action": "fill", "value": "Jenny"})
+	out := h.call("browser_runner_act", map[string]any{"session_id": "quiet", "snapshot_id": snap["snapshot_id"], "ref": ref(t, snap, "textbox", "full name"), "action": "fill", "value": "Riley"})
 	if !strings.HasPrefix(out["window"].(string), "hidden again") || !offScreen(settled(true)) {
 		t.Fatalf("window not hidden after the user finished: %v %+v", out["window"], settled(true))
 	}

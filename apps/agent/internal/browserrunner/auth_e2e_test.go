@@ -20,10 +20,10 @@ func TestE2EAuthApprovalAndImmediateRevocation(t *testing.T) {
 	h.fail("browser_runner_act", args, "BROWSER_AUTH_REQUIRED")
 	h.policy.BrowserAuth = protocol.BrowserAuth{OTP: true, Origins: []string{"https://other.example"}}
 	h.fail("browser_runner_act", args, "BROWSER_AUTH_REQUIRED")
-	h.policy.BrowserAuth = protocol.BrowserAuth{OTP: true, Origins: []string{base}, Mailbox: "jenny@example.test"}
+	h.policy.BrowserAuth = protocol.BrowserAuth{OTP: true, Origins: []string{base}, Mailbox: "riley@example.test"}
 	h.call("browser_runner_act", args)
 	snap = h.call("browser_runner_snapshot", map[string]any{"session_id": "auth-gate"})
-	if auth := snap["authentication"].(map[string]any); auth["otp"] != true || auth["mailbox"] != "jenny@example.test" {
+	if auth := snap["authentication"].(map[string]any); auth["otp"] != true || auth["mailbox"] != "riley@example.test" {
 		t.Fatal(auth)
 	}
 	h.policy.BrowserAuth = protocol.BrowserAuth{}

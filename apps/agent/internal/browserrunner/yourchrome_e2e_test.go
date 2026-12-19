@@ -235,7 +235,7 @@ func TestE2EYourChromeCloseAfterUserClosedPausedTab(t *testing.T) {
 // page in their Chrome and says what the user has to do.
 func TestYourChromeNotEnabledOpensTheSwitch(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("uses a shell script as the browser")
+		t.Skip("uses a shell script  browser")
 	}
 	h := &harness{t: t, m: New(), ctx: context.Background()}
 	t.Cleanup(h.m.Close)
@@ -269,7 +269,7 @@ func TestYourChromeInputValidation(t *testing.T) {
 	h := &harness{t: t, m: New(), ctx: context.Background()}
 	t.Cleanup(h.m.Close)
 	t.Setenv("REMOTEARC_HOME", t.TempDir())
-	h.fail("browser_runner_start", map[string]any{"task_id": "t2", "browser": "your_chrome", "profile": "jenny", "allowed_origins": []any{"https://jobs.example.test"}}, "leave profile out")
+	h.fail("browser_runner_start", map[string]any{"task_id": "t2", "browser": "your_chrome", "profile": "riley", "allowed_origins": []any{"https://jobs.example.test"}}, "leave profile out")
 	h.fail("browser_runner_start", map[string]any{"task_id": "t3", "browser": "your_chrome", "headless": true, "allowed_origins": []any{"https://jobs.example.test"}}, "always visible")
 	h.fail("browser_runner_start", map[string]any{"task_id": "t4", "browser": "firefox", "allowed_origins": []any{"https://jobs.example.test"}}, `browser must be`)
 }

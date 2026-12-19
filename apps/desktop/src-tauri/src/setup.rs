@@ -1,0 +1,202 @@
+//! Setting this computer up from the app: the Go Agent ships inside the
+//! bundle (a Tauri sidecar next to the app's executable). The app starts it
+//! with REMOTEARC_PAIRING_JSON=1, so instead of opening a browser the Agent
+//! prints its pairing code as one JSON line; the signed-in app approves that
+//! code with the Dashboard API, and the Agent finishes pairing on its own.
+
+use serde::{Deserialize, Serialize};
+use std::io::{BufRead, BufReader};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct PairingCode {
+    pub user_code: String,
+    pub expires_in: u64,
+}
+
+#[derive(Deserialize)]
+struct Line {
+    remotearc_pairing: Option<LineCode>,
+}
+
+#[derive(Deserialize)]
+struct LineCode {
+    user_code: String,
+    expires_in: u64,
+}
+
+/// The code from one line of the Agent's output, if that line is the pairing line.
+pub fn parse_pairing_line(line: &str) -> Option<PairingCode> {
+    let line = line.trim();
+    if !line.starts_with('{') || line.len() > 1024 {
+        return None;
+    }
+    let code = serde_json::from_str::<Line>(line).ok()?.remotearc_pairing?;
+    let valid = !code.user_code.is_empty()
+        && code.user_code.len() <= 32
+        && code
+            .user_code
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-');
+    valid.then_some(PairingCode {
+        user_code: code.user_code,
+        expires_in: code.expires_in,
+    })
+}
+
+/// The Agent bundled with the app. A macOS release carries it as its own
+/// signed app, Contents/Library/Helpers/Remote Arc.app, so macOS names it
+/// Remote Arc with the app's icon when it asks for permissions; a development
+/// build and Windows keep it beside the app's executable.
+pub fn bundled_agent() -> Option<PathBuf> {
+    let executable = std::env::current_exe().ok()?;
+    agent_in(executable.parent()?)
+}
+
+/// The Agent for an app whose executable is in `dir`.
+fn agent_in(dir: &Path) -> Option<PathBuf> {
+    if cfg!(target_os = "macos") {
+        let helper = dir.join("../Library/Helpers/Remote Arc.app/Contents/MacOS/remotelink");
+        if helper.is_file() {
+            return Some(helper);
+        }
+    }
+    let name = if cfg!(windows) {
+        "remotelink.exe"
+    } else {
+        "remotelink"
+    };
+    let path = dir.join(name);
+    path.is_file().then_some(path)
+}
+
+#[derive(Default)]
+pub struct AgentSetup {
+    child: Mutex<Option<Child>>,
+    pairing: Arc<Mutex<Option<PairingCode>>>,
+}
+
+impl AgentSetup {
+    /// Starts the bundled Agent unless the app already started one that is still running.
+    pub fn launch(&self) -> Result<(), String> {
+        let mut child = self.child.lock().map_err(|_| "SETUP_BUSY")?;
+        if let Some(running) = child.as_mut() {
+            if running.try_wait().map_err(|e| e.to_string())?.is_none() {
+                return Ok(());
+            }
+        }
+        let path = bundled_agent().ok_or("AGENT_NOT_BUNDLED")?;
+        *self.pairing.lock().map_err(|_| "SETUP_BUSY")? = None;
+        let mut command = Command::new(path);
+        command
+            .env("REMOTEARC_PAIRING_JSON", "1")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        // The Agent is a console program: without this, Windows opens a
+        // console window for it beside the app.
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            command.creation_flags(CREATE_NO_WINDOW);
+        }
+        let mut started = command.spawn().map_err(|e| e.to_string())?;
+        let stdout = started.stdout.take().ok_or("NO_OUTPUT")?;
+        let pairing = Arc::clone(&self.pairing);
+        std::thread::spawn(move || {
+            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+                if let Some(code) = parse_pairing_line(&line) {
+                    if let Ok(mut slot) = pairing.lock() {
+                        *slot = Some(code);
+                    }
+                }
+            }
+        });
+        *child = Some(started);
+        Ok(())
+    }
+
+    /// Stops the Agent this app started, if it is still running: before the
+    /// app moves, so nothing keeps running from the disk image.
+    pub fn stop_started(&self) {
+        if let Ok(mut child) = self.child.lock() {
+            if let Some(mut running) = child.take() {
+                let _ = running.kill();
+                let _ = running.wait();
+            }
+        }
+    }
+
+    /// The latest pairing code the Agent printed, if any.
+    pub fn pairing(&self) -> Option<PairingCode> {
+        self.pairing.lock().ok()?.clone()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_only_a_well_formed_pairing_line() {
+        assert_eq!(
+            parse_pairing_line(
+                r#"{"remotearc_pairing":{"user_code":"ABCD-EFGH","expires_in":600}}"#
+            ),
+            Some(PairingCode {
+                user_code: "ABCD-EFGH".into(),
+                expires_in: 600
+            })
+        );
+        assert_eq!(
+            parse_pairing_line("Pair this computer: https://agent.remotearc.app/pair"),
+            None
+        );
+        assert_eq!(parse_pairing_line("Code: ABCD-EFGH"), None);
+        assert_eq!(parse_pairing_line(r#"{"other":1}"#), None);
+        assert_eq!(
+            parse_pairing_line(
+                r#"{"remotearc_pairing":{"user_code":"AB CD; rm","expires_in":600}}"#
+            ),
+            None,
+            "a code with anything but letters, digits and hyphens is refused"
+        );
+        assert_eq!(
+            parse_pairing_line(r#"{"remotearc_pairing":{"user_code":"","expires_in":600}}"#),
+            None
+        );
+    }
+
+    #[test]
+    fn finds_the_agent_beside_the_app_or_in_its_helper_app() {
+        let root = std::env::temp_dir().join(format!("ra-agent-in-{}", std::process::id()));
+        let macos = root.join("Remote Arc.app/Contents/MacOS");
+        std::fs::create_dir_all(&macos).unwrap();
+        assert_eq!(agent_in(&macos), None, "no Agent is bundled yet");
+        let beside = macos.join(if cfg!(windows) {
+            "remotelink.exe"
+        } else {
+            "remotelink"
+        });
+        std::fs::write(&beside, b"agent").unwrap();
+        assert_eq!(agent_in(&macos), Some(beside.clone()));
+        let helper = root.join(
+            "Remote Arc.app/Contents/Library/Helpers/Remote Arc.app/Contents/MacOS/remotelink",
+        );
+        std::fs::create_dir_all(helper.parent().unwrap()).unwrap();
+        std::fs::write(&helper, b"agent").unwrap();
+        let found = agent_in(&macos).unwrap();
+        if cfg!(target_os = "macos") {
+            assert_eq!(
+                found.canonicalize().unwrap(),
+                helper.canonicalize().unwrap()
+            );
+        } else {
+            assert_eq!(found, beside, "only macOS uses the helper app");
+        }
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}

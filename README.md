@@ -13,7 +13,7 @@ Arc is your hosted AI agent. Connect brings the same authorized Apps and device 
 
 [Website](https://remotearc.app) · [Connect your AI](https://remotearc.app/connect-ai) · [Downloads](https://remotearc.app/downloads) · [User guide](https://remotearc.app/docs/start-here) · [Security](./SECURITY.md)
 
-This repository holds the parts of RemoteArc that run on your computer and in your browser: the native device Agent, its Execution Core, the `remotelink` installer, the Chrome Companion, the first-party Skills, and the plugin manifests for AI clients.
+This repository holds the parts of RemoteArc that run on your computer and in your browser: the native device Agent, its Execution Core, the desktop app's system layer, the `remotelink` installer, the Chrome Companion, the first-party Skills, and the plugin manifests for AI clients.
 
 <sub>Source available for transparency and security review under a [proprietary license](./LICENSE). Not open-source licensed.</sub>
 
@@ -127,15 +127,16 @@ New computers start read-only. Each computer's owner decides what the AI may do 
 - **Safety Guard** resolves what a terminal command would delete before it runs.
 - **Local Undo** keeps a snapshot for supported file edits on the computer itself.
 
-Presets are shortcuts: each tool can be switched on or off per computer. See [SECURITY.md](./SECURITY.md) to report a vulnerability.
+Presets are shortcuts: each tool can be switched on or off per computer. [What the Agent sends to the cloud](./docs/agent-data-flow.md) lists everything that leaves the computer, and when. See [SECURITY.md](./SECURITY.md) to report a vulnerability.
 
 ## Repository layout
 
 ```text
 apps/
   agent/              Native Go device Agent: pairing, outbound session, recovery, journals
+  desktop/src-tauri/  Desktop app's system layer (Rust): starts the Agent, keeps the sign-in
   browser-extension/  Chrome Companion: shared tabs and allowed sites
-  ui/                 Website and Dashboard front end (React)
+  ui/public/          The install script the website serves
   mcp/                MCP integration tests against the Agent
 packages/
   execution-core/     Go module: files, processes, policy, Safety Guard and Local Undo
@@ -149,7 +150,7 @@ Formula/              Homebrew formulas (this repository is the tap)
 
 The Agent and Execution Core compile into one executable. The cloud service that handles sign-in, routing and billing is not in this repository.
 
-More detail: [agent compatibility](./docs/agent-compatibility.md), [execution isolation](./docs/execution-isolation.en.md), [background recovery](./docs/background-recovery.md), [persistence validation](./docs/go-persistence-validation.md) and the [feature map](./docs/feature-map/README.md).
+More detail: [what the Agent sends to the cloud](./docs/agent-data-flow.md), [agent compatibility](./docs/agent-compatibility.md), [execution isolation](./docs/execution-isolation.en.md), [background recovery](./docs/background-recovery.md), [persistence validation](./docs/go-persistence-validation.md) and the [feature map](./docs/feature-map/README.md).
 
 ## Releases
 

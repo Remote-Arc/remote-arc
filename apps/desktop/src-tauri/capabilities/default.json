@@ -1,0 +1,40 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The main window may read and stop this computer's Agent, keep its sign-in in the Keychain, call Remote Arc's own API, receive the sign-in callback, pick a folder on this computer, show a system notice when something waits, and open Remote Arc, AI client and macOS Privacy pages.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "deep-link:default",
+    "dialog:allow-open",
+    "notification:default",
+    {
+      "identifier": "http:default",
+      "allow": [
+        {
+          "url": "https://mcp.remotearc.app/oauth/*"
+        },
+        {
+          "url": "https://agent.remotearc.app/api/*"
+        }
+      ]
+    },
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://agent.remotearc.app/*"
+        },
+        {
+          "url": "https://mcp.remotearc.app/oauth/authorize*"
+        },
+        {
+          "url": "https://remotearc.app/*"
+        },
+        {
+          "url": "x-apple.systempreferences:*"
+        }
+      ]
+    }
+  ]
+}

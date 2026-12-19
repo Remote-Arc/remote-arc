@@ -245,9 +245,10 @@ jobs:
   # result to the private commit it came from (the Source-Commit line) as the
   # `public-ci` status, so the private pull request shows the client tests.
   # Needs the report App, which can only set commit statuses in the private
-  # repository: variables REPORT_APP_ID and PRIVATE_REPOSITORY, secret
-  # REPORT_APP_PRIVATE_KEY (until they are set, the export App's EXPORT_APP_ID and
-  # EXPORT_APP_PRIVATE_KEY). Without them, or for a cancelled run, it reports nothing.
+  # repository: variable REPORT_APP_ID, secrets REPORT_APP_PRIVATE_KEY and
+  # PRIVATE_REPOSITORY. The private repository's name is a secret so that public
+  # logs show it masked. Without REPORT_APP_ID, or for a cancelled run, it
+  # reports nothing; a job-level `if:` cannot read secrets.
   # Only this job holds the App's key. The test jobs run the exported code and its
   # dependencies, so they never see it, and this job checks out only the report
   # script and asks for a token that can do nothing but set commit statuses.
@@ -262,7 +263,7 @@ jobs:
         go-distribution,
         go-device,
       ]
-    if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/sync/') && (vars.REPORT_APP_ID || vars.EXPORT_APP_ID) != '' }}
+    if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/sync/') && vars.REPORT_APP_ID != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Reads this run's failed jobs and their logs, so the private status says
@@ -279,10 +280,10 @@ jobs:
       - id: app
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ vars.REPORT_APP_ID || vars.EXPORT_APP_ID }}
-          private-key: ${{ secrets.REPORT_APP_PRIVATE_KEY || secrets.EXPORT_APP_PRIVATE_KEY }}
+          app-id: ${{ vars.REPORT_APP_ID }}
+          private-key: ${{ secrets.REPORT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: ${{ vars.PRIVATE_REPOSITORY }}
+          repositories: ${{ secrets.PRIVATE_REPOSITORY }}
           permission-statuses: write
       - env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
@@ -290,7 +291,7 @@ jobs:
           # Decides the result and names the failed jobs, so the status says what broke.
           NEEDS: ${{ toJSON(needs) }}
           RUN_TOKEN: ${{ github.token }}
-          PRIVATE_REPOSITORY: ${{ vars.PRIVATE_REPOSITORY }}
+          PRIVATE_REPOSITORY: ${{ secrets.PRIVATE_REPOSITORY }}
           TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: >-
           node scripts/report-public-status.mjs --context public-ci

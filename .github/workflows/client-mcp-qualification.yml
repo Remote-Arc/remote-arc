@@ -80,7 +80,7 @@ jobs:
   # ci.yml's report job; a cancelled run reports nothing.
   report:
     needs: real-clients
-    if: ${{ !cancelled() && !github.event.repository.private && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/sync/') && (vars.REPORT_APP_ID || vars.EXPORT_APP_ID) != '' }}
+    if: ${{ !cancelled() && !github.event.repository.private && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/sync/') && vars.REPORT_APP_ID != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -92,15 +92,15 @@ jobs:
       - id: app
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ vars.REPORT_APP_ID || vars.EXPORT_APP_ID }}
-          private-key: ${{ secrets.REPORT_APP_PRIVATE_KEY || secrets.EXPORT_APP_PRIVATE_KEY }}
+          app-id: ${{ vars.REPORT_APP_ID }}
+          private-key: ${{ secrets.REPORT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: ${{ vars.PRIVATE_REPOSITORY }}
+          repositories: ${{ secrets.PRIVATE_REPOSITORY }}
           permission-statuses: write
       - env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           MESSAGE: ${{ github.event.head_commit.message }}
-          PRIVATE_REPOSITORY: ${{ vars.PRIVATE_REPOSITORY }}
+          PRIVATE_REPOSITORY: ${{ secrets.PRIVATE_REPOSITORY }}
           TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: >-

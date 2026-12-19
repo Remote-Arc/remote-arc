@@ -106,6 +106,10 @@ sleep on supported awake devices; it cannot power on a shut-down computer.
 
 A background agent configured to start at login can keep reconnecting while the computer is awake. RemoteArc does not claim that a sleeping, powered-off or network-disconnected computer remains online.
 
+## What leaves your computer
+
+[What the Agent sends to the cloud](./docs/agent-data-flow.md) lists everything the Agent sends, when and where, with the source files that do it. In short: it sends the computer's name, platform, version, a hardware summary, free resources and a hashed machine identifier to stay online, and sends your files, screen or command output only as the answer to a call that asked for them.
+
 ## Reporting a vulnerability
 
 Report it privately through [remotearc.app/support](https://remotearc.app/support) or to support@remotearc.app. Do not publish credentials, private machine data or working exploits in a public issue.

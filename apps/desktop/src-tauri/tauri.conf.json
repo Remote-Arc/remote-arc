@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Remote Arc",
+  "version": "0.9.5",
+  "identifier": "app.remotearc.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1430",
+    "beforeDevCommand": "pnpm build:agent && pnpm dev",
+    "beforeBuildCommand": "pnpm build:agent && pnpm build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "Remote Arc",
+        "width": 900,
+        "height": 680,
+        "minWidth": 680,
+        "minHeight": 540
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
+    "macOS": {
+      "minimumSystemVersion": "13.0"
+    },
+    "externalBin": ["binaries/remotelink"]
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["app.remotearc.desktop"]
+      }
+    }
+  }
+}

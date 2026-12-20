@@ -9,6 +9,10 @@ All notable changes to Remote Arc are documented here.
 - Live Desktop now shows you everything on your computer, including password managers and system password prompts, such as an install asking for an administrator password, and your mouse and keyboard reach them. You can type your password or cancel a prompt without going to the computer.
 - An AI still never sees or touches any of these. It is told what is hidden so it can tell you, and when it runs into a password prompt RemoteArc notifies you on your phone.
 
+### Agent: a Mac's login window keeps up with Agent updates
+
+- On a Mac set up to show its login window in Live Desktop, the part that shows the login window now updates by itself to your Agent's version the next time the login window is on screen. Before, it stayed at the version it was set up with, so after a restart Live Desktop could say another person was signed in when nobody was, and offer no Sign in button.
+
 ### Desktop app: changes made elsewhere show at once
 
 - When an approval, a computer, a routine or an AI connection changes on the Dashboard, the phone or another computer, the desktop app now shows it as soon as it happens, instead of at its next check a minute later. While the app cannot get these updates, it checks as often as before.

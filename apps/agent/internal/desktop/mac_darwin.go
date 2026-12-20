@@ -295,7 +295,7 @@ func HasSession(uid int) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	return macHasSession(console, uid), nil
+	return ConsoleHasSession(console, uid), nil
 }
 
 // LoginWindowShowing is true while nobody is signed in at the screen
@@ -303,7 +303,7 @@ func HasSession(uid int) (bool, error) {
 // /dev/console, which can stay root's after someone is back at the screen.
 func LoginWindowShowing() bool {
 	console, err := ioregOutput("-n", "Root", "-d", "1", "-l")
-	return err == nil && macLoginWindowShowing(console)
+	return err == nil && ConsoleShowsLoginWindow(console)
 }
 
 func (p *macPlatform) LastUserInput() time.Time {

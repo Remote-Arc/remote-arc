@@ -11,6 +11,7 @@ package beforelogin
 
 import (
 	"context"
+	"errors"
 	"time"
 )
 
@@ -29,13 +30,25 @@ type Runner struct {
 	// ended by itself, before it runs again.
 	Poll, Grace, Rest time.Duration
 	Log               func(message string)
+	// Refresh, while the Agent runs before sign-in, brings the login window
+	// helper's copy of the app up to the account's Agent and reports whether
+	// this process must restart to run it (loginwindow.Refresher). It is
+	// called at most once every RefreshEvery.
+	Refresh      func(ctx context.Context) bool
+	RefreshEvery time.Duration
 }
+
+// ErrRestart ends Run so launchd starts this service again from the
+// updated copy of the app.
+var ErrRestart = errors.New("the login window helper's copy of the app was updated")
 
 // Default timings.
 const (
 	DefaultPoll  = 2 * time.Second
 	DefaultGrace = 5 * time.Second
 	DefaultRest  = 30 * time.Second
+	// DefaultRefreshEvery spaces the checks for a newer Agent.
+	DefaultRefreshEvery = 30 * time.Second
 )
 
 // Run runs until ctx ends.
@@ -48,9 +61,12 @@ func (r Runner) Run(ctx context.Context) error {
 			continue
 		}
 		r.log("Nobody is signed in as this account: running the Agent until they sign in.")
-		if r.runUntilSignedIn(ctx) {
+		switch r.runUntilSignedIn(ctx) {
+		case signedIn:
 			r.log("This account signed in: its own Agent takes over.")
 			continue
+		case restart:
+			return ErrRestart
 		}
 		// The Agent ended by itself: background recovery is off, or it failed.
 		if !sleep(ctx, r.Rest) {
@@ -60,33 +76,52 @@ func (r Runner) Run(ctx context.Context) error {
 	return ctx.Err()
 }
 
-// runUntilSignedIn runs the Agent until the owner signs in (true) or it
-// ends by itself (false).
-func (r Runner) runUntilSignedIn(ctx context.Context) bool {
+// How a run of the Agent ended.
+type ending int
+
+const (
+	ended    ending = iota // by itself, or ctx ended
+	signedIn               // the owner signed in
+	restart                // the helper's copy was updated (Refresh)
+)
+
+// runUntilSignedIn runs the Agent until the owner signs in, it ends by
+// itself or the helper's copy of the app is updated.
+func (r Runner) runUntilSignedIn(ctx context.Context) ending {
 	agentCtx, stop := context.WithCancel(ctx)
 	defer stop()
 	done := make(chan error, 1)
 	go func() { done <- r.Agent(agentCtx) }()
 	ticker := time.NewTicker(r.Poll)
 	defer ticker.Stop()
+	var refreshed time.Time
 	for {
 		select {
 		case err := <-done:
 			if err != nil && ctx.Err() == nil {
 				r.log("The Agent ended: " + err.Error())
 			}
-			return false
+			return ended
 		case <-ctx.Done():
 			<-done
-			return false
+			return ended
 		case <-ticker.C:
 			if !r.signedIn() {
-				continue
+				if r.Refresh == nil || time.Since(refreshed) < r.RefreshEvery {
+					continue
+				}
+				refreshed = time.Now()
+				if !r.Refresh(ctx) {
+					continue
+				}
+				stop()
+				<-done
+				return restart
 			}
 			sleep(ctx, r.Grace)
 			stop()
 			<-done
-			return true
+			return signedIn
 		}
 	}
 }

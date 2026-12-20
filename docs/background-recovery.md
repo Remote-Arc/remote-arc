@@ -76,6 +76,9 @@ computer goes offline when the terminal closes. It is turned off in Devices.
    a few seconds later (so the answer to a sign-in from Live Desktop goes
    out), and the LaunchAgent's worker, waiting on the lease, takes over. It
    writes its own log, `~/.remotearc/logs/before-login.log`, as the account.
+   It runs from the login window helper's copy of the app, and while it runs
+   its worker it keeps that copy at the account's installed Agent version,
+   restarting itself after an update (`docs/live-computer.md`).
    `login-window uninstall` removes it for the account that runs it, and
    `--all` for every account. Live Desktop's side of this is in
    `docs/live-computer.md` ("The login window after a restart").

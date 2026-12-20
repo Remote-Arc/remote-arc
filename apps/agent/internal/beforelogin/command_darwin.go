@@ -4,14 +4,18 @@ package beforelogin
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/cli"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktop"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/loginwindow"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 )
 
@@ -31,7 +35,19 @@ func Command(ctx context.Context, version string) error {
 		}
 	}
 	uid := os.Getuid()
-	return Runner{
+	logf := func(message string) {
+		fmt.Fprintln(out, time.Now().Format(time.RFC3339)+" Remote Arc before login: "+message)
+	}
+	client := loginwindow.NewClient(uid)
+	refresher := &loginwindow.Refresher{
+		Version:   version,
+		Installed: func() (string, string, error) { return loginwindow.InstalledApp(config.Home()) },
+		Update:    client.Update,
+		Copied:    copiedVersion,
+		Retry:     loginwindow.DefaultRefreshRetry,
+		Log:       logf,
+	}
+	err := Runner{
 		HasSession: func() (bool, error) {
 			if desktop.OwnSessionOpen() {
 				// Live Desktop shows the owner's own session, which this
@@ -45,8 +61,26 @@ func Command(ctx context.Context, version string) error {
 			return cli.Main(ctx, []string{"--agent"}, version, os.Stdin, out, out)
 		},
 		Poll: DefaultPoll, Grace: DefaultGrace, Rest: DefaultRest,
-		Log: func(message string) {
-			fmt.Fprintln(out, time.Now().Format(time.RFC3339)+" Remote Arc before login: "+message)
-		},
+		Log:          logf,
+		Refresh:      refresher.Check,
+		RefreshEvery: DefaultRefreshEvery,
 	}.Run(ctx)
+	if errors.Is(err, ErrRestart) {
+		// launchd (KeepAlive) starts this service again, from the new copy.
+		return nil
+	}
+	return err
+}
+
+// copiedVersion is the version of the program this service runs from, the
+// helper's copy of the app, as it is on disk now.
+func copiedVersion(ctx context.Context) (string, error) {
+	program, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	probe, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(probe, program, "--version").Output()
+	return strings.TrimSpace(string(out)), err
 }

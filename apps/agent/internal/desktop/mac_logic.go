@@ -471,3 +471,11 @@ func macLoginWindowSession(entry string) bool {
 func macLoginWindowShowing(data []byte) bool {
 	return macLockReason(data, -1) == LockLoginWindow
 }
+
+// ConsoleHasSession and ConsoleShowsLoginWindow read console users already
+// taken from `ioreg -n Root -d 1 -l`, as HasSession and LoginWindowShowing
+// do on a Mac, so the before-login service and the login window helper can
+// be checked against a recorded console.
+func ConsoleHasSession(console []byte, uid int) bool { return macHasSession(console, uid) }
+
+func ConsoleShowsLoginWindow(console []byte) bool { return macLoginWindowShowing(console) }

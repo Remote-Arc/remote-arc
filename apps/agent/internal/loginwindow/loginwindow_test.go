@@ -26,6 +26,7 @@ type fakeMac struct {
 	passwords []string
 	updates   []string
 	updateErr error
+	onUpdate  func(app string) // runs after an update it accepts
 	exits     int
 	// While gate is set, SignIn says so on entered and waits for gate.
 	gate, entered chan struct{}
@@ -63,6 +64,9 @@ func (f *fakeMac) Update(_ context.Context, app string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.updates = append(f.updates, app)
+	if f.updateErr == nil && f.onUpdate != nil {
+		f.onUpdate(app)
+	}
 	return f.updateErr
 }
 

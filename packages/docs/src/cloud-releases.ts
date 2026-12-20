@@ -234,8 +234,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "AI 现在可以把电脑上的文件（比如简历）上传到你共享的标签页里的网页，文件只来自你为 RemoteArc Agent 允许的文件夹。在 RemoteArc Browser 里可以关闭上传，或让每次上传先在网页上或手机上问你。",
       },
       {
-        en: "On Pro and Max, phone notifications name the waiting computer and you can approve from the lock screen; each phone can hide those details in Settings. On Free, they say only that something needs you.",
-        zh: "Pro 和 Max 的手机通知会写明是哪台电脑在等你，并可以直接在锁屏上批准；每台手机都可以在设置里隐藏这些详情。免费版的通知只提示有事等你处理。",
+        en: "On Pro and Max, notifications name the waiting computer and you can approve from the lock screen; a phone can hide those details, and Review to allow then opens the app first. On Free, they say only that something needs you.",
+        zh: "Pro 和 Max 的手机通知会写明是哪台电脑在等你，并可以直接在锁屏上批准；每台手机都可以在设置里隐藏这些详情，隐藏后“查看并批准”会先打开 App。免费版的通知只提示有事等你处理。",
       },
       {
         en: "RemoteArc now tells you by notification and email when a new computer is added to your account or someone signs in from a new device, on every plan, and lists it with what needs you for a week or until you confirm it was you.",

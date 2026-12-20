@@ -53,6 +53,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Pro 或 Max 免费试用期间，Arc 使用 Auto。其他模型在首次付款后可用，在此之前模型菜单会把它们显示为已锁定。",
       },
       {
+        en: "A free trial now starts with part of its Credits. The rest unlock after your first day, once you've connected a computer and used it.",
+        zh: "免费试用开始时先发放一部分 Credits，注册满一天、连接电脑并使用过一次后，其余部分就会解锁。",
+      },
+      {
         en: "Live Desktop on a Mac at its login window shows it as pictures instead of trying to start video, and switches to video by itself once you sign in. Live Desktop also returns to video by itself after the computer reconnects.",
         zh: "Mac 停在登录窗口时，实时桌面会用图片显示登录窗口，不再尝试开启视频；登录后会自动切换为视频。电脑重新连接后，实时桌面也会自动恢复视频。",
       },

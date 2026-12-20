@@ -77,7 +77,7 @@ func loadPrefsOnce() (err error) {
 }
 
 // KeyboardWindows is the window list with the window keys go to marked in
-// front (macKeyboardWindows), read in-process for remoteKeyboardTarget; an
+// front (macKeyboardWindows), read in-process for an AI's batch; an
 // error sends the caller to Windows, which runs windows.js.
 func (p *macPlatform) KeyboardWindows() ([]Window, error) {
 	raw, err := cgWindows()

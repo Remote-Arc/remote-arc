@@ -3,7 +3,7 @@ package desktopvideo
 import "image"
 
 // maskBGRA is the colour Live Desktop paints protected windows with
-// (desktop.maskBlocked's 40,40,46), in BGRA byte order.
+// (desktop.maskWindows' 40,40,46), in BGRA byte order.
 var maskBGRA = [4]byte{46, 40, 40, 255}
 
 // paintMask fills each rectangle, clipped to bounds (which start at 0,0),

@@ -1,6 +1,7 @@
 package desktop
 
 import (
+	"fmt"
 	"image"
 	"regexp"
 	"time"
@@ -281,8 +282,8 @@ func (m *Manager) liveVideoStill() {
 // liveVideoDetails is the frame message while every viewer plays the video:
 // the frame's details without its picture, or nil when nothing in it changed
 // recently.
-func (m *Manager) liveVideoDetails(width, height, index, count, masked int) map[string]any {
-	key := fmtKey(width, height, index, count, masked)
+func (m *Manager) liveVideoDetails(width, height, index, count int, masked []map[string]any) map[string]any {
+	key := fmtKey(width, height, index, count) + fmt.Sprint(masked)
 	now := m.now()
 	m.live.mu.Lock()
 	defer m.live.mu.Unlock()

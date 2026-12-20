@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-func TestLiveFrameIsMaskedBoundedAndScaled(t *testing.T) {
+func TestLiveFrameIsTheOwnersWholeScreenBoundedAndScaled(t *testing.T) {
 	m, _, _ := fixture(t)
 	msg := m.liveFrame()
 	if msg["type"] != LiveFrameType || msg["state"] != LiveStateLive {
@@ -20,8 +20,8 @@ func TestLiveFrameIsMaskedBoundedAndScaled(t *testing.T) {
 	if msg["width"] != 1280 || msg["height"] != 720 {
 		t.Fatalf("a 2732x1536 display is sent at 1280x720, got %vx%v", msg["width"], msg["height"])
 	}
-	if msg["masked_windows"] != 1 {
-		t.Fatalf("masked_windows: %v", msg["masked_windows"])
+	if msg["masked_windows"] != nil || msg["masked"] != nil {
+		t.Fatalf("nothing is masked for the owner: %v", msg["masked_windows"])
 	}
 	data, err := base64.StdEncoding.DecodeString(msg["data"].(string))
 	if err != nil || len(data) > liveMaxFrameBytes {
@@ -31,12 +31,12 @@ func TestLiveFrameIsMaskedBoundedAndScaled(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The 1Password window (physical 1300..1900 x 0..400) is painted over
-	// before encoding: about 609..890 x 0..187 in the frame.
-	inside := color.GrayModel.Convert(decoded.At(750, 90)).(color.Gray)
+	// The 1Password window (physical 1300..1900 x 0..400, about 609..890 x
+	// 0..187 in the frame) shows, as the rest of the screen does.
+	inside := color.GrayModel.Convert(decoded.At(750, 20)).(color.Gray)
 	outside := color.GrayModel.Convert(decoded.At(300, 600)).(color.Gray)
-	if inside.Y > 80 || outside.Y < 200 {
-		t.Fatalf("masked area %d, open area %d", inside.Y, outside.Y)
+	if inside.Y < 200 || outside.Y < 200 {
+		t.Fatalf("window %d, elsewhere %d", inside.Y, outside.Y)
 	}
 	display := msg["display"].(map[string]any)
 	if display["index"] != 0 || display["count"] != 1 {

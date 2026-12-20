@@ -136,11 +136,11 @@ func TestOwnerInputOnTheLockScreenPointsToUnlock(t *testing.T) {
 	}
 }
 
-// On the owner's own lock screen, loginwindow's window is the picture, so it
-// is not painted over; every other protected window still is. With the screen
-// unlocked, loginwindow's windows (Force Quit, for example) are painted over
-// as before.
-func TestLockScreenShowsLoginwindowAndStillMasksTheRest(t *testing.T) {
+// The owner's own lock screen shows in full: loginwindow's window is the
+// picture, and the owner sees every other window too. An AI's picture of the
+// unlocked screen still paints loginwindow's windows (Force Quit, for
+// example) and the vault over.
+func TestLockScreenShowsTheOwnerTheWholeScreen(t *testing.T) {
 	m, l, _ := lockScreenFixture(t, LockScreen)
 	display := l.displays[0].Bounds
 	l.windows = []Window{
@@ -150,14 +150,16 @@ func TestLockScreenShowsLoginwindowAndStillMasksTheRest(t *testing.T) {
 	painted := func(pixels interface{ RGBAAt(x, y int) color.RGBA }, x, y int) bool {
 		return pixels.RGBAAt(x, y) == color.RGBA{40, 40, 46, 255}
 	}
-	pixels, masked, err := m.captureMaskedAs(display, l.windows, LockScreen)
-	if err != nil || masked != 1 || painted(pixels, 10, 10) || !painted(pixels, 1400, 100) {
-		t.Fatalf("lock screen: masked %d, err %v, lock screen painted %v, vault painted %v",
+	pixels, masked, err := m.captureMaskedAs(display, l.windows, LockScreen, forOwner)
+	if err != nil || len(masked) != 0 || painted(pixels, 10, 10) || painted(pixels, 1400, 100) {
+		t.Fatalf("lock screen: masked %v, err %v, lock screen painted %v, vault painted %v",
 			masked, err, painted(pixels, 10, 10), painted(pixels, 1400, 100))
 	}
+	// Unlocked, an AI's picture paints loginwindow's windows (Force Quit,
+	// for example) and the vault over.
 	l.setReason("")
-	pixels, masked, err = m.captureMaskedAs(display, l.windows, "")
-	if err != nil || masked != 2 || !painted(pixels, 10, 10) {
-		t.Fatalf("unlocked: masked %d, err %v, loginwindow painted %v", masked, err, painted(pixels, 10, 10))
+	pixels, masked, err = m.captureMaskedAs(display, l.windows, "", forAI)
+	if err != nil || len(masked) != 2 || !painted(pixels, 10, 10) || !painted(pixels, 1400, 100) {
+		t.Fatalf("unlocked: masked %v, err %v, loginwindow painted %v", masked, err, painted(pixels, 10, 10))
 	}
 }

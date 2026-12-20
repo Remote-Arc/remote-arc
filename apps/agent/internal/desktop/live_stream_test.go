@@ -231,7 +231,7 @@ func waitEncoded(t *testing.T, e *surfaceEncoder, n int) ([]desktopvideo.Surface
 // window is painted over wherever the check before the frame or the one
 // after it saw it, scaled to the frame and rounded outwards; the frame goes
 // out as it is, a key frame first, and the Relay gets only its details.
-func TestStreamedFramesAreMaskedWhereverEitherCheckSawAProtectedWindow(t *testing.T) {
+func TestStreamedFramesShowTheOwnerEveryWindow(t *testing.T) {
 	m, p, sink, surfaces, _ := streamFixture(t)
 	editor, vault := p.windows[0], p.windows[1]
 	msg := m.liveFrame()
@@ -244,7 +244,8 @@ func TestStreamedFramesAreMaskedWhereverEitherCheckSawAProtectedWindow(t *testin
 	if len(*surfaces) != 1 || (*surfaces)[0].cfg != (desktopvideo.Config{Width: 2560, Height: 1440, FPS: 60, Bitrate: 2560 * 1440 * 60 / 20}) {
 		t.Fatalf("one encoder at the stream's size: %+v", *surfaces)
 	}
-	// The vault moves between the check before the frame and the one after.
+	// The vault moves between the check before the frame and the one after;
+	// the owner sees it at both places, so nothing is painted.
 	moved := vault
 	moved.Bounds = Rect{0, 1000, 683, 384}
 	frame := &fakeFrame{width: 2560, height: 1440, at: p.shown()}
@@ -255,11 +256,8 @@ func TestStreamedFramesAreMaskedWhereverEitherCheckSawAProtectedWindow(t *testin
 		t.Fatalf("the frame is encoded as it is, a key frame first: %v", keys)
 	}
 	painted, released := frame.state()
-	// 1300,0 600x400 of a 2732x1536 display is x 1218 to 1781, y 0 to 375
-	// of the frame; 0,1000 683x384 ends at 639.97 and 1297.5.
-	want := []image.Rectangle{image.Rect(1218, 0, 1781, 375), image.Rect(0, 937, 640, 1298)}
-	if !slices.Equal(painted, want) || released != 0 {
-		t.Fatalf("painted %v (released %d), want %v", painted, released, want)
+	if len(painted) != 0 || released != 0 {
+		t.Fatalf("painted %v (released %d), want nothing", painted, released)
 	}
 	if len(sink.written()) != 1 {
 		t.Fatal("the encoded frame goes to the publication")
@@ -271,12 +269,12 @@ func TestStreamedFramesAreMaskedWhereverEitherCheckSawAProtectedWindow(t *testin
 	if _, released := frame.state(); released != 1 {
 		t.Fatal("an older frame is given back once the next is sent")
 	}
-	// The details now count the masked window, once.
+	// The details count no masked window.
 	m.live.mu.Lock()
 	m.live.video.detailsAt = time.Time{}
 	m.live.mu.Unlock()
-	if msg := m.liveFrame(); msg["masked_windows"] != 1 {
-		t.Fatalf("one protected window: %v", msg)
+	if msg := m.liveFrame(); msg["masked_windows"] != nil {
+		t.Fatalf("no masked window: %v", msg)
 	}
 }
 
@@ -562,7 +560,7 @@ func TestStreamShownAt(t *testing.T) {
 	}
 }
 
-// Protected windows are masked at their place in the frame, rounded
+// Windows masked for an AI are masked at their place in the frame, rounded
 // outwards, and counted once each; others, minimized ones and ones off the
 // display are not.
 func TestStreamMaskScalesProtectedWindowsToTheFrame(t *testing.T) {
@@ -570,14 +568,14 @@ func TestStreamMaskScalesProtectedWindowsToTheFrame(t *testing.T) {
 	vault := Window{Handle: 7, App: "1password.exe", Bounds: Rect{90, 40, 211, 101}}
 	moved := vault
 	moved.Bounds = Rect{1000, 500, 500, 500}
-	rects, masked := streamMask(display, 333, 167,
+	rects, masked := streamMask(forAI, display, 333, 167,
 		[]Window{vault, {Handle: 8, App: "notepad.exe", Bounds: Rect{100, 50, 10, 10}}},
 		[]Window{moved, {Handle: 9, App: "keepass.exe", Bounds: Rect{0, 0, 50, 50}}, {Handle: 10, App: "keepass.exe", Bounds: Rect{200, 200, 10, 10}, Minimized: true}},
 	)
 	// The vault's visible part, 100,50 to 301,141, ends at 66.9 and 30.4.
 	want := []image.Rectangle{image.Rect(0, 0, 67, 31), image.Rect(299, 150, 333, 167)}
-	if !slices.Equal(rects, want) || masked != 1 {
-		t.Fatalf("rects %v masked %d, want %v and 1", rects, masked, want)
+	if !slices.Equal(rects, want) || len(masked) != 1 || masked[0].app != "1password.exe" {
+		t.Fatalf("rects %v masked %v, want %v and the vault", rects, masked, want)
 	}
 	if liveStreamBitrate(1920, 1080, 60, false) != 6_220_800 || liveStreamBitrate(640, 360, 30, false) != 2_000_000 || liveStreamBitrate(3840, 2160, 60, false) != 12_000_000 {
 		t.Fatal("bitrate is 0.05 bits a pixel a frame, from 2 to 12 Mbit/s")

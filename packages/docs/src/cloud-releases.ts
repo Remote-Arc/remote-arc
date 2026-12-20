@@ -49,6 +49,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
+        en: "Live Desktop now shows you your whole screen, password managers and password prompts included, so you can answer a prompt from the Dashboard or phone. Your AI never sees them, and RemoteArc tells you when an AI runs into one.",
+        zh: "实时桌面现在会显示完整的屏幕，包括密码管理器和密码框，你可以在 Dashboard 或手机上直接处理密码框。AI 永远看不到它们；AI 遇到密码框时，RemoteArc 会通知你。",
+      },
+      {
         en: "Settings has separate Billing and Usage pages: your plan, payment and invoices in one, this month's Credits, calls and data transfer in the other. In the phone app, Manage on remotearc.app opens your billing on one page, signed in.",
         zh: "设置里的“套餐与账单”和“用量”分成了两页：一页是套餐、付款和账单记录，另一页是本月的 Credits、调用和数据传输。在手机 App 里，“在 remotearc.app 管理”会直接打开只有账单的一页，并且已经登录。",
       },

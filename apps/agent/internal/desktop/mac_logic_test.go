@@ -191,7 +191,7 @@ func TestMacWindowListKeepsAppWindowsAndProtectedPrompts(t *testing.T) {
 	if !reflect.DeepEqual(got, []uintptr{2, 3, 4}) {
 		t.Fatalf("windows %v", got)
 	}
-	if windows[0].App != "securityagent" || !blockedApps[windows[0].App] || windows[0].Foreground {
+	if windows[0].App != "securityagent" || !protected(windows[0].App) || windows[0].Foreground {
 		t.Fatalf("the password prompt is kept so it is masked: %+v", windows[0])
 	}
 	if !windows[1].Foreground || windows[2].Foreground || windows[1].Bounds != (Rect{10, 30, 800, 600}) {

@@ -19,7 +19,6 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	"image/color"
 	"image/jpeg"
 	"strconv"
 	"strings"
@@ -55,61 +54,6 @@ var userQuiet = 5 * time.Second
 // pointerReturn is how recently the person must have used the computer for an
 // AI click to put the system pointer back where they had it.
 var pointerReturn = 30 * time.Second
-
-// blockedApps never receive input, and their windows are masked in
-// screenshots: password managers and the system's own credential and
-// security prompts.
-var blockedApps = map[string]bool{
-	"1password.exe":          true,
-	"bitwarden.exe":          true,
-	"keepass.exe":            true,
-	"keepassxc.exe":          true,
-	"dashlane.exe":           true,
-	"enpass.exe":             true,
-	"roboform.exe":           true,
-	"nordpass.exe":           true,
-	"lastpass.exe":           true,
-	"proton pass.exe":        true,
-	"credentialuibroker.exe": true,
-	"consent.exe":            true,
-	"lockapp.exe":            true,
-	"logonui.exe":            true,
-	"sechealthui.exe":        true,
-	// Linux: password managers, keyring and polkit prompts, screen lockers.
-	"keepassxc":                           true,
-	"1password":                           true,
-	"bitwarden":                           true,
-	"enpass":                              true,
-	"gcr-prompter":                        true,
-	"seahorse":                            true,
-	"pinentry":                            true,
-	"pinentry-gnome3":                     true,
-	"pinentry-gtk-2":                      true,
-	"pinentry-qt":                         true,
-	"polkit-gnome-authentication-agent-1": true,
-	"polkit-kde-authentication-agent-1":   true,
-	"polkit-mate-authentication-agent-1":  true,
-	"lxqt-policykit-agent":                true,
-	"xfce-polkit":                         true,
-	"i3lock":                              true,
-	"xsecurelock":                         true,
-	"xscreensaver":                        true,
-	"light-locker":                        true,
-	// macOS: window owner names. The system's password, Touch ID and login
-	// prompts, the screen saver, and password managers.
-	"securityagent":     true,
-	"coreautha":         true,
-	"loginwindow":       true,
-	"screensaverengine": true,
-	"keychain access":   true,
-	"passwords":         true,
-	"1password 7":       true,
-	"dashlane":          true,
-	"lastpass":          true,
-	"nordpass":          true,
-	"proton pass":       true,
-	"roboform":          true,
-}
 
 // Error codes start the error message so the Relay and the AI can branch on them.
 const (
@@ -286,11 +230,15 @@ func (m *Manager) snapshotLocked(args map[string]any) (any, error) {
 			return nil, err
 		}
 		result["screenshot"] = map[string]any{"mimeType": "image/jpeg", "data": data}
-		if masked > 0 {
-			result["masked_windows"] = masked
+		if len(masked) > 0 {
+			result["masked_windows"] = len(masked)
+			result["masked"] = snap.maskedJSON(masked)
 		}
 	}
-	if foreground.Handle != 0 && !blockedApps[foreground.App] && limit > 0 {
+	if prompt := securityPrompt(windows); prompt != "" {
+		result["security_prompt"] = map[string]any{"app": prompt, "message": securityPromptHelp(prompt)}
+	}
+	if foreground.Handle != 0 && !protected(foreground.App) && limit > 0 {
 		elements, truncated, err := m.p.Elements(foreground, limit)
 		if err != nil {
 			result["elements_error"] = err.Error()
@@ -309,8 +257,9 @@ func (m *Manager) snapshotLocked(args map[string]any) (any, error) {
 		}
 		snap.windows = append(snap.windows, w)
 		entry := map[string]any{"ref": "w" + strconv.Itoa(len(snap.windows)), "app": w.App}
-		if blockedApps[w.App] {
+		if protected(w.App) {
 			entry["hidden"] = true
+			entry["protected"] = blockedApps[w.App]
 		} else {
 			entry["title"] = clip(w.Title, 120)
 		}
@@ -356,10 +305,11 @@ func (m *Manager) snapshotLocked(args map[string]any) (any, error) {
 	}
 	if foreground.Handle != 0 {
 		fg := map[string]any{"app": foreground.App}
-		if !blockedApps[foreground.App] {
+		if !protected(foreground.App) {
 			fg["title"] = clip(foreground.Title, 120)
 		} else {
 			fg["blocked"] = true
+			fg["protected"] = blockedApps[foreground.App]
 		}
 		result["foreground"] = fg
 	}
@@ -448,26 +398,6 @@ func visibleElements(elements []Element, display Rect) []Element {
 		}
 	}
 	return out
-}
-
-// maskBlocked paints over every visible window of a blocked app and returns
-// how many it masked.
-func maskBlocked(img *image.RGBA, display Rect, windows []Window) int {
-	masked := 0
-	fill := image.NewUniform(color.RGBA{40, 40, 46, 255})
-	for _, w := range windows {
-		if !blockedApps[w.App] || w.Minimized {
-			continue
-		}
-		r := w.Bounds.intersect(display)
-		if r.empty() {
-			continue
-		}
-		area := image.Rect(r.X-display.X, r.Y-display.Y, r.X-display.X+r.W, r.Y-display.Y+r.H)
-		draw.Draw(img, area.Add(img.Bounds().Min), fill, image.Point{}, draw.Src)
-		masked++
-	}
-	return masked
 }
 
 func encodeJPEG(img *image.RGBA, width, height int) (string, error) {

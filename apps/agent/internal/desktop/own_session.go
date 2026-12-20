@@ -75,7 +75,7 @@ type ownState struct {
 	session OwnSession
 	// picture is the newest picture, masked, and number its number.
 	picture *image.RGBA
-	masked  int
+	masked  []map[string]any
 	number  uint64
 	// x, y and buttons are the pointer as last sent; moved once it was.
 	x, y    int
@@ -136,7 +136,7 @@ func (m *Manager) forgetOwnLocked() {
 		return
 	}
 	go func(s OwnSession) { _ = s.Close() }(m.own.session)
-	m.own.session, m.own.picture, m.own.masked, m.own.number = nil, nil, 0, 0
+	m.own.session, m.own.picture, m.own.masked, m.own.number = nil, nil, nil, 0
 	m.own.moved, m.own.buttons = false, 0
 	ownOpen.Add(-1)
 }
@@ -333,15 +333,16 @@ func (m *Manager) ownLiveFrame(reason string) (map[string]any, bool) {
 // where this Agent can list the session's windows. It cannot before this
 // account signed in at the computer (cmd before-login), and then the
 // picture goes only to the owner, who opened it with their password.
-func (m *Manager) ownPicture(s OwnSession) (*image.RGBA, int) {
+func (m *Manager) ownPicture(s OwnSession) (*image.RGBA, []map[string]any) {
 	m.own.mu.Lock()
 	after := m.own.number
 	m.own.mu.Unlock()
 	img, number := s.Frame(after)
 	if img != nil {
-		masked := 0
+		var masked []map[string]any
 		if windows, err := m.p.Windows(); err == nil {
-			masked = maskBlocked(img, Rect{W: img.Rect.Dx(), H: img.Rect.Dy()}, windows)
+			whole := Rect{W: img.Rect.Dx(), H: img.Rect.Dy()}
+			masked = maskedLive(whole, maskWindows(img, whole, windows, forOwner))
 		}
 		m.own.mu.Lock()
 		if m.own.session == s {

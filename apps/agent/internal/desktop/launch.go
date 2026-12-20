@@ -79,7 +79,7 @@ func appKey(name string) string {
 
 func protectedApp(name string) bool {
 	key := appKey(name)
-	return blockedApps[key] || blockedApps[key+".exe"] || blockedApps[strings.ToLower(name)]
+	return protected(key) || protected(key+".exe") || protected(strings.ToLower(name))
 }
 
 // openRefusal is why open must not start app, by any of its names, or "".

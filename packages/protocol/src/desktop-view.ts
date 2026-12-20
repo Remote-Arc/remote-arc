@@ -44,6 +44,26 @@ export type DesktopLockReason = (typeof DESKTOP_LOCK_REASONS)[number];
  * when nobody is signed in. Another person's session is never shown. */
 export const DESKTOP_PICTURE_LOCKS = ["screen", "login_window"] as const;
 export type DesktopPictureLock = (typeof DESKTOP_PICTURE_LOCKS)[number];
+/** What a masked window is (the Agent's protected.go). Live Desktop shows
+ * the owner their whole screen, so masks reach a viewer only from an older
+ * Agent; an AI's results list them in the same words. */
+export const DESKTOP_MASKED_KINDS = [
+  "system_security_prompt",
+  "password_manager",
+  "lock_screen",
+  "security_app",
+] as const;
+export type DesktopMaskedKind = (typeof DESKTOP_MASKED_KINDS)[number];
+/** One masked window in a live frame: what it is, its app as the Agent names
+ * it, and where, in fractions (0 to 1) of the frame's display. */
+export type DesktopMaskedArea = {
+  kind: DesktopMaskedKind;
+  app: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+};
 export type DesktopFrameMessage = {
   type: "desktop_frame";
   state: "live" | "locked" | "unsupported" | "error";
@@ -63,6 +83,8 @@ export type DesktopFrameMessage = {
   height?: number;
   display?: { index: number; count: number };
   masked_windows?: number;
+  /** What each mask hides and where, for the view to label it. */
+  masked?: DesktopMaskedArea[];
   cursor?: DesktopCursorState | null;
   /** The picture is in the video: this frame carries only its details. */
   video?: true;

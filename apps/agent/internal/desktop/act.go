@@ -395,16 +395,13 @@ func (m *Manager) sameWindowLocked(snap *snapshot, x, y int) error {
 }
 
 // allowedAt refuses pointer input to a blocked app's window.
-func (m *Manager) allowedAt(x, y int) error { return allowedAtOn(m.p, x, y) }
-
-// allowedAtOn refuses input at a protected window of p.
-func allowedAtOn(p platform, x, y int) error {
-	w, err := p.WindowAt(x, y)
+func (m *Manager) allowedAt(x, y int) error {
+	w, err := m.p.WindowAt(x, y)
 	if err != nil {
 		return fmt.Errorf("could not identify the window at that point: %v", err)
 	}
-	if blockedApps[w.App] {
-		return fail(ErrAppBlocked, w.App+" is protected: Remote Arc never sends input to password managers or system security prompts. Ask the user to do this step.")
+	if protected(w.App) {
+		return appBlockedError(w.App, "sends input to")
 	}
 	return nil
 }
@@ -421,8 +418,8 @@ func (m *Manager) keyboardTargetLocked(keysTo Window, snap *snapshot) error {
 		if !w.Foreground {
 			continue
 		}
-		if blockedApps[w.App] {
-			return fail(ErrAppBlocked, w.App+" is protected: Remote Arc never types into password managers or system security prompts. Ask the user to do this step.")
+		if protected(w.App) {
+			return appBlockedError(w.App, "types into")
 		}
 		if w.Handle != keysTo.Handle {
 			seen := "the batch's last action left"
@@ -443,8 +440,8 @@ func (m *Manager) focusLocked(snap *snapshot, args map[string]any) (map[string]a
 		return nil, fail(ErrInvalidRequest, "focus_window needs ref=w# from the windows of snapshot "+snap.id)
 	}
 	w := snap.windows[n-1]
-	if blockedApps[w.App] {
-		return nil, fail(ErrAppBlocked, w.App+" is protected. Ask the user to do this step.")
+	if protected(w.App) {
+		return nil, appBlockedError(w.App, "brings forward")
 	}
 	if err := m.p.Focus(w); err != nil {
 		return nil, fmt.Errorf("could not bring the window to the front: %v", err)

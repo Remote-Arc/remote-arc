@@ -169,7 +169,7 @@ func liveStatus(state string) map[string]any {
 }
 
 // liveFrame captures the display under the pointer, masks protected windows
-// before encoding, and returns the frame with both pointers, or nil when the
+// the owner does not see (protected.go) before encoding, and returns the frame with both pointers, or nil when the
 // screen has not changed since a recent frame.
 func (m *Manager) liveFrame() map[string]any {
 	reason, lockScreen := m.liveLockGate()
@@ -220,7 +220,7 @@ func (m *Manager) liveFrame() map[string]any {
 		// Without the window list nothing can be masked: send no pixels.
 		return liveStatus(LiveStateError)
 	}
-	pixels, masked, err := m.captureMaskedAs(display, reads.windows, reason)
+	pixels, masked, err := m.captureMaskedAs(display, reads.windows, reason, forOwner)
 	if errors.Is(err, errCaptureLocked) {
 		if reason = m.lockReason(); reason == "" {
 			return nil // unlocked during the capture: the next frame shows it
@@ -234,13 +234,13 @@ func (m *Manager) liveFrame() map[string]any {
 	if lockScreen {
 		lock = LockScreen
 	}
-	return m.liveSend(pixels, display, index, len(displays), masked, lock, cx, cy, cursorErr)
+	return m.liveSend(pixels, display, index, len(displays), maskedLive(display, masked), lock, cx, cy, cursorErr)
 }
 
 // liveSend sends a captured picture of display: as video, as changed
 // regions or as a whole frame, or nothing when it has not changed. lock
 // marks a picture of a lock screen or the login window.
-func (m *Manager) liveSend(pixels *image.RGBA, display Rect, index, count, masked int, lock string, cx, cy int, cursorErr error) map[string]any {
+func (m *Manager) liveSend(pixels *image.RGBA, display Rect, index, count int, masked []map[string]any, lock string, cx, cy int, cursorErr error) map[string]any {
 	width, height, quality := m.liveFrameSize(display)
 	if m.unchanged(pixels, display) {
 		m.liveVideoStill()
@@ -275,15 +275,17 @@ func (m *Manager) liveSend(pixels *image.RGBA, display Rect, index, count, maske
 
 // liveFrameMessage completes a live frame message with the frame's size,
 // display, masked windows and both pointers.
-func (m *Manager) liveFrameMessage(msg map[string]any, width, height, index, count, masked int, lock string, cx, cy int, cursorErr error) map[string]any {
+func (m *Manager) liveFrameMessage(msg map[string]any, width, height, index, count int, masked []map[string]any, lock string, cx, cy int, cursorErr error) map[string]any {
 	msg["type"], msg["state"] = LiveFrameType, LiveStateLive
 	if lock != "" {
 		msg["lock"] = lock
 	}
 	msg["width"], msg["height"] = width, height
 	msg["display"] = map[string]any{"index": index, "count": count}
-	if masked > 0 {
-		msg["masked_windows"] = masked
+	if len(masked) > 0 {
+		// What each mask hides and where, for the owner's view to label it.
+		msg["masked_windows"] = len(masked)
+		msg["masked"] = masked
 	}
 	cursor := m.liveCursorAt(cx, cy, cursorErr)
 	msg["cursor"] = cursor

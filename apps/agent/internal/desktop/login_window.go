@@ -103,7 +103,7 @@ func (m *Manager) loginWindowFrame() map[string]any {
 		return liveLocked(LockLoginWindow)
 	}
 	display := Rect{W: pixels.Bounds().Dx(), H: pixels.Bounds().Dy()}
-	return m.liveSend(pixels, display, 0, 1, 0, LockLoginWindow, 0, 0, errNoPointer)
+	return m.liveSend(pixels, display, 0, 1, nil, LockLoginWindow, 0, 0, errNoPointer)
 }
 
 // errNoPointer: the login window's picture comes without the pointer.

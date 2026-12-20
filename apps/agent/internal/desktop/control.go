@@ -8,8 +8,10 @@ package desktop
 // viewer and gives each one an input session; this file enforces it again:
 //
 //   - Input is accepted only in sequence order per session; a stale or
-//     replayed message is dropped. Protected windows and a locked computer
-//     never receive remote input, as for the AI.
+//     replayed message is dropped. A locked computer never receives remote
+//     input. Every other window does, password managers and the system's
+//     security prompts included: this is the owner's own computer, which
+//     they also see in full (protected.go). No AI ever reaches those.
 //   - When a viewer leaves, every key and button it held is released.
 //   - The owner can pause the AI. Pausing stops any AI input at its next step
 //     and refuses new desktop calls; only the owner resumes it, and the AI
@@ -73,7 +75,8 @@ type controlState struct {
 
 // keyboardWindowLister is a platform that can list the windows, with the one
 // keys go to in front, faster than Windows: a Mac reads it in-process,
-// where its Windows runs a script for every key (mac_front_darwin.go).
+// where its Windows runs a script (mac_front_darwin.go). An AI's batch of
+// actions checks where its keys go with it (batch.go).
 type keyboardWindowLister interface {
 	KeyboardWindows() ([]Window, error)
 }
@@ -351,18 +354,12 @@ func (m *Manager) remoteStepsLocked(p platform, s *inputSession, event map[strin
 			delete(s.keys, keys[0])
 			return []Step{{Kind: StepKeyUp, Key: keys[0]}}, nil
 		}
-		if err := remoteKeyboardTarget(p); err != nil {
-			return nil, err
-		}
 		s.keys[keys[0]] = true
 		return []Step{{Kind: StepKeyDown, Key: keys[0]}}, nil
 	case "text":
 		text, _ := event["text"].(string)
 		if text == "" || len([]rune(text)) > maxRemoteText {
 			return nil, fail(ErrInvalidRequest, fmt.Sprintf("text must be 1 to %d characters", maxRemoteText))
-		}
-		if err := remoteKeyboardTarget(p); err != nil {
-			return nil, err
 		}
 		return textSteps(text), nil
 	case "move", "down", "up", "click", "scroll":
@@ -393,9 +390,6 @@ func (m *Manager) remoteStepsLocked(p platform, s *inputSession, event map[strin
 			return nil, nil
 		}
 		return []Step{move, {Kind: StepWheel, DX: dx, DY: dy}}, nil
-	}
-	if err := allowedAtOn(p, x, y); err != nil {
-		return nil, err
 	}
 	if kind == "down" {
 		s.buttons[button] = true
@@ -430,25 +424,4 @@ func remotePoint(p platform, event map[string]any) (int, int, error) {
 	}
 	d := displays[int(index)].Bounds
 	return d.X + min(d.W-1, int(fx*float64(d.W))), d.Y + min(d.H-1, int(fy*float64(d.H))), nil
-}
-
-// remoteKeyboardTarget refuses typing into a protected window.
-func remoteKeyboardTarget(p platform) error {
-	var windows []Window
-	var err error
-	if fast, ok := p.(keyboardWindowLister); ok {
-		windows, err = fast.KeyboardWindows()
-	}
-	if windows == nil || err != nil {
-		windows, err = p.Windows()
-	}
-	if err != nil {
-		return fmt.Errorf("could not identify the foreground window: %v", err)
-	}
-	for _, w := range windows {
-		if w.Foreground && blockedApps[w.App] {
-			return fail(ErrAppBlocked, w.App+" is protected: type into it at the computer itself.")
-		}
-	}
-	return nil
 }

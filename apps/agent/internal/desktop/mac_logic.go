@@ -301,7 +301,7 @@ func macWindowsFrom(raw []macWindow) []Window {
 	foreground := false
 	for _, w := range raw {
 		app := strings.ToLower(strings.TrimSpace(w.Owner))
-		if w.Layer != 0 && !blockedApps[app] {
+		if w.Layer != 0 && !protected(app) {
 			continue
 		}
 		if w.Width < 1 || w.Height < 1 || w.Alpha <= 0 {

@@ -339,15 +339,15 @@ func TestOwnScreenIsNotOfferedWithoutAnotherPersonAtTheScreen(t *testing.T) {
 	}
 }
 
-func TestOwnScreenPictureMasksProtectedWindowsWhereTheyAreListed(t *testing.T) {
+func TestOwnScreenPictureShowsTheOwnerProtectedWindows(t *testing.T) {
 	s := newFakeOwn(2000, 500)
 	m, o, _ := ownFixture(t, s)
 	if err := m.SignIn(context.Background(), "correct horse"); err != nil {
 		t.Fatal(err)
 	}
 	img, masked := m.ownPicture(s)
-	if masked != 1 || img.RGBAAt(1500, 100) != (color.RGBA{40, 40, 46, 255}) || img.RGBAAt(10, 10) == (color.RGBA{40, 40, 46, 255}) {
-		t.Fatalf("the 1Password window is painted over: masked %d", masked)
+	if len(masked) != 0 || img.RGBAAt(1500, 100) == (color.RGBA{40, 40, 46, 255}) {
+		t.Fatalf("the owner's own screen shows the 1Password window: masked %v", masked)
 	}
 	_ = o
 }

@@ -2,7 +2,6 @@ package desktop
 
 import (
 	"reflect"
-	"strings"
 	"testing"
 	"time"
 	"unicode/utf16"
@@ -343,7 +342,7 @@ func TestMacScreenSaverCountsAsLocked(t *testing.T) {
 }
 
 // Keys go to the front window: the first ordinary window, or a protected
-// app's window floating above it, which then refuses the typing.
+// app's window floating above it, where an AI's batch refuses to type.
 func TestMacKeysGoToTheFrontWindow(t *testing.T) {
 	menuBar := macWindow{Owner: "Window Server", Layer: 25, Width: 1440, Height: 24, Alpha: 1}
 	dock := macWindow{Owner: "Dock", Layer: 20, Width: 1440, Height: 80, Alpha: 1}
@@ -366,12 +365,5 @@ func TestMacKeysGoToTheFrontWindow(t *testing.T) {
 	}
 	if got := front(menuBar, dock); got != "" {
 		t.Fatalf("no window, no front: %q", got)
-	}
-	m, f, _ := fixture(t)
-	drainControl(m)
-	windows := macKeyboardWindows([]macWindow{menuBar, prompt, safari})
-	f.windows = windows
-	if err := remoteKeyboardTarget(f); err == nil || !strings.HasPrefix(err.Error(), ErrAppBlocked) {
-		t.Fatalf("typing under a password prompt is refused: %v", err)
 	}
 }

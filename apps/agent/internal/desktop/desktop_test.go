@@ -237,8 +237,9 @@ func TestSnapshotScalesMasksAndHidesSecrets(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The vault window (1300..1900 physical, 650..950 in the image) is painted over.
-	inside := color.GrayModel.Convert(decoded.At(800, 100)).(color.Gray)
+	// The vault window (1300..1900 physical, 650..950 in the image) is
+	// painted over, away from its label in the middle.
+	inside := color.GrayModel.Convert(decoded.At(800, 30)).(color.Gray)
 	outside := color.GrayModel.Convert(decoded.At(300, 600)).(color.Gray)
 	if inside.Y > 80 || outside.Y < 200 {
 		t.Fatalf("masked area %d, open area %d", inside.Y, outside.Y)

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"reflect"
-	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -60,37 +59,40 @@ func TestRemoteInputGoesToTheComputerInOrder(t *testing.T) {
 	}
 }
 
-func TestRemoteInputNeverReachesProtectedWindowsOrALockedComputer(t *testing.T) {
+// The owner's input reaches every window of their own computer, password
+// managers included (protected.go), but never a locked computer.
+func TestRemoteInputReachesEveryWindowButNeverALockedComputer(t *testing.T) {
 	m, f, _ := fixture(t)
 	drainControl(m)
 	// The 1Password window is at physical 1300..1900, 0..400.
+	f.at = f.windows[1]
 	m.RemoteInput("s1", 1, map[string]any{"kind": "click", "x": 0.55, "y": 0.1, "display": 0.0})
-	if hasButtonAt(f.sent, 1502, 153) || len(f.sent) != 0 {
-		t.Fatalf("no click on a protected window: %+v", f.sent)
+	if !hasButtonAt(f.sent, 1502, 153) {
+		t.Fatalf("the owner clicks in the password manager: %+v", f.sent)
 	}
-	refused := drainControl(m)
-	if len(refused) != 1 || refused[0]["type"] != InputRefusedType || refused[0]["session"] != "s1" ||
-		!strings.HasPrefix(refused[0]["error"].(string), ErrAppBlocked) {
-		t.Fatalf("the viewer is told why: %v", refused)
-	}
-	// Typing while a protected window is in front.
+	// Typing while it is in front.
 	f.windows[0].Foreground, f.windows[1].Foreground = false, true
-	m.RemoteInput("s1", 2, map[string]any{"kind": "text", "text": "secret"})
+	m.RemoteInput("s1", 2, map[string]any{"kind": "text", "text": "s"})
 	m.RemoteInput("s1", 3, map[string]any{"kind": "key", "key": "enter", "down": true})
-	if len(f.sent) != 0 {
-		t.Fatalf("no typing into a protected window: %+v", f.sent)
+	if last := f.sent[len(f.sent)-1]; last.Kind != StepKeyDown {
+		t.Fatalf("the owner types into it: %+v", f.sent)
 	}
+	if refused := drainControl(m); len(refused) != 0 {
+		t.Fatalf("nothing refused: %v", refused)
+	}
+	m.RemoteInput("s1", 4, map[string]any{"kind": "key", "key": "enter", "down": false})
+	f.sent = nil
 	f.windows[0].Foreground, f.windows[1].Foreground = true, false
 	f.locked = true
-	m.RemoteInput("s1", 4, map[string]any{"kind": "move", "x": 0.1, "y": 0.1, "display": 0.0})
+	m.RemoteInput("s1", 5, map[string]any{"kind": "move", "x": 0.1, "y": 0.1, "display": 0.0})
 	if len(f.sent) != 0 {
 		t.Fatal("nothing reaches a locked computer")
 	}
 	f.locked = false
 	// Points off the screen and screens that are gone are refused.
-	m.RemoteInput("s1", 5, map[string]any{"kind": "move", "x": 1.5, "y": 0.1, "display": 0.0})
-	m.RemoteInput("s1", 6, map[string]any{"kind": "move", "x": 0.5, "y": 0.1, "display": 3.0})
-	m.RemoteInput("s1", 7, map[string]any{"kind": "launch", "x": 0.5, "y": 0.1})
+	m.RemoteInput("s1", 6, map[string]any{"kind": "move", "x": 1.5, "y": 0.1, "display": 0.0})
+	m.RemoteInput("s1", 7, map[string]any{"kind": "move", "x": 0.5, "y": 0.1, "display": 3.0})
+	m.RemoteInput("s1", 8, map[string]any{"kind": "launch", "x": 0.5, "y": 0.1})
 	if len(f.sent) != 0 {
 		t.Fatalf("bad input is refused: %+v", f.sent)
 	}
@@ -173,8 +175,8 @@ func TestCaptureMasksAWindowThatOpensDuringIt(t *testing.T) {
 	vault := Window{Handle: 2, App: "1password.exe", Bounds: Rect{100, 100, 200, 200}}
 	f.onCapture = func() { f.windows = append(f.windows, vault) }
 	pixels, masked, err := m.captureMasked(f.displays[0].Bounds, f.windows)
-	if err != nil || masked != 1 {
-		t.Fatalf("the window that appeared is masked: %d %v", masked, err)
+	if err != nil || len(masked) != 1 || masked[0].kind != KindPasswordManager {
+		t.Fatalf("the window that appeared is masked: %v %v", masked, err)
 	}
 	if c := pixels.RGBAAt(150, 150); c.R != 40 || c.G != 40 || c.B != 46 {
 		t.Fatalf("its pixels are painted over: %+v", c)

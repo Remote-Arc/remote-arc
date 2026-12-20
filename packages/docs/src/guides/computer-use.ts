@@ -196,8 +196,8 @@ export const computerUseSections: DocSection[] = [
           zh: "DESKTOP_FOCUS_CHANGED 和 DESKTOP_STALE_SNAPSHOT：屏幕已经变化，AI 会重新截图。",
         },
         {
-          en: "DESKTOP_APP_BLOCKED: the step is in a password manager or a security prompt. The person does it.",
-          zh: "DESKTOP_APP_BLOCKED：这一步在密码管理器或安全提示里，需要人来完成。",
+          en: "DESKTOP_APP_BLOCKED: the step is in a password manager or a security prompt. The person does it. A system password prompt (for example from an install) also notifies you on your phone: answer or cancel it at the computer or in Live Desktop, which shows you your whole screen.",
+          zh: "DESKTOP_APP_BLOCKED：这一步在密码管理器或安全提示里，需要人来完成。系统密码框（比如安装软件时弹出）还会通知你的手机：在电脑前或实时桌面里输入或取消，实时桌面会显示完整的屏幕。",
         },
         {
           en: "DESKTOP_LOCKED, DESKTOP_UNSUPPORTED and DESKTOP_UNATTENDED_UNSUPPORTED: the computer is locked, cannot offer computer use, or nobody is in the conversation.",

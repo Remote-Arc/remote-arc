@@ -74,7 +74,7 @@ func TestLivePatchesSendOnlyTheChangedRegion(t *testing.T) {
 	if gray(img, 490-448, 385-320) > 60 || gray(img, 5, 5) < 200 {
 		t.Fatalf("the region shows the change: inside %d, outside %d", gray(img, 42, 65), gray(img, 5, 5))
 	}
-	if second["width"] != 1280 || second["cursor"] == nil || second["masked_windows"] != 1 {
+	if second["width"] != 1280 || second["cursor"] == nil || second["masked_windows"] != nil {
 		t.Fatalf("a region frame keeps the frame's size, pointers and masking count: %v", second)
 	}
 	if m.liveFrame() != nil {
@@ -82,12 +82,12 @@ func TestLivePatchesSendOnlyTheChangedRegion(t *testing.T) {
 	}
 }
 
-func TestLivePatchesKeepTheMaskOnARegion(t *testing.T) {
+func TestLivePatchesShowTheOwnerAProtectedWindow(t *testing.T) {
 	m, f, _ := fixture(t)
 	paced(m, true)
 	m.liveFrame()
 	// A change next to the protected window (physical 1300..1900 x 0..400):
-	// the region that covers both still shows the mask.
+	// the region that covers both shows the window, which the owner sees.
 	paintRect(f, image.Rect(1250, 100, 1320, 200))
 	msg := m.liveFrame()
 	patches, _ := msg["patches"].([]map[string]any)
@@ -96,13 +96,13 @@ func TestLivePatchesKeepTheMaskOnARegion(t *testing.T) {
 	}
 	p := patches[0]
 	img := decodePart(t, p["data"].(string))
-	// Frame 630,30 is physical 1345,64: inside the window and not painted.
+	// Frame 630,30 is physical 1345,64: inside the window and not changed.
 	x, y := 630-p["x"].(int), 30-p["y"].(int)
 	if x < 0 || y < 0 || x >= p["w"].(int) || y >= p["h"].(int) {
 		t.Fatalf("the region %v covers part of the window", p)
 	}
-	if gray(img, x, y) > 80 {
-		t.Fatalf("the protected window is masked in the region: %d", gray(img, x, y))
+	if gray(img, x, y) < 200 {
+		t.Fatalf("the protected window shows in the region: %d", gray(img, x, y))
 	}
 }
 

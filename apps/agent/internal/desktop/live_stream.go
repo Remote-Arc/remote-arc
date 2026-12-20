@@ -124,7 +124,7 @@ type streamRun struct {
 
 	width, height int
 	mu            sync.Mutex
-	masked        int
+	masked        []map[string]any
 	// retry is set when the stream ended by itself: how long the live loop
 	// waits before starting another.
 	retry time.Duration
@@ -136,7 +136,7 @@ func (r *streamRun) end(retry time.Duration) {
 	r.mu.Unlock()
 }
 
-func (r *streamRun) state() (masked int, retry time.Duration) {
+func (r *streamRun) state() (masked []map[string]any, retry time.Duration) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.masked, r.retry
@@ -161,7 +161,10 @@ func (m *Manager) liveStreamWanted() bool {
 }
 
 // streamDetails is what a frame message says about a streamed frame.
-type streamDetails struct{ width, height, masked int }
+type streamDetails struct {
+	width, height int
+	masked        []map[string]any
+}
 
 // liveStreamFrame keeps a stream of display running and returns its frame
 // details message (nil when the details did not change), or false when this
@@ -357,7 +360,8 @@ func (m *Manager) runStream(run *streamRun, st screenStreamer, stream screenStre
 			continue
 		}
 		width, height := frame.Size()
-		rects, masked := streamMask(run.key.display, width, height, lists...)
+		rects, masked := streamMask(forOwner, run.key.display, width, height, lists...)
+		live := maskedLive(run.key.display, masked)
 		if frame.Paint(rects) != nil {
 			frame.Release()
 			run.end(liveStreamBroken)
@@ -368,7 +372,7 @@ func (m *Manager) runStream(run *streamRun, st screenStreamer, stream screenStre
 			return
 		}
 		run.mu.Lock()
-		run.masked = masked
+		run.masked = live
 		run.mu.Unlock()
 		if last != nil {
 			last.Release()
@@ -443,15 +447,17 @@ func (m *Manager) writeStream(run *streamRun, enc desktopvideo.SurfaceEncoder, f
 	return true
 }
 
-// streamMask is where every protected window in the lists covers a
-// width by height frame of display, rounded outwards, and how many windows
-// that is, as captureMaskedAs counts them.
-func streamMask(display Rect, width, height int, lists ...[]Window) ([]image.Rectangle, int) {
+// streamMask is where every window masked for who (protected.go) in the
+// lists covers a width by height frame of display, rounded outwards, and
+// those windows, once each, as captureMaskedAs lists them. Live Desktop
+// streams for the owner, for whom nothing is masked.
+func streamMask(who audience, display Rect, width, height int, lists ...[]Window) ([]image.Rectangle, []maskedWindow) {
 	rects := []image.Rectangle{}
+	masked := []maskedWindow{}
 	handles := map[uintptr]bool{}
 	for _, list := range lists {
 		for _, w := range list {
-			if !blockedApps[w.App] || w.Minimized {
+			if !masks(w.App, who) || w.Minimized {
 				continue
 			}
 			r := w.Bounds.intersect(display)
@@ -464,10 +470,13 @@ func streamMask(display Rect, width, height int, lists ...[]Window) ([]image.Rec
 				x0*width/display.W, y0*height/display.H,
 				(x1*width+display.W-1)/display.W, (y1*height+display.H-1)/display.H,
 			))
-			handles[w.Handle] = true
+			if !handles[w.Handle] {
+				handles[w.Handle] = true
+				masked = append(masked, maskedWindow{kind: blockedApps[w.App], app: w.App, bounds: r, handle: w.Handle})
+			}
 		}
 	}
-	return rects, len(handles)
+	return rects, masked
 }
 
 // liveCursorEvery is how often the live loop reads the pointers between

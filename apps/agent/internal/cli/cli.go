@@ -415,7 +415,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 			if o.Agent && !enabled() {
 				return nil
 			}
-			owned, e = lease.Acquire(dir, "execution")
+			owned, e = acquireExecution(ctx, o.Agent, dir, log)
 			if e != nil {
 				return e
 			}
@@ -534,7 +534,7 @@ func runOwned(parent context.Context, o Options, cfg config.Config, version stri
 	if cfg.BackgroundEnabled == nil {
 		log.Log("info", "Background connection is not configured yet · finish setup in Dashboard → Devices.")
 	}
-	local, e := control.Start(filepath.Join(config.Dir(), "agent"), version, func() any { return a.Status() }, func() { cancelCause(stopreason.LocalRequest) }, a.SetAIPaused)
+	local, e := startControl(ctx, log, version, func() any { return a.Status() }, func() { cancelCause(stopreason.LocalRequest) }, a.SetAIPaused)
 	if e != nil {
 		if a.Core != nil {
 			a.Core.Close()

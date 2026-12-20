@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/control"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/diskspace"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/journal"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/lease"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
@@ -39,16 +40,27 @@ func supervise(parent context.Context, version string, log *journal.Journal) err
 	}
 	delay := time.Second
 	for ctx.Err() == nil && enabled() {
-		if e = os.MkdirAll(log.Dir, 0700); e != nil {
-			return e
-		}
-		out, e := os.OpenFile(filepath.Join(log.Dir, "agent.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
+		var out, errOut *os.File
+		// The worker's logs rotate before each start; on a full disk the
+		// supervisor waits rather than exiting.
+		e = diskspace.Retry(ctx, dir, diskFullWait(log), func() error {
+			if err := os.MkdirAll(log.Dir, 0700); err != nil {
+				return err
+			}
+			stdout, stderr := filepath.Join(log.Dir, "agent.log"), filepath.Join(log.Dir, "agent-error.log")
+			diskspace.RotateLog(stdout)
+			diskspace.RotateLog(stderr)
+			var err error
+			if out, err = os.OpenFile(stdout, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600); err != nil {
+				return err
+			}
+			if errOut, err = os.OpenFile(stderr, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600); err != nil {
+				out.Close()
+				return err
+			}
+			return nil
+		})
 		if e != nil {
-			return e
-		}
-		errOut, e := os.OpenFile(filepath.Join(log.Dir, "agent-error.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600)
-		if e != nil {
-			out.Close()
 			return e
 		}
 		cmd := exec.Command(executable, "--agent")

@@ -53,6 +53,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Mac 停在登录窗口时，实时桌面会用图片显示登录窗口，不再尝试开启视频；登录后会自动切换为视频。电脑重新连接后，实时桌面也会自动恢复视频。",
       },
       {
+        en: "A slow refresh can no longer replace a newer device status on the Dashboard. The device list retries brief connection failures and no longer shows a disconnected background Agent as running.",
+        zh: "Dashboard 刷新较慢时，旧结果不会再覆盖更新的设备状态。设备列表遇到短暂的连接故障会自动重试，也不会再把已经断开的后台 Agent 显示为运行中。",
+      },
+      {
         en: "Live Desktop now shows you your whole screen, password managers and password prompts included, so you can answer a prompt from the Dashboard or phone. Your AI never sees them, and RemoteArc tells you when an AI runs into one.",
         zh: "实时桌面现在会显示完整的屏幕，包括密码管理器和密码框，你可以在 Dashboard 或手机上直接处理密码框。AI 永远看不到它们；AI 遇到密码框时，RemoteArc 会通知你。",
       },
@@ -228,6 +232,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "Your AI can upload a file from your computer, such as a résumé, into a page in a tab you shared, from folders you allowed for the RemoteArc Agent. RemoteArc Browser can turn uploads off or ask you first, on the page or your phone.",
         zh: "AI 现在可以把电脑上的文件（比如简历）上传到你共享的标签页里的网页，文件只来自你为 RemoteArc Agent 允许的文件夹。在 RemoteArc Browser 里可以关闭上传，或让每次上传先在网页上或手机上问你。",
+      },
+      {
+        en: "On Pro and Max, phone notifications name the waiting computer and you can approve from the lock screen; each phone can hide those details in Settings. On Free, they say only that something needs you.",
+        zh: "Pro 和 Max 的手机通知会写明是哪台电脑在等你，并可以直接在锁屏上批准；每台手机都可以在设置里隐藏这些详情。免费版的通知只提示有事等你处理。",
       },
     ],
   },

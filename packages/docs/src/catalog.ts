@@ -8,6 +8,7 @@ import { tasksSections } from "./guides/tasks.js";
 import { skillsSections } from "./guides/skills.js";
 import { arcSections } from "./guides/arc.js";
 import { usageAndCostsSections } from "./guides/usage-and-costs.js";
+import { missionAndValuesSections } from "./guides/mission-and-values.js";
 import { platformDocTopics } from "./platform-docs.js";
 import { REFERENCE_TOPICS } from "./reference-docs.js";
 export type DocCopy = { en: string; zh: string };
@@ -264,6 +265,24 @@ export const DOC_TOPICS: DocTopic[] = [
             "Google Workspace 额度规则",
           ],
           ["/pricing", "RemoteArc plans", "RemoteArc 套餐"],
+        ],
+      },
+      {
+        slug: "mission-and-values",
+        group: "understand",
+        title: {
+          en: "Mission and values",
+          zh: "使命与价值观",
+        },
+        description: {
+          en: "What RemoteArc is for, what it values, and how the product keeps a person in the loop.",
+          zh: "RemoteArc 为什么存在、看重什么，以及产品如何让人始终参与决策。",
+        },
+        sections: missionAndValuesSections,
+        links: [
+          ["/mission", "Our mission", "我们的使命"],
+          ["/docs/computer-use", "Computer use", "Computer Use（桌面控制）"],
+          ["/trust", "Trust center", "信任中心"],
         ],
       },
       {

@@ -130,6 +130,12 @@
 
   const canFill = (element) => !isSensitiveField(element) && fillable(element);
 
+  // Keys and files have their own page scripts (page-keys.js, page-files.js).
+  const keys = () => globalThis.__remoteArcKeys;
+  const files = () => globalThis.__remoteArcFiles;
+  // A page may hide its file field behind its own button; it is still the field.
+  const usable = (element) => visible(element) || files().isFile(element);
+
   let snapshotSequence = 0;
   let activeSnapshotId = null;
   const snapshotElements = new Map();
@@ -160,6 +166,7 @@
       if (expanded !== null) out.expanded = expanded === "true";
       const secret = secretKind(element);
       if (secret) out.secret = secret;
+      if (files().isFile(element)) Object.assign(out, files().describe(element, out.label));
     } catch {
       // details are optional
     }
@@ -270,7 +277,7 @@
     let scanned = 0;
     for (const element of document.querySelectorAll(CONTROLS)) {
       if (++scanned > MAX_SCANNED) break;
-      if (!(element instanceof HTMLElement) || !visible(element)) continue;
+      if (!(element instanceof HTMLElement) || !usable(element)) continue;
       if (element instanceof HTMLInputElement && (element.type || "").toLowerCase() === "hidden")
         continue;
       candidates.push({ element, region: regionOf(element), order: candidates.length });
@@ -347,7 +354,7 @@
     if (!(element instanceof HTMLElement) || !element.isConnected) {
       throw new Error("Element ref is stale. Call browser_read_page again.");
     }
-    if (!visible(element)) {
+    if (!usable(element)) {
       throw new Error("Element is no longer visible. Call browser_read_page again.");
     }
     if (element.disabled) {
@@ -445,7 +452,9 @@
   function prepareClick(snapshotId, ref) {
     const element = resolveElement(snapshotId, ref);
     if (element instanceof HTMLInputElement && (element.type || "").toLowerCase() === "file") {
-      throw new Error("Remote Arc does not open local file pickers.");
+      throw new Error(
+        "Remote Arc does not open local file pickers. Use action=upload with this ref and a file from a computer.",
+      );
     }
 
     activeSnapshotId = null;
@@ -602,91 +611,6 @@
     return { kind, may_navigate: mayNavigate || formSubmits || danger, target, label };
   }
 
-  const KEYS = {
-    Enter: { key: "Enter", code: "Enter", keyCode: 13 },
-    Tab: { key: "Tab", code: "Tab", keyCode: 9 },
-    Escape: { key: "Escape", code: "Escape", keyCode: 27 },
-    ArrowDown: { key: "ArrowDown", code: "ArrowDown", keyCode: 40 },
-    ArrowUp: { key: "ArrowUp", code: "ArrowUp", keyCode: 38 },
-    ArrowLeft: { key: "ArrowLeft", code: "ArrowLeft", keyCode: 37 },
-    ArrowRight: { key: "ArrowRight", code: "ArrowRight", keyCode: 39 },
-    Space: { key: " ", code: "Space", keyCode: 32 },
-    PageDown: { key: "PageDown", code: "PageDown", keyCode: 34 },
-    PageUp: { key: "PageUp", code: "PageUp", keyCode: 33 },
-    Home: { key: "Home", code: "Home", keyCode: 36 },
-    End: { key: "End", code: "End", keyCode: 35 },
-    Backspace: { key: "Backspace", code: "Backspace", keyCode: 8 },
-  };
-
-  const tabbable = () =>
-    Array.from(
-      document.querySelectorAll(
-        "a[href],button,input,select,textarea,[tabindex]:not([tabindex='-1']),[contenteditable]:not([contenteditable='false'])",
-      ),
-    ).filter((el) => !el.disabled && (el.type || "").toLowerCase() !== "hidden" && visible(el));
-
-  function dispatchKey(target, name) {
-    const k = KEYS[name];
-    const init = {
-      key: k.key,
-      code: k.code,
-      keyCode: k.keyCode,
-      which: k.keyCode,
-      bubbles: true,
-      cancelable: true,
-      composed: true,
-    };
-    const proceed = target.dispatchEvent(new KeyboardEvent("keydown", init));
-    if (k.key.length === 1 || name === "Enter")
-      target.dispatchEvent(new KeyboardEvent("keypress", init));
-    target.dispatchEvent(new KeyboardEvent("keyup", init));
-    return proceed;
-  }
-
-  function press(element, name) {
-    if (!KEYS[name]) throw new Error("Unsupported key: " + name);
-    const target = element || document.activeElement || document.body;
-    if (element) element.focus();
-    const proceed = dispatchKey(target, name);
-    if (!proceed) return;
-    // Default actions a script cannot get from a synthetic key event.
-    if (name === "Enter") {
-      const form =
-        target.form || (typeof target.closest === "function" ? target.closest("form") : null);
-      if (form && !(target instanceof HTMLTextAreaElement) && !target.isContentEditable) {
-        const submitter = form.querySelector(
-          "button[type=submit], input[type=submit], button:not([type])",
-        );
-        if (typeof form.requestSubmit === "function") form.requestSubmit(submitter || undefined);
-        else form.submit();
-      } else if (
-        target.tagName === "A" ||
-        target.tagName === "BUTTON" ||
-        target.getAttribute("role") === "button"
-      ) {
-        target.click();
-      }
-    } else if (
-      name === "Space" &&
-      (target.tagName === "BUTTON" ||
-        ["checkbox", "radio"].includes(String(target.type || "").toLowerCase()) ||
-        target.getAttribute("role") === "button")
-    ) {
-      target.click();
-    } else if (name === "Tab") {
-      const list = tabbable();
-      const i = list.indexOf(document.activeElement);
-      list[(i + 1) % list.length]?.focus();
-    } else if (
-      ["PageDown", "PageUp", "Home", "End"].includes(name) &&
-      !(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)
-    ) {
-      const by = { PageDown: innerHeight * 0.9, PageUp: -innerHeight * 0.9 }[name];
-      if (by) scrollBy(0, by);
-      else scrollTo(0, name === "Home" ? 0 : document.documentElement.scrollHeight);
-    }
-  }
-
   function scroll(element, direction) {
     if (element) {
       element.scrollIntoView({ block: "center", inline: "nearest" });
@@ -739,6 +663,10 @@
       const element = args.ref ? resolveElement(args.snapshot_id, args.ref) : null;
       scroll(element, args.value);
       return { ok: true, action, ref: args.ref || null };
+    }
+    if (action === "upload") {
+      const field = resolveElement(args.snapshot_id, args.ref);
+      return { ...files().upload(field, args.file), ref: args.ref, name: accessibleName(field) };
     }
     throw new Error("Unsupported action: " + action);
   }
@@ -858,7 +786,8 @@
           sendResponse(prepared.result);
           setTimeout(prepared.run, 0);
         } else if (action === "press") {
-          if (!KEYS[String(args.key || "")]) throw new Error("Unsupported key: " + args.key);
+          if (!keys().known(String(args.key || "")))
+            throw new Error("Unsupported key: " + args.key);
           const element = args.ref ? resolveElement(args.snapshot_id, args.ref) : null;
           sendResponse({
             ok: true,
@@ -867,7 +796,7 @@
             ref: args.ref || null,
             url: location.href,
           });
-          setTimeout(() => press(element, String(args.key || "")), 0);
+          setTimeout(() => keys().press(element, String(args.key || "")), 0);
         } else if (action === "fill_form") {
           sendResponse(fillForm(args));
         } else {

@@ -158,8 +158,8 @@ export const browserSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "Orders, payments, posts, comments, messages and submissions are final submits: they need effect=submit and an idempotency_key, and the same form cannot be sent again under a new key until the earlier one is confirmed. Password, payment-card and file-picker fields are never filled.",
-        zh: "下单、付款、发帖、评论、发消息和提交都属于最终提交：需要 effect=submit 和 idempotency_key，在之前那次被确认之前，同一表单不能换一个新 key 再次发送。密码、银行卡和文件选择字段永远不会被填写。",
+        en: "Orders, payments, posts, comments, messages and submissions are final submits: they need effect=submit and an idempotency_key, and the same form cannot be sent again under a new key until the earlier one is confirmed. Password and payment-card fields are never filled. A file goes into a page only from a Trusted Location on your computer, and the extension lets you turn uploads off or approve each one.",
+        zh: "下单、付款、发帖、评论、发消息和提交都属于最终提交：需要 effect=submit 和 idempotency_key，在之前那次被确认之前，同一表单不能换一个新 key 再次发送。密码和银行卡字段永远不会被填写。上传到网页的文件只来自你电脑上的受信任位置，扩展里可以关闭上传，或每次上传前确认。",
       },
       {
         en: "When the AI needs an API key or token, request_secret asks you to enter it on a RemoteArc page instead of in the chat. The AI receives only a one-time handle, which can be filled once on the named site or passed to a command’s input.",

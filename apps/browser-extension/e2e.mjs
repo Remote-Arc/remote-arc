@@ -132,6 +132,23 @@ document.getElementById("post").onclick = async () => {
       ),
     );
   }
+  if (url.pathname === "/apply")
+    // Like a job site: the résumé field hides behind its own drop zone, and
+    // the page reads the file when it changes. The photo takes images only.
+    return send(
+      page(
+        "Apply",
+        `<h1>Apply</h1>
+<div class="drop" style="border:2px dashed #999;padding:16px">Resume · Drop a file or browse
+<input type="file" id="cv" accept=".pdf,.txt" style="display:none"></div>
+<label>Photo <input type="file" id="photo" accept="image/*"></label>
+<p id="got"></p>
+<script>document.getElementById("cv").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  document.getElementById("got").textContent = file.name + " (" + file.type + "): " + await file.text();
+});</script>`,
+      ),
+    );
   if (url.pathname === "/late")
     return send(
       page(
@@ -151,6 +168,16 @@ let hello = null;
 const pending = new Map();
 let nextId = 1;
 const relay = http.createServer();
+// File links the Relay makes for an upload: /file-resource/<token>.
+const fileLinks = new Map();
+const fetchedLinks = [];
+relay.on("request", (req, res) => {
+  const body = fileLinks.get(req.url);
+  fetchedLinks.push({ url: req.url, cookie: req.headers.cookie || "" });
+  if (!body) return res.writeHead(404).end();
+  res.writeHead(200, { "content-type": "application/octet-stream" });
+  res.end(body);
+});
 relay.on("upgrade", (req, socket) => {
   const accept = crypto
     .createHash("sha1")
@@ -292,9 +319,31 @@ try {
   );
   for (let i = 0; i < 100 && !hello; i++) await new Promise((r) => setTimeout(r, 100));
   assert.ok(hello, "extension did not connect to the Relay");
-  assert.equal(hello.device.agentVersion, "browser-0.4.6");
+  assert.equal(hello.device.agentVersion, "browser-0.5.0");
   assert.ok(hello.tools.includes("browser_open_tab") && hello.tools.includes("browser_act"));
   assert.ok(hello.capabilities.includes("browser_act_v1"));
+
+  // Installing puts RemoteArc's three items on a page's right-click menu.
+  // Chrome lists none back; changing an item that does not exist fails.
+  const menu = () =>
+    worker.evaluate(() =>
+      Promise.all(
+        ["ra-ask-arc", "ra-share-tab", "ra-site-hour", "ra-missing"].map(
+          (id) =>
+            new Promise((resolve) =>
+              chrome.contextMenus.update(id, { visible: true }, () =>
+                resolve(!chrome.runtime.lastError),
+              ),
+            ),
+        ),
+      ),
+    );
+  let items = await menu();
+  for (let i = 0; i < 20 && !items[0]; i++) {
+    await new Promise((r) => setTimeout(r, 100));
+    items = await menu();
+  }
+  assert.deepEqual(items, [true, true, true, false], "the right-click menu is set up");
 
   // A delayed action must never open a tab, even after the worker wakes.
   const late = await call(
@@ -325,6 +374,48 @@ try {
     snapshot_id: snap.snapshotId,
     ref: ref(snap, "checkbox", "popcorn"),
   });
+
+  // The ball is on the page the AI opened, its timeline has each step, and
+  // a real click on the ball opens the side panel.
+  {
+    const shop = context.pages().find((p) => p.url() === BASE + "/shop");
+    await shop.waitForFunction(() => document.querySelector("remote-arc-ball"));
+    const timeline = await worker.evaluate(
+      async (id) => (await chrome.storage.session.get("raTimeline")).raTimeline[id],
+      tab,
+    );
+    assert.deepEqual(
+      timeline.map(({ at, ...step }) => step),
+      [
+        { kind: "open", place: "127.0.0.1:" + new URL(BASE).port + "/shop" },
+        { kind: "select", name: "Tickets 123", value: "2" },
+        { kind: "check", name: "Add popcorn" },
+      ],
+    );
+    const panels = () =>
+      worker.evaluate(async () =>
+        (await chrome.runtime.getContexts({ contextTypes: ["SIDE_PANEL"] })).map(
+          (c) => new URL(c.documentUrl).pathname,
+        ),
+      );
+    assert.deepEqual(await panels(), []);
+    // Without a click, Chrome refuses to open it.
+    assert.match(
+      await worker.evaluate(() =>
+        chrome.sidePanel.open({ windowId: chrome.windows.WINDOW_ID_CURRENT }).then(
+          () => "opened",
+          (error) => error.message,
+        ),
+      ),
+      /user gesture/,
+    );
+    const { width, height } = shop.viewportSize();
+    await shop.bringToFront();
+    await shop.mouse.click(width - 8, Math.round(height * 0.35));
+    for (let i = 0; i < 50 && !(await panels()).length; i++)
+      await new Promise((r) => setTimeout(r, 100));
+    assert.deepEqual(await panels(), ["/side-panel.html"]);
+  }
 
   // A control a script made clickable is listed and can be clicked; layout
   // roles do not fill the element cap before the dialog's own button.
@@ -582,7 +673,8 @@ try {
   assert.equal(await approve.locator("header b").innerText(), "RemoteArc");
   assert.ok(context.pages().length > before);
   assert.match(decodeURIComponent(approve.url()), /origin=http:\/\/localhost:/);
-  assert.match(await approve.textContent("#site"), /http:\/\/localhost:/);
+  assert.equal(await approve.textContent("#site"), "localhost");
+  assert.equal(await approve.locator("#allow").innerText(), "Allow localhost");
 
   const tabs = (await ok("browser_list_tabs")).tabs;
   assert.equal(tabs.length, 1);
@@ -658,7 +750,7 @@ try {
   );
   const shareAll = popup.locator("#share-window");
   await shareAll.waitFor();
-  assert.match(await shareAll.textContent(), /Share all \d+ tabs? in this window/);
+  assert.equal((await shareAll.textContent()).trim(), "Share whole window");
   await shareAll.click();
   await popup.locator("#status", { hasText: /Shared \d+ tab/ }).waitFor();
   const sharedDash = (await ok("browser_list_tabs")).tabs.find((t) => t.url === BASE + "/dash");
@@ -686,6 +778,23 @@ try {
     snapshot_id: dash.snapshotId,
     ref: ref(dash, "button", "Edit DKIM"),
   });
+  // The page shows that the AI is at work, in a bar the page cannot reach.
+  const bar = userTab.locator("remote-arc-indicator");
+  await bar.waitFor({ state: "attached" });
+  assert.equal(await bar.evaluate((host) => host.shadowRoot), null);
+
+  // Pause holds the AI on this tab only; the AI is told to ask the user.
+  const fromPopup = (message) => popup.evaluate((m) => chrome.runtime.sendMessage(m), message);
+  await fromPopup({ type: "pause-tab", tabId: sharedDash.tabId });
+  await fails("browser_read_page", { tab_id: sharedDash.tabId }, /TAB_PAUSED/);
+  assert.equal(
+    (await ok("browser_list_tabs")).tabs.find((t) => t.tabId === sharedDash.tabId).paused,
+    true,
+  );
+  await fromPopup({ type: "resume-tab", tabId: sharedDash.tabId });
+  await ok("browser_read_page", { tab_id: sharedDash.tabId });
+  const popupState = await fromPopup({ type: "browser-state" });
+  assert.equal(popupState.activity[sharedDash.tabId].kind, "read", "the popup shows the step");
   await popup.close();
   await userTab.close();
   for (
@@ -787,9 +896,92 @@ try {
   );
   await ok("browser_act", { tab_id: tokenTab.tabId, action: "close" });
 
+  // A file from the computer goes into a file field the page hides behind
+  // its own drop zone, and the page reads it. Only RemoteArc's own file links
+  // are read, a field's accept list holds, and asking first waits for Allow.
+  {
+    const relayHttp = `http://127.0.0.1:${relay.address().port}`;
+    const text = "Jane Doe, engineer";
+    fileLinks.set("/file-resource/tok-cv", Buffer.from(text));
+    const cv = { url: relayHttp + "/file-resource/tok-cv", name: "cv.txt", size: text.length };
+    const apply = await ok("browser_open_tab", { url: BASE + "/apply" });
+    const snap = apply.snapshot;
+    const field = snap.interactiveElements.find((e) => e.type === "file" && /Resume/.test(e.label));
+    assert.ok(field, "the hidden field is listed: " + JSON.stringify(snap.interactiveElements));
+    assert.equal(field.canUpload, true);
+    assert.equal(field.accept, ".pdf,.txt");
+    await fails(
+      "browser_act",
+      { tab_id: apply.tabId, action: "click", snapshot_id: snap.snapshotId, ref: field.ref },
+      /action=upload/,
+    );
+    const upload = (ref, file) => ({
+      tab_id: apply.tabId,
+      action: "upload",
+      snapshot_id: snap.snapshotId,
+      ref,
+      file: { type: "text/plain", ...file },
+    });
+    const done = await ok("browser_act", upload(field.ref, cv));
+    assert.deepEqual(done.uploaded, { name: "cv.txt", size: text.length });
+    const page_ = context.pages().find((p) => p.url() === BASE + "/apply");
+    await page_.getByText("cv.txt (text/plain): Jane Doe, engineer").waitFor();
+    assert.deepEqual(fetchedLinks.at(-1), { url: "/file-resource/tok-cv", cookie: "" });
+
+    const photo = ref(snap, "textbox", "photo");
+    await fails("browser_act", upload(photo, cv), /UPLOAD_NOT_ACCEPTED/);
+    const reads = fetchedLinks.length;
+    await fails(
+      "browser_act",
+      upload(field.ref, { ...cv, url: BASE + "/file-resource/tok-cv" }),
+      /UPLOAD_FAILED/,
+    );
+    await fails(
+      "browser_act",
+      upload(field.ref, { ...cv, size: text.length + 1 }),
+      /UPLOAD_FAILED/,
+    );
+    assert.equal(fetchedLinks.length, reads + 1, "a link from elsewhere is never read");
+
+    // Asking first: the AI waits until the owner allows it, here from the
+    // phone, which the Relay passes on as approved.
+    await worker.evaluate(() => chrome.storage.local.set({ raUploadAsk: true }));
+    const asked = await ok("browser_act", upload(field.ref, { ...cv, name: "cv2.txt" }));
+    assert.equal(asked.upload, "ask");
+    const help = await worker.evaluate(
+      async (id) => (await chrome.storage.session.get("raHelp")).raHelp?.[id],
+      apply.tabId,
+    );
+    assert.equal(help?.upload, "cv2.txt", "the popup and the bar show which file");
+    const allowed = await ok("browser_act", {
+      ...upload(field.ref, { ...cv, name: "cv2.txt" }),
+      approved: true,
+    });
+    assert.equal(allowed.uploaded.name, "cv2.txt");
+    await page_.getByText("cv2.txt (text/plain): Jane Doe, engineer").waitFor();
+
+    await worker.evaluate(() => chrome.storage.local.set({ raUploads: false }));
+    await fails("browser_act", upload(field.ref, cv), /UPLOADS_OFF/);
+    await worker.evaluate(() => chrome.storage.local.remove(["raUploads", "raUploadAsk"]));
+    await ok("browser_act", { tab_id: apply.tabId, action: "close" });
+  }
+
   // Only tabs Remote Arc opened can be closed by the AI.
   await ok("browser_act", { tab_id: tab, action: "close" });
   assert.deepEqual((await ok("browser_list_tabs")).tabs, []);
+
+  // Stop all access ends every tab and holds the AI everywhere until Resume.
+  await ok("browser_open_tab", { url: BASE + "/shop" });
+  const controls = await context.newPage();
+  await controls.goto(`chrome-extension://${extensionId}/popup.html`);
+  await controls.getByRole("button", { name: "Stop all access" }).click();
+  await controls.getByRole("button", { name: "Resume" }).waitFor();
+  await fails("browser_list_tabs", {}, /AI_STOPPED/);
+  await fails("browser_open_tab", { url: BASE + "/shop" }, /AI_STOPPED/);
+  await controls.getByRole("button", { name: "Resume" }).click();
+  await controls.getByRole("button", { name: "Stop all access" }).waitFor();
+  assert.deepEqual((await ok("browser_list_tabs")).tabs, [], "Stop all access ended every tab");
+  await controls.close();
   console.log("Remote Arc browser extension end-to-end tests passed");
 } catch (error) {
   failed = true;

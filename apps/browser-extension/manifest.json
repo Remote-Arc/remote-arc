@@ -1,9 +1,18 @@
 {
   "manifest_version": 3,
   "name": "RemoteArc Browser",
-  "version": "0.4.6",
+  "version": "0.5.0",
   "description": "Let your AI work in your own browser on sites you allow, or share single tabs, with every site and tab under your control.",
-  "permissions": ["activeTab", "scripting", "storage", "tabGroups", "tabs"],
+  "permissions": [
+    "activeTab",
+    "alarms",
+    "contextMenus",
+    "scripting",
+    "sidePanel",
+    "storage",
+    "tabGroups",
+    "tabs"
+  ],
   "host_permissions": ["https://mcp.remotearc.app/*"],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "icons": {
@@ -19,6 +28,9 @@
       "16": "icon-16.png",
       "32": "icon-32.png"
     }
+  },
+  "side_panel": {
+    "default_path": "side-panel.html"
   },
   "background": {
     "service_worker": "service-worker.js",

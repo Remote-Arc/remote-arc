@@ -109,6 +109,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "多人共用的 Mac 上有别人在用时，在实时桌面里点“解锁电脑”，会在对方旁边打开你自己的屏幕。需要 Agent 0.9.2，并打开这台 Mac 的“屏幕共享”。",
       },
       {
+        en: "When Live Desktop can't show a computer, it says why and what to do next: on Free, that it comes with Pro and Max; otherwise, for example, that the computer is offline or desktop control is off.",
+        zh: "实时桌面无法显示某台电脑时，会说明原因和下一步：免费版会说明它包含在 Pro 和 Max 套餐中；其他情况会说明比如电脑离线或没有打开桌面控制。",
+      },
+      {
         en: "A public status page shows whether each part of RemoteArc is working. A separate monitor checks every minute, and the page keeps the last 90 days.",
         zh: "新增公开状态页，显示 RemoteArc 各项服务是否正常。独立监测每分钟检查一次，并保留过去 90 天的记录。",
       },
@@ -184,6 +188,30 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "Routines, Agent Orchestration, Security's requests and the menu's counts update the moment something changes, in every open Dashboard. Expired requests leave as they expire; a computer connecting or disconnecting shows at once.",
         zh: "例行任务、Agent 编排、安全页面的审批和密钥请求，以及菜单上的计数，一有变化就在所有打开的控制台里更新。过期的请求到期即消失，电脑连接或断开也会立即显示。",
+      },
+      {
+        en: "RemoteArc Browser 0.5.0 sets each tab to Off, Read or Click & fill, shows what your AI is doing there, and lets you pause it on a tab or stop it in the whole browser, from the extension or from a bar on the page it is using.",
+        zh: "RemoteArc Browser 0.5.0 可以把每个标签页设为“关闭”“只读”或“点击和填写”，显示 AI 正在那里做什么，还能在某个标签页上暂停它，或在整个浏览器里停止它；在扩展里或 AI 正在使用的页面上的提示条里都能操作。",
+      },
+      {
+        en: "In RemoteArc Browser, allow a site for 1 hour, until midnight or always. A timed site ends by itself, and the extension shows the time left and can add an hour.",
+        zh: "在 RemoteArc Browser 里允许网站时，可以选 1 小时、到今晚 12 点或一直。限时的网站到时自动收回，扩展里会显示剩余时间，也可以再延长 1 小时。",
+      },
+      {
+        en: "When an AI in a tab you shared needs you to sign in or enter a code, the page shows the step with Done, continue, and your phone and the Dashboard tell you. Mark it done in any of them and the AI carries on.",
+        zh: "AI 在你共享的标签页里需要你登录或输入验证码时，网页上会显示这一步和“好了，继续”，手机和 Dashboard 也会提醒你。在任一处标记完成，AI 就会继续。",
+      },
+      {
+        en: "RemoteArc Browser puts a small button on the edge of each tab you shared. Click it to see every step your AI took there in Chrome's side panel, kept only on your computer. Hide it on a site or turn it off in settings.",
+        zh: "RemoteArc Browser 会在每个共享的标签页边上放一个小球。点它可以在 Chrome 侧边栏里看到 AI 在这个标签页上的每一步，记录只保存在你的电脑上。可以在某个网站上隐藏它，或在设置里关掉。",
+      },
+      {
+        en: "Right-click any web page and choose Ask Arc about this page: Arc opens with the page attached and reads it from your browser. The same menu can also share the tab with your AI or let it use the site for an hour.",
+        zh: "在任意网页上点右键，选“让 Arc 看看这个页面”：Arc 会带着这个页面打开，并从你的浏览器里读它。同一个菜单还能把标签页共享给你的 AI，或允许它使用这个网站 1 小时。",
+      },
+      {
+        en: "Your AI can upload a file from your computer, such as a résumé, into a page in a tab you shared, from folders you allowed for the RemoteArc Agent. RemoteArc Browser can turn uploads off or ask you first, on the page or your phone.",
+        zh: "AI 现在可以把电脑上的文件（比如简历）上传到你共享的标签页里的网页，文件只来自你为 RemoteArc Agent 允许的文件夹。在 RemoteArc Browser 里可以关闭上传，或让每次上传先在网页上或手机上问你。",
       },
     ],
   },

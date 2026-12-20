@@ -1,0 +1,199 @@
+/* The side panel: the tab in front and its timeline, at the panel's width. */
+body {
+  width: auto;
+}
+
+/* The status and controls stay put; only the list of steps scrolls. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.panel-bar {
+  flex: none;
+  height: 52px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--canvas);
+}
+
+.panel-bar b {
+  font-size: 17px;
+}
+
+.panel-now {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-site {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The site's first letter, in place of an icon from the page. */
+.letter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--subtle);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.panel-help {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgb(251 191 36 / 40%);
+  border-radius: 8px;
+  background: rgb(251 191 36 / 6%);
+}
+
+.panel-help p {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.panel-help .btn {
+  align-self: flex-start;
+}
+
+.panel-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.panel-actions .btn {
+  height: 36px;
+}
+
+.panel-steps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 16px 16px 0;
+}
+
+.panel-steps h2 {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.steps {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 12px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+/* The line that joins each step to the next. */
+.steps li:not(:last-child)::after {
+  position: absolute;
+  top: 23px;
+  bottom: -9px;
+  left: 56px;
+  width: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.steps time {
+  flex: none;
+  width: 40px;
+  padding-top: 1px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.steps .latest time {
+  color: var(--sky);
+}
+
+.step-dot,
+.steps .pulse {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+}
+
+.step-dot {
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: var(--canvas);
+}
+
+.step-title {
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.latest .step-title {
+  font-weight: 600;
+}
+
+.step-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  padding: 24px 16px;
+}
+
+.panel > .card {
+  margin: 16px 16px 0;
+}
+
+.panel-foot {
+  flex: none;
+  margin-top: auto;
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+}

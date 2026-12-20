@@ -4,34 +4,110 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Allow AI on this site · RemoteArc</title>
-    <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="base.css" />
     <link rel="stylesheet" href="approve.css" />
   </head>
   <body>
     <main class="approve">
-      <header>
-        <img src="remote-arc.svg" width="32" height="32" alt="" /><b>RemoteArc</b
-        ><span>Browser</span>
+      <header class="brand">
+        <img src="remote-arc.svg" width="24" height="24" alt="" /><b>RemoteArc</b
+        ><span class="product" data-say="brand.product">Browser</span>
       </header>
-      <h1 id="title">Allow your AI to work on this site?</h1>
-      <p class="site" id="site"></p>
-      <p id="explain">
-        Your AI asked to open and use this site in your browser, signed in as you are. It can then
-        open tabs there, read pages and click or fill. It cannot see your other tabs or other sites,
-        and Chrome will ask you to confirm.
-      </p>
-      <ul>
-        <li id="li-once">
-          Purchases, posts and submissions are sent once, and your AI should ask you first.
-        </li>
-        <li id="li-secrets">Passwords and card numbers are never typed by the AI.</li>
-        <li id="li-revoke">You can remove the site any time from the RemoteArc Browser popup.</li>
-      </ul>
-      <div class="approveActions">
-        <button class="primary" id="allow">Allow</button>
-        <button class="secondary" id="deny">Not now</button>
+
+      <div class="intro">
+        <p class="chip">
+          <span class="chip-icon"
+            ><svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path
+                d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"
+              /></svg
+          ></span>
+          <span id="site"></span>
+        </p>
+        <h1 id="title" data-say="approve.title">Allow your AI to work on this site?</h1>
+        <p class="lead" data-say="approve.lead">
+          Your AI asked to open this site in your browser, signed in as you are. Chrome asks you to
+          confirm next.
+        </p>
       </div>
-      <p id="status" role="status"></p>
+
+      <div class="scope">
+        <section class="scope-box can">
+          <h2 data-say="approve.can">It can</h2>
+          <ul>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg
+              ><span data-say="approve.can1">Open tabs on this site</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg
+              ><span data-say="approve.can2">Read its pages</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg
+              ><span data-say="approve.can3">Click and fill in forms</span>
+            </li>
+          </ul>
+        </section>
+        <section class="scope-box cant">
+          <h2 data-say="approve.cant">It can't</h2>
+          <ul>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg
+              ><span data-say="approve.cant1">See your other tabs or sites</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg
+              ><span data-say="approve.cant2">Type passwords or card numbers</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg
+              ><span data-say="approve.cant3">Submit the same order or post twice</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <fieldset class="duration">
+        <legend data-say="approve.howLong">How long</legend>
+        <div class="choices">
+          <input type="radio" name="duration" id="d-hour" value="hour" /><label
+            for="d-hour"
+            data-say="approve.hour"
+            >1 hour</label
+          ><input type="radio" name="duration" id="d-today" value="today" /><label
+            for="d-today"
+            data-say="approve.today"
+            >Until midnight</label
+          ><input type="radio" name="duration" id="d-always" value="always" checked /><label
+            for="d-always"
+            data-say="approve.always"
+            >Always</label
+          >
+        </div>
+        <p class="sub" id="ends" hidden></p>
+      </fieldset>
+      <div class="decide">
+        <div class="actions">
+          <button class="btn btn-primary" id="allow" data-say="approve.allow">Allow</button>
+          <button class="btn btn-secondary" id="deny" data-say="approve.deny">Not now</button>
+        </div>
+        <p class="sub" data-say="approve.foot">
+          Remove it any time from the RemoteArc Browser button in your toolbar.
+        </p>
+        <p id="status" role="status" hidden></p>
+      </div>
     </main>
     <script type="module" src="approve.js"></script>
   </body>

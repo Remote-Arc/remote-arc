@@ -237,6 +237,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "On Pro and Max, phone notifications name the waiting computer and you can approve from the lock screen; each phone can hide those details in Settings. On Free, they say only that something needs you.",
         zh: "Pro 和 Max 的手机通知会写明是哪台电脑在等你，并可以直接在锁屏上批准；每台手机都可以在设置里隐藏这些详情。免费版的通知只提示有事等你处理。",
       },
+      {
+        en: "RemoteArc now tells you by notification and email when a new computer is added to your account or someone signs in from a new device, on every plan, and lists it with what needs you for a week or until you confirm it was you.",
+        zh: "账户里加入新电脑，或有人从新设备登录时，RemoteArc 现在会通过手机通知和邮件告诉你，所有套餐都有；它会在待你处理的事项里保留一周，或直到你确认“是我”。",
+      },
     ],
   },
   {

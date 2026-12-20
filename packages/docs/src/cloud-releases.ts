@@ -49,6 +49,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
+        en: "Settings has separate Billing and Usage pages: your plan, payment and invoices in one, this month's Credits, calls and data transfer in the other. In the phone app, Manage on remotearc.app opens your billing on one page, signed in.",
+        zh: "设置里的“套餐与账单”和“用量”分成了两页：一页是套餐、付款和账单记录，另一页是本月的 Credits、调用和数据传输。在手机 App 里，“在 remotearc.app 管理”会直接打开只有账单的一页，并且已经登录。",
+      },
+      {
+        en: "Light mode is now a softer, warm paper tone instead of bright white, and Settings → Appearance lets you choose from four tones, as it does for dark mode.",
+        zh: "浅色模式不再是刺眼的纯白，改为柔和的暖纸色；和深色模式一样，可以在“设置 → 外观”里从四档中选择。",
+      },
+      {
         en: "In Agent Orchestration, Claude Code's questions show as a card with choices, and it carries on in the same reply. Its card and Arc's ask one question at a time, with a review before you send. It can also suggest your next message.",
         zh: "在 Agent 编排里，Claude Code 的提问会显示成带选项的卡片，回答后它在同一次回复里继续。它和 Arc 的问题卡片现在一次问一个问题，发送前可以检查回答。它还会建议你的下一条消息。",
       },

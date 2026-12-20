@@ -35,8 +35,8 @@ export const arcSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "Before a larger task, check your remaining Credits and the per-run limits in Settings → Plan & usage.",
-        zh: "开始较大的任务前，可以在设置 → 套餐与用量中查看剩余 Credits 和单次运行限制。",
+        en: "Before a larger task, check your remaining Credits and the per-run limits in Settings → Usage.",
+        zh: "开始较大的任务前，可以在设置 → 用量中查看剩余 Credits 和单次运行限制。",
       },
     ],
   },
@@ -56,8 +56,8 @@ export const arcSections: DocSection[] = [
   {
     heading: { en: "Your 7-day trial", zh: "7 天试用" },
     text: {
-      en: "Start a 7-day trial of Pro or Max, monthly or yearly, from the pricing page or Settings → Plan & usage. It includes 300 Credits and saves a payment method at checkout. When the trial ends it becomes the plan you chose and the card is charged, unless you cancel renewal in Settings → Plan & usage first.",
-      zh: "在价格页或设置 → 套餐与用量中开始 Pro 或 Max（月付或年付）的 7 天试用。试用含 300 Credits，结账时需保存付款方式。试用结束后会转为所选套餐并扣费，除非你提前在设置 → 套餐与用量中取消续费。",
+      en: "Start a 7-day trial of Pro or Max, monthly or yearly, from the pricing page or Settings → Billing. It includes 300 Credits and saves a payment method at checkout. When the trial ends it becomes the plan you chose and the card is charged, unless you cancel renewal in Settings → Billing first.",
+      zh: "在价格页或设置 → 套餐与账单中开始 Pro 或 Max（月付或年付）的 7 天试用。试用含 300 Credits，结账时需保存付款方式。试用结束后会转为所选套餐并扣费，除非你提前在设置 → 套餐与账单中取消续费。",
     },
     list: {
       items: [
@@ -83,8 +83,8 @@ export const arcSections: DocSection[] = [
   {
     heading: { en: "Plans, billing and top-ups", zh: "套餐、账单与充值" },
     text: {
-      en: "Settings → Plan & usage shows your plan, available and reserved Credits, Connect calls and model rates. Stripe handles checkout, payment methods, invoices and cancellation.",
-      zh: "设置 → 套餐与用量显示你的套餐、可用与预留的 Credits、Connect 调用和模型费率。结账、付款方式、发票和取消订阅由 Stripe 处理。",
+      en: "Settings → Billing shows your plan, payment method and invoices, where you can cancel renewal. Settings → Usage shows available and reserved Credits, Connect calls and model rates. Stripe processes the payments.",
+      zh: "设置 → 套餐与账单显示你的套餐、付款方式和账单记录，也可以在这里取消续费；设置 → 用量显示可用与预留的 Credits、Connect 调用和模型费率。付款由 Stripe 处理。",
     },
     list: {
       items: [

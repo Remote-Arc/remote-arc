@@ -6,7 +6,7 @@ description: Remote Arc's design system and the rules every UI change follows - 
 # Remote Arc design
 
 Remote Arc already has a settled look. The signed-in product is quiet graphite
-on white, or neutral grey in dark mode. The website is always dark, in the
+on warm paper grey in light mode, or neutral grey in dark mode. The website is always dark, in the
 same neutral greys, with the brand's sky as its one bright note. Inter carries
 the product's text; the website sets all of its text in Rack, our own face
 drawn from Geist.
@@ -24,7 +24,7 @@ to judge a design.
 
 | Surface                                    | Tokens and source                                                                           | Theme                                                        | Font                     |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------ |
-| Dashboard, Arc, Agent Orchestration, admin | `--dash-*` in `apps/ui/src/styles/workspace-design.css`; dark from `theme/dark-palette.css` | Dark by default, light or system by choice, four dark levels | Inter (`--font-product`) |
+| Dashboard, Arc, Agent Orchestration, admin | `--dash-*` in `apps/ui/src/styles/workspace-design.css`; light from `theme/light-palette.css`, dark from `theme/dark-palette.css` | Dark by default, light or system by choice, four levels of each | Inter (`--font-product`) |
 | Website, pricing, docs, releases, trust    | `--site-*` in `styles/marketing/marketing-design.css` and `marketing/home/`                 | Always dark                                                  | Rack                     |
 | Sign-in, pairing, OAuth consent            | The product's neutral tokens (`styles/auth/`)                                               | Follows the product                                          | Inter                    |
 | Pages outside the Dashboard (`/secret/`)   | The product's neutral tokens on a `workspaceSurface` root                                   | Follows the product                                          | Inter                    |
@@ -96,8 +96,10 @@ the old black-gold and navy themes.
 ## 3. Colour
 
 - In the signed-in product, colour comes from `--dash-*` only. Dark mode is
-  neutral grey with equal R, G and B, never warm or blue-tinted. Feature
-  stylesheets read `--dash-*` or `--ra-dark-*` and contain no dark hex values.
+  neutral grey with equal R, G and B, never warm or blue-tinted. Light mode is
+  warm paper grey, softer than white, in four tones (`--ra-light-*`); cards sit
+  a step lighter than the canvas. Feature stylesheets read `--dash-*`,
+  `--ra-light-*` or `--ra-dark-*` and contain no hex values for page greys.
 - The primary action is graphite (`--dash-accent`) on light. In dark mode every
   primary button is plain white with dark text: add its class to
   `styles/components/action-primary.css`.
@@ -255,8 +257,9 @@ something.
 These traits show up in AI-made pages whatever the subject, so they make
 Remote Arc look like everyone else. Do not add them.
 
-- Cream or warm off-white backgrounds, terracotta or clay accents (near
-  `#D97757`), or a lone acid-green or vermilion accent on black.
+- Cream or yellow backgrounds beyond the product's own light tones
+  (`--ra-light-*`), terracotta or clay accents (near `#D97757`), or a lone
+  acid-green or vermilion accent on black.
 - One word of a headline picked out in colour, italic or gradient.
 - A label above every heading, or a label above content that already explains
   itself.

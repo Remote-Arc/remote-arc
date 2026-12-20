@@ -116,8 +116,8 @@ export const trustSections: DocSection[] = [
   {
     heading: { en: "Payments use a dedicated page", zh: "付款在独立页面完成" },
     text: {
-      en: "Plan & usage links to a dedicated checkout page. Check the account, the price from the server and the offer there before continuing to Stripe.",
-      zh: "“套餐与用量”提供独立支付页的入口。在该页面核对账号、服务端给出的价格和套餐，再前往 Stripe。",
+      en: "Settings → Billing links to a dedicated checkout page. Check the account, the price from the server and the offer there before continuing to Stripe.",
+      zh: "“设置 → 套餐与账单”提供独立支付页的入口。在该页面核对账号、服务端给出的价格和套餐，再前往 Stripe。",
     },
     paragraphs: [
       {

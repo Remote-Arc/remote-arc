@@ -57,8 +57,8 @@ export const usageAndCostsSections: DocSection[] = [
         zh: "Free 每月包含 10,000 次 Connect 工具调用，读取和改动（编辑文件、执行命令和应用操作）同样计数。自 2026 年 12 月 1 日起，调用用完后 Free 的所有调用都会暂停，直到每月重置，并以 MONTHLY_LIMIT_REACHED 拒绝；想继续使用，可以开始 Pro 试用或升级。Pro 和 Max 没有每月调用上限。",
       },
       {
-        en: "Trial and paid balances, pending reservations and model rates are in Settings → Plan & usage. A paid plan does not remove per-run limits or prevent a third-party provider outage. If something fails, keep the Run ID and error code when you ask for help.",
-        zh: "试用和付费余额、待结算预留以及模型费率都在设置 → 套餐与用量中。付费套餐不会取消单次运行限制，也不能避免第三方服务故障。遇到失败时，向我们求助请附上 Run ID 和错误代码。",
+        en: "Trial and paid balances, pending reservations and model rates are in Settings → Usage. A paid plan does not remove per-run limits or prevent a third-party provider outage. If something fails, keep the Run ID and error code when you ask for help.",
+        zh: "试用和付费余额、待结算预留以及模型费率都在设置 → 用量中。付费套餐不会取消单次运行限制，也不能避免第三方服务故障。遇到失败时，向我们求助请附上 Run ID 和错误代码。",
       },
     ],
   },
@@ -94,8 +94,8 @@ export const usageAndCostsSections: DocSection[] = [
     list: {
       items: [
         {
-          en: "Pro and Max can add computers for $4 each a month, from Devices or Settings → Plan & usage. Adding charges today for the rest of the month; from then on extra computers renew monthly.",
-          zh: "Pro 和 Max 可以加电脑，每台每月 $4，在「设备」或「设置 → 套餐与用量」里添加。加电脑时今天按本月剩余天数扣款，之后每月续费。",
+          en: "Pro and Max can add computers for $4 each a month, from Devices or Settings → Billing. Adding charges today for the rest of the month; from then on extra computers renew monthly.",
+          zh: "Pro 和 Max 可以加电脑，每台每月 $4，在「设备」或「设置 → 套餐与账单」里添加。加电脑时今天按本月剩余天数扣款，之后每月续费。",
         },
         {
           en: "Fewer extra computers, or none, take effect at the next renewal: the ones paid for stay until then. Extra computers stop renewing when your plan stops renewing.",

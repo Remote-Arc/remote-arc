@@ -118,8 +118,8 @@ export const slackSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "If a request fails, check Plan & usage and keep the Run ID and error code. When an action’s outcome is uncertain, look at the actual reply or linked result before asking again.",
-        zh: "请求失败时，查看“套餐与用量”，并保留 Run ID 和错误代码。操作结果不确定时，先查看实际回复或链接的结果，再决定是否重新请求。",
+        en: "If a request fails, check Settings → Usage and keep the Run ID and error code. When an action’s outcome is uncertain, look at the actual reply or linked result before asking again.",
+        zh: "请求失败时，查看“设置 → 用量”，并保留 Run ID 和错误代码。操作结果不确定时，先查看实际回复或链接的结果，再决定是否重新请求。",
       },
     ],
   },

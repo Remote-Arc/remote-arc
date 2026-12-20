@@ -7,26 +7,30 @@ table in the same change.
 
 ## Signed-in web product (`--dash-*`)
 
-Source: `apps/ui/src/styles/workspace-design.css`, dark values from
-`apps/ui/src/styles/theme/dark-palette.css` (`--ra-dark-*`). Dark is the
+Source: `apps/ui/src/styles/workspace-design.css`, light values from
+`apps/ui/src/styles/theme/light-palette.css` (`--ra-light-*`) and dark values
+from `apps/ui/src/styles/theme/dark-palette.css` (`--ra-dark-*`). Dark is the
 default theme; people can switch to light or follow the system.
 
-| Token                | Light     | Dark (level 2) | Used for                      |
-| -------------------- | --------- | -------------- | ----------------------------- |
-| `--dash-text`        | `#202024` | `#ededed`      | Body and headings             |
-| `--dash-muted`       | `#6b6b74` | `#a3a3a3`      | Secondary text, 4.5:1 minimum |
-| `--dash-line`        | `#e7e7eb` | `#323232`      | Borders and dividers          |
-| `--dash-canvas`      | `#ffffff` | `#111111`      | Page background               |
-| `--dash-sidebar`     | `#f8f8fa` | `#151515`      | Sidebar                       |
-| `--dash-surface`     | `#ffffff` | `#1a1a1a`      | Cards, panels, inputs         |
-| `--dash-subtle`      | `#f5f5f7` | `#232323`      | Hover rows, quiet fills       |
-| `--dash-accent`      | `#242428` | `#ededed`      | Primary fill, focus outline   |
-| `--dash-accent-soft` | `#eeeef1` | `#2c2c2c`      | Active navigation item        |
-| `--dash-inverse`     | `#ffffff` | `#111111`      | Text on the primary fill      |
+| Token                | Light (level 2) | Dark (level 2) | Used for                      |
+| -------------------- | --------------- | -------------- | ----------------------------- |
+| `--dash-text`        | `#1d1b19`       | `#ededed`      | Body and headings             |
+| `--dash-muted`       | `#64605b`       | `#a3a3a3`      | Secondary text, 4.5:1 minimum |
+| `--dash-line`        | `#e3dfdb`       | `#323232`      | Borders and dividers          |
+| `--dash-canvas`      | `#f8f7f4`       | `#111111`      | Page background               |
+| `--dash-sidebar`     | `#f2f0ed`       | `#151515`      | Sidebar                       |
+| `--dash-surface`     | `#fdfdfc`       | `#1a1a1a`      | Cards, panels, inputs         |
+| `--dash-subtle`      | `#f0eeea`       | `#232323`      | Hover rows, quiet fills       |
+| `--dash-accent`      | `#1d1b19`       | `#ededed`      | Primary fill, focus outline   |
+| `--dash-accent-soft` | `#e8e5e1`       | `#2c2c2c`      | Active navigation item        |
+| `--dash-inverse`     | `#ffffff`       | `#111111`      | Text on the primary fill      |
 
-Dark levels (Settings → Appearance), canvas colour: 1 `#0e0e0e`, 2 `#111111`
-(default), 3 `#161616`, 4 `#1c1c1c`. Every level is neutral grey: R, G and B
-equal. `DARK_LEVELS` in `packages/protocol/src/index.ts` must match.
+Light tones (Settings → Appearance), canvas colour: 1 `#fcfcfb` (brightest),
+2 `#f8f7f4` (default), 3 `#f4f1ee`, 4 `#eeebe6` (warm grey). Each is a warm
+paper grey, hue near 34°. Dark levels, canvas colour: 1 `#0e0e0e`, 2
+`#111111` (default), 3 `#161616`, 4 `#1c1c1c`; every dark level is neutral
+grey, R, G and B equal. `LIGHT_LEVELS` and `DARK_LEVELS` in
+`packages/protocol/src/theme-palette.ts` must match the stylesheets.
 
 Dark-mode primary buttons (`components/action-primary.css`): background
 `#ffffff`, hover `#e9edf2`, text `#0b1220`.

@@ -140,6 +140,10 @@ export type LiveHelloMessage = {
   ai_control: boolean;
   /** This viewer may play the picture as video (video_start). */
   video?: boolean;
+  /** Video is on offer again after a time without it (the owner signed in
+   * at a Mac's login window, or came back to their session): a viewer that
+   * already played or tried it may start it once more. */
+  video_again?: boolean;
   /** The owner can lock and unlock this computer's screen from here. */
   screen_lock?: boolean;
   /** ... and, while another account has the screen (lock "other_user"),

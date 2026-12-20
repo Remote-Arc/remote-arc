@@ -66,6 +66,18 @@ func (m *Manager) helperServes() bool {
 	return errors.As(m.p.Ready(), &reason) && reason.Code == UnavailableNotConsole
 }
 
+// loginWindowPictures: Live Desktop shows the login window from the
+// helper's pictures, or this Agent has no screen of its own. No video is
+// offered or sent then (VideoAvailable, VideoStart). Without the helper, or
+// with the owner's own session on the screen, it is false, and video is
+// offered as on any signed-in computer.
+func (m *Manager) loginWindowPictures() bool {
+	if m.loginWindowHelper() == nil {
+		return false
+	}
+	return m.helperServes() || m.lockReason() == LockLoginWindow
+}
+
 // ready is nil when the desktop tools can run, else why not: at the login
 // window, the screen is locked; elsewhere, this computer cannot serve them.
 func (m *Manager) ready() error {

@@ -101,13 +101,20 @@ func (m *Manager) sendVideoSignal(s desktopvideo.Signal) bool {
 
 // VideoStart starts the publication the Relay asked for, while someone
 // watches and the system encoder works. A start while another publication
-// runs is answered with "ended" for the new one.
+// runs, or while the login window goes as pictures (loginWindowPictures), is
+// answered with "ended" for the new one.
 func (m *Manager) VideoStart(id string) {
 	if m == nil || !videoStreamID.MatchString(id) {
 		return
 	}
 	ended := func(reason string) {
 		m.sendVideoSignal(desktopvideo.Signal{Type: desktopvideo.SignalType, Action: "ended", StreamID: id, Reason: reason})
+	}
+	// Checked at each start, not only for the hello: the login window can
+	// take the screen while the Agent stays connected.
+	if m.loginWindowPictures() {
+		ended("no screen of its own: the login window goes as pictures")
+		return
 	}
 	if !m.VideoAvailable() {
 		ended("this computer's video encoder is not available")

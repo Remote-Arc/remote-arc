@@ -49,6 +49,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
+        en: "Live Desktop on a Mac at its login window shows it as pictures instead of trying to start video, and switches to video by itself once you sign in. Live Desktop also returns to video by itself after the computer reconnects.",
+        zh: "Mac 停在登录窗口时，实时桌面会用图片显示登录窗口，不再尝试开启视频；登录后会自动切换为视频。电脑重新连接后，实时桌面也会自动恢复视频。",
+      },
+      {
         en: "Live Desktop now shows you your whole screen, password managers and password prompts included, so you can answer a prompt from the Dashboard or phone. Your AI never sees them, and RemoteArc tells you when an AI runs into one.",
         zh: "实时桌面现在会显示完整的屏幕，包括密码管理器和密码框，你可以在 Dashboard 或手机上直接处理密码框。AI 永远看不到它们；AI 遇到密码框时，RemoteArc 会通知你。",
       },

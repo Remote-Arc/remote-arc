@@ -97,6 +97,8 @@ type liveState struct {
 	// pace sets the frame rate (live_pace.go). Both need a pacing Relay.
 	patch livePatchState
 	pace  livePace
+	// log is this computer's log (live_log.go).
+	log func(level, message string)
 	// video is the video publication, when the Relay started one (live_video.go).
 	video liveVideo
 	// loginWindow shows and signs in at the Mac's login window (login_window.go).
@@ -131,6 +133,7 @@ func (m *Manager) runLive() {
 		return
 	}
 	var lastFrame, lastCursor time.Time
+	first := liveFirst{start: time.Now()}
 	for m.liveContinue() {
 		sent := false
 		if time.Since(lastFrame) >= m.liveFrameEvery() {
@@ -138,6 +141,9 @@ func (m *Manager) runLive() {
 			frame := m.liveFrame()
 			sent = frame != nil && m.emitLive(frame)
 			m.liveNote(frame, time.Since(lastFrame), sent)
+			if !first.done {
+				m.note(&first, frame, sent, time.Now())
+			}
 		}
 		// A frame carries the pointers; otherwise they are read every liveTick.
 		if !sent && time.Since(lastCursor) >= m.liveCursorEvery() {
@@ -177,13 +183,14 @@ func (m *Manager) liveFrame() map[string]any {
 		return frame
 	}
 	if reason == LockLoginWindow && m.loginWindowHelper() != nil {
-		m.stopStream()
+		// The login window goes as the helper's pictures, never as video.
+		m.endVideo()
 		return m.loginWindowFrame()
 	}
 	if m.helperServes() {
 		// No screen of its own: nothing is captured. Someone just signed
 		// in (""), or another person is at the screen.
-		m.stopStream()
+		m.endVideo()
 		if reason == "" {
 			return nil
 		}

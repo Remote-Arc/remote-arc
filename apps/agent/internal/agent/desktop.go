@@ -218,6 +218,7 @@ func (a *Agent) forwardDesktop(ctx context.Context, send func(any) error, cancel
 	if a.Desktop == nil {
 		return
 	}
+	a.Desktop.UseLog(a.log) // a line per Live session (desktop/live_log.go)
 	live, control, video := a.Desktop.LiveMessages(), a.Desktop.ControlMessages(), a.Desktop.VideoSignals()
 	go func() {
 		for {

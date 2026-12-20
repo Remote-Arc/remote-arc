@@ -86,7 +86,11 @@ func (m *Manager) CheckVideo() {
 // the Agent can offer video (desktop_video_v1). While the check is still
 // running after videoCheckWait it reports false: that hello leaves video out
 // and Live Desktop sends pictures, and the next hello offers video once the
-// check has passed.
+// check has passed. While Live Desktop shows the login window through the
+// helper, or this Agent has no screen of its own (loginWindowPictures), it
+// offers no video either: the login window goes as the helper's JPEG
+// pictures. Once the owner's own session is on the screen, video is offered
+// as before.
 func (m *Manager) VideoAvailable() bool {
-	return m != nil && m.videoCheck().passed()
+	return m != nil && !m.loginWindowPictures() && m.videoCheck().passed()
 }

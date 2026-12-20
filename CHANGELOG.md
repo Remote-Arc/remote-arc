@@ -9,6 +9,10 @@ All notable changes to Remote Arc are documented here.
 - Live Desktop now shows you everything on your computer, including password managers and system password prompts, such as an install asking for an administrator password, and your mouse and keyboard reach them. You can type your password or cancel a prompt without going to the computer.
 - An AI still never sees or touches any of these. It is told what is hidden so it can tell you, and when it runs into a password prompt RemoteArc notifies you on your phone.
 
+### Agent: Live Desktop at a Mac's login window
+
+- At a Mac's login window, Live Desktop no longer tries to start video, which could leave the view waiting. It shows the login window as pictures, and once you sign in, the view switches to video by itself. Signed in, Live Desktop works exactly as before.
+
 ### Agent: a Mac's login window keeps up with Agent updates
 
 - On a Mac set up to show its login window in Live Desktop, the part that shows the login window now updates by itself to your Agent's version the next time the login window is on screen. Before, it stayed at the version it was set up with, so after a restart Live Desktop could say another person was signed in when nobody was, and offer no Sign in button.

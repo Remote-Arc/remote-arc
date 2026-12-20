@@ -1,6 +1,6 @@
 {
   "name": "remotearc",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "description": "Controlled remote computer access for AI across computers you own.",
   "type": "module",
   "bin": {

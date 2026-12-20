@@ -2,7 +2,7 @@
 
 All notable changes to Remote Arc are documented here.
 
-## 0.9.6 - Unreleased
+## 0.9.6 - 2026-12-20
 
 ### Agent: Live Desktop shows you your whole screen
 
@@ -25,6 +25,19 @@ All notable changes to Remote Arc are documented here.
 ### Desktop app: changes made elsewhere show at once
 
 - When an approval, a computer, a routine or an AI connection changes on the Dashboard, the phone or another computer, the desktop app now shows it as soon as it happens, instead of at its next check a minute later. While the app cannot get these updates, it checks as often as before.
+
+### Phone app: notifications that say what waits, and Review to allow
+
+- On Pro and Max, a notification says which computer is waiting and what for. Settings has a new Lock screen details switch: off, this phone's notifications only say that something needs you, Deny still answers from the lock screen, and Review to allow opens the request in the app before you approve.
+
+### Phone app: new computer and sign-in alerts
+
+- Overview tells you when a new computer joins your account or someone signs in from a new device. Tap It was me, or remove the computer.
+
+### Phone app: password prompts and browser steps
+
+- Live Desktop shows password prompts on your computer, so you can type the password or cancel from your phone. Your AI never sees them.
+- When an AI in your browser needs you to do a step on a page or wants to upload a file, it waits on Overview for you.
 
 ## 0.9.5 - 2026-12-19
 

@@ -64,15 +64,16 @@ download), see [Downloads](https://remotearc.app/downloads).
 <!-- latest-release:start -->
 ## Latest release
 
-**remotearc 0.9.5 — Agent: Live Desktop shows your clicks sooner, and motion smoothly**
+**remotearc 0.9.6 — Agent: Live Desktop shows you your whole screen**
 
-Published 2026-12-19
+Published 2026-12-20
 
-- In Live Desktop, what you change on the computer with a click, a key or the scroll wheel now shows as soon as the picture arrives, instead of up to about a second later. The delay was longest after the screen had been still, and grew the more you used it. This is the same in the Dashboard, the phone app and the desktop app.
-- Animations, scrolling and video on the computer now play more evenly in Live Desktop.
-- A voice command or Arc that opens a website, such as “Open YouTube”, is done as soon as the browser has the address and is in front, instead of waiting for the page to load. Saying it again while that site is already the tab in front no longer takes several seconds. When more steps follow in the same go, such as typing into the page, it still waits for the new tab first.
-- Once your account uses passkeys, Settings offers Add a passkey for this iPhone, and iOS creates it with Face ID. Signing in on the phone then uses Face ID instead of a QR code meant for another device.
-- When a Live Desktop voice command hears nothing, or speech recognition fails, the phone app now says what to fix and offers Type instead.
+- Live Desktop now shows you everything on your computer, including password managers and system password prompts, such as an install asking for an administrator password, and your mouse and keyboard reach them. You can type your password or cancel a prompt without going to the computer.
+- An AI still never sees or touches any of these. It is told what is hidden so it can tell you, and when it runs into a password prompt RemoteArc notifies you on your phone.
+- When your computer's disk fills up, the Agent now waits and tries again on its own instead of stopping and restarting every few seconds. It keeps a small reserve it can release so it can carry on, and starts working normally once you free some space.
+- The Agent's service logs (`agent.log` and `agent-error.log`) no longer grow without end: each starts over after 10 MB, keeping one older copy.
+- At a Mac's login window, Live Desktop no longer tries to start video, which could leave the view waiting. It shows the login window as pictures, and once you sign in, the view switches to video by itself. Signed in, Live Desktop works exactly as before.
+- On a Mac set up to show its login window in Live Desktop, the part that shows the login window now updates by itself to your Agent's version the next time the login window is on screen. Before, it stayed at the version it was set up with, so after a restart Live Desktop could say another person was signed in when nobody was, and offer no Sign in button.
 
 See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

@@ -85,6 +85,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "电脑离线时，现在也能在 Dashboard 和手机 App 里打开或关闭它的桌面控制，电脑下次连接时生效。离线时改动其他设置，也不会再把它的桌面控制或浏览器任务一起关掉。",
       },
       {
+        en: "On Pro, Arc now works with the model you choose, such as Claude Sonnet or GPT. Before, a message sent with a chosen model failed and only Auto worked.",
+        zh: "Pro 用户在 Arc 里自己选的模型（比如 Claude Sonnet 或 GPT）现在可以正常使用。之前选了模型后发送会失败，只有 Auto 能用。",
+      },
+      {
         en: "Arc can now work with Claude Fable 5.2, and Claude models come first in the model menu. Asked which model it is, Arc names the model it runs on.",
         zh: "Arc 现在可以使用 Claude Fable 5.2，模型菜单里 Claude 模型排在最前。问 Arc 是什么模型时，它会说出自己运行的模型。",
       },

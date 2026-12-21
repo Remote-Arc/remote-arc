@@ -93,8 +93,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Arc 现在可以使用 Claude Fable 5.2，模型菜单里 Claude 模型排在最前。问 Arc 是什么模型时，它会说出自己运行的模型。",
       },
       {
-        en: "A free trial now says it starts with some Credits and unlocks the rest once you've connected a computer and used it. When the first ones run out, Arc says how to unlock the rest, and the model menu shows your first charge date.",
-        zh: "免费试用现在会说明：开始时先有一部分 Credits，连接一台电脑并用过之后解锁其余部分。先有的用完时，Arc 会说明如何解锁其余部分；模型菜单也会显示首次扣费的日期。",
+        en: "A new free trial now gives you all of its Credits as it starts, instead of some first and the rest later. The model menu also shows your first charge date. Trials started before this change keep unlocking their Credits as before.",
+        zh: "新开始的免费试用现在开通时就一次发放全部试用 Credits，不再先给一部分、之后再解锁。模型菜单也会显示首次扣费的日期。在此之前开始的试用，仍按原来的方式解锁。",
       },
       {
         en: "Turning on the terminal for a computer now turns on file editing too, since commands can already change files and file edits can be undone. A computer that has the terminal on and editing off keeps that until you turn editing on.",
@@ -107,6 +107,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "A computer's access level now has the same name and description in the Dashboard, the phone app and the desktop app, and says when the terminal or other skills are on beyond it, so it never looks read-only when it isn't.",
         zh: "电脑的访问级别在 Dashboard、手机 App 和桌面 App 里用同样的名称和说明，并会注明另外开着的终端或其他技能，不会在其实能改文件时看起来像只读。",
+      },
+      {
+        en: "Signing in is harder to get stuck on: the email page finishes its security check before sending, says why a code wasn't sent or didn't work, and accepts a code pasted with spaces. Passkey recovery codes sign you in again.",
+        zh: "登录不再容易卡住：邮箱登录页会先完成安全检查再发送，验证码没发出或不能用时会说明原因，粘贴带空格的验证码也能识别。Passkey 恢复码也能重新用来登录了。",
+      },
+      {
+        en: "The sign-in pages and the sign-in code email are now in Chinese as well as English. They follow your browser's language, and you can switch at the bottom of the page.",
+        zh: "登录页和登录验证码邮件现在有中文了，会跟随浏览器的语言，也可以在页面底部切换。",
       },
     ],
   },

@@ -34,6 +34,10 @@ All notable changes to Remote Arc are documented here.
 - In a long conversation, older messages load as you scroll to the top, and what you were reading stays where it was. Before, the apps showed only the newest 100 messages.
 - Pictures keep their size while they load, so the chat doesn't jump.
 
+### Desktop app: Arc's answers are formatted
+
+- Arc's answers in the desktop app now show bold text, lists, code, tables and links as they do on the Dashboard and the phone, instead of the asterisks, dashes and backticks they are written with. Links and pictures open in your browser.
+
 ### Desktop app: changes made elsewhere show at once
 
 - When an approval, a computer, a routine or an AI connection changes on the Dashboard, the phone or another computer, the desktop app now shows it as soon as it happens, instead of at its next check a minute later. While the app cannot get these updates, it checks as often as before.

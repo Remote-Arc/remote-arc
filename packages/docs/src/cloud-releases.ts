@@ -64,6 +64,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "When a free trial can't start, the page after checkout now says why and what to do next: try the card again, use another card, or subscribe without a trial.",
         zh: "免费试用无法开通时，结账后的页面会说明原因和下一步：重试这张卡、换一张卡，或直接订阅。",
       },
+      {
+        en: "You can turn desktop control on or off while a computer is offline, in the Dashboard and the phone app; it applies when it connects. Other changes made offline no longer turn off its desktop control or Browser tasks.",
+        zh: "电脑离线时，现在也能在 Dashboard 和手机 App 里打开或关闭它的桌面控制，电脑下次连接时生效。离线时改动其他设置，也不会再把它的桌面控制或浏览器任务一起关掉。",
+      },
     ],
   },
   {

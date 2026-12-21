@@ -60,6 +60,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "When your AI asks to use a site in your browser, the Allow page shows which AI connection asked, with the same name and code as under AI connections, and what it was trying to do.",
         zh: "AI 请求在你的浏览器里使用某个网站时，“允许”页面会显示是哪个 AI 连接在请求（名称和识别码与“AI 连接”里一致），以及它想做什么。",
       },
+      {
+        en: "When a free trial can't start, the page after checkout now says why and what to do next: try the card again, use another card, or subscribe without a trial.",
+        zh: "免费试用无法开通时，结账后的页面会说明原因和下一步：重试这张卡、换一张卡，或直接订阅。",
+      },
     ],
   },
   {

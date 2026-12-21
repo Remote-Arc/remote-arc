@@ -392,11 +392,13 @@ try {
         { kind: "check", name: "Add popcorn" },
       ],
     );
+    // A panel that is still loading has no documentUrl yet ("") and is not
+    // listed, so the wait below keeps going until its page has loaded.
     const panels = () =>
       worker.evaluate(async () =>
-        (await chrome.runtime.getContexts({ contextTypes: ["SIDE_PANEL"] })).map(
-          (c) => new URL(c.documentUrl).pathname,
-        ),
+        (await chrome.runtime.getContexts({ contextTypes: ["SIDE_PANEL"] }))
+          .filter((c) => c.documentUrl)
+          .map((c) => new URL(c.documentUrl).pathname),
       );
     assert.deepEqual(await panels(), []);
     // Without a click, Chrome refuses to open it.

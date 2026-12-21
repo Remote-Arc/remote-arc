@@ -80,6 +80,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "A free trial now says it starts with some Credits and unlocks the rest once you've connected a computer and used it. When the first ones run out, Arc says how to unlock the rest, and the model menu shows your first charge date.",
         zh: "免费试用现在会说明：开始时先有一部分 Credits，连接一台电脑并用过之后解锁其余部分。先有的用完时，Arc 会说明如何解锁其余部分；模型菜单也会显示首次扣费的日期。",
       },
+      {
+        en: "Turning on the terminal for a computer now turns on file editing too, since commands can already change files and file edits can be undone. A computer that has the terminal on and editing off keeps that until you turn editing on.",
+        zh: "为电脑打开终端时，文件编辑现在会一起打开：命令本来就能改文件，而用文件编辑改的可以撤销。已经开着终端、关着编辑的电脑保持原样，直到你打开编辑。",
+      },
     ],
   },
   {

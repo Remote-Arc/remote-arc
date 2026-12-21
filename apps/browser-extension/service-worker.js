@@ -1,4 +1,5 @@
 import { createRelayConnection } from "./relay-connection.js";
+import { helloFor } from "./browser-device.js";
 import { originOf, patternOf, siteKey } from "./origins.js";
 import { deliverSecret, peekSecret, prepareSecret, spendSecret } from "./one-time-secrets.js";
 import {
@@ -150,18 +151,8 @@ async function currentState(windowId) {
 
 const relay = createRelayConnection(
   credentials,
-  (creds) => ({
-    type: "hello",
-    device: {
-      id: creds.deviceId,
-      name: creds.deviceName || "RemoteArc Browser",
-      platform: "browser",
-      arch: "chrome",
-      hostname: "chrome-extension",
-      agentVersion: "browser-" + VERSION,
-    },
-    tools: TOOLS,
-    capabilities: [
+  (creds) =>
+    helloFor(creds, VERSION, TOOLS, [
       "browser_tab_grant_v2",
       "browser_multi_tab_v1",
       "browser_interact_v1",
@@ -172,15 +163,14 @@ const relay = createRelayConnection(
       "browser_upload_v1",
 
       "device_probe_v1",
-    ],
-  }),
+    ]),
   executeTool,
 );
 const connectSocket = relay.connect;
 
 // ---- Tabs ----------------------------------------------------------------
 
-async function resolveSharedTab(tabId) {
+async function resolveSharedTab(tabId, caller) {
   await restored;
   let grant = null;
 
@@ -217,7 +207,7 @@ async function resolveSharedTab(tabId) {
         "SITE_NOT_ALLOWED: this tab moved to a site that is not allowed for AI. Ask the user to open the RemoteArc Browser popup on that tab and allow its site there, then call this again.",
       );
     }
-    if (!(await siteAllowed(origin))) await askForSite(origin);
+    if (!(await siteAllowed(origin))) await askForSite(origin, { purpose: "moved", caller });
     if (grant.url !== tab.url || grant.origin !== origin) {
       grants.set(tab.id, { ...grant, url: tab.url, origin, title: tab.title || "" });
       await persistGrants();
@@ -360,7 +350,7 @@ async function snapshotOf(tabId) {
   return send(tabId, "browser_read_page");
 }
 
-async function openTab(args, assertLive) {
+async function openTab(args, assertLive, caller) {
   let url;
   try {
     url = new URL(String(args.url || ""));
@@ -370,7 +360,7 @@ async function openTab(args, assertLive) {
   if (url.protocol !== "https:" && url.protocol !== "http:")
     throw new Error("url must be a full http(s) address.");
   assertSiteNotPaused(url.origin);
-  if (!(await siteAllowed(url.origin))) await askForSite(url.origin);
+  if (!(await siteAllowed(url.origin))) await askForSite(url.origin, { purpose: "open", caller });
   assertLive();
   const tab = await chrome.tabs.create({ url: url.href, active: Boolean(args.active) });
   await groupTab(tab.id);
@@ -417,11 +407,11 @@ async function allowCodes() {
   return raAllowCodes !== false;
 }
 
-async function act(args, assertLive) {
+async function act(args, assertLive, caller) {
   const action = String(args.action || "");
   if (action === "confirm") return confirmSubmit(args);
 
-  const { tab, grant } = await resolveSharedTab(args.tab_id);
+  const { tab, grant } = await resolveSharedTab(args.tab_id, caller);
   // A step only the user can do needs no Click & fill: the AI only shows it.
   if (action === "ask_help") {
     assertLive();
@@ -471,7 +461,7 @@ async function act(args, assertLive) {
       const target = originOf(String(args.url || ""));
       if (!target) throw new Error("url must be a full http(s) address.");
       assertSiteNotPaused(target);
-      if (!(await siteAllowed(target))) await askForSite(target);
+      if (!(await siteAllowed(target))) await askForSite(target, { purpose: "navigate", caller });
       check();
       noteActivity(tabId, "navigate");
       await chrome.tabs.update(tabId, { url: String(args.url) });
@@ -597,12 +587,14 @@ async function executeTool(tool, args, policy = {}, assertLive = () => {}) {
   if (tool === "secret_deliver") return deliverSecret(args);
   await assertNotHeld();
   if (tool === "browser_list_tabs") return listSharedTabs();
-  if (tool === "browser_open_tab") return openTab(args, assertLive);
-  if (tool === "browser_act") return act(args, assertLive);
-  if (tool === "browser_fill") return act({ ...args, action: "fill" }, assertLive);
-  if (tool === "browser_click") return act({ ...args, action: "click" }, assertLive);
+  // Which AI connection asks, for the Allow page; a label from the same envelope.
+  const caller = policy.caller;
+  if (tool === "browser_open_tab") return openTab(args, assertLive, caller);
+  if (tool === "browser_act") return act(args, assertLive, caller);
+  if (tool === "browser_fill") return act({ ...args, action: "fill" }, assertLive, caller);
+  if (tool === "browser_click") return act({ ...args, action: "click" }, assertLive, caller);
 
-  const { tab, grant } = await resolveSharedTab(args.tab_id);
+  const { tab, grant } = await resolveSharedTab(args.tab_id, caller);
 
   if (tool === "browser_get_current_tab") {
     return {

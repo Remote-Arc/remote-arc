@@ -25,12 +25,36 @@ function updateRequests(change) {
   return next;
 }
 
-export function noteRequest(origin) {
+// What the AI was doing when it needed the site, in the Allow page's words.
+export const PURPOSES = ["open", "navigate", "moved"];
+
+// The AI connection RemoteArc says asked: its name (null before the person
+// names it) and the four-character code the Dashboard shows beside it. Only
+// a label for the person to read, so anything malformed is dropped.
+export function cleanCaller(value) {
+  const code = typeof value?.code === "string" ? value.code : "";
+  if (!/^[2-9A-HJKMNP-Z]{4}$/.test(code)) return null;
+  const name = typeof value.name === "string" ? value.name.trim().slice(0, 80) : "";
+  return { name: name || null, code };
+}
+
+export function noteRequest(origin, { purpose, caller } = {}) {
   const key = siteKey(origin);
   if (!key) return Promise.resolve();
   return updateRequests((items, now) => {
-    items[key] = { origin, at: now };
+    items[key] = {
+      origin,
+      at: now,
+      purpose: PURPOSES.includes(purpose) ? purpose : null,
+      caller: cleanCaller(caller),
+    };
   });
+}
+
+/** The open request for a site, for the page that asks about it. */
+export async function requestFor(origin, now = Date.now()) {
+  const key = siteKey(origin);
+  return (await openRequests(now)).find((item) => siteKey(item.origin) === key) || null;
 }
 
 export function clearRequest(origin) {
@@ -66,11 +90,12 @@ export async function reviewRequest(origin, duration) {
 const prompted = new Map();
 
 // Shows the user a page with one Allow button for the site (Chrome then asks
-// for the permission itself), at most once a minute. The call that needed it
-// fails with SITE_NOT_ALLOWED so the AI asks the user and tries again.
-export async function askForSite(origin) {
+// for the permission itself), at most once a minute, saying which AI asked
+// and what it was doing. The call that needed it fails with SITE_NOT_ALLOWED
+// so the AI asks the user and tries again.
+export async function askForSite(origin, details = {}) {
   const last = prompted.get(origin) || 0;
-  await noteRequest(origin);
+  await noteRequest(origin, details);
   if (Date.now() - last > 60000) {
     prompted.set(origin, Date.now());
     await reviewRequest(origin);

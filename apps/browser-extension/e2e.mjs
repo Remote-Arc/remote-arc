@@ -658,7 +658,8 @@ try {
   );
 
   // A site the user has not allowed: the AI is stopped and the user is
-  // shown one Allow button.
+  // shown one Allow button, with which AI connection asked and why.
+  callPolicy = { caller: { name: "Work laptop Claude", code: "7F3K" } };
   const before = context.pages().length;
   await fails("browser_open_tab", { url: `http://localhost:${PORT}/shop` }, /SITE_NOT_ALLOWED/);
   await fails(
@@ -675,6 +676,13 @@ try {
   assert.match(decodeURIComponent(approve.url()), /origin=http:\/\/localhost:/);
   assert.equal(await approve.textContent("#site"), "localhost");
   assert.equal(await approve.locator("#allow").innerText(), "Allow localhost");
+  assert.equal(await approve.locator("#asker-who").innerText(), "Asked by Work laptop Claude");
+  assert.equal(await approve.locator("#asker-code").innerText(), "Code 7F3K");
+  // The later step replaces the first: it went to the site in a shared tab.
+  await approve
+    .locator("#asker-why", { hasText: "It wants to go to localhost in a tab you shared." })
+    .waitFor({ timeout: 5000 });
+  callPolicy = {};
 
   const tabs = (await ok("browser_list_tabs")).tabs;
   assert.equal(tabs.length, 1);

@@ -44,13 +44,21 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     version: "2026.12.21",
     date: "2026-12-21",
     title: {
-      en: "The Mac app when you add a Mac",
-      zh: "添加 Mac 时推荐 Mac 客户端",
+      en: "Browsers you can tell apart, Allow pages that say who asks, and the Mac app for a Mac",
+      zh: "分得清的浏览器、说明是谁在请求的“允许”页面，以及添加 Mac 时的 Mac 客户端",
     },
     changes: [
       {
         en: "On a Mac, adding a computer in the Dashboard now suggests the Mac app: download it, sign in, and it connects that Mac by itself. The Terminal command is still offered below it.",
         zh: "在 Mac 上添加电脑时，Dashboard 现在推荐 Mac 客户端：下载、登录后，它会自动连接这台 Mac。终端命令仍在下方提供。",
+      },
+      {
+        en: "A browser you add is named for its browser and system, such as “Chrome on Mac”, and you can rename it while adding it, so you and your AI can tell your browsers apart. Adding one no longer shows computer settings.",
+        zh: "新添加的浏览器会按浏览器和系统命名，比如“Mac 上的 Chrome”，添加时也可以改名，你和 AI 都能分清不同的浏览器。添加浏览器时不再出现电脑的设置。",
+      },
+      {
+        en: "When your AI asks to use a site in your browser, the Allow page shows which AI connection asked, with the same name and code as under AI connections, and what it was trying to do.",
+        zh: "AI 请求在你的浏览器里使用某个网站时，“允许”页面会显示是哪个 AI 连接在请求（名称和识别码与“AI 连接”里一致），以及它想做什么。",
       },
     ],
   },

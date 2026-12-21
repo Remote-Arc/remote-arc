@@ -512,6 +512,7 @@ for (const file of [
   "ai-activity.js",
   "site-requests.js",
   "site-access.js",
+  "browser-device.js",
   "pairing.js",
   "window-share.js",
   "submit-ledger.js",
@@ -1142,6 +1143,46 @@ assert.equal(
     [...(await workerContext.currentState()).requests.map((item) => item.origin)],
     ["https://shop.example.net"],
   );
+  // The request remembers which AI connection asked and what it was doing,
+  // for the Allow page; Relay's label is checked, never trusted as it comes.
+  const caller = { name: "  Work laptop Claude ", code: "7F3K" };
+  await assert.rejects(
+    workerContext.executeTool("browser_open_tab", { url: "https://shop.example.net/" }, { caller }),
+    /SITE_NOT_ALLOWED/,
+  );
+  let asked = await workerContext.requestFor("https://shop.example.net");
+  assert.equal(asked.purpose, "open");
+  assert.deepEqual({ ...asked.caller }, { name: "Work laptop Claude", code: "7F3K" });
+  await assert.rejects(
+    workerContext.executeTool(
+      "browser_open_tab",
+      { url: "https://shop.example.net/" },
+      { caller: { name: "<b>x</b>", code: "0OIL" } },
+    ),
+    /SITE_NOT_ALLOWED/,
+  );
+  asked = await workerContext.requestFor("https://shop.example.net");
+  assert.equal(asked.caller, null, "a code outside the Dashboard's alphabet is dropped");
+  assert.equal(await workerContext.requestFor("https://elsewhere.example.net"), null);
+  for (const [value, expected] of [
+    [null, null],
+    [{ code: "7F3K" }, { name: null, code: "7F3K" }],
+    [
+      { code: "7F3K", name: 42 },
+      { name: null, code: "7F3K" },
+    ],
+    [
+      { code: "7F3K", name: "n".repeat(90) },
+      { name: "n".repeat(80), code: "7F3K" },
+    ],
+    [{ code: "7f3k", name: "x" }, null],
+    [{ code: "7F3KX", name: "x" }, null],
+  ])
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(workerContext.cleanCaller(value))),
+      expected,
+      JSON.stringify(value),
+    );
   assert.match(
     (await deliver({ type: "review-request", origin: "javascript:alert(1)" }, popup)).error,
     /not valid/,
@@ -2032,12 +2073,37 @@ assert.equal(
   assert.equal(say("site.allow", { site: "linear.app" }, "zh"), "允许整个 linear.app");
   assert.equal(say("tab.pause", {}, "fr"), "Pause", "another language falls back to English");
 
+  // A browser pairs with a name that says which browser on which system.
+  const { browserBrand, defaultDeviceName } = await import("./browser-device.js");
+  const brands = (...names) => ({ userAgentData: { brands: names.map((brand) => ({ brand })) } });
+  assert.equal(browserBrand(brands("Chromium", "Google Chrome", "Not.A/Brand")), "Chrome");
+  assert.equal(browserBrand(brands("Chromium", "Microsoft Edge")), "Edge");
+  assert.equal(browserBrand(brands("Brave", "Chromium")), "Brave");
+  assert.equal(browserBrand({}), "Chrome");
+  const runtime = (os) => ({ getPlatformInfo: async () => ({ os }) });
+  assert.equal(await defaultDeviceName(runtime("mac"), brands("Google Chrome")), "Chrome on Mac");
+  assert.equal(
+    await defaultDeviceName(runtime("win"), brands("Microsoft Edge")),
+    "Edge on Windows",
+  );
+  assert.equal(await defaultDeviceName(runtime("openbsd"), {}), "Chrome");
+  assert.equal(
+    await defaultDeviceName({ getPlatformInfo: () => Promise.reject(new Error("no")) }, {}),
+    "Chrome",
+  );
+  assert.equal(await defaultDeviceName(undefined, {}), "Chrome");
+  assert.equal(
+    say("device.nameOn", { browser: "Chrome", system: "Linux" }, "zh"),
+    "Linux 上的 Chrome",
+  );
+
   const quoted = new Set();
   for (const file of [
     "popup-view.js",
     "popup.js",
     "approve.js",
     "approve.html",
+    "browser-device.js",
     "ai-activity.js",
     "tab-help.js",
     "side-ball.js",
@@ -2125,6 +2191,60 @@ assert.equal(
   );
 }
 
+// Pairing asks with a name that says which browser on which system, opens
+// the page with a hint that it is a browser, and keeps the name the owner gave.
+{
+  const saved = { chrome: globalThis.chrome, fetch: globalThis.fetch };
+  const { setInterval: realInterval, clearInterval: realClear } = globalThis;
+  const requests = [];
+  const opened = [];
+  const stored = {};
+  let connected = 0;
+  globalThis.chrome = {
+    runtime: { getPlatformInfo: async () => ({ os: "win" }) },
+    tabs: { create: async ({ url }) => opened.push(url) },
+    storage: { local: { set: async (values) => Object.assign(stored, values) } },
+  };
+  globalThis.fetch = async (url, init) => {
+    requests.push({ url, body: JSON.parse(init.body) });
+    if (url.endsWith("/api/device/start"))
+      return Response.json({
+        device_code: "dc",
+        device_secret: "ds",
+        verification_uri_complete: "https://mcp.remotearc.app/device?code=ABCD-EFGH",
+        interval: 2,
+      });
+    return Response.json({
+      device_id: "browser-1",
+      device_token: "ds",
+      relay_url: "wss://mcp.remotearc.app",
+      device_name: "Chrome on the work laptop",
+    });
+  };
+  // Poll at once instead of every two seconds.
+  globalThis.setInterval = (poll) => (setTimeout(poll, 0), 1);
+  globalThis.clearInterval = () => undefined;
+  try {
+    const { startPairing } = await import("./pairing.js");
+    await startPairing(async () => connected++);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.deepEqual(requests[0].body, {
+      device_name: "Chrome on Windows",
+      platform: "browser",
+      arch: "chrome",
+      hostname: "chrome-extension",
+    });
+    const page = new URL(opened[0]);
+    assert.equal(page.searchParams.get("code"), "ABCD-EFGH");
+    assert.equal(page.searchParams.get("device"), "browser");
+    assert.equal(stored.deviceName, "Chrome on the work laptop", "the owner's name is kept");
+    assert.equal(stored.deviceId, "browser-1");
+    assert.equal(connected, 1);
+  } finally {
+    Object.assign(globalThis, saved, { setInterval: realInterval, clearInterval: realClear });
+  }
+}
+
 process.stdout.write(
-  "Remote Arc browser connection, deadlines, capability, concurrent submit, durable ledger, shared tab navigation, snapshot order, share-all, one-time secret, pause, stop-all, activity, needs-you, timeline, page ball, upload, site request and wording tests passed\n",
+  "Remote Arc browser connection, deadlines, capability, concurrent submit, durable ledger, shared tab navigation, snapshot order, share-all, one-time secret, pause, stop-all, activity, needs-you, timeline, page ball, upload, site request, pairing name and wording tests passed\n",
 );

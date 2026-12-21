@@ -1,5 +1,6 @@
 import { originOf, patternOf } from "./origins.js";
 import { language, say } from "./strings.js";
+import { requestFor } from "./site-requests.js";
 
 // One click to let the AI use a site: Chrome then shows its own permission
 // prompt for that site, and RemoteArc Browser records it.
@@ -26,6 +27,38 @@ if (!origin) {
 } else {
   document.querySelector("#site").textContent = site;
   document.title = site + " · RemoteArc";
+}
+
+// Who asked and what it was doing, when an AI asked. A page the person
+// opened themselves (the right-click menu) has no request and shows neither.
+const WHY = {
+  open: "approve.whyOpen",
+  navigate: "approve.whyNavigate",
+  moved: "approve.whyMoved",
+};
+// Answering clears the request; what the page showed stays until it closes.
+function showAsker(request) {
+  const caller = request?.caller;
+  if (!caller && !request?.purpose) return;
+  document.querySelector("#asker").hidden = false;
+  document.querySelector("#asker-who").textContent = caller?.name
+    ? say("approve.askedBy", { name: caller.name })
+    : say("approve.askedByUnnamed");
+  document.querySelector("#asker-code").textContent = caller
+    ? say("approve.code", { code: caller.code })
+    : "";
+  document.querySelector("#asker-code").hidden = !caller;
+  const why = WHY[request.purpose];
+  document.querySelector("#asker-why").textContent = why ? say(why, { site }) : "";
+  document.querySelector("#asker-hint").textContent = caller ? say("approve.codeHint") : "";
+}
+// A newer request for the same site (another step, another AI) replaces it.
+const refreshAsker = () => requestFor(origin).then(showAsker, () => undefined);
+if (origin) {
+  refreshAsker();
+  chrome.storage.session?.onChanged?.addListener((changes) => {
+    if (changes.raRequests) refreshAsker();
+  });
 }
 
 // How long: 1 hour, until midnight or always. The page starts on the last

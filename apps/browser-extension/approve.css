@@ -68,6 +68,73 @@ body {
   line-height: 1.6;
 }
 
+/* Which AI connection asked, and what it was doing. */
+.asker {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--canvas);
+}
+
+.asker[hidden] {
+  display: none;
+}
+
+.asker-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--subtle);
+  color: var(--muted);
+}
+
+.asker > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.asker-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.asker-who b {
+  font-weight: 600;
+}
+
+.asker-code {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+}
+
+.asker .sub {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.asker .sub:empty {
+  display: none;
+}
+
 .scope {
   display: flex;
   flex-wrap: wrap;

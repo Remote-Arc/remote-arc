@@ -72,6 +72,12 @@ the old black-gold and navy themes.
   (`home-hero-product.tsx`) a light runs along the line from your AI to the
   mark and on to your computers and apps, and the mark stands still. The
   mark never lifts, bounces or scales.
+- **Connect's mark.** Connect is a blue circle (your AI) behind a pane of
+  frosted glass (your computer): `apps/ui/public/connect-logo.svg`, shown with
+  `ConnectMark` (`components/connect-mark.tsx`) where the product stands beside
+  Arc's mark, such as the workspace menu. Menu items, buttons and small sizes
+  use the `connect` line icon, the same circle and square linked together. The
+  `link` icon is for web addresses and file links only.
 - **Name.** Write **RemoteArc** as one word everywhere: titles, metadata,
   store listings, the wordmark, interface text, docs and the copyright line.
   Keep "Remote Arc" only where text names what another program shows today
@@ -226,6 +232,11 @@ neighbouring page first.
   Other pages do not add fade-up sections or hover lifts on every card.
 - Put movement inside `@media (prefers-reduced-motion: no-preference)`, so
   people who ask for less motion get the finished state.
+- **Deliberate exception:** a computer's Quick presets cards
+  (`styles/dashboard/devices/device-presets.css`: Safe breathes green,
+  Developer has a blue current, Full access burns orange-red) keep their own
+  colours and animation. The owner chose to keep them (2026-12-21); do not
+  flatten them to the plain card style.
 
 ## 7. Words
 

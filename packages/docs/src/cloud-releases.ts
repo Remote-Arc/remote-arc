@@ -116,6 +116,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "The sign-in pages and the sign-in code email are now in Chinese as well as English. They follow your browser's language, and you can switch at the bottom of the page.",
         zh: "登录页和登录验证码邮件现在有中文了，会跟随浏览器的语言，也可以在页面底部切换。",
       },
+      {
+        en: "In a phone's browser, Devices, Routines, AI connections and Security now fit the screen: names and explanations are no longer cut off, buttons are easier to tap, and each routine shows when it runs next.",
+        zh: "用手机浏览器打开时，“设备”“例程”“AI 连接”和“安全”页面现在适合手机屏幕：名称和说明不再被截断，按钮更好点，每个例程也会显示下次运行的时间。",
+      },
     ],
   },
   {

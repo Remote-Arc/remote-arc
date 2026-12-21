@@ -71,8 +71,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
-        en: "During a Pro or Max free trial, Arc runs on Auto until your first payment, a Credits top-up included; the model menu shows the other models as locked until then. A plan you keep after the trial isn't limited.",
-        zh: "Pro 或 Max 免费试用期间，Arc 使用 Auto。其他模型在首次付款（包括购买 Credits）后可用，在此之前模型菜单会把它们显示为已锁定。试用结束后继续使用的套餐不受此限制。",
+        en: "During a Pro or Max free trial, Arc runs on Auto until your first payment, a top-up included, and the model menu shows the other models as locked. Trials started before this change, and plans kept after a trial, aren't limited.",
+        zh: "Pro 或 Max 免费试用期间，Arc 在首次付款（包括购买 Credits）前使用 Auto，模型菜单会把其他模型显示为已锁定。在此之前开始的试用，以及试用结束后继续使用的套餐，不受此限制。",
       },
       {
         en: "A free trial now starts with part of its Credits. The rest unlock after your first day, once you've connected a computer and used it, or as soon as you pay for anything.",

@@ -30,6 +30,10 @@ All notable changes to Remote Arc are documented here.
 
 - When an approval, a computer, a routine or an AI connection changes on the Dashboard, the phone or another computer, the desktop app now shows it as soon as it happens, instead of at its next check a minute later. While the app cannot get these updates, it checks as often as before.
 
+### Desktop app: opens on a Mac without asking for your password
+
+- Opening the desktop app on a Mac no longer asks for your Mac's login password to use the Keychain. If the app can't read a sign-in an earlier or test version saved, you sign in once more instead, and after that it opens without asking.
+
 ### Phone app: notifications that say what waits, and Review to allow
 
 - On Pro and Max, a notification says which computer is waiting and what for. Settings has a new Lock screen details switch: off, this phone's notifications only say that something needs you, Deny still answers from the lock screen, and Review to allow opens the request in the app before you approve.

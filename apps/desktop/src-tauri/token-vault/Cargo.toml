@@ -1,0 +1,16 @@
+[package]
+name = "remote-arc-token-vault"
+version = "0.1.0"
+description = "Remote Arc desktop's sign-in tokens in the system credential store, never with a password prompt"
+edition = "2021"
+publish = false
+
+[dependencies]
+# The macOS Keychain and Windows Credential Manager. On Linux this is the
+# kernel keyring for now: tokens do not survive a reboot.
+keyring = { version = "=3.6.3", features = ["apple-native", "windows-native", "linux-native"] }
+
+# The version keyring uses on a Mac, for turning the Keychain's prompts off
+# around each call.
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "=3.7.0"

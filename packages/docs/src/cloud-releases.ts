@@ -92,6 +92,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "Arc's chat shows your message and empties the box the moment you send, and puts back one that doesn't go through. It follows the reply without jumping, stays put while you read above, and loads older messages at the top, on the phone too.",
         zh: "Arc 对话一点发送，消息立刻出现、输入框立刻清空，没发出去的会放回输入框。回复时平稳跟随不跳动，往上翻看时停在原处，翻到顶部会接着加载更早的消息，手机上也一样。",
       },
+      {
+        en: "A computer's access level now has the same name and description in the Dashboard, the phone app and the desktop app, and says when the terminal or other skills are on beyond it, so it never looks read-only when it isn't.",
+        zh: "电脑的访问级别在 Dashboard、手机 App 和桌面 App 里用同样的名称和说明，并会注明另外开着的终端或其他技能，不会在其实能改文件时看起来像只读。",
+      },
     ],
   },
   {

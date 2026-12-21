@@ -226,6 +226,11 @@ neighbouring page first.
   Other pages do not add fade-up sections or hover lifts on every card.
 - Put movement inside `@media (prefers-reduced-motion: no-preference)`, so
   people who ask for less motion get the finished state.
+- **Deliberate exception:** a computer's Quick presets cards
+  (`styles/dashboard/devices/device-presets.css`: Safe breathes green,
+  Developer has a blue current, Full access burns orange-red) keep their own
+  colours and animation. The owner chose to keep them (2026-12-21); do not
+  flatten them to the plain card style.
 
 ## 7. Words
 

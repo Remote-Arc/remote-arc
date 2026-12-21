@@ -73,6 +73,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "更新付款方式时如果银行拒绝了这张卡，“套餐与账单”现在会直接说明，不再提示去完成验证，并告诉你如何不用 Link 里保存的卡、直接输入卡号。",
       },
       {
+        en: "When Arc can't take a message, such as one sent outside your free chat, the Dashboard and apps now say why and keep it in the box, with a way back to your free chat while it has Credits, or a Pro trial on the Dashboard and desktop app.",
+        zh: "Arc 无法接收消息时（比如在免费对话之外发消息），Dashboard、桌面 App 和手机 App 现在会说明原因，把消息留在输入框里；免费对话还有 Credits 时，可以一键回到那个对话。Dashboard 和桌面 App 还可以开启 Pro 试用。",
+      },
+      {
         en: "You can turn desktop control on or off while a computer is offline, in the Dashboard and the phone app; it applies when it connects. Other changes made offline no longer turn off its desktop control or Browser tasks.",
         zh: "电脑离线时，现在也能在 Dashboard 和手机 App 里打开或关闭它的桌面控制，电脑下次连接时生效。离线时改动其他设置，也不会再把它的桌面控制或浏览器任务一起关掉。",
       },

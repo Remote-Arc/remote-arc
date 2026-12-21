@@ -41,6 +41,20 @@ export type CloudRelease = {
 
 export const CLOUD_RELEASES: CloudRelease[] = [
   {
+    version: "2026.12.21",
+    date: "2026-12-21",
+    title: {
+      en: "The Mac app when you add a Mac",
+      zh: "添加 Mac 时推荐 Mac 客户端",
+    },
+    changes: [
+      {
+        en: "On a Mac, adding a computer in the Dashboard now suggests the Mac app: download it, sign in, and it connects that Mac by itself. The Terminal command is still offered below it.",
+        zh: "在 Mac 上添加电脑时，Dashboard 现在推荐 Mac 客户端：下载、登录后，它会自动连接这台 Mac。终端命令仍在下方提供。",
+      },
+    ],
+  },
+  {
     version: "2026.12.14",
     date: "2026-12-14",
     title: {

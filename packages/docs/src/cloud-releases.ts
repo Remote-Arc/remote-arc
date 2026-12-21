@@ -65,6 +65,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "免费试用无法开通时，结账后的页面会说明原因和下一步：重试这张卡、换一张卡，或直接订阅。",
       },
       {
+        en: "When you update your payment method and your bank declines the card, Billing now says so, instead of asking you to finish a verification, and tells you how to enter a card directly instead of one saved in Link.",
+        zh: "更新付款方式时如果银行拒绝了这张卡，“套餐与账单”现在会直接说明，不再提示去完成验证，并告诉你如何不用 Link 里保存的卡、直接输入卡号。",
+      },
+      {
         en: "You can turn desktop control on or off while a computer is offline, in the Dashboard and the phone app; it applies when it connects. Other changes made offline no longer turn off its desktop control or Browser tasks.",
         zh: "电脑离线时，现在也能在 Dashboard 和手机 App 里打开或关闭它的桌面控制，电脑下次连接时生效。离线时改动其他设置，也不会再把它的桌面控制或浏览器任务一起关掉。",
       },

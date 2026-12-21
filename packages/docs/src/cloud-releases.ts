@@ -76,6 +76,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "Arc can now work with Claude Fable 5.2, and Claude models come first in the model menu. Asked which model it is, Arc names the model it runs on.",
         zh: "Arc 现在可以使用 Claude Fable 5.2，模型菜单里 Claude 模型排在最前。问 Arc 是什么模型时，它会说出自己运行的模型。",
       },
+      {
+        en: "A free trial now says it starts with some Credits and unlocks the rest once you've connected a computer and used it. When the first ones run out, Arc says how to unlock the rest, and the model menu shows your first charge date.",
+        zh: "免费试用现在会说明：开始时先有一部分 Credits，连接一台电脑并用过之后解锁其余部分。先有的用完时，Arc 会说明如何解锁其余部分；模型菜单也会显示首次扣费的日期。",
+      },
     ],
   },
   {

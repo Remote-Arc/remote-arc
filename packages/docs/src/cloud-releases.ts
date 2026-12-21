@@ -88,6 +88,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "Turning on the terminal for a computer now turns on file editing too, since commands can already change files and file edits can be undone. A computer that has the terminal on and editing off keeps that until you turn editing on.",
         zh: "为电脑打开终端时，文件编辑现在会一起打开：命令本来就能改文件，而用文件编辑改的可以撤销。已经开着终端、关着编辑的电脑保持原样，直到你打开编辑。",
       },
+      {
+        en: "Arc's chat shows your message and empties the box the moment you send, and puts back one that doesn't go through. It follows the reply without jumping, stays put while you read above, and loads older messages at the top, on the phone too.",
+        zh: "Arc 对话一点发送，消息立刻出现、输入框立刻清空，没发出去的会放回输入框。回复时平稳跟随不跳动，往上翻看时停在原处，翻到顶部会接着加载更早的消息，手机上也一样。",
+      },
     ],
   },
   {

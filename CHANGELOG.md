@@ -26,6 +26,14 @@ All notable changes to Remote Arc are documented here.
 
 - On a Mac set up to show its login window in Live Desktop, the part that shows the login window now updates by itself to your Agent's version the next time the login window is on screen. Before, it stayed at the version it was set up with, so after a restart Live Desktop could say another person was signed in when nobody was, and offer no Sign in button.
 
+### Phone and desktop apps: Arc's chat feels like a chat app
+
+- Your message shows and the message box empties the moment you send. If it doesn't go through, it is marked and put back in the box.
+- On the phone, a conversation opens at its newest message, follows Arc's reply as it is written, and keeps the newest message above the keyboard. The keyboard goes down when you send, so the reply has the screen.
+- When you scroll up to read, the reply no longer pulls you back, and an arrow takes you to the newest message.
+- In a long conversation, older messages load as you scroll to the top, and what you were reading stays where it was. Before, the apps showed only the newest 100 messages.
+- Pictures keep their size while they load, so the chat doesn't jump.
+
 ### Desktop app: changes made elsewhere show at once
 
 - When an approval, a computer, a routine or an AI connection changes on the Dashboard, the phone or another computer, the desktop app now shows it as soon as it happens, instead of at its next check a minute later. While the app cannot get these updates, it checks as often as before.

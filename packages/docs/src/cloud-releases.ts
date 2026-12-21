@@ -53,10 +53,6 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Pro 或 Max 试用期间，现在可以在“设置 → 套餐与账单”里提前开始正式套餐：付款成功后套餐 Credits 到账、Arc 开放全部模型，剩余的试用 Credits 保留到原定试用结束日。",
       },
       {
-        en: "Arc can now send you a short morning brief in an “Arc brief” chat, with a phone notification: what needs you today, your next two days, offline computers and routines waiting for you. It uses a few Credits a day, at most what you allow.",
-        zh: "Arc 现在每天早上可以在“Arc 简报”对话里给你一份简短的简报，并在手机上提醒你：今天要你处理的事、接下来两天的日程、离线的电脑和等你决定的例程。它每天只用少量 Credits，不会超过你设定的上限。",
-      },
-      {
         en: "On the Free plan, your first Arc chat is now free until its 20 Credits are used: keep talking in that chat instead of stopping after one task. Other chats still need the free trial or a plan.",
         zh: "Free 账号的第一次 Arc 对话现在可以一直免费聊，直到用完 20 Credits，不再只能完成一个任务。其他对话仍需开启免费试用或订阅。",
       },

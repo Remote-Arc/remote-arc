@@ -21,7 +21,7 @@ import (
 var macScripts embed.FS
 
 // macKeyCodes are the virtual key codes of a US layout for the key names
-// desktop_act accepts. Modifiers are sent as flags, not keys.
+// desktop_act accepts, other than the modifiers (macModifierKeys).
 var macKeyCodes = map[string]int{
 	"a": 0, "s": 1, "d": 2, "f": 3, "h": 4, "g": 5, "z": 6, "x": 7, "c": 8, "v": 9,
 	"b": 11, "q": 12, "w": 13, "e": 14, "r": 15, "y": 16, "t": 17, "1": 18, "2": 19,
@@ -39,9 +39,17 @@ var macModifierFlags = map[string]int64{
 	"shift": 0x00020000, "ctrl": 0x00040000, "alt": 0x00080000, "win": 0x00100000,
 }
 
+// macModifierKeys are the modifiers' own (left-hand) keys, pressed and
+// released as a keyboard sends them; keys and clicks between carry the flag.
+// A key posted with a modifier's flag leaves macOS holding that modifier until
+// its own key comes up: as a flag alone, Command stayed down after Command-V.
+var macModifierKeys = map[string]int{
+	"shift": 56, "ctrl": 59, "alt": 58, "win": 55,
+}
+
 // macOp is one operation the JXA input script performs.
 type macOp struct {
-	Op     string `json:"op"` // move, down, up, wheel, key, text, pause
+	Op     string `json:"op"` // move, down, up, wheel, key, press/release (a modifier), text, pause
 	X      int    `json:"x,omitempty"`
 	Y      int    `json:"y,omitempty"`
 	Button string `json:"button,omitempty"`
@@ -183,7 +191,7 @@ func (st *macInputState) batches(steps []Step) ([]macBatch, error) {
 				lastUp = ""
 			}
 			x, y = step.X, step.Y
-			current.ops = append(current.ops, macOp{Op: "move", X: x, Y: y, Button: held})
+			current.ops = append(current.ops, macOp{Op: "move", X: x, Y: y, Button: held, Flags: flags})
 		case StepButtonDown:
 			if !macButton(step.Button) {
 				return nil, fmt.Errorf("unknown mouse button %q", step.Button)
@@ -202,11 +210,15 @@ func (st *macInputState) batches(steps []Step) ([]macBatch, error) {
 			held, lastUp = "", step.Button
 			current.ops = append(current.ops, macOp{Op: "up", X: x, Y: y, Button: step.Button, Clicks: max(clicks, 1), Flags: flags})
 		case StepWheel:
-			current.ops = append(current.ops, macOp{Op: "wheel", X: x, Y: y, DX: step.DX, DY: step.DY})
+			current.ops = append(current.ops, macOp{Op: "wheel", X: x, Y: y, DX: step.DX, DY: step.DY, Flags: flags})
 		case StepKeyDown:
 			lastUp = ""
 			if flag, ok := macModifierFlags[step.Key]; ok {
-				flags |= flag
+				// Held already (the owner's key repeating): pressed once.
+				if flags&flag == 0 {
+					flags |= flag
+					current.ops = append(current.ops, macOp{Op: "press", Code: macModifierKeys[step.Key], Flags: flags})
+				}
 				break
 			}
 			code, ok := macKeyCodes[step.Key]
@@ -215,8 +227,11 @@ func (st *macInputState) batches(steps []Step) ([]macBatch, error) {
 			}
 			current.ops = append(current.ops, macOp{Op: "key", Code: code, Flags: flags})
 		case StepKeyUp:
+			// Released even when not held here: letting go of what a stopped
+			// action left down starts from nothing (releaseHeld).
 			if flag, ok := macModifierFlags[step.Key]; ok {
 				flags &^= flag
+				current.ops = append(current.ops, macOp{Op: "release", Code: macModifierKeys[step.Key], Flags: flags})
 			}
 		case StepPause:
 			current.ops = append(current.ops, macOp{Op: "pause", MS: int(step.Pause.Milliseconds())})

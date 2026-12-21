@@ -70,10 +70,10 @@ Published 2026-12-20
 
 - Live Desktop now shows you everything on your computer, including password managers and system password prompts, such as an install asking for an administrator password, and your mouse and keyboard reach them. You can type your password or cancel a prompt without going to the computer.
 - An AI still never sees or touches any of these. It is told what is hidden so it can tell you, and when it runs into a password prompt RemoteArc notifies you on your phone.
+- On a Mac, after an AI pressed a shortcut such as Command-V or Command-A, or pasted text, Command could stay held: the next Return in Chrome's address bar opened a new tab, and Return in the developer console did nothing. The Agent now presses and lets go of Command, Shift, Option and Control as a keyboard does, so every key and click after a shortcut is plain.
 - When your computer's disk fills up, the Agent now waits and tries again on its own instead of stopping and restarting every few seconds. It keeps a small reserve it can release so it can carry on, and starts working normally once you free some space.
 - The Agent's service logs (`agent.log` and `agent-error.log`) no longer grow without end: each starts over after 10 MB, keeping one older copy.
 - At a Mac's login window, Live Desktop no longer tries to start video, which could leave the view waiting. It shows the login window as pictures, and once you sign in, the view switches to video by itself. Signed in, Live Desktop works exactly as before.
-- On a Mac set up to show its login window in Live Desktop, the part that shows the login window now updates by itself to your Agent's version the next time the login window is on screen. Before, it stayed at the version it was set up with, so after a restart Live Desktop could say another person was signed in when nobody was, and offer no Sign in button.
 
 See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

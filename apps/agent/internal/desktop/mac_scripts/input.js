@@ -35,8 +35,10 @@ function settle(target) {
   for (var i = 0; i < 10 && !near(where(), target); i++) wait(10);
 }
 
+// The flags are always set, 0 included: an event made with no source takes
+// the modifiers macOS holds when it is made.
 function post(event, flags) {
-  if (flags) $.CGEventSetFlags(event, flags);
+  $.CGEventSetFlags(event, flags || 0);
   $.CGEventPost(HID_TAP, event);
 }
 
@@ -56,6 +58,13 @@ function key(code, flags) {
   post($.CGEventCreateKeyboardEvent(null, code, false), flags);
 }
 
+// A modifier's own key, pressed or released, with the flags held after it.
+// A key that carries a modifier's flag leaves macOS holding that modifier
+// until its own key is released.
+function modifier(code, down, flags) {
+  post($.CGEventCreateKeyboardEvent(null, code, down), flags);
+}
+
 // Text is pasted: the clipboard gets the text, Command-V is pressed, and the
 // clipboard is then put back with every item and type it held. Key events do
 // not work for text on a Mac: CGEventKeyboardSetUnicodeString needs a UniChar
@@ -64,6 +73,7 @@ function key(code, flags) {
 // managers can record the pasted text.
 var V = 9;
 var COMMAND = 0x100000;
+var COMMAND_KEY = 55;
 var PASTE_SETTLE_MS = 250;
 
 function clipboardItems(board) {
@@ -88,7 +98,9 @@ function type(text) {
   var saved = clipboardItems(board);
   board.clearContents;
   board.setStringForType($(text), $.NSPasteboardTypeString);
+  modifier(COMMAND_KEY, true, COMMAND);
   key(V, COMMAND);
+  modifier(COMMAND_KEY, false, 0);
   // The app reads the clipboard when it handles Command-V; wait before restoring.
   wait(PASTE_SETTLE_MS);
   board.clearContents;
@@ -129,12 +141,17 @@ function run(argv) {
         // Positive wheel1 scrolls up and positive wheel2 scrolls left.
         post(
           $.CGEventCreateScrollWheelEvent2(null, LINE_UNITS, 2, op.dy || 0, -(op.dx || 0), 0),
-          0,
+          op.flags,
         );
         wait(8);
         break;
       case "key":
         key(op.code, op.flags || 0);
+        wait(8);
+        break;
+      case "press":
+      case "release":
+        modifier(op.code, op.op === "press", op.flags || 0);
         wait(8);
         break;
       case "text":

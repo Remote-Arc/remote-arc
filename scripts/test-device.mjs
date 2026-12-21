@@ -85,3 +85,4 @@ run(process.execPath, [
   path.join(root, "apps/mcp/scripts/go-smoke.ts"),
 ]);
 run(process.execPath, [path.join(root, "scripts/go-device-recovery-test.mjs")]);
+run(process.execPath, [path.join(root, "apps/agent/scripts/mac-input-script-test.mjs")]);

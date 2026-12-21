@@ -226,8 +226,17 @@ func TestMacOwnerEventsKeepTheButtonModifiersAndClickCount(t *testing.T) {
 		[]Step{{Kind: StepKeyDown, Key: "win"}}, []Step{{Kind: StepKeyDown, Key: "w"}},
 		[]Step{{Kind: StepKeyUp, Key: "w"}}, []Step{{Kind: StepKeyUp, Key: "win"}},
 		[]Step{{Kind: StepKeyDown, Key: "w"}})
-	if !reflect.DeepEqual(ops, []macOp{{Op: "key", Code: 13, Flags: cmd}, {Op: "key", Code: 13}}) {
-		t.Fatalf("a held modifier reaches the next key: %+v", ops)
+	want = []macOp{
+		{Op: "press", Code: 55, Flags: cmd}, {Op: "key", Code: 13, Flags: cmd},
+		{Op: "release", Code: 55}, {Op: "key", Code: 13},
+	}
+	if !reflect.DeepEqual(ops, want) {
+		t.Fatalf("a held modifier reaches the next key, and is released as a key: %+v", ops)
+	}
+	// The owner's Command repeating while held is pressed once.
+	ops = ownerOps(t, &st, now, []Step{{Kind: StepKeyDown, Key: "win"}}, []Step{{Kind: StepKeyDown, Key: "win"}}, []Step{{Kind: StepKeyUp, Key: "win"}})
+	if !reflect.DeepEqual(ops, []macOp{{Op: "press", Code: 55, Flags: cmd}, {Op: "release", Code: 55}}) {
+		t.Fatalf("a repeating modifier: %+v", ops)
 	}
 	// Two clicks at one point within macDoubleClick are a double click.
 	click := func(at time.Time) []macOp {
@@ -366,4 +375,98 @@ func TestMacKeysGoToTheFrontWindow(t *testing.T) {
 	if got := front(menuBar, dock); got != "" {
 		t.Fatalf("no window, no front: %q", got)
 	}
+}
+
+// macHeldAfter replays posted events as macOS tracks the modifiers: a
+// modifier's own key down holds it until its key comes up. It fails the
+// test on a release with nothing pressed, and returns what is still held
+// and the events posted after the last modifier was released.
+func macHeldAfter(t *testing.T, events []macEvent) (held map[uint16]bool, after []macEvent) {
+	t.Helper()
+	held = map[uint16]bool{}
+	modifier := map[uint16]bool{}
+	for _, code := range macModifierKeys {
+		modifier[uint16(code)] = true
+	}
+	for i, e := range events {
+		if (e.Type == cgKeyDown || e.Type == cgKeyUp) && modifier[e.Key] && len(e.Text) == 0 {
+			if e.Type == cgKeyDown {
+				held[e.Key] = true
+			} else {
+				delete(held, e.Key)
+			}
+			after = events[i+1:]
+		}
+	}
+	return held, after
+}
+
+// Command-V, Command-A and the like, then Return, a click and typed text: each
+// modifier pressed is released, and nothing after carries a modifier, so
+// Return after Command-V is Return and not Command-Return.
+func TestMacShortcutsLetGoOfTheirModifiers(t *testing.T) {
+	for _, combo := range []string{"cmd+v", "cmd+a", "cmd+shift+s", "ctrl+alt+delete", "shift+tab"} {
+		t.Run(combo, func(t *testing.T) {
+			keys, err := parseKeys(combo)
+			if err != nil {
+				t.Fatal(err)
+			}
+			steps := append(keySteps(keys), keySteps([]string{"enter"})...)
+			steps = append(steps, clickSteps(30, 40, "left", 1)...)
+			steps = append(steps, Step{Kind: StepWheel, DY: -2}, Step{Kind: StepChar, Char: 'A'}, Step{Kind: StepChar, Char: '_'})
+			f := &fakeMacPoster{t: t}
+			if _, err := macRun(f, opsOf(t, steps), nil, false); err != nil {
+				t.Fatal(err)
+			}
+			held, after := macHeldAfter(t, f.events)
+			if len(held) != 0 {
+				t.Fatalf("still held after %s: %v\n%+v", combo, held, f.events)
+			}
+			if len(after) < 5 {
+				t.Fatalf("the modifiers were released only at the end: %+v", f.events)
+			}
+			for _, e := range after {
+				if e.Flags != 0 {
+					t.Fatalf("%+v after %s carries a modifier", e, combo)
+				}
+			}
+			var shortcut *macEvent
+			for i, e := range f.events {
+				if e.Type == cgKeyDown && !macIsModifierKey(e.Key) {
+					shortcut = &f.events[i]
+					break
+				}
+			}
+			if shortcut == nil || shortcut.Flags == 0 {
+				t.Fatalf("the shortcut's own key carries its modifiers: %+v", f.events)
+			}
+		})
+	}
+}
+
+// An action stopped with Command down (releaseHeld) releases it on its own,
+// starting from nothing, so macOS stops holding it.
+func TestMacAStoppedShortcutReleasesItsModifier(t *testing.T) {
+	f := &fakeMacPoster{t: t, noReads: true}
+	if _, err := macRun(f, opsOf(t, []Step{{Kind: StepKeyDown, Key: "win"}}), nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if held, _ := macHeldAfter(t, f.events); !held[55] {
+		t.Fatalf("Command is pressed as its key: %+v", f.events)
+	}
+	if _, err := macRun(f, opsOf(t, []Step{{Kind: StepKeyUp, Key: "win"}}), nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if held, _ := macHeldAfter(t, f.events); len(held) != 0 || f.events[len(f.events)-1].Flags != 0 {
+		t.Fatalf("Command is released with no flags: %+v", f.events)
+	}
+}
+
+func macIsModifierKey(code uint16) bool {
+	for _, c := range macModifierKeys {
+		if uint16(c) == code {
+			return true
+		}
+	}
+	return false
 }

@@ -9,6 +9,10 @@ All notable changes to Remote Arc are documented here.
 - Live Desktop now shows you everything on your computer, including password managers and system password prompts, such as an install asking for an administrator password, and your mouse and keyboard reach them. You can type your password or cancel a prompt without going to the computer.
 - An AI still never sees or touches any of these. It is told what is hidden so it can tell you, and when it runs into a password prompt RemoteArc notifies you on your phone.
 
+### Agent: shortcuts no longer leave Command held on a Mac
+
+- On a Mac, after an AI pressed a shortcut such as Command-V or Command-A, or pasted text, Command could stay held: the next Return in Chrome's address bar opened a new tab, and Return in the developer console did nothing. The Agent now presses and lets go of Command, Shift, Option and Control as a keyboard does, so every key and click after a shortcut is plain.
+
 ### Agent: keeps running when the disk is full
 
 - When your computer's disk fills up, the Agent now waits and tries again on its own instead of stopping and restarting every few seconds. It keeps a small reserve it can release so it can carry on, and starts working normally once you free some space.

@@ -91,8 +91,6 @@ func (cgPoster) post(e macEvent) error {
 		event = cgIn.keyboard(0, e.Key, e.Type == cgKeyDown)
 		if event != 0 && len(e.Text) > 0 {
 			cgIn.unicode(event, uint64(len(e.Text)), &e.Text[0])
-			// No held modifier may turn typed text into a shortcut.
-			cgIn.setFlags(event, 0)
 		}
 	case cgScrollWheel:
 		event = cgIn.scroll(0, cgScrollLine, 2, e.Wheel1, e.Wheel2, 0)
@@ -106,9 +104,14 @@ func (cgPoster) post(e macEvent) error {
 	if e.Clicks > 0 {
 		cgIn.setField(event, cgClickState, e.Clicks)
 	}
-	if e.Flags != 0 {
-		cgIn.setFlags(event, uint64(e.Flags))
+	// Always set, 0 included: an event made with no source takes the
+	// modifiers macOS holds when it is made, and typed text never carries
+	// one (macEvent.Text).
+	flags := e.Flags
+	if len(e.Text) > 0 {
+		flags = 0
 	}
+	cgIn.setFlags(event, uint64(flags))
 	cgIn.post(cgHIDTap, event)
 	return nil
 }

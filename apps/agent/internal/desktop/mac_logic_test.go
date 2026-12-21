@@ -36,8 +36,9 @@ func TestMacEveryAcceptedKeyHasACodeOrFlag(t *testing.T) {
 	for name := range keyNames {
 		_, key := macKeyCodes[name]
 		_, flag := macModifierFlags[name]
-		if key == flag {
-			t.Fatalf("%q needs exactly one of a key code or a modifier flag", name)
+		_, modifier := macModifierKeys[name]
+		if key == flag || flag != modifier {
+			t.Fatalf("%q needs a key code, or a modifier flag and the modifier's own key", name)
 		}
 	}
 }
@@ -48,14 +49,19 @@ func TestMacShortcutsCarryHeldModifiersAsFlags(t *testing.T) {
 		t.Fatal(err)
 	}
 	ops := opsOf(t, keySteps(keys))
-	want := []macOp{{Op: "key", Code: 1, Flags: macModifierFlags["win"] | macModifierFlags["shift"]}}
+	win, shift := macModifierFlags["win"], macModifierFlags["shift"]
+	want := []macOp{
+		{Op: "press", Code: 55, Flags: win}, {Op: "press", Code: 56, Flags: win | shift},
+		{Op: "key", Code: 1, Flags: win | shift},
+		{Op: "release", Code: 56, Flags: win}, {Op: "release", Code: 55},
+	}
 	if !reflect.DeepEqual(ops, want) {
 		t.Fatalf("got %+v", ops)
 	}
 	// Released modifiers do not leak onto the next key.
 	ops = opsOf(t, append(keySteps(keys), keySteps([]string{"enter"})...))
-	if ops[1] != (macOp{Op: "key", Code: 36}) {
-		t.Fatalf("got %+v", ops[1])
+	if ops[len(ops)-1] != (macOp{Op: "key", Code: 36}) {
+		t.Fatalf("got %+v", ops[len(ops)-1])
 	}
 }
 

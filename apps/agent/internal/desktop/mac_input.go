@@ -50,8 +50,10 @@ type macEvent struct {
 	X, Y   int    // mouse events, in points
 	Button uint32 // mouse events (macButtonNumbers)
 	Clicks int64  // set as kCGMouseEventClickState when above 0
-	Flags  int64  // set as the event's flags when not 0
-	Key    uint16 // key events
+	// Flags are set as the event's flags, 0 included: an event made with no
+	// source would otherwise take the modifiers macOS holds at the time.
+	Flags int64
+	Key   uint16 // key events
 	// Text is what a key event types, as UTF-16, in place of its key; such
 	// an event never carries modifiers.
 	Text []uint16
@@ -271,7 +273,7 @@ func macRunOp(p macPoster, op macOp, held map[string]bool) error {
 		}
 		delete(held, button)
 	case "wheel":
-		if err := p.post(macEvent{Type: cgScrollWheel, Wheel1: int32(op.DY), Wheel2: int32(-op.DX)}); err != nil {
+		if err := p.post(macEvent{Type: cgScrollWheel, Wheel1: int32(op.DY), Wheel2: int32(-op.DX), Flags: op.Flags}); err != nil {
 			return err
 		}
 	case "key":
@@ -279,6 +281,14 @@ func macRunOp(p macPoster, op macOp, held map[string]bool) error {
 			if err := p.post(macEvent{Type: kind, Key: uint16(op.Code), Flags: op.Flags}); err != nil {
 				return err
 			}
+		}
+	case "press", "release":
+		kind := uint32(cgKeyDown)
+		if op.Op == "release" {
+			kind = cgKeyUp
+		}
+		if err := p.post(macEvent{Type: kind, Key: uint16(op.Code), Flags: op.Flags}); err != nil {
+			return err
 		}
 	case "text":
 		if !macTypeable(op.Text) {

@@ -57,14 +57,4 @@ func TestPlatformCapacityParsing(t *testing.T) {
 			t.Fatalf("Invalid Mac CPU sample accepted: %s", raw)
 		}
 	}
-	cpu, total, available, ok := parseWindowsCapacity("45|4000000|1000000")
-	if !ok || cpu != 45 || total != 4000000*1024 || available != 1000000*1024 {
-		t.Fatalf("Windows capacity parsing: %f %d %d %t", cpu, total, available, ok)
-	}
-	for _, raw := range []string{"bad", "101|100|50", "50|100|200", "abc|100|50", "20|invalid|50", "20|100|invalid"} {
-		_, _, _, ok := parseWindowsCapacity(raw)
-		if ok {
-			t.Fatalf("Invalid Windows sample accepted: %s", raw)
-		}
-	}
 }

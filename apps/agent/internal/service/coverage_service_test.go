@@ -37,11 +37,9 @@ func TestStopSupervisionOnlyTargetsOwnedRegistration(t *testing.T) {
 			dir := t.TempDir()
 			c := &Controller{Home: dir, Platform: platform, Executable: "fixture", Version: "test", UID: "101", Wait: func(time.Duration) {}}
 			invoked := []string{}
+			c.Windows = WindowsLookup{StartupEntry: func() string { return "" }, FindProcess: runningAs(123)}
 			c.Run = func(_ context.Context, name string, args ...string) (string, error) {
 				invoked = append(invoked, name+" "+strings.Join(args, " "))
-				if strings.Contains(strings.Join(args, " "), "Get-CimInstance") {
-					return "123", nil
-				}
 				return "", nil
 			}
 			ctx := context.Background()
@@ -60,7 +58,7 @@ func TestStopSupervisionOnlyTargetsOwnedRegistration(t *testing.T) {
 			data, _ = json.Marshal(Registration{Engine: "go", Binary: "fixture", Version: "test"})
 			os.WriteFile(marker, data, 0600)
 			c.StopSupervision(ctx)
-			expected := map[string]string{"darwin": "launchctl bootout", "linux": "systemctl --user stop", "windows": "taskkill.exe /PID"}
+			expected := map[string]string{"darwin": "launchctl bootout", "linux": "systemctl --user stop", "windows": "taskkill.exe /PID 123"}
 			found := false
 			for _, call := range invoked {
 				if strings.Contains(call, expected[platform]) {

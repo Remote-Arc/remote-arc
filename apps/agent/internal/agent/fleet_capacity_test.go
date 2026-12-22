@@ -16,10 +16,14 @@ func TestFleetCapacityIsRedactedAndReportsActiveProcessCount(t *testing.T) {
 		"cpuPercent":        12.5,
 	}}
 	a := &Agent{Core: execution.New("managed"), capacity: probe}
+	measured, _ := probe.measure(context.Background())
 	defer a.Core.Close()
-	sample := a.fleetCapacity(context.Background())
+	sample := a.fleetCapacity(measured, 90*time.Second)
 	if got, ok := sample["managedProcesses"].(int); !ok || got != 0 {
 		t.Fatalf("expected zero RA managed processes, got %v", sample["managedProcesses"])
+	}
+	if sample["ageSeconds"] != 90 {
+		t.Fatalf("ageSeconds = %v, want the measurement's age", sample["ageSeconds"])
 	}
 	for _, sensitive := range []string{"command", "cwd", "pid", "stdout", "stderr", "token"} {
 		if _, found := sample[sensitive]; found {

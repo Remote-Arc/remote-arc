@@ -113,11 +113,11 @@ func TestWakeStatusAndInvalidIdentityDoNotLoadExecution(t *testing.T) {
 		t.Fatal(value, err)
 	}
 	var missing *capacityProbe
-	if missing.sample(context.Background()) != nil {
+	if value, _ := missing.measure(context.Background()); value != nil {
 		t.Fatal("nil capacity advertised")
 	}
 	a.capacity = nil
-	if a.fleetCapacity(context.Background()) != nil {
+	if a.fleetCapacity(nil, 0) != nil {
 		t.Fatal("missing metrics fabricated")
 	}
 	ctx, cancel := context.WithCancel(context.Background())

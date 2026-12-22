@@ -42,13 +42,11 @@ func TestWindowsLegacyConsoleRunMigratesToHiddenLauncherWithoutRestartingOwner(t
 	}
 	registryValue := `"` + binary + `" --supervise`
 	var called []string
+	c.Windows = WindowsLookup{StartupEntry: func() string { return registryValue }, FindProcess: runningAs(123)}
 	c.Run = func(ctx context.Context, name string, args ...string) (string, error) {
 		line := name + " " + strings.Join(args, " ")
 		called = append(called, line)
 		if name == "reg.exe" && len(args) > 0 {
-			if args[0] == "query" {
-				return registryValue, nil
-			}
 			if args[0] == "add" {
 				for i := 0; i < len(args); i++ {
 					if args[i] == "/d" && i+1 < len(args) {
@@ -57,9 +55,6 @@ func TestWindowsLegacyConsoleRunMigratesToHiddenLauncherWithoutRestartingOwner(t
 				}
 				return "", nil
 			}
-		}
-		if strings.Contains(line, "Get-CimInstance") {
-			return "123", nil
 		}
 		return "", nil
 	}

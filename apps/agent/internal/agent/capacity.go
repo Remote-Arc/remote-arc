@@ -20,12 +20,18 @@ type capacityProbe struct {
 	value map[string]any
 }
 
-func (p *capacityProbe) sample(ctx context.Context) map[string]any {
+// measure is the load, measured again when it is 50 seconds old, and when it
+// was measured.
+func (p *capacityProbe) measure(ctx context.Context) (map[string]any, time.Time) {
 	if p == nil {
-		return nil
+		return nil, time.Time{}
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	return p.sample(ctx), p.last
+}
+
+func (p *capacityProbe) sample(ctx context.Context) map[string]any {
 	if time.Since(p.last) < 50*time.Second {
 		return p.value
 	}
@@ -148,15 +154,6 @@ func darwinCapacity(ctx context.Context) (float64, uint64, uint64, bool) {
 	return cpu, total, available, true
 }
 
-func windowsCapacity(ctx context.Context) (float64, uint64, uint64, bool) {
-	command := `$os=Get-CimInstance Win32_OperatingSystem;$cpu=(Get-CimInstance Win32_Processor|Measure-Object LoadPercentage -Average).Average;Write-Output "$cpu|$($os.TotalVisibleMemorySize)|$($os.FreePhysicalMemory)"`
-	output, err := exec.CommandContext(ctx, "powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command).Output()
-	if err != nil {
-		return -1, 0, 0, false
-	}
-	return parseWindowsCapacity(string(output))
-}
-
 func parseDarwinAvailableMemory(raw string, total uint64) uint64 {
 	pageSize := uint64(4096)
 	if match := regexp.MustCompile(`page size of ([0-9]+) bytes`).FindStringSubmatch(raw); len(match) == 2 {
@@ -192,30 +189,18 @@ func parseDarwinCPU(raw string) float64 {
 	return 100 - idle
 }
 
-func parseWindowsCapacity(raw string) (float64, uint64, uint64, bool) {
-	fields := strings.Split(strings.TrimSpace(raw), "|")
-	if len(fields) != 3 {
-		return -1, 0, 0, false
-	}
-	cpu, e1 := strconv.ParseFloat(strings.TrimSpace(fields[0]), 64)
-	total, e2 := strconv.ParseUint(strings.TrimSpace(fields[1]), 10, 64)
-	available, e3 := strconv.ParseUint(strings.TrimSpace(fields[2]), 10, 64)
-	if e1 != nil || e2 != nil || e3 != nil || cpu < 0 || cpu > 100 || available > total {
-		return -1, 0, 0, false
-	}
-	return cpu, total * 1024, available * 1024, true
-}
-
-// Fleet capacity does not reveal managed commands, paths or their outputs.
-func (a *Agent) fleetCapacity(ctx context.Context) map[string]any {
-	raw := a.capacity.sample(ctx)
+// fleetCapacity is the load last measured, how long ago that was, and how many
+// commands run now. It does not reveal the commands, their paths or outputs.
+func (a *Agent) fleetCapacity(raw map[string]any, age time.Duration) map[string]any {
 	if raw == nil {
 		return nil
 	}
-	result := make(map[string]any, len(raw)+1)
+	result := make(map[string]any, len(raw)+3)
 	for key, value := range raw {
 		result[key] = value
 	}
+	// An age, not a time: the Relay's clock and this computer's can differ.
+	result["ageSeconds"] = int(age.Seconds())
 	if a.Core != nil && a.Core.Processes != nil {
 		result["managedProcesses"] = a.Core.Processes.ActiveCount()
 		result["backgroundProcesses"] = a.Core.Processes.BackgroundCount()

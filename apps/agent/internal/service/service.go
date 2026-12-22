@@ -35,6 +35,8 @@ type Controller struct {
 	// On macOS a bare binary (Homebrew, npm, curl) uses it to run its service
 	// from Remote Arc.app; when it fails the binary is installed as before.
 	FetchApp func(ctx context.Context, version string) (string, error)
+	// Windows answers Status on Windows; unused elsewhere.
+	Windows WindowsLookup
 }
 type Registration struct {
 	Engine  string `json:"engine"`
@@ -74,7 +76,7 @@ func New(version string) *Controller {
 	if u, e := user.Current(); e == nil {
 		uid, name = u.Uid, u.Username
 	}
-	c := &Controller{Home: config.Home(), Platform: runtime.GOOS, Executable: exe, Version: version, UID: uid, User: name, Run: RunCommand, Wait: time.Sleep}
+	c := &Controller{Home: config.Home(), Platform: runtime.GOOS, Executable: exe, Version: version, UID: uid, User: name, Run: RunCommand, Wait: time.Sleep, Windows: nativeWindowsLookup()}
 	if c.Platform == "darwin" {
 		fetcher := macapp.NewFetcher(c.Home)
 		c.FetchApp = func(ctx context.Context, version string) (string, error) {
@@ -84,13 +86,17 @@ func New(version string) *Controller {
 	}
 	return c
 }
+
+// RunCommand ends within about 21 seconds, even when something the command
+// started keeps its output open.
 func RunCommand(ctx context.Context, name string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...)
+	cmd.WaitDelay = time.Second
 	hide(cmd)
 	b, e := cmd.CombinedOutput()
-	if e != nil {
+	if e != nil && !errors.Is(e, exec.ErrWaitDelay) {
 		return strings.TrimSpace(string(b)), fmt.Errorf("%s: %s", name, strings.TrimSpace(string(b)))
 	}
 	return strings.TrimSpace(string(b)), nil
@@ -168,7 +174,6 @@ func (c *Controller) read() (Registration, error) {
 	}
 	return r, e
 }
-func psQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
 func xml(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", "\"", "&quot;").Replace(s)
 }
@@ -194,18 +199,6 @@ func (c *Controller) serviceFile() string {
 		return filepath.Join(c.Home, "Library", "LaunchAgents", Label+".plist")
 	}
 	return filepath.Join(c.Home, ".config", "systemd", "user", Unit)
-}
-func (c *Controller) pid(ctx context.Context, binary, role string) *int {
-	script := `$expected='^\s*"?'+[regex]::Escape(` + psQuote(binary) + `)+'"?\s+'+[regex]::Escape(` + psQuote(role) + `)+ '(?:\s|$)'; Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match $expected } | Select-Object -First 1 -ExpandProperty ProcessId`
-	s, e := c.Run(ctx, "powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script)
-	if e != nil {
-		return nil
-	}
-	n, e := strconv.Atoi(strings.TrimSpace(s))
-	if e != nil || n <= 0 {
-		return nil
-	}
-	return &n
 }
 func (c *Controller) Status(ctx context.Context) Status {
 	s := Status{Supported: true, Service: "unsupported", Engine: "go"}
@@ -258,14 +251,10 @@ func (c *Controller) Status(ctx context.Context) Status {
 		}
 	case "windows":
 		s.Service = "registry-run"
-		key := `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
-		out, e := c.Run(ctx, "reg.exe", "query", key, "/v", "Remote Arc Agent")
-		s.Enabled = e == nil && reg.Engine == "go" && reg.Binary != "" &&
-			strings.Contains(strings.ToLower(out), strings.ToLower(c.windowsRunValue())) &&
-			c.installedWindowsStartupScript(reg.Binary)
 		if reg.Binary != "" {
-			s.PID = c.pid(ctx, reg.Binary, "--supervise")
-			s.WorkerPID = c.pid(ctx, reg.Binary, "--agent")
+			s.Enabled = reg.Engine == "go" && c.ownsStartupEntry(c.Windows.StartupEntry(), reg.Binary)
+			s.PID = c.Windows.FindProcess(reg.Binary, "--supervise")
+			s.WorkerPID = c.Windows.FindProcess(reg.Binary, "--agent")
 			s.Active = s.PID != nil
 		}
 	default:
@@ -498,7 +487,7 @@ func (c *Controller) StopSupervision(ctx context.Context) {
 	case "windows":
 		reg := registration
 		if reg.Binary != "" {
-			if pid := c.pid(ctx, reg.Binary, "--supervise"); pid != nil {
+			if pid := c.Windows.FindProcess(reg.Binary, "--supervise"); pid != nil {
 				_, _ = c.Run(ctx, "taskkill.exe", "/PID", strconv.Itoa(*pid), "/T", "/F")
 			}
 		}
@@ -508,8 +497,8 @@ func (c *Controller) ExecutionActive() bool { return lease.Active(c.dir(), "exec
 func (c *Controller) Foreign(ctx context.Context) bool {
 	reg, _ := c.read()
 	if c.Platform == "windows" {
-		out, e := c.Run(ctx, "reg.exe", "query", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Remote Arc Agent")
-		if e != nil {
+		entry := c.Windows.StartupEntry()
+		if entry == "" {
 			return false
 		}
 		if reg.Engine != "go" || reg.Binary == "" {
@@ -518,10 +507,9 @@ func (c *Controller) Foreign(ctx context.Context) bool {
 		// Accept our old direct-console Run registration as owned, so it can
 		// be safely migrated to the silent launcher. Other user startup
 		// entries must never be silently overwritten.
-		newOwned := strings.Contains(strings.ToLower(out), strings.ToLower(c.windowsRunValue())) && c.installedWindowsStartupScript(reg.Binary)
-		oldOwned := strings.Contains(strings.ToLower(out), strings.ToLower(reg.Binary)) &&
-			strings.Contains(strings.ToLower(out), "--supervise")
-		return !newOwned && !oldOwned
+		oldOwned := strings.Contains(strings.ToLower(entry), strings.ToLower(reg.Binary)) &&
+			strings.Contains(strings.ToLower(entry), "--supervise")
+		return !c.ownsStartupEntry(entry, reg.Binary) && !oldOwned
 	}
 	b, e := os.ReadFile(c.serviceFile())
 	if e != nil {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -37,8 +38,6 @@ type Background interface {
 	Disable(context.Context) error
 }
 
-var errConnectionSignalGap = errors.New("connection signal expired after system suspension or network interruption")
-
 type Agent struct {
 	Config            config.Config
 	Version           string
@@ -64,6 +63,8 @@ type Agent struct {
 	workspace          workspace.Manager
 	settings           sync.Mutex
 	capacity           *capacityProbe
+	state              computerState
+	path               pathMemory // what earlier connections say about the way to the Relay
 	wallClock          func() time.Time
 	releasePrune       sync.Once // one cleanup attempt after the first healthy service connection
 	// Updater replaces the default remote-update parts; tests set it.
@@ -133,12 +134,13 @@ func (a *Agent) identityValid() bool {
 	return valid
 }
 
-func (a *Agent) hello(ctx context.Context) map[string]any {
+func (a *Agent) hello(ctx context.Context) map[string]any { return a.helloWith(a.computer(ctx)) }
+func (a *Agent) helloWith(computer computerSample) map[string]any {
 	cfg := a.cfg()
 	a.mu.Lock()
 	connectedAt, sequence := a.connectedAt, a.connectionSequence
 	a.mu.Unlock()
-	status := a.Background.Status(ctx)
+	status := computer.background
 	hostname, _ := os.Hostname()
 	names := []string{}
 	if !a.WakeOnly {
@@ -186,7 +188,13 @@ func (a *Agent) hello(ctx context.Context) map[string]any {
 		}
 		capabilities = append(capabilities, a.desktopCapabilities()...)
 	}
-	device := map[string]any{"id": cfg.DeviceID, "name": cfg.DeviceName, "platform": protocol.Platform(runtime.GOOS), "arch": Arch(), "hostname": hostname, "agentVersion": a.Version, "pid": os.Getpid(), "backgroundProcess": a.BackgroundProcess, "executionPaused": a.WakeOnly || cfg.ExecutionPaused, "connectedAt": connectedAt, "connectionSequence": sequence, "recoveryEnabled": cfg.BackgroundEnabled != nil && *cfg.BackgroundEnabled && status.Enabled && status.Active, "supervisorActive": status.Active, "supervisorPid": status.PID, "supervisorService": status.Service, "recoveryVersion": status.Version, "capacity": a.fleetCapacity(ctx), "system": systemFacts()}
+	device := map[string]any{"id": cfg.DeviceID, "name": cfg.DeviceName, "platform": protocol.Platform(runtime.GOOS), "arch": Arch(), "hostname": hostname, "agentVersion": a.Version, "pid": os.Getpid(), "backgroundProcess": a.BackgroundProcess, "executionPaused": a.WakeOnly || cfg.ExecutionPaused, "connectedAt": connectedAt, "connectionSequence": sequence, "capacity": a.fleetCapacity(computer.capacity, time.Since(computer.capacityAt)), "system": systemFacts(), "supervisorChecking": computer.backgroundAt.IsZero()}
+	if !computer.backgroundAt.IsZero() { // else not known yet, which is not the same as off
+		maps.Copy(device, map[string]any{"recoveryEnabled": cfg.BackgroundEnabled != nil && *cfg.BackgroundEnabled && status.Enabled && status.Active, "supervisorActive": status.Active, "supervisorPid": status.PID, "supervisorService": status.Service, "recoveryVersion": status.Version, "supervisorAgeSeconds": int(time.Since(computer.backgroundAt).Seconds())})
+	}
+	if a.path.last != nil {
+		device["previousConnection"] = a.path.last.report()
+	}
 	if reason := a.desktopUnavailable(); reason != "" {
 		device["desktopUnavailable"] = reason // Wayland, WSL, ...: the Dashboard says why
 	}
@@ -206,8 +214,14 @@ func (a *Agent) browserRunnerReady() bool {
 
 func (a *Agent) heartbeat(ctx context.Context) error {
 	cfg := a.cfg()
-	status := a.Background.Status(ctx)
-	_, e := a.Client.Request(ctx, cfg.Origin, cfg.DeviceToken, "POST", "/api/device/heartbeat", map[string]any{"background_enabled": cfg.BackgroundEnabled != nil && *cfg.BackgroundEnabled && status.Enabled && status.Active, "background_process": a.BackgroundProcess, "background_service": status.Service}, nil)
+	computer := a.computer(ctx)
+	status := computer.background
+	body := map[string]any{"background_process": a.BackgroundProcess}
+	if !computer.backgroundAt.IsZero() {
+		body["background_enabled"] = cfg.BackgroundEnabled != nil && *cfg.BackgroundEnabled && status.Enabled && status.Active
+		body["background_service"] = status.Service
+	}
+	_, e := a.Client.Request(ctx, cfg.Origin, cfg.DeviceToken, "POST", "/api/device/heartbeat", body, nil)
 	return e
 }
 func (a *Agent) dispatch(ctx context.Context, call protocol.Call, awake *power.Manager) (any, error) {
@@ -375,7 +389,6 @@ func (a *Agent) Run(ctx context.Context) error {
 		defer a.Sessions.StopAll()
 	}
 	a.checkDesktopVideo()
-	delay := time.Second
 	for ctx.Err() == nil {
 		if !a.identityValid() {
 			return ErrRevoked
@@ -393,6 +406,7 @@ func (a *Agent) Run(ctx context.Context) error {
 		}
 		u.Path = "/agent"
 		dialer := websocket.Dialer{HandshakeTimeout: 15 * time.Second, Proxy: http.ProxyFromEnvironment}
+		var wait time.Duration
 		conn, resp, e := dialer.DialContext(ctx, u.String(), http.Header{"Authorization": []string{"Bearer " + cfg.DeviceToken}})
 		if e != nil {
 			if resp != nil && resp.Body != nil {
@@ -401,16 +415,16 @@ func (a *Agent) Run(ctx context.Context) error {
 			if resp != nil && (resp.StatusCode == 401 || resp.StatusCode == 403) {
 				return ErrRevoked
 			}
-			a.log("warn", "Relay unavailable; reconnecting in "+strconv.Itoa(int(delay/time.Second))+"s.")
+			wait = a.path.wait()
+			a.log("warn", "Relay unavailable; reconnecting in "+strconv.Itoa(int(wait/time.Second))+"s.")
 		} else {
-			started := time.Now()
-			e = a.session(ctx, conn)
+			started, peer := time.Now(), newPeerSignal(a.wallNow, a.path.rhythm())
+			e = a.session(ctx, conn, peer)
 			conn.Close()
+			a.path.ended(connectionEnd{reason: endReason(e), lasted: time.Since(started), answered: peer.answered()})
+			wait = a.path.wait()
 			if errors.Is(e, ErrRevoked) {
 				return e
-			}
-			if time.Since(started) > 30*time.Second {
-				delay = time.Second
 			}
 			if ctx.Err() == nil {
 				if errors.Is(e, errConnectionSignalGap) {
@@ -420,12 +434,8 @@ func (a *Agent) Run(ctx context.Context) error {
 				}
 			}
 		}
-		if pause(ctx, delay) != nil {
+		if pause(ctx, wait) != nil {
 			break
-		}
-		delay *= 2
-		if delay > 30*time.Second {
-			delay = 30 * time.Second
 		}
 	}
 	stopped := "Go agent stopped."
@@ -435,7 +445,11 @@ func (a *Agent) Run(ctx context.Context) error {
 	a.log("info", stopped)
 	return ctx.Err()
 }
-func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
+
+// session runs one connection. peer must be new: a suspension during the hello
+// write must not become the initial baseline after resume, otherwise the first
+// buffered call can look fresh.
+func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peerSignal) error {
 	a.mu.Lock()
 	a.connectionSequence++
 	a.connectedAt = time.Now().UTC().Format(time.RFC3339Nano)
@@ -452,11 +466,6 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 		conn.SetWriteDeadline(time.Now().Add(15 * time.Second))
 		return conn.WriteJSON(v)
 	}
-	// Establish the signal baseline before hello exposes this transport. A
-	// suspension during the hello write must not become the initial baseline
-	// after resume, otherwise the first buffered call can look fresh.
-	var lastPeerSignal atomic.Int64
-	lastPeerSignal.Store(a.wallNow().UnixMilli())
 	// How far this computer's clock is ahead of the Relay's, in milliseconds,
 	// from the Relay's latest clock message on this connection.
 	var relayOffset atomic.Int64
@@ -473,24 +482,13 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 	a.log("success", fmt.Sprintf("Connected · Go agent %s · session %d", a.Version, sequence))
 	a.scheduleReleasePrune()
 	conn.SetReadLimit(32 << 20)
-	// macOS monotonic time can stop during system sleep. Use wall time as well
-	// so buffered calls and pongs cannot make the old transport appear healthy
-	// when the process resumes. No filesystem/process action is replayed.
-	peerSignal := func() error {
-		now := a.wallNow().UnixMilli()
-		gap := now - lastPeerSignal.Load()
-		if gap > 75000 || gap < -5000 {
-			return errConnectionSignalGap
-		}
-		lastPeerSignal.Store(now)
-		return nil
-	}
-	conn.SetReadDeadline(time.Now().Add(75 * time.Second))
+	alive := keepAlive(ctx, conn, peer, &a.path, func() { cancel(); conn.Close() })
+	conn.SetReadDeadline(peer.deadline())
 	conn.SetPongHandler(func(string) error {
-		if err := peerSignal(); err != nil {
+		if err := peer.heard(); err != nil {
 			return err
 		}
-		return conn.SetReadDeadline(time.Now().Add(75 * time.Second))
+		return conn.SetReadDeadline(peer.deadline())
 	})
 	var sessionEvents <-chan codingagent.Event
 	if a.Sessions != nil {
@@ -509,7 +507,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 	revoked := make(chan struct{}, 1)
 	go func() {
 		defer close(finished)
-		presence := time.NewTicker(30 * time.Second)
+		presence := time.NewTicker(helloEvery)
 		attention := time.NewTicker(time.Second)
 		defer attention.Stop()
 		notices := runnerNotices{}
@@ -535,12 +533,6 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 					cancel()
 				}
 			case <-attention.C:
-				gap := a.wallNow().UnixMilli() - lastPeerSignal.Load()
-				if gap > 75000 || gap < -5000 {
-					cancel()
-					conn.Close()
-					return
-				}
 				if notices.flush(a.Browser, send) != nil {
 					cancel()
 				}
@@ -560,12 +552,9 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 				report.mark(a.backgroundRunning(), time.Now())
 				if send(a.hello(ctx)) != nil {
 					cancel()
-					continue
 				}
-				write.Lock()
-				e := conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(5*time.Second))
-				write.Unlock()
-				if e != nil {
+			case <-a.state.ready():
+				if send(a.helloWith(a.state.latest())) != nil {
 					cancel()
 				}
 			case <-heartbeat.C:
@@ -584,6 +573,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 		}
 		a.stopDesktop()
 		<-finished
+		<-alive
 		workers.Wait()
 	}()
 	for {
@@ -593,13 +583,17 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn) error {
 			case <-revoked:
 				return ErrRevoked
 			default:
-				return e
 			}
-		}
-		if e := peerSignal(); e != nil {
+			// keepAlive closes a connection it gave up, which hides why.
+			if lost := peer.lost(); lost != nil {
+				return lost
+			}
 			return e
 		}
-		conn.SetReadDeadline(time.Now().Add(75 * time.Second))
+		if e := peer.heard(); e != nil {
+			return e
+		}
+		conn.SetReadDeadline(peer.deadline())
 		var ack browserrunner.Attention
 		if json.Unmarshal(data, &ack) == nil && ack.Type == "runner_attention_ack" {
 			if a.Browser != nil {

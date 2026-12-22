@@ -10,6 +10,11 @@ import (
 	"time"
 )
 
+// runningAs finds every process under one id.
+func runningAs(pid int) func(string, string) *int {
+	return func(string, string) *int { return &pid }
+}
+
 func TestUnconfiguredMacStatusSkipsLaunchctl(t *testing.T) {
 	c := &Controller{Home: t.TempDir(), Platform: "darwin", Run: func(_ context.Context, name string, args ...string) (string, error) {
 		t.Fatalf("unregistered agent queried %s %v", name, args)
@@ -31,15 +36,19 @@ func TestNativeServiceInstallationIdempotencyAndDisablePreservesWorker(t *testin
 			var calls []string
 			disabled := false
 			registryValue := ""
+			c.Windows = WindowsLookup{StartupEntry: func() string {
+				if disabled {
+					return ""
+				}
+				return registryValue
+			}, FindProcess: runningAs(101)}
 			c.Run = func(ctx context.Context, name string, args ...string) (string, error) {
 				line := name + " " + strings.Join(args, " ")
 				calls = append(calls, line)
+				if platform == "windows" && (strings.Contains(line, "reg.exe query") || strings.Contains(line, "powershell")) {
+					t.Errorf("status started a command: %s", line)
+				}
 				switch {
-				case strings.Contains(line, "reg.exe query"):
-					if registryValue == "" || disabled {
-						return "", errors.New("absent")
-					}
-					return registryValue, nil
 				case strings.Contains(line, "reg.exe delete"), strings.Contains(line, "launchctl disable"), strings.Contains(line, "systemctl --user disable"):
 					disabled = true
 				case strings.Contains(line, "reg.exe add"), strings.Contains(line, "launchctl enable"), strings.Contains(line, "systemctl --user enable"):
@@ -51,8 +60,6 @@ func TestNativeServiceInstallationIdempotencyAndDisablePreservesWorker(t *testin
 							}
 						}
 					}
-				case strings.Contains(line, "Get-CimInstance"):
-					return "101", nil
 				case strings.Contains(line, "is-enabled"):
 					if disabled {
 						return "disabled", errors.New("disabled")

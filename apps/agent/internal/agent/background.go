@@ -41,6 +41,7 @@ func (a *Agent) setBackground(ctx context.Context, enabled, stopCurrent bool) (m
 	if e != nil {
 		return nil, e
 	}
+	a.state.know(status)
 	if stopCurrent {
 		// Acknowledge over the existing WebSocket before closing the
 		// foreground OR background executor. Supervisor checks the persisted

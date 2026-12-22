@@ -81,7 +81,7 @@ func TestWakeGapDuringHelloRejectsQueuedCall(t *testing.T) {
 	transport.armed.Store(true)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	err = a.session(ctx, conn)
+	err = a.session(ctx, conn, newPeerSignal(a.wallNow, usualRhythm))
 	select {
 	case reply := <-replies:
 		if reply != nil {

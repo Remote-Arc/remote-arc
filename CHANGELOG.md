@@ -2,6 +2,14 @@
 
 All notable changes to Remote Arc are documented here.
 
+## 0.9.7 - Unreleased
+
+### Desktop app: choose what AI can do when it connects your computer
+
+- After you sign in and the desktop app connects your computer, it now asks what AI can do there: edit files, run terminal commands, and in which folder, as pairing in the Dashboard does. Before, the computer stayed read-only until you changed it in Access and files.
+- Nothing changes until you press Continue. If you skip it or close the window, AI can only read files, and you can choose later on This computer.
+- A computer that is already connected keeps its settings. If it is still read-only, This computer offers the choice.
+
 ## 0.9.6 - 2026-12-20
 
 ### Agent: Live Desktop shows you your whole screen

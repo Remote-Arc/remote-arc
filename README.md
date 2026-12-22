@@ -114,7 +114,7 @@ If you tapped `yaohuangguan/remote-arc` before 0.7.1, re-tap once: `brew untap y
 
 ## Safety on your computer
 
-Reading is always on. When you pair a computer in the browser, the next step also turns on file editing and commands, in one trusted folder, unless you turn them off there; a computer set up from the desktop app stays read only. Each computer's owner decides what the AI may do there, and the Agent checks every call again locally, whatever the cloud sent.
+A newly paired computer is read only until you choose what AI can do on it. In that step file editing and commands are switched on, limited to one trusted folder, and take effect when you continue; turn either off there. Each computer's owner decides what the AI may do there, and the Agent checks every call again locally, whatever the cloud sent.
 
 | Preset      | Adds                                                                        |
 | ----------- | --------------------------------------------------------------------------- |

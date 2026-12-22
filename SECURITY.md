@@ -25,9 +25,13 @@ the computer itself.
 
 ## Local permissions
 
-When a computer is paired, reading files is always on, and file editing and terminal
-execution start on, limited to one trusted folder (the home folder unless the person
-picks another). Either can be turned off while pairing or later.
+A newly paired computer is **Read only**, however it was paired: from the Dashboard,
+from the command line or by the desktop app. AI can read files and list processes, and
+nothing more, until the person chooses what it can do. In that step file editing and
+terminal execution are switched on, limited to one trusted folder (the home folder
+unless the person picks another), and take effect only when the person presses
+Continue. Either can be turned off there or later. Skipping the step, closing it or a
+save that fails leaves the computer Read only.
 
 The **Edit files** preset adds file mutation plus conflict-safe Local Undo, and on
 Pro and Max also desktop control (screen, mouse and keyboard) where the computer

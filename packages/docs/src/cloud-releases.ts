@@ -73,6 +73,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "每个例程的页面现在会写明通知发到哪里，旁边就是更改按钮。如果你选择了接收运行失败的通知，例程彻底停下时现在也会通知你。",
       },
       {
+        en: "You can now edit a routine on its page: its name, its days, time and time zone or how often it runs, its end date, and automatic repair. You no longer save a new one to change these.",
+        zh: "现在可以在例程页面直接编辑：名字、哪几天、几点、时区或间隔、结束日期，以及自动修复。不用再为这些重新创建一个。",
+      },
+      {
         en: "On the Free plan, your first Arc chat is now free until its 20 Credits are used: keep talking in that chat instead of stopping after one task. Other chats still need the free trial or a plan.",
         zh: "Free 账号的第一次 Arc 对话现在可以一直免费聊，直到用完 20 Credits，不再只能完成一个任务。其他对话仍需开启免费试用或订阅。",
       },

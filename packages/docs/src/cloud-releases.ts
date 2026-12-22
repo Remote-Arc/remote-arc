@@ -85,6 +85,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "例程现在有自己的页面。顶部写明它现在的状态、下次什么时候运行；如果停了，会写明停在哪一步、为什么、该按什么。下面是每次运行里各步的输出、它要做的步骤，以及运行计划。",
       },
       {
+        en: "New routine is simpler: write what it should do and when, or start from an idea, then pick Arc, ChatGPT or Claude to set it up.",
+        zh: "新建例程更简单了：写下要做什么、什么时候做，或者选一个点子，再选择由 Arc、ChatGPT 还是 Claude 来设置。",
+      },
+      {
         en: "Each routine's page now says where its notifications go. When a routine fails and won't run again, you now hear of it where you chose to get failed runs and, on Pro and Max, on your phone.",
         zh: "每个例程的页面现在会写明通知发到哪里。例程失败后不再运行时，现在会通知到你选择接收运行失败通知的地方；Pro 和 Max 还会推送到手机。",
       },
@@ -189,6 +193,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Arc 的长任务不会再因为 token 用完而中途停下，会一直做到完成；只有 Credits 用完，或达到套餐的单次步数或时长时才会停。试用的 Credits 用完时，Arc 现在会直接说明。",
       },
       {
+        en: "When a background task finishes by itself, your AI can start the next one right away, without waiting for the computer's next update.",
+        zh: "后台任务自己结束后，AI 现在可以马上启动下一个，不用等电脑下一次上报。",
+      },
+      {
         en: "When all your plan's background tasks are running, your AI now sees which ones run on that computer, even from another chat, so it can wait for one or ask you to stop it. It also gets the valid choices after picking a wrong folder or skill.",
         zh: "套餐允许的后台任务都在运行时，AI 现在能看到这台电脑上正在运行哪些任务（包括其他对话启动的），可以等其中一个结束，或先问你再停止。AI 选错文件夹或技能时，也会直接得到可用的选项。",
       },
@@ -221,8 +229,16 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "英文界面里，电脑的权限级别改成直接说明能做什么：Read only、Edit files 和 Full access，取代 Safe、Developer 和 Full。每一级能做的事不变，中文名称也不变。",
       },
       {
-        en: "The Devices page shows how many of your plan's computers are in use and what state each one is in. The Reconnect button is gone: a computer that is on and has internet normally reconnects by itself.",
-        zh: "“设备”页会显示套餐里的电脑用了几台，以及每台现在的状态。“重新连接”按钮已去掉：电脑开机并联网后，通常会自己连回来。",
+        en: "When an alert says a computer was added and it wasn't you, Remove now removes that computer on the spot, once you confirm, instead of opening your list of devices. It disconnects, and your AI can no longer use it.",
+        zh: "收到“新电脑已加入你的账户”的提醒、但不是你加的，点“移除”并确认后，现在会当场移除那台电脑，不再只是打开设备列表。它会断开连接，AI 不能再使用它。",
+      },
+      {
+        en: "The Devices page shows how many of your plan's computers are in use and the state of each. Press anywhere on a device to open its settings in their own window. Reconnect is gone: a computer that is on and online comes back by itself.",
+        zh: "“设备”页会显示套餐里的电脑用了几台，以及每台现在的状态。点卡片的任意位置，就能在单独的窗口里打开这台设备的设置。“重新连接”按钮已去掉：电脑开机并联网后，通常会自己连回来。",
+      },
+      {
+        en: "When a computer's connection drops while your AI is using it, your AI now usually hears about it sooner. It is told that the step may have been done already and to check before repeating it.",
+        zh: "AI 正在使用一台电脑时，如果连接断了，AI 现在通常能更快知道，并会被告知这一步可能已经完成，要先检查再决定是否重做。",
       },
       { en: "Security improvements.", zh: "安全性改进。" },
     ],

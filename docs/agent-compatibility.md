@@ -68,6 +68,11 @@ The Chrome Companion reports its own capabilities, such as
 with 0.4.6 it also reports `device_probe_v1`. As with the Go Agent, the Relay
 sends a probe only when the client advertises this capability.
 
+The Relay also probes when a computer connects again while calls still wait on
+an earlier connection. If that connection does not answer within two seconds,
+those calls end with `DEVICE_CONNECTION_LOST`: their result is unknown. Calls to
+a client without `device_probe_v1` keep waiting until their own deadline.
+
 ## Tools
 
 A tool that needs a newer Agent is not advertised by an older one, so it does not

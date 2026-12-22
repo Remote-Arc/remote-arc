@@ -104,7 +104,7 @@ func (m *Manager) Call(ctx context.Context, args map[string]any, p protocol.Poli
 			return nil, e
 		}
 		top, e = policy.Canonical(top)
-		if e != nil || top != root {
+		if e != nil || !policy.Same(top, root) {
 			return nil, errors.New("Quality isolation requires the repository root.")
 		}
 		status, e := git(ctx, canonical, "status", "--porcelain", "--", ".", ":!.remotearc-goals")
@@ -135,7 +135,7 @@ func (m *Manager) Call(ctx context.Context, args map[string]any, p protocol.Poli
 			return nil, e
 		}
 		actual, e := policy.Canonical(s.Path)
-		if e != nil || actual != expected || filepath.Clean(s.Path) != expected {
+		if e != nil || actual != expected || !policy.Same(filepath.Clean(s.Path), expected) {
 			return nil, errors.New("Candidate ownership path changed.")
 		}
 		if _, e = policy.Enforce(s.Path, p, true); e != nil {

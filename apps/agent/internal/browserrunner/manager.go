@@ -1027,8 +1027,8 @@ func (m *Manager) upload(ctx context.Context, s *session, args map[string]any, p
 	if e != nil {
 		return nil, e
 	}
-	// Policy paths are case-folded on Windows. Upload the caller's own path so
-	// the site receives the real file name, after proving it is the same file.
+	// Enforce resolves links. Upload the caller's own path so the site receives
+	// the file name it was given, after proving it is the same file.
 	original, e := filepath.Abs(policy.Expand(raw))
 	if e != nil {
 		return nil, e

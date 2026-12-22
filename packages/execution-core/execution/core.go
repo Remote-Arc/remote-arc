@@ -218,7 +218,10 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		}
 		visible := []snapshot{}
 		for _, a := range items {
-			if _, err := policy.Enforce(a.Manifest.Target, p, true); err == nil {
+			if target, err := policy.Enforce(a.Manifest.Target, p, true); err == nil {
+				// Earlier releases saved Windows paths in lower case. Restoring
+				// under that spelling would rename the file.
+				a.Manifest.Target = policy.Respell(a.Manifest.Target, target)
 				visible = append(visible, a)
 			}
 		}

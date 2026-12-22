@@ -5,9 +5,33 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unsafe"
 
 	"golang.org/x/sys/windows"
 )
+
+var compareStringOrdinal = windows.NewLazySystemDLL("kernel32.dll").NewProc("CompareStringOrdinal")
+
+// spelled returns the path to open: real, if Windows takes it and checked, its
+// lower case, for one name. Go's lower case also joins a few characters that
+// Windows tells apart, such as the Kelvin sign and "k". There the checked path
+// is opened, so a look-alike name cannot lead out of a trusted folder.
+func spelled(real, checked string) string {
+	a, err := windows.UTF16FromString(real)
+	if err != nil {
+		return checked
+	}
+	b, err := windows.UTF16FromString(checked)
+	if err != nil {
+		return checked
+	}
+	const ignoreCase, equal = 1, 2
+	result, _, _ := compareStringOrdinal.Call(uintptr(unsafe.Pointer(&a[0])), uintptr(len(a)), uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)), ignoreCase)
+	if result != equal {
+		return checked
+	}
+	return real
+}
 
 // Resolve each existing path from a fresh handle. EvalSymlinks walks and case-
 // normalizes every ancestor on Windows, multiplying syscalls for each policy

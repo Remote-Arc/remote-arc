@@ -336,9 +336,13 @@ func (c *Core) commitTransfer(ctx context.Context, part, target string, overwrit
 	defer release()
 	// The path may have changed while the bytes were downloading (a new file,
 	// or a folder swapped for a link elsewhere), so check it again.
-	if _, e = policy.Enforce(target, p, true); e != nil {
+	checked, e := policy.Enforce(target, p, true)
+	if e != nil {
 		return nil, e
 	}
+	// The name on disk: another program may have made the file meanwhile, and
+	// a transfer an earlier release saved has a lower-case path on Windows.
+	target = policy.Respell(target, checked)
 	if e = checkDestination(target, overwrite); e != nil {
 		return nil, e
 	}

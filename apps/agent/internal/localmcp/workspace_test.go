@@ -3,6 +3,7 @@ package localmcp
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -128,7 +129,7 @@ func TestWorkspaceMCPFiltersToolsAndEnforcesPathPolicy(t *testing.T) {
 		t.Fatal(err)
 	}
 	canonical, err := policy.Canonical(root)
-	if err != nil || value["workspace"] != canonical || value["scope"] != "workspace-read-only" || value["mode"] != "safe" || value["root_available"] != true {
+	if err != nil || !policy.Same(fmt.Sprint(value["workspace"]), canonical) || value["scope"] != "workspace-read-only" || value["mode"] != "safe" || value["root_available"] != true {
 		t.Fatal(value, err)
 	}
 	if text := callText(t, ctx, session, "read_file", map[string]any{"path": file}, false); !strings.Contains(text, "VISIBLE_WORKSPACE_CONTENT") {

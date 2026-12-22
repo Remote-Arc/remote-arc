@@ -40,6 +40,82 @@ func TestWindowsFinalPathMatchesExistingResolver(t *testing.T) {
 	if err != nil || got != want {
 		t.Fatalf("missing descendants: %q (%v), want %q", got, err, want)
 	}
+	// The path to open keeps its capital letters: what exists as the disk
+	// spells it, what does not exist yet as the caller did.
+	for asked, want := range map[string]string{
+		strings.ToLower(file): filepath.Join(realDir, "hello.txt"),
+		strings.ToUpper(file): filepath.Join(realDir, "hello.txt"),
+		filepath.Join(strings.ToLower(dir), "New", "Missing.TXT"): filepath.Join(realDir, "New", "Missing.TXT"),
+	} {
+		if got, err := Enforce(asked, protocol.Policy{}, true); err != nil || got != want {
+			t.Fatalf("%q: opens %q (%v), want %q", asked, got, err, want)
+		}
+	}
+}
+
+// Enforce returns capital letters, and its rules ignore them: a protected or
+// trusted folder is one folder in any case, there or not yet.
+func TestWindowsRulesIgnoreLetterCase(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("REMOTEARC_HOME", home)
+	t.Setenv("CODEX_HOME", "")
+	t.Setenv("CLAUDE_CONFIG_DIR", "")
+	blocked := func(when string, p protocol.Policy, names ...string) {
+		t.Helper()
+		for _, name := range names {
+			for _, target := range []string{filepath.Join(home, name), strings.ToLower(filepath.Join(home, name)), strings.ToUpper(filepath.Join(home, name)), filepath.Join(home, alternate(name))} {
+				if got, err := Enforce(target, p, false); err == nil {
+					t.Errorf("%s: %s is reachable as %s", when, target, got)
+				}
+			}
+		}
+	}
+	vault := protocol.Policy{SensitivePaths: []string{strings.ToLower(filepath.Join(home, "My Vault"))}}
+	protected := []string{`.SSH\Id_Ecdsa`, `.RemoteArc\config.json`, `.Codex\Auth.json`, `.AWS\Config`, `Projects\.Env`}
+	blocked("not there yet", vault, append(protected, `My Vault\Keys.txt`)...)
+	for _, dir := range []string{".ssh", ".remotearc", ".codex", ".aws", "Projects", "My Vault"} {
+		if err := os.MkdirAll(filepath.Join(home, dir), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	blocked("the folder is there", vault, append(protected, `My Vault\Keys.txt`)...)
+
+	// An exception opens the one path it names, in any case, and no other.
+	known := protocol.Policy{SensitiveAllowPaths: []string{strings.ToLower(filepath.Join(home, ".ssh", "Known_Hosts"))}}
+	if _, err := Enforce(filepath.Join(home, ".SSH", "known_hosts"), known, false); err != nil {
+		t.Error("exception refused:", err)
+	}
+	blocked("beside an exception", known, `.SSH\Id_Ecdsa`, `.SSH\Known_Hosts2`)
+
+	// Trusted folders and task workspaces, as earlier releases saved them.
+	root := filepath.Join(home, "Projects")
+	for name, p := range map[string]protocol.Policy{
+		"trusted folder": {WorkspaceRoots: []string{strings.ToLower(root)}},
+		"task workspace": {TaskWorkspaceRoot: strings.ToLower(root)},
+	} {
+		for _, target := range []string{root, filepath.Join(root, "App", "Main.go"), strings.ToUpper(filepath.Join(root, "App", "Main.go"))} {
+			if _, err := Enforce(target, p, true); err != nil {
+				t.Errorf("%s saved in lower case refuses %s: %v", name, target, err)
+			}
+		}
+		for _, target := range []string{home, filepath.Join(home, "Projects2", "x"), filepath.Join(root, "..", "Other")} {
+			if _, err := Enforce(target, p, true); err == nil {
+				t.Errorf("%s reaches %s", name, target)
+			}
+		}
+	}
+	// The Kelvin sign: "k" to Go's lower case, another letter to Windows. The
+	// rules take it for the trusted folder, so that is what has to be opened.
+	kelvin := protocol.Policy{WorkspaceRoots: []string{filepath.Join(home, "work")}}
+	if got, err := Enforce(filepath.Join(home, "wor\u212a", "File.txt"), kelvin, true); err == nil && strings.Contains(got, "\u212a") {
+		t.Errorf("a look-alike name opens %s, outside the trusted folder", got)
+	}
+	if !Same(`C:\Users\Me`, `c:\users\ME`) || Same(`C:\Users\Me`, `C:\Users\Me2`) {
+		t.Error("Same")
+	}
+	if Respell(`c:\a\b.txt`, `C:\A\B.txt`) != `C:\A\B.txt` || Respell(`c:\a\b.txt`, `D:\B.txt`) != `c:\a\b.txt` {
+		t.Error("Respell")
+	}
 }
 
 func TestWindowsJunctionEscapeSensitiveRootAndRetarget(t *testing.T) {
@@ -63,6 +139,14 @@ func TestWindowsJunctionEscapeSensitiveRootAndRetarget(t *testing.T) {
 	}
 	junction(link, outside)
 	p := protocol.Policy{WorkspaceRoots: []string{root}}
+	for _, spelled := range []string{root, strings.ToLower(root), strings.ToUpper(root)} {
+		p := protocol.Policy{WorkspaceRoots: []string{spelled}, TaskWorkspaceRoot: spelled}
+		for _, path := range []string{link, strings.ToLower(link), strings.ToUpper(link)} {
+			if got, err := Enforce(filepath.Join(path, "New", "File.txt"), p, true); err == nil {
+				t.Fatalf("junction %s left %s for %s", path, spelled, got)
+			}
+		}
+	}
 	if _, err := Enforce(filepath.Join(link, "new", "file.txt"), p, true); err == nil {
 		t.Fatal("junction write escaped root")
 	}

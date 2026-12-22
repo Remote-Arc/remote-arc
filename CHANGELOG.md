@@ -11,6 +11,10 @@ All notable changes to Remote Arc are documented here.
 - When a network or a proxy goes silent without closing the connection, the Agent now watches the next ones more closely: it notices after 30 seconds instead of 75 and connects again. Once a connection has held for an hour, it goes back to normal. Computers on a steady network see no change.
 - When what a computer last reported about its background service is more than two minutes old, the Dashboard says when it was checked.
 
+### Agent: file names keep their capital letters on Windows
+
+- On a Windows computer, files and folders an AI creates or changes now keep the capital letters in their names. Before, `MyComponent.tsx` became `mycomponent.tsx`.
+
 ### Agent: Live Desktop in 1080p
 
 - Live Desktop can now send your screen in 1080p. Before, the Agent could only send it in 720p or in up to 2K.

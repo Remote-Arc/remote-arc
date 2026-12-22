@@ -33,7 +33,43 @@ func Expand(value string) string {
 	}
 	return s
 }
+
+// Canonical names a place: links and junctions are resolved and, on Windows,
+// letter case is dropped, so two paths to one place are the same text. Compare,
+// store and hash it. To open a file use Enforce's result, which keeps the
+// capital letters.
 func Canonical(value string) (string, error) {
+	real, e := resolve(value)
+	if e != nil {
+		return "", e
+	}
+	return key(real), nil
+}
+
+// key drops letter case where the file system ignores it.
+func key(path string) string {
+	if runtime.GOOS == "windows" {
+		return strings.ToLower(path)
+	}
+	return path
+}
+
+// Same reports whether two resolved paths are one place, however either is
+// spelled: on Windows earlier releases saved paths in lower case.
+func Same(a, b string) bool { return key(a) == key(b) }
+
+// Respell gives a saved path the spelling Enforce found for it on disk. A path
+// that now leads somewhere else stays as it is.
+func Respell(saved, enforced string) string {
+	if Same(saved, enforced) {
+		return enforced
+	}
+	return saved
+}
+
+// resolve follows links and junctions. What exists is spelled as it is on disk,
+// what does not exist yet as the caller spelled it.
+func resolve(value string) (string, error) {
 	p, e := filepath.Abs(Expand(value))
 	if e != nil {
 		return "", e
@@ -45,9 +81,6 @@ func Canonical(value string) (string, error) {
 		if e == nil {
 			for i := len(missing) - 1; i >= 0; i-- {
 				real = filepath.Join(real, missing[i])
-			}
-			if runtime.GOOS == "windows" {
-				real = strings.ToLower(real)
 			}
 			return filepath.Clean(real), nil
 		}
@@ -186,6 +219,9 @@ func agentCredentialRootsFor(home, goos string, getenv func(string) string) []st
 	}
 	return r
 }
+
+// Enforce checks a path against the policy and returns the one to open. It is
+// not a name to compare or save as an identity: see Canonical and Same.
 func Enforce(value string, p protocol.Policy, workspace bool) (string, error) {
 	return enforce(value, p, workspace, runtime.GOOS, os.Getenv)
 }
@@ -203,10 +239,13 @@ func enforce(value string, p protocol.Policy, workspace bool, goos string, geten
 		return out
 	}
 	p.WorkspaceRoots = clean(p.WorkspaceRoots)
-	target, e := Canonical(value)
+	// Resolved once: the path that is checked is the one that is opened, but
+	// for its letter case.
+	real, e := resolve(value)
 	if e != nil {
 		return "", e
 	}
+	target := key(real)
 	if workspace && len(p.WorkspaceRoots) > 0 && !matches(target, p.WorkspaceRoots) {
 		return "", errors.New("Blocked by Remote Arc Trusted Write Locations: path is outside the allowed write roots.")
 	}
@@ -216,5 +255,5 @@ func enforce(value string, p protocol.Policy, workspace bool, goos string, geten
 	if protocol.Enabled(p.ProtectSensitivePaths) && !matches(target, p.SensitiveAllowPaths) && (Sensitive(target) || matchesFolded(target, append(defaultRootsFor(config.Home(), goos, getenv), p.SensitivePaths...), ignoresCase(goos))) {
 		return "", errors.New("Blocked by Remote Arc Sensitive Path Policy. Add a narrow sensitive-path exception for this device if you intentionally need access.")
 	}
-	return target, nil
+	return spelled(real, target), nil
 }

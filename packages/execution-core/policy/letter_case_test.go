@@ -85,8 +85,7 @@ func TestProtectedRootsIgnoreLetterCaseOnMac(t *testing.T) {
 		if e != nil {
 			t.Fatalf("unrelated path blocked: %s: %v", target, e)
 		}
-		// Windows paths are lower-cased by Canonical itself.
-		if got != target && runtime.GOOS != "windows" {
+		if got != target {
 			t.Fatalf("opened %s instead of %s", got, target)
 		}
 	}

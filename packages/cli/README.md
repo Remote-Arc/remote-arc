@@ -72,8 +72,8 @@ Published 2026-12-22
 - On Windows the Agent no longer starts PowerShell in the background every 30 seconds to look at its own service and the computer's load, which used processor time and battery.
 - When a network or a proxy goes silent without closing the connection, the Agent now watches the next ones more closely: it notices after 30 seconds instead of 75 and connects again. Once a connection has held for an hour, it goes back to normal. Computers on a steady network see no change.
 - When what a computer last reported about its background service is more than two minutes old, the Dashboard says when it was checked.
+- On a Windows computer, files and folders an AI creates or changes now keep the capital letters in their names. Before, `MyComponent.tsx` became `mycomponent.tsx`.
 - Live Desktop can now send your screen in 1080p. Before, the Agent could only send it in 720p or in up to 2K.
-- On a Mac, after an AI pressed a shortcut such as Command-V or Command-A, or pasted text, Command could stay held: the next Return in Chrome's address bar opened a new tab, and Return in the developer console did nothing. The Agent now presses and lets go of Command, Shift, Option and Control as a keyboard does, so every key and click after a shortcut is plain.
 
 See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

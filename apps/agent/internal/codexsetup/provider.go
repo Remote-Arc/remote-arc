@@ -217,7 +217,7 @@ func (p *codexProvider) verify(name, workspace string, binding json.RawMessage) 
 		if status.Scope != "" || status.Engine != "go" {
 			return fail("client_verification_failed", "The local integration did not report the native safe transport.")
 		}
-	} else if status.Scope != "workspace-read-only" || status.Workspace != workspace || !status.Available {
+	} else if status.Scope != "workspace-read-only" || !policy.Same(status.Workspace, workspace) || !status.Available {
 		return fail("client_verification_failed", "The connected tools do not match the requested read-only project scope.")
 	}
 	return nil

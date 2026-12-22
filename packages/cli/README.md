@@ -94,14 +94,15 @@ list: after a Remote Arc update adds tools, refresh or reconnect the connector.
 
 ## What your AI can do on this computer
 
-Each computer starts **read-only**: list folders, read files and see running
-processes. You turn on more per computer in Dashboard → Devices:
+Reading is always on: list folders, read files and see running processes. While
+pairing you choose whether it may also change files and run commands, both on
+unless you turn them off. Change it later in Dashboard → Devices:
 
 | Access              | What it adds                                                                                                                                                          |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Safe**            | Reading only.                                                                                                                                                         |
-| **Developer**       | Writing and editing files in your trusted folders, with Local Undo.                                                                                                   |
-| **Full**            | Terminal commands, including background commands such as builds and dev servers.                                                                                      |
+| **Read only**       | Reading only.                                                                                                                                                         |
+| **Edit files**      | Writing and editing files in your trusted folders, with Local Undo.                                                                                                   |
+| **Full access**     | Terminal commands, including background commands such as builds and dev servers.                                                                                      |
 | **Browser Runner**  | Task browser windows (Chrome, Edge or Chromium) kept out of your way, with saved sign-ins filled only from this computer's protected vault. CAPTCHAs are left to you. |
 | **Computer use**    | Screenshots, mouse and keyboard on Windows, macOS and Linux (X11). Pro and Max.                                                                                       |
 | **Coding sessions** | Claude Code, Codex and Gemini CLI conversations run from Agent Orchestration in the Dashboard.                                                                        |
@@ -198,7 +199,7 @@ switched-off computer is offline.
   operation, on the real path.
 
 Remote access can change files and run commands. Turn on only what you want
-your AI to use, and use Full terminal access only on computers you control.
+your AI to use, and use Full access only on computers you control.
 
 ## Product and package name
 

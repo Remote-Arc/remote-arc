@@ -260,8 +260,8 @@ neighbouring page first.
 - Put movement inside `@media (prefers-reduced-motion: no-preference)`, so
   people who ask for less motion get the finished state.
 - **Deliberate exception:** a computer's Quick presets cards
-  (`styles/dashboard/devices/device-presets.css`: Safe breathes green,
-  Developer has a blue current, Full access burns orange-red) keep their own
+  (`styles/dashboard/devices/device-presets.css`: Read only breathes
+  green, Edit files has a blue current, Full access burns orange-red) keep their own
   colours and animation. The owner chose to keep them (2026-12-21); do not
   flatten them to the plain card style.
 

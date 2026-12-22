@@ -43,8 +43,8 @@ export const agentOrchestrationSections: DocSection[] = [
   {
     heading: { en: "Start an agent", zh: "启动一个 Agent" },
     text: {
-      en: "An agent needs the agent installed and signed in on the computer, the Full preset for that computer in Devices, and a repository the computer lets RemoteArc write to.",
-      zh: "启动 Agent 需要电脑上已安装并登录该 Agent、在“设备”中为这台电脑选择“含终端”预设，并且仓库位于电脑允许 RemoteArc 写入的位置。",
+      en: "An agent needs the agent installed and signed in on the computer, Full access for that computer in Devices, and a repository the computer lets RemoteArc write to.",
+      zh: "启动 Agent 需要电脑上已安装并登录该 Agent、在“设备”中为这台电脑选择“完全访问”预设，并且仓库位于电脑允许 RemoteArc 写入的位置。",
     },
     list: {
       ordered: true,
@@ -58,8 +58,8 @@ export const agentOrchestrationSections: DocSection[] = [
           zh: "确认仓库位于这台电脑的可信写入位置之内（Dashboard >“设备”）。",
         },
         {
-          en: "In Devices, choose the Full preset (Terminal) for the computer. Agent Orchestration starts and runs each agent with terminal commands, which the Safe (Read only) and Developer (Read + edit) presets leave off. With either of them, the workspace preflight says a tool the agent needs is turned off, and the agent cannot start.",
-          zh: "在“设备”中为这台电脑选择“含终端”预设。启动和运行都要用到终端命令，而“只读”和“读写文件”预设都没有开启终端；选了其中任何一个，工作区预检都会提示缺少需要的工具，也无法启动。",
+          en: "In Devices, choose Full access for the computer. Agent Orchestration starts and runs each agent with terminal commands, which the Read only and Edit files presets leave off. With either of them, the workspace preflight says a tool the agent needs is turned off, and the agent cannot start.",
+          zh: "在“设备”中为这台电脑选择“完全访问”预设。启动和运行都要用到终端命令，而“只读”和“可改文件”预设都没有开启终端；选了其中任何一个，工作区预检都会提示缺少需要的工具，也无法启动。",
         },
         {
           en: "In the Dashboard, open Agent Orchestration and choose + (New agent) to open the Launchpad. Under New agent, pick the agent and its mode, write what it should do, and choose the computer and repository. Under Parallel, give several agents a shared objective and each its own task, computer and model; they start together, each in its own worktree. Agents started together form a group: the list on the left shows them under one heading, with Open all to show them side by side, and while two or more of them are in view, Message all opens one message that reaches every agent of the group.",
@@ -168,8 +168,8 @@ export const agentOrchestrationSections: DocSection[] = [
           zh: "账户和电脑：只有你授权的客户端才能访问你的电脑；你可以在“设备”中撤销任何客户端或电脑。",
         },
         {
-          en: "Tools on the computer: Safe (read only), Developer (read + edit) or Full access (terminal), and each tool can be switched on its own. A tool that is off is refused before the request reaches the computer, and the computer checks again before it acts. Agent Orchestration starts each agent as a terminal command, so it needs Full access; with the terminal off, the preflight says so and the agent cannot start.",
-          zh: "电脑上的工具：只读、读写文件或含终端，每个工具也可以单独开关。关闭的工具在请求到达电脑之前就会被拒绝，电脑在执行前也会再检查一次。Agent 编排用终端命令启动每个 Agent，所以需要“含终端”；终端关闭时，预检会提示，Agent 也无法启动。",
+          en: "Tools on the computer: Read only, Edit files or Full access (with the terminal), and each tool can be switched on its own. A tool that is off is refused before the request reaches the computer, and the computer checks again before it acts. Agent Orchestration starts each agent as a terminal command, so it needs Full access; with the terminal off, the preflight says so and the agent cannot start.",
+          zh: "电脑上的工具：只读、可改文件或完全访问（含终端），每个工具也可以单独开关。关闭的工具在请求到达电脑之前就会被拒绝，电脑在执行前也会再检查一次。Agent 编排用终端命令启动每个 Agent，所以需要“完全访问”；终端关闭时，预检会提示，Agent 也无法启动。",
         },
         {
           en: "Trusted folders: agents start only inside the computer's trusted write locations, and a terminal command's working directory must be inside one. File tools that write outside them ask you first.",

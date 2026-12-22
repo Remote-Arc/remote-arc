@@ -52,8 +52,8 @@ export const computerUseSections: DocSection[] = [
           zh: "在 Mac 上，AI 第一次查看屏幕时，macOS 会请求允许 Agent。在“系统设置”>“隐私与安全性”中，在“屏幕与系统录音”和“辅助功能”下打开 Remote Arc（0.8.1 之前的 Agent 显示为 remotelink）。两项都打开之前，AI 会收到缺少哪一项的提示。",
         },
         {
-          en: "In the Dashboard, open Devices, choose the computer and turn on Desktop control. The Developer and Full presets also turn it on; Safe turns it off.",
-          zh: "在 Dashboard 中打开“设备”，选择这台电脑并开启“桌面控制”。Developer 和 Full 预设也会开启它，Safe 预设会关闭它。",
+          en: "In the Dashboard, open Devices, choose the computer and turn on Desktop control. The Edit files and Full access presets also turn it on; Read only turns it off.",
+          zh: "在 Dashboard 中打开“设备”，选择这台电脑并开启“桌面控制”。“可改文件”和“完全访问”预设也会开启它，“只读”预设会关闭它。",
         },
         {
           en: "Ask your AI to look at that computer's screen, for example: “Take a screenshot of my office PC and tell me which apps are open.”",

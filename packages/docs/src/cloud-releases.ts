@@ -152,6 +152,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "In a phone's browser, Devices, Routines, AI connections and Security now fit the screen: names and explanations are no longer cut off, buttons are easier to tap, and each routine shows when it runs next.",
         zh: "用手机浏览器打开时，“设备”“例程”“AI 连接”和“安全”页面现在适合手机屏幕：名称和说明不再被截断，按钮更好点，每个例程也会显示下次运行的时间。",
       },
+      {
+        en: "A computer's access levels now say what they do: Read only, Edit files and Full access, in place of Safe, Developer and Full. What each one allows has not changed.",
+        zh: "英文界面里，电脑的权限级别改成直接说明能做什么：Read only、Edit files 和 Full access，取代 Safe、Developer 和 Full。每一级能做的事不变，中文名称也不变。",
+      },
       { en: "Security improvements.", zh: "安全性改进。" },
     ],
   },

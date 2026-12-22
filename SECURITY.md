@@ -29,9 +29,9 @@ When a computer is paired, reading files is always on, and file editing and term
 execution start on, limited to one trusted folder (the home folder unless the person
 picks another). Either can be turned off while pairing or later.
 
-The **Developer** preset adds file mutation plus conflict-safe Local Undo, and on
+The **Edit files** preset adds file mutation plus conflict-safe Local Undo, and on
 Pro and Max also desktop control (screen, mouse and keyboard) where the computer
-offers it. The **Full** preset additionally enables terminal execution. Presets are shortcuts;
+offers it. The **Full access** preset additionally enables terminal execution. Presets are shortcuts;
 the underlying policy remains a per-device list of individually controllable
 skills.
 

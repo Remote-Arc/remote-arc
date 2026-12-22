@@ -114,13 +114,13 @@ If you tapped `yaohuangguan/remote-arc` before 0.7.1, re-tap once: `brew untap y
 
 ## Safety on your computer
 
-New computers start read-only. Each computer's owner decides what the AI may do there, and the Agent checks every call again locally, whatever the cloud sent.
+Reading is always on. When you pair a computer in the browser, the next step also turns on file editing and commands, in one trusted folder, unless you turn them off there; a computer set up from the desktop app stays read only. Each computer's owner decides what the AI may do there, and the Agent checks every call again locally, whatever the cloud sent.
 
-| Preset    | Adds                                                                        |
-| --------- | --------------------------------------------------------------------------- |
-| Safe      | Read files, list folders and processes                                      |
-| Developer | Write and edit files, with Local Undo for supported changes                 |
-| Full      | Run commands and manage background processes, checked by Safety Guard first |
+| Preset      | Adds                                                                        |
+| ----------- | --------------------------------------------------------------------------- |
+| Read only   | Read files, list folders and processes                                      |
+| Edit files  | Write and edit files, with Local Undo for supported changes                 |
+| Full access | Run commands and manage background processes, checked by Safety Guard first |
 
 - **Trusted Write Locations** limit where writes may land; anything outside asks for approval.
 - **Sensitive Path Policy** hides credential and profile folders such as `~/.ssh`, `~/.aws` and `.env` files by default.

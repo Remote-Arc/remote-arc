@@ -40,8 +40,8 @@ export const startHereSections: DocSection[] = [
           zh: "处理邮件、代码仓库、日历或其他在线服务时，打开 Apps 连接对应账号。云端应用操作由 RemoteArc 直接执行，不需要电脑。",
         },
         {
-          en: "For local files, commands or installed software, install the Agent on that computer, pair it, and choose its allowed tools and trusted folders. New devices start with read-oriented tools.",
-          zh: "处理本地文件、命令或已安装软件时，在那台电脑上安装 Agent 并配对，再选择允许的工具和可信目录。新设备默认只开启偏读取的工具。",
+          en: "For local files, commands or installed software, install the Agent on that computer, pair it, and choose its allowed tools and trusted folders.",
+          zh: "处理本地文件、命令或已安装软件时，在那台电脑上安装 Agent 并配对，再选择允许的工具和可信目录。",
         },
         {
           en: "Ask for a concrete result, for example “Summarize recent inbox messages and list what I need to do” or “Check the latest deployment of my web project”.",

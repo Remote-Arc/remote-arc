@@ -2,17 +2,7 @@
 
 All notable changes to Remote Arc are documented here.
 
-## 0.9.7 - Unreleased
-
-### Desktop app: choose what AI can do when it connects your computer
-
-- After you sign in and the desktop app connects your computer, it now asks what AI can do there: edit files, run terminal commands, and in which folder, as pairing in the Dashboard does. Before, the computer stayed read-only until you changed it in Access and files.
-- Nothing changes until you press Continue. If you skip it or close the window, AI can only read files, and you can choose later on This computer.
-- A computer that is already connected keeps its settings. If it is still read-only, This computer offers the choice.
-
-### Agent: Live Desktop in 1080p
-
-- Live Desktop can now send your screen in 1080p. Before, the Agent could only send it in 720p or in up to 2K.
+## 0.9.7 - 2026-12-22
 
 ### Agent: slow computers stay connected
 
@@ -21,16 +11,72 @@ All notable changes to Remote Arc are documented here.
 - When a network or a proxy goes silent without closing the connection, the Agent now watches the next ones more closely: it notices after 30 seconds instead of 75 and connects again. Once a connection has held for an hour, it goes back to normal. Computers on a steady network see no change.
 - When what a computer last reported about its background service is more than two minutes old, the Dashboard says when it was checked.
 
+### Agent: Live Desktop in 1080p
+
+- Live Desktop can now send your screen in 1080p. Before, the Agent could only send it in 720p or in up to 2K.
+
+### Agent: shortcuts no longer leave Command held on a Mac
+
+- On a Mac, after an AI pressed a shortcut such as Command-V or Command-A, or pasted text, Command could stay held: the next Return in Chrome's address bar opened a new tab, and Return in the developer console did nothing. The Agent now presses and lets go of Command, Shift, Option and Control as a keyboard does, so every key and click after a shortcut is plain.
+
+### Desktop app: on a Mac first
+
+- The Windows desktop app will follow; it stays on 0.9.6 for now.
+
+### Desktop app: choose what AI can do when it connects your computer
+
+- After you sign in and the desktop app connects your computer, it now asks what AI can do there: edit files, run terminal commands, and in which folder, as pairing in the Dashboard does. Before, the computer stayed read-only until you changed it in Access and files.
+- Nothing changes until you press Continue. If you skip it or close the window, AI can only read files, and you can choose later on This computer.
+- A computer that is already connected keeps its settings. If it is still read-only, This computer offers the choice.
+
+### Phone and desktop apps: Arc's chat feels like a chat app
+
+- Your message shows and the message box empties the moment you send. If it doesn't go through, it is marked and put back in the box.
+- On the phone, a conversation opens at its newest message, follows Arc's reply as it is written, and keeps the newest message above the keyboard. The keyboard goes down when you send, so the reply has the screen.
+- When you scroll up to read, the reply no longer pulls you back, and an arrow takes you to the newest message.
+- In a long conversation, older messages load as you scroll to the top, and what you were reading stays where it was. Before, the apps showed only the newest 100 messages.
+- Pictures keep their size while they load, so the chat doesn't jump.
+- When Arc can't take a message, for example because it is paused or your Credits are used up, a card says why in plain words and your message stays in the box.
+
+### Phone and desktop apps: handle the routines that need you
+
+- Both apps now list the routines that need you first, the same ones the Dashboard shows, and say why in plain words.
+- You can run a failed one again, restore one you turned off or that reached its end date, mark one as handled, or delete it with its runs. If a step may already have run, you choose whether to start over or skip it.
+- Finished routines are listed too, so you can restore or delete them.
+
+### Phone and desktop apps: access levels say what they allow
+
+- The three access levels are now called Read only, Edit files and Full access, instead of Safe, Developer and Full. What each one allows has not changed.
+- When more is switched on than a level includes, such as the terminal, the apps now say so beside its name.
+
+### Desktop app: Arc's answers are formatted
+
+- Arc's answers in the desktop app now show bold text, lists, code, tables and links as they do on the Dashboard and the phone, instead of the asterisks, dashes and backticks they are written with. Links and pictures open in your browser.
+
+### Desktop app: opens on a Mac without asking for your password
+
+- Opening the desktop app on a Mac no longer asks for your Mac's login password to use the Keychain. If the app can't read a sign-in an earlier or test version saved, you sign in once more instead, and after that it opens without asking.
+
+### Desktop app: open the sign-in page again
+
+- If you close the sign-in page in your browser before you finish, the app can now open it again. Before, its button stayed greyed out until you quit the app.
+
+### Phone app: choose the Live Desktop picture
+
+- Live Desktop has a Quality menu in place of the Data saver switch: Automatic, the best in your plan, or 720p to use less data.
+- When nobody uses the view for 5 minutes, the picture drops to 720p, and it comes back as soon as you touch or type. Settings can make that 15 minutes.
+
+### Phone app: a notification opens one Live Desktop
+
+- Tap a notification about a step your AI needs, and Live Desktop opens once, with mouse and keyboard on. Before, each tap opened another one on top.
+- When Live Desktop can't connect, it tries again by itself before it says why.
+
 ## 0.9.6 - 2026-12-20
 
 ### Agent: Live Desktop shows you your whole screen
 
 - Live Desktop now shows you everything on your computer, including password managers and system password prompts, such as an install asking for an administrator password, and your mouse and keyboard reach them. You can type your password or cancel a prompt without going to the computer.
 - An AI still never sees or touches any of these. It is told what is hidden so it can tell you, and when it runs into a password prompt RemoteArc notifies you on your phone.
-
-### Agent: shortcuts no longer leave Command held on a Mac
-
-- On a Mac, after an AI pressed a shortcut such as Command-V or Command-A, or pasted text, Command could stay held: the next Return in Chrome's address bar opened a new tab, and Return in the developer console did nothing. The Agent now presses and lets go of Command, Shift, Option and Control as a keyboard does, so every key and click after a shortcut is plain.
 
 ### Agent: keeps running when the disk is full
 
@@ -70,10 +116,6 @@ All notable changes to Remote Arc are documented here.
 ### Desktop app: changes made elsewhere show at once
 
 - When an approval, a computer, a routine or an AI connection changes on the Dashboard, the phone or another computer, the desktop app now shows it as soon as it happens, instead of at its next check a minute later. While the app cannot get these updates, it checks as often as before.
-
-### Desktop app: opens on a Mac without asking for your password
-
-- Opening the desktop app on a Mac no longer asks for your Mac's login password to use the Keychain. If the app can't read a sign-in an earlier or test version saved, you sign in once more instead, and after that it opens without asking.
 
 ### Phone app: notifications that say what waits, and Review to allow
 

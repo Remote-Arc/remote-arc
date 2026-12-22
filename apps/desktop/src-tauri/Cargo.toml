@@ -3,7 +3,7 @@ members = [".", "token-vault"]
 
 [package]
 name = "remote-arc-desktop"
-version = "0.9.6"
+version = "0.9.7"
 description = "Remote Arc for this computer: its Agent's state, permissions and settings"
 edition = "2021"
 publish = false

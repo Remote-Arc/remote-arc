@@ -148,6 +148,19 @@ const update = (page, change) =>
     globalThis.__state = { ...globalThis.__state, ...change };
     globalThis.__storageChanged();
   }, change);
+// Brings forward the redraw that a site icon which failed to load leaves to the
+// popup's next refresh, up to three seconds later. A redraw replaces every
+// control, and one replaced while it is being measured has no place at all.
+const settle = async (page) => {
+  const asks = (await sent(page, "browser-state")).length;
+  await update(page, {});
+  await page.waitForFunction(
+    (asks) => globalThis.__sent.filter((m) => m.type === "browser-state").length > asks,
+    asks,
+  );
+  // The answer is drawn before the next timer runs.
+  await page.evaluate(() => new Promise((done) => setTimeout(done)));
+};
 const lastSent = async (page, type) => {
   await page.waitForFunction((type) => globalThis.__sent.some((m) => m.type === type), type);
   return (await sent(page, type)).at(-1);
@@ -181,6 +194,10 @@ try {
     await levels.getByRole("radio", { name: "Click & fill" }).focus();
     await page.keyboard.press("ArrowRight");
     assert.equal((await sent(page, "set-tab-access")).length, 2, "the arrows stop at either end");
+
+    // The icon that does not load becomes the globe.
+    await page.waitForFunction(() => document.querySelectorAll("img[data-favicon]").length === 2);
+    await settle(page);
 
     // A step arrives while Pause is held: no redraw, and the click lands.
     const pause = await page.getByRole("button", { name: "Pause" }).boundingBox();

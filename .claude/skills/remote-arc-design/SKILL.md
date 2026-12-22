@@ -61,7 +61,7 @@ the old black-gold and navy themes.
   page shell before the app loads (`site/marketing-shell.ts`), the status page
   (`uptime/status-style.ts`), the desktop app (`styles/shell.css`), the Chrome
   extension (`popup.css` and its own font file) and the emails
-  (`emailWordmark`): the mark is a transparent image, redrawn by `pnpm --filter
+  (`email-layout.ts`; `docs/design/emails/` has their rules): the mark is a transparent image, redrawn by `pnpm --filter
   @remotearc/ui email-art`, and the name is bold text, because mail clients do
   not load the wordmark face and turn text, but not images, over in dark mode.
   The phone app sets the name in the system font too. Never redraw,

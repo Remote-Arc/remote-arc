@@ -12,15 +12,16 @@ All notable changes to Remote Arc are documented here.
 
 ### Agent: browser tasks start on a busy computer
 
-- On a busy computer, a browser task that should show its window could fail to start, because the browser took more than half a second to answer. The Agent now asks again. If the window still does not come on screen, the task goes on, and your AI is told that you can't see the window yet.
+- On a busy computer, a browser task could fail to start because the browser was slow to answer the Agent. The Agent now keeps asking, for up to half a minute, before it gives up. If a window that you should see still does not come on screen, the task goes on, and your AI is told that you can't see it yet.
 
 ### Agent: a button that changed is read again before it is pressed
 
 - In a browser task, a page can turn one button into another in the same place, such as "Continue" into "Pay $50.00". The Agent now notices that the button says something else than when the AI read the page, presses nothing and has the AI read the page again. Countdowns and counts, such as "Resend in 12s" or "Cart (3)", don't stop it.
 
-### Agent: links in charts and icons can be clicked in a hidden window
+### Agent: links in charts and icons work in browser tasks
 
 - When the browser task's window is minimized, or something covers the element, an AI can now also click links and buttons drawn in charts and icons. Before, the click failed with an error.
+- An AI can now see where a link in a chart or icon goes before it clicks.
 
 ### Agent: your AI knows when a Mac may be waiting for you
 

@@ -350,31 +350,10 @@ func (s *session) ensureLive(ctx context.Context) error {
 		if e != nil {
 			return e
 		}
-		var proc *browserProcess
 		delivered := s.cp.State == StateNeedsUser && (s.cp.AttentionShown || s.cp.AttentionDismissed)
 		launchHidden := s.cp.Headless || delivered || !s.mayShowWindow()
-		proc, e = s.awaitBrowserLaunch(ctx, exe, launchHidden)
+		proc, conn, e := s.awaitBrowserLaunch(ctx, exe, launchHidden)
 		if e != nil {
-			return e
-		}
-		var ws string
-		e = s.startupStep("pageTarget", func() error {
-			var err error
-			ws, err = proc.pageTarget(ctx)
-			return err
-		})
-		if e != nil {
-			proc.stop()
-			return e
-		}
-		var conn *cdpConn
-		e = s.startupStep("dialCDP", func() error {
-			var err error
-			conn, err = dialCDP(ctx, ws, s.onEvent)
-			return err
-		})
-		if e != nil {
-			proc.stop()
 			return e
 		}
 		s.proc, s.conn = proc, conn

@@ -13,6 +13,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/gorilla/websocket"
 )
@@ -144,7 +145,9 @@ func TestReattachmentRequiresMatchingEndpointAndCanCreateMissingPage(t *testing.
 		t.Fatal("missing page not created", page, err)
 	}
 	mode.Store(2)
-	if _, err = proc.pageTarget(context.Background()); err == nil {
+	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	defer cancel()
+	if _, err = proc.pageTarget(ctx); err == nil {
 		t.Fatal("failed target discovery accepted")
 	}
 }

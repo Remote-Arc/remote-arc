@@ -137,6 +137,10 @@ func readActivePort(profile string) (int, string, error) {
 	return port, strings.TrimSpace(lines[1]), nil
 }
 
+var errBrowserExited = errors.New("The browser exited during startup. If this profile is open in another window, close it and retry.")
+
+// loopback gives up a question after three seconds, so that it can be asked
+// again: a busy computer can leave one without an answer.
 var loopback = &http.Client{Timeout: 3 * time.Second, Transport: &http.Transport{Proxy: nil}}
 
 func devtoolsJSON(ctx context.Context, port int, path string, out any) error {
@@ -247,7 +251,7 @@ func launchBrowser(ctx context.Context, exe, profile string, hidden bool) (*brow
 		select {
 		case <-exited:
 			launchProgress(ctx, stage+".processExited", started)
-			return nil, errors.New("The browser exited during startup. If this profile is open in another window, close it and retry.")
+			return nil, errBrowserExited
 		case <-ctx.Done():
 			launchProgress(ctx, stage+".canceled", started)
 			_ = cmd.Process.Kill()
@@ -287,44 +291,54 @@ func startupWait(profile string) time.Duration {
 	return 30 * time.Second
 }
 
-// pageTarget returns the websocket URL of a page target, creating one if the
-// browser has none (for example after the user closed every tab).
-func (b *browserProcess) pageTarget(ctx context.Context) (string, error) {
-	var targets []struct {
-		Type string `json:"type"`
-		URL  string `json:"url"`
-		WS   string `json:"webSocketDebuggerUrl"`
-	}
-	if e := devtoolsJSON(ctx, b.port, "/json/list", &targets); e != nil {
-		return "", e
-	}
-	for _, t := range targets {
-		if t.Type == "page" && t.WS != "" && !strings.HasPrefix(t.URL, "devtools://") {
-			return t.WS, nil
+// whileRunning ends ctx when the browser exits, with that as its cause.
+func (b *browserProcess) whileRunning(ctx context.Context) (context.Context, context.CancelFunc) {
+	ctx, cancel := context.WithCancelCause(ctx)
+	go func() {
+		select {
+		case <-b.exited: // never, for a browser this Agent did not start
+			cancel(errBrowserExited)
+		case <-ctx.Done():
 		}
-	}
-	conn, e := dialCDP(ctx, b.browserWS, nil)
-	if e != nil {
-		return "", e
-	}
-	defer conn.Close()
-	var created struct {
-		TargetID string `json:"targetId"`
-	}
-	if e := conn.Call(ctx, "Target.createTarget", map[string]any{"url": "about:blank"}, &created); e != nil {
-		return "", e
-	}
-	for i := 0; i < 20; i++ {
+	}()
+	return ctx, func() { cancel(nil) }
+}
+
+// pageTarget returns the websocket URL of a page target, creating one if the
+// browser has none (for example after the user closed every tab). It asks until
+// it has one or ctx ends.
+func (b *browserProcess) pageTarget(ctx context.Context) (string, error) {
+	for created := false; ; {
+		var targets []struct {
+			Type string `json:"type"`
+			URL  string `json:"url"`
+			WS   string `json:"webSocketDebuggerUrl"`
+		}
 		if devtoolsJSON(ctx, b.port, "/json/list", &targets) == nil {
 			for _, t := range targets {
-				if t.Type == "page" && strings.HasSuffix(t.WS, created.TargetID) {
+				if t.Type == "page" && t.WS != "" && !strings.HasPrefix(t.URL, "devtools://") {
 					return t.WS, nil
 				}
 			}
+			// Without an answer the page may exist all the same, so the list
+			// comes first again before another one is asked for.
+			created = created || b.createPage(ctx) == nil
 		}
-		time.Sleep(100 * time.Millisecond)
+		if !waitTick(ctx, 100*time.Millisecond) {
+			return "", context.Cause(ctx)
+		}
 	}
-	return "", errors.New("browser_runner could not open a page.")
+}
+
+func (b *browserProcess) createPage(ctx context.Context) error {
+	ctx, cancel := context.WithTimeout(ctx, loopback.Timeout)
+	defer cancel()
+	conn, e := dialCDP(ctx, b.browserWS, nil)
+	if e != nil {
+		return e
+	}
+	defer conn.Close()
+	return conn.Call(ctx, "Target.createTarget", map[string]any{"url": "about:blank"}, nil)
 }
 
 // stop closes the browser gracefully so the profile (cookies the user chose to

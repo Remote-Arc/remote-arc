@@ -74,6 +74,21 @@ export default defineConfig(
     plugins: { "react-hooks": reactHooks },
     rules: { "react-hooks/rules-of-hooks": "error" },
   },
+  {
+    // The shared button is type="button" unless told otherwise, so one that
+    // replaces a form's plain <button> would look right and send nothing.
+    files: ["apps/ui/src/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            'JSXOpeningElement[name.name=/^(Icon)?Button$/]:not(:has(JSXAttribute[name.name="onClick"])):not(:has(JSXAttribute[name.name="type"])):not(:has(JSXSpreadAttribute))',
+          message: 'This button does nothing: give it onClick, or type="submit" in a form.',
+        },
+      ],
+    },
+  },
   // Formatting has one owner: Prettier. Semantic ESLint rules stay enabled.
   prettier,
 );

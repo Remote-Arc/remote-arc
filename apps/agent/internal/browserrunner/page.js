@@ -481,10 +481,8 @@
     const prefix = a.ref_prefix || "";
     const els = {};
     const elements = [];
-    let n = 0;
-    for (const el of all) {
-      if (elements.length >= maxElements) break;
-      const ref = prefix + "e" + ++n;
+    for (const [i, el] of all.slice(0, maxElements).entries()) {
+      const ref = prefix + "e" + (i + 1);
       els[ref] = el;
       const tag = el.tagName.toLowerCase();
       const type = String(el.type || "").toLowerCase();
@@ -492,7 +490,7 @@
       const item = {
         ref,
         role: byScript.has(el) ? "clickable" : roleOf(el),
-        name: describe(el) || (a.captcha_frame ? tag + " " + n : ""),
+        name: describe(el) || (a.captcha_frame ? tag + " " + (i + 1) : ""),
       };
       if (tag === "input" || tag === "textarea" || tag === "select") {
         if (type && tag === "input") item.type = type;
@@ -522,7 +520,9 @@
       } else if (el.isContentEditable) {
         item.value = isSensitive ? "[redacted]" : clip(el.innerText, 200);
       }
-      if (tag === "a" && el.href) item.href = clip(el.href, 300);
+      // In an SVG, href is an object that holds the address as it is written.
+      const to = tag === "a" && el.href && (el.href.baseVal ?? el.href);
+      if (to) item.href = clip(Object.assign(document.createElement("a"), { href: to }).href, 300);
       if (isSensitive) {
         item.sensitive = true;
         item.secret = secretKind(el);

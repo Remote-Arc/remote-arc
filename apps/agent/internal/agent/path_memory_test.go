@@ -124,13 +124,22 @@ func runOver(t *testing.T, path *dyingPath, until func() bool) {
 func TestAPathThatKeepsDyingIsNoticedSooner(t *testing.T) {
 	fastConnectionClock(t)
 	const works = 62 * time.Second // the answer at 60 seconds still arrives
-	path := &dyingPath{works: func(int) time.Duration { return works / clockSpeed }}
-	runOver(t, path, func() bool { return len(path.connections()) >= 8 })
-	seen := path.connections()
-	cycle := func(from, to int) float64 {
+	watch := func(connections int) []pathConnection {
+		path := &dyingPath{works: func(int) time.Duration { return works / clockSpeed }}
+		runOver(t, path, func() bool { return len(path.connections()) >= connections })
+		return path.connections()
+	}
+	cycle := func(seen []pathConnection, from, to int) float64 {
 		return seen[to].began.Sub(seen[from].began).Seconds() * clockSpeed / float64(to-from)
 	}
-	before, after := cycle(0, 1), cycle(1, 7)
+	seen := watch(8)
+	before, after := cycle(seen, 0, 1), cycle(seen, 1, 7)
+	// Only the first cycle of an Agent shows what came before, and on this clock
+	// a tenth of a second is five. A slow computer makes it longer, so the
+	// shortest of three Agents counts, each new to the path.
+	for range 2 {
+		before = min(before, cycle(watch(2), 0, 1))
+	}
 	perHour := func(cycle float64) float64 { return 3600 / cycle }
 	online := func(cycle float64) float64 { return 100 * works.Seconds() / cycle }
 	t.Logf("before: a cycle of %.0f s, %.1f reconnects an hour, reachable %.0f%% of the time", before, perHour(before), online(before))

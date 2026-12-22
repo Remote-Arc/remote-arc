@@ -239,6 +239,14 @@ func TestE2EALinkOrShapeInAChartIsClickedWithoutTheMouse(t *testing.T) {
 			t.Fatalf("%s: %v", step.action, out)
 		}
 	}
+	// The AI reads where a link in a chart goes, as it does for any other link.
+	snap := h.call("browser_runner_snapshot", map[string]any{"session_id": "chart"})
+	coin := ref(t, snap, "link", "open the coin")
+	for _, raw := range snap["elements"].([]any) {
+		if el := raw.(map[string]any); el["ref"] == coin && el["href"] != srv.URL+"/coin" {
+			t.Fatalf("the address of the link in the chart reads %q", el["href"])
+		}
+	}
 	if out := act("button", "show march", "click"); !strings.Contains(fmt.Sprint(out["note"]), "direct element click") {
 		t.Fatalf("this did not go the way without the mouse: %v", out)
 	}

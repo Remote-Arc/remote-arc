@@ -204,8 +204,9 @@ neighbouring page first.
   block, and everything in Admin have small corners, about a quarter of the
   height (`--ra-control-radius-*`). The chat's send button is a circle.
   - Four kinds: `primary` (one at most in a page, card or dialog), `secondary`,
-    `quiet` and `danger`. Three heights: `large` 46px for checkout and dialogs,
-    `medium` 36px for pages, `small` 28px inside rows and cards.
+    `quiet` and `danger`. Three heights: `large` 46px for checkout and a
+    page that is one decision, `medium` 36px for pages and dialogs, `small`
+    28px inside rows and cards.
   - `upgrade` puts a thin up arrow after the text of a button that leads to a
     bigger plan, and only there.
   - `busy` shows the ring on the button that was pressed, which keeps the
@@ -217,8 +218,13 @@ neighbouring page first.
   - On a phone it still takes a 44px tap, past its drawn edge. Leave 8px
     between buttons, and between a button and anything else to tap.
   - Label buttons with a verb and its object. A state (Online, Offline, Failed)
-    is a dot and its word, with no fill behind them. Neither it nor a mark such
-    as Beta can be pressed, so do not make them look like a button.
+    is a dot and its word, with no fill behind them. A role (Owner), a plan
+    (Pro) or a version is plain text. What cannot be pressed never gets a round
+    frame or a fill: beside a round button it reads as one.
+  - Picking one of a few is not a button. `SegmentedControl` always has its bar,
+    also with many answers (`many`: they slide inside it on a phone). Choices
+    that come in groups are `OptionChip`: the chosen one is grey with a brighter
+    line, never the primary button's white.
   - Pages not moved over yet still have the old ones. Do not copy those, and do
     not restyle the shared one: `pnpm button:check` fails.
 - **Results and notices:** how something ended is told with one set of shared

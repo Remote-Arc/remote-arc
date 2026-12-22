@@ -145,6 +145,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Arc 现在可以使用 Claude Fable 5.2，模型菜单里 Claude 模型排在最前。问 Arc 是什么模型时，它会说出自己运行的模型。",
       },
       {
+        en: "Arc now also offers Claude Opus 5.6 and Sonnet 5.6, at the same price as 5.5. 5.5 stays available.",
+        zh: "Arc 新增 Claude Opus 5.6 和 Sonnet 5.6，价格和 5.5 一样。5.5 照常可用。",
+      },
+      {
         en: "A new free trial now gives you all of its Credits as it starts, instead of some first and the rest later. The model menu also shows your first charge date. Trials started before this change keep unlocking their Credits as before.",
         zh: "新开始的免费试用现在开通时就一次发放全部试用 Credits，不再先给一部分、之后再解锁。模型菜单也会显示首次扣费的日期。在此之前开始的试用，仍按原来的方式解锁。",
       },

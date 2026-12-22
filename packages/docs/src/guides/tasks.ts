@@ -97,8 +97,8 @@ export const tasksSections: DocSection[] = [
   {
     heading: { en: "When one needs you", zh: "需要你处理时" },
     text: {
-      en: "Routines in the Dashboard lists the ones that need you first: a run failed, a step waits for your decision, its computer is off, or your AI has to decide the next step. Each says why and has a button that settles it.",
-      zh: "Dashboard 的“例程”页把需要你处理的排在最前：运行失败、某一步等你决定、电脑关机，或等你的 AI 决定下一步。每一个都写明原因，并有处理它的按钮。",
+      en: "Routines in the Dashboard lists the ones that need you first: a run failed, a step waits for your decision, its computer is off, or your AI has to decide the next step. Each says why and has one button that settles it. Everything else you can do is in the ⋮ menu beside it.",
+      zh: "Dashboard 的“例程”页把需要你处理的排在最前：运行失败、某一步等你决定、电脑关机，或等你的 AI 决定下一步。每一个都写明原因，并有一个处理它的按钮，其他能做的事在旁边的 ⋮ 菜单里。",
     },
     list: {
       items: [

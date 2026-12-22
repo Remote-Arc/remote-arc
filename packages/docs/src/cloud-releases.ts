@@ -58,7 +58,15 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       },
       {
         en: "Each routine that needs you now says why in plain words and has a button to settle it. You can restore a failed, turned-off or ended routine, mark one as handled, or delete it with its runs, on the Routines page.",
-        zh: "需要你处理的例程，现在每个都用大白话说明原因，并有直接处理的按钮。失败、已关闭或已到期的例程可以恢复，也可以标为已处理，或连同运行记录一起删除，都在“例程”页里。",
+        zh: "需要你处理的例程，现在每个都用大白话说明原因，并有直接处理的按钮。失败、已停用或已到期的例程可以恢复，也可以标为已处理，或连同运行记录一起删除，都在“例程”页里。",
+      },
+      {
+        en: "A routine now opens on its own page. At the top: how it is, when it runs next, and, if it stopped, which step, why and what to press. Below: each run with what its steps printed, the steps, and its schedule.",
+        zh: "例程现在有自己的页面。顶部写明它现在的状态、下次什么时候运行；如果停了，会写明停在哪一步、为什么、该按什么。下面是每次运行里各步的输出、它要做的步骤，以及运行计划。",
+      },
+      {
+        en: "Each routine's page now says where its notifications go, with a button to change that. If you chose to hear about failed runs, you now also hear when a routine stops for good.",
+        zh: "每个例程的页面现在会写明通知发到哪里，旁边就是更改按钮。如果你选择了接收运行失败的通知，例程彻底停下时现在也会通知你。",
       },
       {
         en: "On the Free plan, your first Arc chat is now free until its 20 Credits are used: keep talking in that chat instead of stopping after one task. Other chats still need the free trial or a plan.",

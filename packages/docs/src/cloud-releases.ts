@@ -97,8 +97,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "现在可以在例程页面直接编辑：名字、哪几天、几点、时区或间隔、结束日期，以及自动修复。不用再为这些重新创建一个。",
       },
       {
-        en: "When you ask for your account to be deleted, your routines stop at once, and 30 days later they are deleted with it, steps and run history included. Cancel in time and each goes on at its next scheduled time.",
-        zh: "申请删除账户后，你的例程会立即停止运行，30 天后随账户一起删除，包括步骤和运行记录。在此之前撤回，每个例程会从下一次的时间继续。",
+        en: "When you ask for your account to be deleted, your routines stop at once. 30 days later your routines, agent conversations, Arc chats and memory go with it. Cancel in time and everything is still there.",
+        zh: "申请删除账户后，你的例程会立即停止运行；30 天后，例程、编程 Agent 的对话、Arc 的对话和记忆会随账户一起删除。在此之前撤回，内容都还在。",
       },
       {
         en: "On the Free plan, your first Arc chat is now free until its 20 Credits are used: keep talking in that chat instead of stopping after one task. Other chats still need the free trial or a plan.",
@@ -121,8 +121,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "配对时，页面会告诉你电脑已经连上；接着连接第一个 AI，连上后同一页也会马上显示。增加电脑后，会列出这次扣了多少、之后怎么续订。",
       },
       {
-        en: "When a sign-in does not finish, the page now says what to do and leads back to sign in.",
-        zh: "登录没有完成时，页面会说明该怎么做，并可以直接返回登录。",
+        en: "When a sign-in does not finish, the page now says what to do and leads back to sign in. Pressing a button twice while you sign in by email no longer loses the code or the sign-in, and the button shows it is working.",
+        zh: "登录没有完成时，页面会说明该怎么做，并可以直接返回登录。用邮箱登录时连按两次按钮，不会再因此收不到验证码或登不进去，按钮也会显示正在处理。",
       },
       {
         en: "When your AI asks to use a site in your browser, the Allow page shows which AI connection asked, with the same name and code as under AI connections, and what it was trying to do.",
@@ -147,6 +147,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "On the phone, a notification about a step your AI needs opens Live Desktop with mouse and keyboard on, and there is one Live Desktop however many you tap. Live Desktop also tries again by itself before it says it can't connect.",
         zh: "在手机上点开“AI 需要你”的通知，实时桌面会直接打开鼠标和键盘；点多少次都只有一层。连不上时，实时桌面会先自己重试，再提示原因。",
+      },
+      {
+        en: "In Live Desktop on the Dashboard, a step your AI needs from you is now one line at the top that you can open, and after you answer it says what the AI does next. The phone app gets this in its next version.",
+        zh: "在 Dashboard 的实时桌面里，AI 需要你做的事现在只在顶部占一行，点开可以看全文；回答后会告诉你 AI 接下来做什么。手机 App 会在下一个版本加上。",
       },
       {
         en: "You can turn desktop control on or off while a computer is offline, in the Dashboard and the phone app; it applies when it connects. Other changes made offline no longer turn off its desktop control or Browser tasks.",
@@ -189,8 +193,8 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "套餐允许的后台任务都在运行时，AI 现在能看到这台电脑上正在运行哪些任务（包括其他对话启动的），可以等其中一个结束，或先问你再停止。AI 选错文件夹或技能时，也会直接得到可用的选项。",
       },
       {
-        en: "When RemoteArc can't tell for a moment which computers are connected, the Dashboard still shows everything else and says the status is unknown, instead of failing to refresh.",
-        zh: "RemoteArc 暂时无法确认哪些电脑在线时，Dashboard 会照常显示其他内容，并标明状态未知，不再整页刷新失败。",
+        en: "When RemoteArc can't tell for a moment which computers are connected, the Dashboard still shows everything else and says the status is unknown. Reloading a page no longer stops your computers from loading for up to a minute.",
+        zh: "RemoteArc 暂时无法确认哪些电脑在线时，Dashboard 会照常显示其他内容，并标明状态未知，不再整页刷新失败。刷新页面后，也不会再有长达一分钟加载不出电脑的情况。",
       },
       {
         en: "Signing in is harder to get stuck on: the email page finishes its security check before sending, says why a code wasn't sent or didn't work, and accepts a code pasted with spaces. Passkey recovery codes sign you in again.",

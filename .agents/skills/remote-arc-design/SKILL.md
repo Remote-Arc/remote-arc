@@ -40,7 +40,10 @@ neutral greys only when its path is in the product list in both
 the old navy and teal: check a new page on a host other than the Dashboard's.
 
 Rules that cut across all of them are in `docs/dashboard-design.md` (reading
-scale, dark levels, the switch, empty states). Do not take colours from
+scale, dark levels, the switch, empty states). The designs the owner has
+approved, with what was turned down and why, are in `docs/design/`: look there
+before you change a page, and save a newly approved design there in the same
+pull request as its code. Do not take colours from
 `styles/dashboard/dashboard.css` (an old teal palette that
 `workspace-design.css` overrides), from anything in `styles/legacy/`, or from
 the old black-gold and navy themes.
@@ -106,9 +109,9 @@ the old black-gold and navy themes.
   warm paper grey, softer than white, in four tones (`--ra-light-*`); cards sit
   a step lighter than the canvas. Feature stylesheets read `--dash-*`,
   `--ra-light-*` or `--ra-dark-*` and contain no hex values for page greys.
-- The primary action is graphite (`--dash-accent`) on light. In dark mode every
-  primary button is plain white with dark text: add its class to
-  `styles/components/action-primary.css`.
+- The primary action is flat near-black with white text on light, and flat
+  near-white with dark text on dark. `components/button.tsx` draws it: no page
+  colours a button itself.
 - Status colours mean status only: danger, success and warning (values in
   `references/tokens.md`). Say the state in words as well; colour alone is
   never the message.
@@ -169,9 +172,10 @@ neighbouring page first.
 - **Depth:** separate surfaces with 1px borders (`--dash-line`,
   `--site-line`), not shadows. Shadows are for floating layers only: menus,
   dialogs, the dark primary glow.
-- **Radius** follows the level of the thing: small controls 5-7px, buttons and
-  inputs 7-8px, cards and panels 10-12px, website stages 20-24px, pills 999px.
-  Match the neighbour instead of picking a new number.
+- **Radius** follows the level of the thing: small controls 5-7px, inputs
+  7-8px, cards and panels 10-12px, website stages 20-24px, pills 999px. A button's come with the
+  component; a control beside it uses `--ra-control-radius-*`. Match the neighbour instead of picking a
+  new number.
 - **Phone app:** sizes come from `apps/mobile/src/theme/metrics.ts` (radius
   16 for cards and grouped lists, 12 for buttons, fields and segmented bars,
   the 44pt touch size, spacing and iOS text styles), never a literal. A piece
@@ -189,9 +193,31 @@ neighbouring page first.
   `BrandLogo`, `ArcLoading`), never a picture of the logo; a page or list
   that is loading shows `ArcLoading`, and a spinner stays only inside a
   button or row that is busy.
-- **Buttons:** desktop web buttons are 36px tall, 14px text, radius 7px. On
-  phone widths, anything tappable is at least 44px tall. Label buttons with a
-  verb and its object.
+- **Buttons:** one button for the whole web product, chosen by the owner
+  (22 December 2026): `Button`, `ButtonLink` and `IconButton` in
+  `components/button.tsx`, drawn by `styles/components/button.css`. Flat, with
+  no gradient fill, shadow or glow. A button with words has fully round ends at every height. An icon alone, a
+  segmented bar, a search field, a picker, the small tools in a table or a code
+  block, and everything in Admin have small corners, about a quarter of the
+  height (`--ra-control-radius-*`). The chat's send button is a circle.
+  - Four kinds: `primary` (one at most in a page, card or dialog), `secondary`,
+    `quiet` and `danger`. Three heights: `large` 46px for checkout and dialogs,
+    `medium` 36px for pages, `small` 28px inside rows and cards.
+  - `upgrade` puts a thin up arrow after the text of a button that leads to a
+    bigger plan, and only there.
+  - `busy` shows the ring on the button that was pressed, which keeps the
+    focus; the others beside it are `disabled` (`hooks/use-working.ts`).
+  - `wideOnPhone` is for the answers of a card or a dialog: on a phone they
+    fill the row, or share it, at the large height. Beside a field, a button is
+    as tall as the field.
+  - A button that is only an icon is `IconButton`, with a `label`.
+  - On a phone it still takes a 44px tap, past its drawn edge. Leave 8px
+    between buttons, and between a button and anything else to tap.
+  - Label buttons with a verb and its object. A state (Online, Offline, Failed)
+    is a dot and its word, with no fill behind them. Neither it nor a mark such
+    as Beta can be pressed, so do not make them look like a button.
+  - Pages not moved over yet still have the old ones. Do not copy those, and do
+    not restyle the shared one: `pnpm button:check` fails.
 - **Icons:** the web uses its own line set, `ProductIcon`
   (`apps/ui/src/components/product-icon.tsx`: 24px grid, 1.7 stroke, round
   joins, `currentColor`, 18px by default). Draw a missing icon there in the
@@ -201,7 +227,8 @@ neighbouring page first.
   use text characters (●, ▾, ✓) as icons. An icon inside a button or link
   must say something: `arrowUpRight` (↗) means it opens somewhere else (the
   Dashboard from the website, Admin, docs, another site) and `download` means
-  it downloads. Do not add a decorative arrow.
+  it downloads. The up arrow of an `upgrade` button means a bigger plan. Do not add a
+  decorative arrow.
 - **Focus:** keyboard focus always shows a ring; pointer focus does not
   (`styles/components/focus-ring.css`). Write focus styles with
   `:focus-visible`, never bare `:focus`.

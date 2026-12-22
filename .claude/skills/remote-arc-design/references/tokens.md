@@ -32,8 +32,18 @@ paper grey, hue near 34°. Dark levels, canvas colour: 1 `#0e0e0e`, 2
 grey, R, G and B equal. `LIGHT_LEVELS` and `DARK_LEVELS` in
 `packages/protocol/src/theme-palette.ts` must match the stylesheets.
 
-Dark-mode primary buttons (`components/action-primary.css`): background
-`#ffffff`, hover `#e9edf2`, text `#0b1220`.
+Buttons (`components/button.css`, `--ra-button-*`), the website's too:
+
+| Kind      | Light                                           | Dark                                                 |
+| --------- | ----------------------------------------------- | ---------------------------------------------------- |
+| Primary   | `#1d1b19`, white text; hover `#000000`          | `#f6f6f7`, `#0e0e10` text; hover `#ffffff`           |
+| Secondary | 4% ink fill, hairline 17-28%, `#1d1b19` text    | 5.5% white fill, hairline 20-9%, `#f4f4f5` text      |
+| Quiet     | no fill, `#4a4743` text; 7% ink fill on hover   | no fill, `#c4c4c7` text; 7% white fill on hover      |
+| Danger    | 6% red fill, hairline 30-44%, `#a8201a` text    | 9% red fill, hairline 40-20%, `#ff8a82` text         |
+| Focus     | 2px `#0284c7` ring, 3px out                     | 2px `#7dd3fc` ring, 3px out                          |
+
+Pages not moved to it yet take their dark primary from
+`components/action-primary.css`.
 
 Arc's glow (`arc-product-polish.css`): `--arc-glow-a` `#b99ee5` / `#79668e`,
 `--arc-glow-b` `#e8bca9` / `#976f5e` (light / dark).
@@ -102,7 +112,7 @@ These two share one palette, close to iOS, and follow the system theme.
 | Task title                | 17px                                                    |
 | Section title             | 22px                                                    |
 | Navigation item           | 15px, 450 (600 when active), icon 17px                  |
-| Buttons                   | 14px, 36px tall, padding 9px 13px, radius 7px           |
+| Buttons                   | 46px tall (15px text), 36px (14px) or 28px (12.5px), 560 |
 | Secondary text            | 14px                                                    |
 | Tags, timestamps          | 12-13px                                                 |
 | Small section labels      | 12px, 550-600, `0.07-0.09em`, muted                     |
@@ -118,6 +128,6 @@ Product layout: sidebar 288px (`--sidebar-width`); main area padding
 `30px clamp(24px, 3.4vw, 60px)`; content max width 1420px; at 820px and below
 the sidebar becomes a phone layout with 16-18px side padding.
 
-Radius by level: tags and small controls 5-7px, buttons and inputs 7-8px,
+Radius by level: tags and small controls 5-7px, inputs 7-8px,
 cards and panels 10-12px (phone and desktop grouped lists 12px), website
 stages 20-24px, pills and avatars 999px / 50%.

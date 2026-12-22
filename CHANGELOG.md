@@ -46,6 +46,10 @@ All notable changes to Remote Arc are documented here.
 - In a long conversation, older messages load as you scroll to the top, and what you were reading stays where it was. Before, the apps showed only the newest 100 messages.
 - Pictures keep their size while they load, so the chat doesn't jump.
 
+### Desktop app: Arc says when your Credits run low
+
+- When your Credits are low or used up, or your trial needs a step from you, a thin line on top of Arc's message box says so, with a button that opens the right page in your browser. Your message stays in the box, and nothing is charged until you confirm it there.
+
 ### Phone and desktop apps: handle the routines that need you
 
 - Both apps now list the routines that need you first, the same ones the Dashboard shows, and say why in plain words.

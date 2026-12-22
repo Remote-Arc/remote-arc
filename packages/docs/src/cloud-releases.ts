@@ -49,6 +49,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
+        en: "When you near your monthly calls or Credits, or all your computers are in use, a small Upgrade button there shows what the next plan adds. On a paid plan you can also add only Credits or one computer. Nothing is charged until you confirm.",
+        zh: "本月调用或 Credits 快用完，或者电脑数已满时，那个数字旁边会出现一个小的“升级”按钮，点开就能看到下一个套餐多了什么，付费套餐还可以只加 Credits 或一台电脑。确认之前不会扣款。",
+      },
+      {
         en: "Checkout now opens on the plan you picked and lists what it includes. You are charged today and every model in Arc opens. From a free trial button you choose the trial, on Auto, or paying today; each says what is charged and when.",
         zh: "结账页现在直接打开你选的套餐，列出它包含什么；今天付款，马上使用 Arc 的全部模型。从“免费试用”按钮进来时，可以选择先试用（使用 Auto）或直接开通。两种方式都写明什么时候扣多少钱。",
       },

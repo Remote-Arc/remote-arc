@@ -56,8 +56,8 @@ export const arcSections: DocSection[] = [
   {
     heading: { en: "Your 7-day trial", zh: "7 天试用" },
     text: {
-      en: "Start a 7-day trial of Pro or Max, monthly or yearly, from the pricing page or Settings → Billing. It includes 300 Credits and saves a payment method at checkout. When the trial ends it becomes the plan you chose and the card is charged, unless you cancel renewal in Settings → Billing first.",
-      zh: "在价格页或设置 → 套餐与账单中开始 Pro 或 Max（月付或年付）的 7 天试用。试用含 300 Credits，结账时需保存付款方式。试用结束后会转为所选套餐并扣费，除非你提前在设置 → 套餐与账单中取消续费。",
+      en: "Start a 7-day trial of Pro or Max, monthly or yearly, from the pricing page or Settings → Billing. It includes trial Credits, shown at checkout, and saves a payment method there. When the trial ends it becomes the plan you chose and the card is charged, unless you cancel renewal in Settings → Billing first.",
+      zh: "在价格页或设置 → 套餐与账单中开始 Pro 或 Max（月付或年付）的 7 天试用。试用附带 Credits，数量以结账页显示为准；结账时需保存付款方式。试用结束后会转为所选套餐并扣费，除非你提前在设置 → 套餐与账单中取消续费。",
     },
     list: {
       items: [

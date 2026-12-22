@@ -49,8 +49,12 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
-        en: "During a Pro or Max trial, you can start your plan early in Settings → Billing: once paid, its Credits arrive and every model in Arc opens, and your trial Credits stay until the trial would have ended.",
-        zh: "Pro 或 Max 试用期间，现在可以在“设置 → 套餐与账单”里提前开始正式套餐：付款成功后套餐 Credits 到账、Arc 开放全部模型，剩余的试用 Credits 保留到原定试用结束日。",
+        en: "Checkout now opens on the plan you picked and lists what it includes. You are charged today and every model in Arc opens. From a free trial button you choose the trial, on Auto, or paying today; each says what is charged and when.",
+        zh: "结账页现在直接打开你选的套餐，列出它包含什么；今天付款，马上使用 Arc 的全部模型。从“免费试用”按钮进来时，可以选择先试用（使用 Auto）或直接开通。两种方式都写明什么时候扣多少钱。",
+      },
+      {
+        en: "During a Pro or Max trial, you can start your plan early from Arc or Settings → Billing, also when your trial Credits run out. Once paid, its Credits arrive, every model opens and unused trial Credits stay until the trial would have ended.",
+        zh: "Pro 或 Max 试用期间，现在可以从 Arc 或“设置 → 套餐与账单”提前开始正式套餐，试用 Credits 用完时也可以：付款成功后套餐 Credits 到账、Arc 开放全部模型，剩余的试用 Credits 保留到原定试用结束日。",
       },
       {
         en: "Each routine that needs you now says why in plain words and has a button to settle it. You can restore a failed, turned-off or ended routine, mark one as handled, or delete it with its runs, on the Routines page.",

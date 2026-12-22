@@ -95,6 +95,29 @@ export const tasksSections: DocSection[] = [
     },
   },
   {
+    heading: { en: "When one needs you", zh: "需要你处理时" },
+    text: {
+      en: "Routines in the Dashboard lists the ones that need you first: a run failed, a step waits for your decision, its computer is off, or your AI has to decide the next step. Each says why and has a button that settles it.",
+      zh: "Dashboard 的“例程”页把需要你处理的排在最前：运行失败、某一步等你决定、电脑关机，或等你的 AI 决定下一步。每一个都写明原因，并有处理它的按钮。",
+    },
+    list: {
+      items: [
+        {
+          en: "Restore a failed, turned-off or ended one. A repeating one goes on at its next time; a one-off runs again. If a step may already have run, you choose whether to start over or skip it.",
+          zh: "恢复失败、已关闭或已到期的例程。重复的会在下一次时间继续，一次性的会再运行一次。如果某一步可能已经执行过，由你选择重新开始还是跳过它。",
+        },
+        {
+          en: "Mark it as handled to take it off the list. Its record stays under Finished, and a later failure shows again.",
+          zh: "标为已处理，它就不再出现在“需要你”里。记录还在“已结束”里，之后再失败会重新提醒。",
+        },
+        {
+          en: "Delete it with its runs, results and steps. This cannot be undone. Files on your computers stay as they are.",
+          zh: "删除它，连同运行记录、结果和步骤。删除后不能恢复，电脑上的文件不受影响。",
+        },
+      ],
+    },
+  },
+  {
     heading: { en: "Saved work through Connect", zh: "通过 Connect 保存的工作" },
     text: {
       en: "Connect, used from your own AI client, saves a different kind of work: a fixed plan of commands with a trigger. It runs without a model, so it cannot change its approach when something unexpected happens.",

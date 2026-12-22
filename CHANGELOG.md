@@ -34,6 +34,12 @@ All notable changes to Remote Arc are documented here.
 - In a long conversation, older messages load as you scroll to the top, and what you were reading stays where it was. Before, the apps showed only the newest 100 messages.
 - Pictures keep their size while they load, so the chat doesn't jump.
 
+### Phone and desktop apps: handle the routines that need you
+
+- Both apps now list the routines that need you first, the same ones the Dashboard shows, and say why in plain words.
+- You can run a failed one again, restore one you turned off or that reached its end date, mark one as handled, or delete it with its runs. If a step may already have run, you choose whether to start over or skip it.
+- Finished routines are listed too, so you can restore or delete them.
+
 ### Desktop app: Arc's answers are formatted
 
 - Arc's answers in the desktop app now show bold text, lists, code, tables and links as they do on the Dashboard and the phone, instead of the asterisks, dashes and backticks they are written with. Links and pictures open in your browser.

@@ -53,6 +53,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Pro 或 Max 试用期间，现在可以在“设置 → 套餐与账单”里提前开始正式套餐：付款成功后套餐 Credits 到账、Arc 开放全部模型，剩余的试用 Credits 保留到原定试用结束日。",
       },
       {
+        en: "Each routine that needs you now says why in plain words and has a button to settle it. You can restore a failed, turned-off or ended routine, mark one as handled, or delete it with its runs, on the Routines page.",
+        zh: "需要你处理的例程，现在每个都用大白话说明原因，并有直接处理的按钮。失败、已关闭或已到期的例程可以恢复，也可以标为已处理，或连同运行记录一起删除，都在“例程”页里。",
+      },
+      {
         en: "On the Free plan, your first Arc chat is now free until its 20 Credits are used: keep talking in that chat instead of stopping after one task. Other chats still need the free trial or a plan.",
         zh: "Free 账号的第一次 Arc 对话现在可以一直免费聊，直到用完 20 Credits，不再只能完成一个任务。其他对话仍需开启免费试用或订阅。",
       },

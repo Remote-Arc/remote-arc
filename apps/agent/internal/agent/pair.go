@@ -46,6 +46,22 @@ var errPairingExpired = errors.New("Pairing cancelled or expired; run remotelink
 // pairing print the code as one JSON line instead of opening a browser.
 const PairingJSONEnv = "REMOTEARC_PAIRING_JSON"
 
+// errPairingUnread ends pairing once the desktop app that reads the codes has quit.
+var errPairingUnread = errors.New("The app that started pairing has closed.")
+
+// stillRead reports whether the desktop app still reads the pairing output. The
+// empty line it writes is skipped there. Without the app there is always a
+// reader worth waiting for: a person at the terminal, or a service's log.
+func stillRead(output io.Writer) error {
+	if os.Getenv(PairingJSONEnv) != "1" {
+		return nil
+	}
+	if _, e := fmt.Fprintln(output); e != nil {
+		return errPairingUnread
+	}
+	return nil
+}
+
 // pairingSecond is the unit of the relay's expires_in and interval. Tests
 // shorten it; it is always time.Second in a release.
 var pairingSecond = time.Second
@@ -82,6 +98,9 @@ func (c *Client) PairUnattended(ctx context.Context, origin, mode string, output
 			return saved, e
 		}
 		fmt.Fprintf(output, "Pairing was not completed (%s). A new pairing code will be shown in %s.\n", strings.TrimSuffix(e.Error(), "."), retryLabel(wait))
+		if e = stillRead(output); e != nil {
+			return saved, e
+		}
 		if pause(ctx, wait) != nil {
 			return saved, ctx.Err()
 		}
@@ -145,9 +164,16 @@ func (c *Client) pairOnce(ctx context.Context, origin, mode string, output io.Wr
 		if e = pause(deadline, time.Duration(interval)*pairingSecond); e != nil {
 			return saved, retryablePairing{errPairingExpired}
 		}
+		// The app can approve the code and quit at once, so look for it before
+		// asking: "not approved yet" then holds for all it did, and only that
+		// answer ends pairing. A credential is kept whoever reads.
+		unread := stillRead(output)
 		var token PairingToken
 		status, err := c.Request(deadline, origin, "", "POST", "/api/device/token", map[string]any{"device_code": start.DeviceCode, "device_secret": start.DeviceSecret}, &token)
 		if status == 428 {
+			if unread != nil {
+				return saved, unread
+			}
 			continue
 		}
 		if status == 429 {

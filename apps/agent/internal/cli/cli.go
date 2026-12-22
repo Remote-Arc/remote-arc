@@ -146,19 +146,6 @@ func Parse(args []string) (Options, error) {
 	return o, nil
 }
 
-type synchronizedWriter struct {
-	sync.Mutex
-	io.Writer
-	colored bool
-}
-
-func (s *synchronizedWriter) TerminalColor() bool { return s.colored }
-
-func (s *synchronizedWriter) Write(b []byte) (int, error) {
-	s.Lock()
-	defer s.Unlock()
-	return s.Writer.Write(b)
-}
 func enabled() bool {
 	c, e := config.Load()
 	return e == nil && c.BackgroundEnabled != nil && *c.BackgroundEnabled
@@ -314,6 +301,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 	if o.UpdateHandoff {
 		return installUpdatedService(ctx, dir, bg, log, version)
 	}
+	defer outliveOutput()()
 	if o.Supervise {
 		return supervise(ctx, version, log)
 	}
@@ -437,7 +425,9 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 				next, text := log.Read(cursor)
 				cursor = &next
 				if text != "" {
-					fmt.Fprint(out, journal.FormatHistory(text, log.Color))
+					if _, e := fmt.Fprint(out, journal.FormatHistory(text, log.Color)); e != nil {
+						return nil // only here to show the log, and nobody reads it any more
+					}
 					// The owning Agent logs a Relay approval signal; this
 					// viewer asks from its own terminal without polling.
 					if strings.Contains(text, agent.ApprovalPendingLog) {

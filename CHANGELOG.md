@@ -2,6 +2,13 @@
 
 All notable changes to Remote Arc are documented here.
 
+## 0.9.8 - Unreleased
+
+### Desktop app: closing it no longer takes your computer offline
+
+- On a Mac or Linux computer where the Agent could not be set up to run in the background, it stopped a while after you quit the desktop app, in the middle of what your AI was doing. It now goes on working.
+- When the Agent the app starts closes again at once, the app starts it again after a few seconds. Before, it stayed on Connecting for two minutes and then said that setup did not finish.
+
 ## 0.9.7 - 2026-12-22
 
 ### Agent: slow computers stay connected

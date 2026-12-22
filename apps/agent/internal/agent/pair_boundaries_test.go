@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -316,5 +317,69 @@ func TestPairingForTheDesktopAppPrintsTheCodeAsJSONAndOpensNoBrowser(t *testing.
 	}
 	if !found || line.Pairing.UserCode != "ABCD-EFGH" || line.Pairing.ExpiresIn != 600 || strings.Contains(output.String(), "private") {
 		t.Fatal("desktop pairing line missing, wrong or leaked the device secret", output.String())
+	}
+}
+
+// brokenAfter is output whose reader, the desktop app, quits.
+type brokenAfter struct{ quit atomic.Bool }
+
+func (b *brokenAfter) Write(p []byte) (int, error) {
+	if b.quit.Load() {
+		return 0, io.ErrClosedPipe
+	}
+	return len(p), nil
+}
+
+// The app that approves a code can quit before the Agent has collected its
+// credential. Only the Relay's "not approved yet" ends pairing then.
+func TestPairingForAnAppThatQuitKeepsAnApprovedCode(t *testing.T) {
+	t.Setenv(PairingJSONEnv, "1")
+	shortPairingClock(t)
+	for _, tc := range []struct {
+		name    string
+		answers []int // to each poll; 200 carries the credential
+		quitAt  int   // the app quits while this poll is being answered; 0 is before the first
+		paired  bool
+	}{
+		{"approved before the first poll", []int{200}, 0, true},
+		{"approved while the Relay answers not yet", []int{428, 200}, 1, true},
+		{"approved, then the Relay is out of reach", []int{503, 429, 200}, 0, true},
+		{"not approved", []int{428}, 0, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("REMOTEARC_HOME", t.TempDir())
+			output := &brokenAfter{}
+			polls := 0
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/api/device/start" {
+					_ = json.NewEncoder(w).Encode(PairingStart{DeviceCode: "code", DeviceSecret: "secret", UserCode: "ABCD-EFGH", VerificationURI: "https://example.test/pair", ExpiresIn: 600, Interval: 2})
+					output.quit.Store(tc.quitAt == 0)
+					return
+				}
+				polls++
+				if polls == tc.quitAt {
+					output.quit.Store(true)
+				}
+				if polls > len(tc.answers) {
+					t.Errorf("asked again after answers %v", tc.answers)
+					w.WriteHeader(403)
+					return
+				}
+				if answer := tc.answers[polls-1]; answer != 200 {
+					w.WriteHeader(answer)
+					return
+				}
+				_ = json.NewEncoder(w).Encode(PairingToken{DeviceID: "approved-device", DeviceToken: "token"})
+			}))
+			defer server.Close()
+			_, err := NewClient().PairUnattended(context.Background(), server.URL, "managed", output, nil)
+			saved, _ := config.Load()
+			if tc.paired && (err != nil || saved.DeviceID != "approved-device") {
+				t.Fatalf("the approved computer was lost: %v, saved %q", err, saved.DeviceID)
+			}
+			if !tc.paired && (!errors.Is(err, errPairingUnread) || saved.DeviceID != "") {
+				t.Fatalf("still pairing for an app that quit: %v, saved %q", err, saved.DeviceID)
+			}
+		})
 	}
 }

@@ -80,6 +80,8 @@ pub struct AgentSetup {
 
 impl AgentSetup {
     /// Starts the bundled Agent unless the app already started one that is still running.
+    /// While the app waits for the computer to connect it calls this again, for an Agent
+    /// that has exited (src/lib/setup-flow.ts).
     pub fn launch(&self) -> Result<(), String> {
         let mut child = self.child.lock().map_err(|_| "SETUP_BUSY")?;
         if let Some(running) = child.as_mut() {

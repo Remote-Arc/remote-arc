@@ -225,7 +225,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 		if lease.Active(dir, "execution") {
 			status, err := control.Request(ctx, dir, "GET", "/status")
 			if err != nil || status["engine"] != "go" {
-				return errors.New("A retired TypeScript agent owns this device. Stop it locally before changing the Go runtime.")
+				return errNoAnswer
 			}
 		}
 		if c, err := config.Load(); err == nil {
@@ -262,7 +262,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 		status, err := control.Request(ctx, dir, "GET", "/status")
 		if err != nil || status["engine"] != "go" {
 			if !o.Background {
-				return errors.New("A retired TypeScript agent owns execution. Disable its recovery with npx remotelink@0.6.5 --ts --no-background, stop that agent locally, then launch again. No commands were replayed.")
+				return errNoAnswer
 			}
 			// Background startup after a forced exit must wait until
 			// the previous execution lease expires. Never take a live lease.
@@ -413,7 +413,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 			if !o.Agent {
 				status, err := control.Request(ctx, dir, "GET", "/status")
 				if err != nil || status["engine"] != "go" {
-					return errors.New("Another runtime owns execution; stop it locally before launching Go.")
+					return errNoAnswer
 				}
 				if !announced {
 					log.Log("info", "A Go agent owns execution. Following its operation log; Ctrl+C closes this viewer.")

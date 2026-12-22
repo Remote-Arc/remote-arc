@@ -8,6 +8,7 @@ All notable changes to Remote Arc are documented here.
 
 - On a Mac or Linux computer where the Agent could not be set up to run in the background, it stopped a while after you quit the desktop app, in the middle of what your AI was doing. It now goes on working.
 - When the Agent the app starts closes again at once, the app starts it again after a few seconds. Before, it stayed on Connecting for two minutes and then said that setup did not finish.
+- When you start the Agent right after it closed unexpectedly, it now says to wait 15 seconds and try again. Before, it spoke of a retired TypeScript agent.
 
 ## 0.9.7 - 2026-12-22
 

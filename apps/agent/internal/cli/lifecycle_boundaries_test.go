@@ -131,6 +131,38 @@ func TestNoninteractiveStartupErrorsAndPairingOriginPrecedence(t *testing.T) {
 	}
 }
 
+// An Agent that was cut off, by a crash or a forced quit, holds its lease for
+// up to 15 seconds more and answers nobody. Started or stopped in that time,
+// Remote Arc says what to do in words a person can follow.
+func TestAnAgentThatWasCutOffIsExplainedPlainly(t *testing.T) {
+	for _, flag := range []string{"--foreground", "--stop"} {
+		t.Run(flag, func(t *testing.T) {
+			withoutAutomaticSetup(t)
+			dir, _, _, _ := handoffFixture(t)
+			owned, err := lease.Acquire(dir, "execution")
+			if err != nil || owned == nil {
+				t.Fatal(err)
+			}
+			defer owned.Release()
+			err = Main(context.Background(), []string{flag}, "test", os.Stdin, io.Discard, io.Discard)
+			if err == nil {
+				t.Fatal("went on beside another Agent's lease")
+			}
+			if !strings.Contains(err.Error(), "Wait 15 seconds") {
+				t.Errorf("does not say to wait: %v", err)
+			}
+			for _, jargon := range []string{"TypeScript", "execution", "runtime", "lease"} {
+				if strings.Contains(err.Error(), jargon) {
+					t.Errorf("says %q: %v", jargon, err)
+				}
+			}
+			if cfg, err := config.Load(); err != nil || cfg.DeviceToken != "private" {
+				t.Fatal("pairing lost", err)
+			}
+		})
+	}
+}
+
 func TestOwnedRuntimeOptionsPersistAndReleaseExecution(t *testing.T) {
 	for _, options := range []Options{{Developer: true, Foreground: true}, {Background: true, Foreground: true}, {NoBackground: true, Foreground: true}} {
 		t.Run(map[bool]string{true: "background", false: "profile"}[options.Background], func(t *testing.T) {

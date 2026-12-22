@@ -783,7 +783,7 @@ try {
   try {
     selection = await run(binary, ["--foreground"]);
     assert.equal(selection.code, 1);
-    assert.match(selection.output, /retired TypeScript agent owns execution/);
+    assert.match(selection.output, /Wait 15 seconds, then try again/);
   } finally {
     await fs.rmdir(olderLease);
   }

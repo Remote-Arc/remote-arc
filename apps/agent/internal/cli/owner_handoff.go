@@ -8,6 +8,12 @@ import (
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/lease"
 )
 
+// errNoAnswer: something holds the execution lease, and no Go Agent answers. It
+// is almost always an Agent that was cut off less than 15 seconds ago, or one
+// that is starting. The Agents of 0.6.5 and earlier, written in TypeScript, use
+// the same lease and never answer either.
+var errNoAnswer = errors.New("Remote Arc closed unexpectedly a moment ago, or another copy of it is still starting. Wait 15 seconds, then try again. If you still see this, an old version (0.6.5 or earlier) may be running: turn it off with npx remotelink@0.6.5 --ts --no-background, or restart the computer.")
+
 // A force-terminated owner cannot remove its execution.lock directory.
 // Its 15-second heartbeat lease must expire before Go recovery can safely
 // start. Never remove or take over a fresh lock: a live owner may still hold it.

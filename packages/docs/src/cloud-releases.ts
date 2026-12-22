@@ -57,6 +57,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Pro 或 Max 试用期间，现在可以从 Arc 或“设置 → 套餐与账单”提前开始正式套餐，试用 Credits 用完时也可以：付款成功后套餐 Credits 到账、Arc 开放全部模型，剩余的试用 Credits 保留到原定试用结束日。",
       },
       {
+        en: "You can now use a promo code for Pro as well as Max, when you pay by the month.",
+        zh: "按月付款时，优惠码现在除了 Max，也能用于 Pro。",
+      },
+      {
         en: "Each routine that needs you now says why in plain words and has a button to settle it. You can restore a failed, turned-off or ended routine, mark one as handled, or delete it with its runs, on the Routines page.",
         zh: "需要你处理的例程，现在每个都用大白话说明原因，并有直接处理的按钮。失败、已停用或已到期的例程可以恢复，也可以标为已处理，或连同运行记录一起删除，都在“例程”页里。",
       },

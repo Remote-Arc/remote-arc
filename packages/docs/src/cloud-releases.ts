@@ -77,8 +77,12 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "例程现在有自己的页面。顶部写明它现在的状态、下次什么时候运行；如果停了，会写明停在哪一步、为什么、该按什么。下面是每次运行里各步的输出、它要做的步骤，以及运行计划。",
       },
       {
-        en: "Each routine's page now says where its notifications go, with a button to change that. If you chose to hear about failed runs, you now also hear when a routine stops for good.",
-        zh: "每个例程的页面现在会写明通知发到哪里，旁边就是更改按钮。如果你选择了接收运行失败的通知，例程彻底停下时现在也会通知你。",
+        en: "Each routine's page now says where its notifications go. When a routine fails and won't run again, you now hear of it where you chose to get failed runs and, on Pro and Max, on your phone.",
+        zh: "每个例程的页面现在会写明通知发到哪里。例程失败后不再运行时，现在会通知到你选择接收运行失败通知的地方；Pro 和 Max 还会推送到手机。",
+      },
+      {
+        en: "When your plan or trial ends, a routine you made in chat now shows under Needs you with what ended and when it paused. Once you have a plan again, one press resumes it at its next time.",
+        zh: "套餐或试用到期后，在对话里创建的例程现在会出现在“需要你处理”里，写明什么到期了、从什么时候起暂停。套餐恢复后，点一下就从下一次时间继续运行。",
       },
       {
         en: "You can now edit a routine on its page: its name, its days, time and time zone or how often it runs, its end date, and automatic repair. You no longer save a new one to change these.",

@@ -77,6 +77,7 @@ type session struct {
 	// shownForUser: the window was brought on screen for the user to act
 	// in; it goes back out of sight when the AI continues.
 	shownForUser      bool
+	notShown          bool         // a window was asked for and is not confirmed on screen
 	viewUntil         time.Time    // guarded by ev
 	video             *videoStream // guarded by ev; one encoded publisher per task
 	viewJPEG          bool         // guarded by ev; false only after all viewers play video
@@ -402,24 +403,8 @@ func (s *session) ensureLive(ctx context.Context) error {
 	_ = s.startupStep("setup.focus", func() error {
 		return s.conn.Call(ctx, "Emulation.setFocusEmulationEnabled", map[string]any{"enabled": true}, nil)
 	})
-	if s.hasWindow() {
-		delivered := s.cp.State == StateNeedsUser && (s.cp.AttentionShown || s.cp.AttentionDismissed)
-		visible := !s.cp.Headless && !delivered && s.mayShowWindow()
-		if e := s.startupStep("setup.window", func() error {
-			// A surviving handoff may have been minimized or restored manually.
-			// Reattaching must preserve that native window exactly as the user left it.
-			if s.proc.attached && delivered {
-				return nil
-			}
-			return s.setVisible(ctx, visible)
-		}); e != nil {
-			if visible {
-				return fmt.Errorf("browser_runner could not show the task window: %w", e)
-			}
-		}
-		// Re-check the actual page after navigation; stale checkpoint blockers
-		// must never cause another automatic popup during startup.
-		s.shownForUser = false
+	if e := s.placeWindow(ctx); e != nil {
+		return e
 	}
 	if s.cp.ResumeURL != "" && s.scope.Allows(s.cp.ResumeURL) && !strings.HasPrefix(s.currentHref(), "http") {
 		// Reopening loads the page fresh: whatever was typed, chosen or

@@ -642,7 +642,7 @@ func (m *Manager) start(ctx context.Context, args map[string]any, p protocol.Pol
 		case s.cp.Headless:
 			out["window"] = "hidden: the task runs out of sight and never takes the user's focus"
 		default:
-			out["window"] = "on screen"
+			out["window"] = s.windowNote()
 		}
 	}
 	if s.cp.Browser == browserYourChrome {

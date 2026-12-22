@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"runtime"
+	"strings"
 	"time"
 )
 
@@ -63,6 +64,26 @@ func (s *session) quickBounds(ctx context.Context, id int, b map[string]any) err
 	return s.setBounds(c, id, b)
 }
 
+// findWindow asks for the task window up to three times, 1.8 s in all: on a
+// busy computer the browser can leave the first question unanswered.
+func (s *session) findWindow(ctx context.Context) (id int, b windowBounds, e error) {
+	for attempt := 0; attempt < 3; attempt++ {
+		if attempt > 0 {
+			waitTick(ctx, 150*time.Millisecond)
+		}
+		if ctx.Err() != nil {
+			return 0, b, ctx.Err()
+		}
+		c, cancel := context.WithTimeout(ctx, windowStep)
+		id, b, e = s.window(c)
+		cancel()
+		if e == nil {
+			return id, b, nil
+		}
+	}
+	return id, b, e
+}
+
 func (s *session) quickWindow(ctx context.Context) (windowBounds, bool) {
 	c, cancel := context.WithTimeout(ctx, windowStep)
 	defer cancel()
@@ -92,9 +113,8 @@ func (s *session) setVisible(ctx context.Context, visible bool) error {
 	if !s.hasWindow() {
 		return errNoWindow
 	}
-	c, cancel := context.WithTimeout(ctx, windowStep)
-	id, b, e := s.window(c)
-	cancel()
+	s.notShown = visible // until it is confirmed on screen
+	id, b, e := s.findWindow(ctx)
 	if e != nil {
 		if visible {
 			return e
@@ -170,6 +190,7 @@ func (s *session) setVisible(ctx context.Context, visible bool) error {
 						s.cp.AttentionPresented = true
 					}
 					if lastErr == nil && s.taskWindowUncovered() {
+						s.notShown = false
 						return nil
 					}
 				}
@@ -183,6 +204,53 @@ func (s *session) setVisible(ctx context.Context, visible bool) error {
 		lastErr = errors.New("the window is outside the work area or covered by another window")
 	}
 	return fmt.Errorf("could not confirm that the task window is visible: %w; retry browser_runner_start with the same task_id and headless=false", lastErr)
+}
+
+// placeWindow shows or hides the window of a task that has just started. A
+// window that does not come on screen in time does not fail the task: the page
+// works without it (goOnUnseen, windowNote).
+func (s *session) placeWindow(ctx context.Context) error {
+	if !s.hasWindow() {
+		return nil
+	}
+	delivered := s.cp.State == StateNeedsUser && (s.cp.AttentionShown || s.cp.AttentionDismissed)
+	visible := !s.cp.Headless && !delivered && s.mayShowWindow()
+	e := s.startupStep("setup.window", func() error {
+		// A surviving handoff may have been minimized or restored manually.
+		// Reattaching must preserve that native window exactly as the user left it.
+		if s.proc.attached && delivered {
+			return nil
+		}
+		return s.setVisible(ctx, visible)
+	})
+	if e != nil && visible {
+		if ctx.Err() != nil || !s.live() {
+			return fmt.Errorf("browser_runner could not show the task window: %w", e)
+		}
+		s.goOnUnseen()
+	}
+	// Re-check the actual page after navigation; stale checkpoint blockers
+	// must never cause another automatic popup during startup.
+	s.shownForUser = false
+	return nil
+}
+
+const windowNotRaised = " The window could not be raised. Restore the task window on this computer, or retry browser_runner_start with the same task_id and headless=false."
+
+// goOnUnseen: a task that waits for the user says that its window could not be
+// raised. The next look at the page tries again (showAttention).
+func (s *session) goOnUnseen() {
+	if s.cp.State == StateNeedsUser && !strings.HasSuffix(s.cp.NeedsUser, windowNotRaised) {
+		s.cp.NeedsUser += windowNotRaised
+	}
+}
+
+// windowNote tells the AI where a window that was asked for is.
+func (s *session) windowNote() string {
+	if s.notShown {
+		return "not on screen: this computer did not show the task window in time. The task works on without it, but the user cannot see it: before they have to look at it or act in it, call browser_runner_start again with the same task_id and headless=false"
+	}
+	return "on screen"
 }
 
 // Read native screen information in the isolated world. A site's replacement

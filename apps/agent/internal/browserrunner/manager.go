@@ -699,31 +699,15 @@ func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map
 		if e != nil {
 			return nil, e
 		}
-		risk, e := s.helperIn(ctx, frameID, "effect_risk", map[string]any{"snapshot_id": snap, "ref": req.Ref}, true)
+		found, e := s.readControl(ctx, frameID, snap, req.Ref)
 		if e != nil {
 			return nil, e
 		}
-		var classification struct {
-			RequiresSubmit bool            `json:"requires_submit"`
-			MayNavigate    bool            `json:"may_navigate"`
-			Kind           string          `json:"kind"`
-			Target         json.RawMessage `json:"target"`
-		}
-		tracePhase(ctx, "classify")
-		if e := json.Unmarshal(risk.Result.Value, &classification); e != nil || len(classification.Target) == 0 {
-			return nil, errors.New("browser_runner could not classify this control, so it was not clicked. Take a new snapshot and try again.")
-		}
-		mayNavigate = classification.MayNavigate
-		kind = classification.Kind
-		if req.Action == "click" && classification.RequiresSubmit && effect != "submit" {
+		mayNavigate, kind = found.MayNavigate, found.Kind
+		if req.Action == "click" && found.RequiresSubmit && effect != "submit" {
 			return nil, errors.New("SUBMIT_EFFECT_REQUIRED: this control may submit data. Use effect=submit and a stable idempotency_key; navigation/none cannot bypass the submit ledger.")
 		}
-		target = submitTarget(req.Action, classification.Target)
-		var described struct {
-			Label string `json:"label"`
-		}
-		_ = json.Unmarshal(classification.Target, &described)
-		targetLabel = described.Label
+		target, targetLabel = submitTarget(req.Action, found.Target), found.label
 	} else if effect == "submit" {
 		target = submitTarget(req.Action, []byte(strconvQuote(safeURL(s.currentHref())+" "+req.Key)))
 	}

@@ -4,18 +4,10 @@
   // isolated world (only "install" runs in the page's main world). It never
   // reads cookies, storage or credentials and never returns values of
   // sensitive fields.
-  const SENSITIVE_AUTOCOMPLETE = [
-    "current-password",
-    "new-password",
-    "one-time-code",
-    "cc-name",
-    "cc-number",
-    "cc-exp",
-    "cc-exp-month",
-    "cc-exp-year",
-    "cc-csc",
-    "cc-type",
-  ];
+  const SENSITIVE_AUTOCOMPLETE =
+    "current-password new-password one-time-code cc-name cc-number cc-exp cc-exp-month cc-exp-year cc-csc cc-type".split(
+      " ",
+    );
   const SENSITIVE_NAME =
     /(passw|passwd|pwd|otp|one[-_ ]?time|verification[-_ ]?code|cvv|cvc|csc|card[-_ ]?num|ccnum|cc[-_]?number|security[-_ ]?code)/i;
   const CAPTCHA =
@@ -176,6 +168,14 @@
     return el;
   };
   const describe = (el) => clip(labelText(el), 120);
+  // A link or shape in an SVG has no click(). The same event sent to it opens
+  // the link and reaches what the page listens with.
+  const click = (el) =>
+    typeof el.click === "function"
+      ? el.click()
+      : el.dispatchEvent(
+          new MouseEvent("click", { bubbles: true, cancelable: true, composed: true }),
+        );
   // A control the page made clickable with a script handler alone, such as a
   // div or span with cursor:pointer and no role (App Store Connect's "Set Up"
   // cards). Children inherit the cursor, so only the outermost element with it
@@ -615,25 +615,9 @@
     const formButton = !!form && (buttonType === "submit" || buttonType === "image");
     const role = roleOf(el);
     const toggles =
-      [
-        "checkbox",
-        "radio",
-        "option",
-        "tab",
-        "menuitem",
-        "menuitemcheckbox",
-        "menuitemradio",
-        "switch",
-        "combobox",
-        "listbox",
-        "treeitem",
-        "textbox",
-        "slider",
-        "spinbutton",
-        "label",
-        "summary",
-        "select",
-      ].includes(role) ||
+      /^(checkbox|radio|option|tab|menuitem|menuitemcheckbox|menuitemradio|switch|combobox|listbox|treeitem|textbox|slider|spinbutton|label|summary|select)$/.test(
+        role,
+      ) ||
       el.hasAttribute("aria-expanded") ||
       el.hasAttribute("aria-haspopup") ||
       el.hasAttribute("aria-pressed");
@@ -642,9 +626,13 @@
         label,
       );
     const mayNavigate = navLink || formButton || (!toggles && stepWords);
+    // Where a link goes, unless it stays on this page and does something here.
+    const page = (address) => address.split("#")[0];
+    const leaves = navLink && el.tagName === "A" && page(el.href) !== page(location.href);
+    const address = leaves ? clip(el.href, 300) : "";
     // A regular href is navigation even when the label says "Apply now".
     if (el.tagName === "A" && el.href && !form)
-      return { requires_submit: false, may_navigate: mayNavigate, kind: "", target };
+      return { requires_submit: false, may_navigate: mayNavigate, kind: "", target, address };
     const danger =
       /\b(submit|send|apply|finish|confirm|place order|book now|purchase|pay now|delete|publish|post|save changes|complete application)\b/i.test(
         label,
@@ -697,6 +685,7 @@
       may_navigate: mayNavigate || formSubmits || danger,
       kind,
       target,
+      address,
     };
   }
 
@@ -862,7 +851,7 @@
   }
 
   if (op === "jsclick") {
-    lookup().click();
+    click(lookup());
     return true;
   }
 
@@ -945,12 +934,12 @@
     const el = lookup();
     const want = !!a.checked;
     if (el.type === "checkbox" || el.type === "radio") {
-      if (el.checked !== want) el.click();
+      if (el.checked !== want) click(el);
       return { checked: el.checked, label: describe(el) };
     }
     const aria = el.getAttribute("aria-checked");
     if (aria !== null) {
-      if ((aria === "true") !== want) el.click();
+      if ((aria === "true") !== want) click(el);
       return { checked: el.getAttribute("aria-checked") === "true", label: describe(el) };
     }
     throw new Error("WRONG_ACTION: " + describe(el) + " is not a checkbox, radio or switch.");

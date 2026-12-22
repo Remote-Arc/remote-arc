@@ -373,6 +373,7 @@ func (s *session) snapshotFrames(ctx context.Context, page map[string]any, id st
 		}
 	}
 	page["elements"] = elements
+	s.snapWords = wordsOf(elements)
 	page["text"] = text
 	if len(frames) > 0 {
 		page["frames"] = frames

@@ -91,10 +91,10 @@ type session struct {
 	networkRequests   map[string]bool
 	networkChanged    time.Time
 
-	snapshotID    string
-	snapshotEpoch int
-	snapshotSeq   int
-	snapFrames    map[string]string // ref prefix (f1, f2...) -> frame id for the latest snapshot
+	snapshotID                 string
+	snapshotEpoch, snapshotSeq int
+	snapFrames                 map[string]string // ref prefix (f1, f2...) -> frame id for the latest snapshot
+	snapWords                  map[string]asRead // ref -> what it said in the latest snapshot
 }
 
 func (s *session) live() bool { return s.conn != nil && s.conn.Alive() }

@@ -113,6 +113,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "电脑的访问级别在 Dashboard、手机 App 和桌面 App 里用同样的名称和说明，并会注明另外开着的终端或其他技能，不会在其实能改文件时看起来像只读。",
       },
       {
+        en: "When all your plan's background tasks are running, your AI now sees which ones run on that computer, even from another chat, so it can wait for one or ask you to stop it. It also gets the valid choices after picking a wrong folder or skill.",
+        zh: "套餐允许的后台任务都在运行时，AI 现在能看到这台电脑上正在运行哪些任务（包括其他对话启动的），可以等其中一个结束，或先问你再停止。AI 选错文件夹或技能时，也会直接得到可用的选项。",
+      },
+      {
+        en: "When RemoteArc can't tell for a moment which computers are connected, the Dashboard still shows everything else and says the status is unknown, instead of failing to refresh.",
+        zh: "RemoteArc 暂时无法确认哪些电脑在线时，Dashboard 会照常显示其他内容，并标明状态未知，不再整页刷新失败。",
+      },
+      {
         en: "Signing in is harder to get stuck on: the email page finishes its security check before sending, says why a code wasn't sent or didn't work, and accepts a code pasted with spaces. Passkey recovery codes sign you in again.",
         zh: "登录不再容易卡住：邮箱登录页会先完成安全检查再发送，验证码没发出或不能用时会说明原因，粘贴带空格的验证码也能识别。Passkey 恢复码也能重新用来登录了。",
       },

@@ -89,6 +89,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "现在可以在例程页面直接编辑：名字、哪几天、几点、时区或间隔、结束日期，以及自动修复。不用再为这些重新创建一个。",
       },
       {
+        en: "When you ask for your account to be deleted, your routines stop at once, and 30 days later they are deleted with it, steps and run history included. Cancel in time and each goes on at its next scheduled time.",
+        zh: "申请删除账户后，你的例程会立即停止运行，30 天后随账户一起删除，包括步骤和运行记录。在此之前撤回，每个例程会从下一次的时间继续。",
+      },
+      {
         en: "On the Free plan, your first Arc chat is now free until its 20 Credits are used: keep talking in that chat instead of stopping after one task. Other chats still need the free trial or a plan.",
         zh: "Free 账号的第一次 Arc 对话现在可以一直免费聊，直到用完 20 Credits，不再只能完成一个任务。其他对话仍需开启免费试用或订阅。",
       },

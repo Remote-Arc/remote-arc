@@ -152,6 +152,7 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         en: "In a phone's browser, Devices, Routines, AI connections and Security now fit the screen: names and explanations are no longer cut off, buttons are easier to tap, and each routine shows when it runs next.",
         zh: "用手机浏览器打开时，“设备”“例程”“AI 连接”和“安全”页面现在适合手机屏幕：名称和说明不再被截断，按钮更好点，每个例程也会显示下次运行的时间。",
       },
+      { en: "Security improvements.", zh: "安全性改进。" },
     ],
   },
   {

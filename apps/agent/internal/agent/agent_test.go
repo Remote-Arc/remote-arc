@@ -267,3 +267,68 @@ func TestWebsocketUnauthorizedStopsWithoutRetry(t *testing.T) {
 		t.Fatal("unauthorized connection retried", e)
 	}
 }
+
+// The Relay refuses a computer that connects too often, and one paused by its
+// plan, with answers other than 401 and 403. Either must keep the pairing and
+// come back by itself.
+func TestWebsocketRefusalKeepsPairingAndReconnects(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("REMOTEARC_HOME", home)
+	refusals := []int{http.StatusTooManyRequests, http.StatusPaymentRequired}
+	var attempts atomic.Int32
+	connected := make(chan struct{})
+	upgrader := websocket.Upgrader{}
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/agent" {
+			w.WriteHeader(204)
+			return
+		}
+		if n := int(attempts.Add(1)); n <= len(refusals) {
+			w.Header().Set("Retry-After", "10")
+			w.WriteHeader(refusals[n-1])
+			return
+		}
+		conn, e := upgrader.Upgrade(w, r, nil)
+		if e != nil {
+			return
+		}
+		defer conn.Close()
+		var hello map[string]any
+		if conn.ReadJSON(&hello) != nil {
+			return
+		}
+		close(connected)
+		for {
+			if _, _, e := conn.ReadMessage(); e != nil {
+				return
+			}
+		}
+	}))
+	defer s.Close()
+	cfg := config.Config{DeviceID: "test", DeviceToken: "test-token", Origin: s.URL, Mode: "safe"}
+	if e := config.Save(cfg); e != nil {
+		t.Fatal(e)
+	}
+	a := New(cfg, "test", false, nil)
+	a.Background = fakeBackground{}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- a.Run(ctx) }()
+	select {
+	case <-connected:
+	case e := <-done:
+		t.Fatalf("a refusal stopped the agent: %v", e)
+	case <-time.After(20 * time.Second):
+		t.Fatalf("the agent did not come back after %d attempts", attempts.Load())
+	}
+	if !a.identityValid() {
+		t.Fatal("a refusal removed the saved pairing")
+	}
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("agent failed to stop")
+	}
+}

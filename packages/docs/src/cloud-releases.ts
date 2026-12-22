@@ -49,6 +49,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
+        en: "Pause all AI now stops everything: AI apps, routines, coding agents and their commands. It lists them first, then shows each computer; an offline one stops when it connects. Pausing one routine also stops the command it is running.",
+        zh: "“暂停所有 AI”现在会停下全部工作：AI 应用、例程、编程 Agent 和它们留在后台的命令。按之前先列出会停什么，之后逐台显示结果；离线的电脑一连上就会停下。只暂停一个例程时，它正在运行的命令现在也会停下。",
+      },
+      {
         en: "When you near your monthly calls or Credits, or all your computers are in use, a small Upgrade button there shows what the next plan adds. On a paid plan you can also add only Credits or one computer. Nothing is charged until you confirm.",
         zh: "本月调用或 Credits 快用完，或者电脑数已满时，那个数字旁边会出现一个小的“升级”按钮，点开就能看到下一个套餐多了什么，付费套餐还可以只加 Credits 或一台电脑。确认之前不会扣款。",
       },

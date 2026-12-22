@@ -27,9 +27,9 @@ const workDir = mkdtempSync(join(tmpdir(), "remotearc-go-coverage-"));
 const failures = [];
 
 function run(command, args, cwd) {
-  const result = spawnSync(command, args, { cwd, encoding: "utf8", stdio: "pipe" });
-  if (result.stdout) process.stdout.write(result.stdout);
-  if (result.stderr) process.stderr.write(result.stderr);
+  // Straight to the log: output held back here is cut off when this script ends
+  // on a failure, and the name of the failed test is near its end.
+  const result = spawnSync(command, args, { cwd, stdio: "inherit" });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(command + " failed: " + result.status);
 }

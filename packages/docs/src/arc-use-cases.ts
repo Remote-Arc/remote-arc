@@ -201,8 +201,8 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
       "有效 Arc 使用权限、执行时可用的设备及项目工具。",
     ),
     boundary: copy(
-      "Each hosted run has time, step and token limits. Saving a task does not promise unlimited overnight reasoning or prove that its future work succeeded.",
-      "每轮托管运行有时间、步数和 token 上限；保存任务不代表可以无限整夜推理，也不证明未来工作已经完成。",
+      "Each hosted run has time and step limits. Saving a task does not promise unlimited overnight reasoning or prove that its future work succeeded.",
+      "每轮托管运行有时间和步数上限；保存任务不代表可以无限整夜推理，也不证明未来工作已经完成。",
     ),
   },
   "long-running-jobs": {

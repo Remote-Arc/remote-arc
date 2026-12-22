@@ -125,6 +125,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "电脑的访问级别在 Dashboard、手机 App 和桌面 App 里用同样的名称和说明，并会注明另外开着的终端或其他技能，不会在其实能改文件时看起来像只读。",
       },
       {
+        en: "A long Arc task no longer stops partway because it used up its tokens. It goes on until it is done, your Credits run out, or it reaches your plan's steps or time. When a trial's Credits run out, Arc now says so.",
+        zh: "Arc 的长任务不会再因为 token 用完而中途停下，会一直做到完成；只有 Credits 用完，或达到套餐的单次步数或时长时才会停。试用的 Credits 用完时，Arc 现在会直接说明。",
+      },
+      {
         en: "When all your plan's background tasks are running, your AI now sees which ones run on that computer, even from another chat, so it can wait for one or ask you to stop it. It also gets the valid choices after picking a wrong folder or skill.",
         zh: "套餐允许的后台任务都在运行时，AI 现在能看到这台电脑上正在运行哪些任务（包括其他对话启动的），可以等其中一个结束，或先问你再停止。AI 选错文件夹或技能时，也会直接得到可用的选项。",
       },

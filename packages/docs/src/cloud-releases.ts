@@ -97,6 +97,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "配对时，页面会告诉你电脑已经连上；接着连接第一个 AI，连上后同一页也会马上显示。增加电脑后，会列出这次扣了多少、之后怎么续订。",
       },
       {
+        en: "When a sign-in does not finish, the page now says what to do and leads back to sign in.",
+        zh: "登录没有完成时，页面会说明该怎么做，并可以直接返回登录。",
+      },
+      {
         en: "When your AI asks to use a site in your browser, the Allow page shows which AI connection asked, with the same name and code as under AI connections, and what it was trying to do.",
         zh: "AI 请求在你的浏览器里使用某个网站时，“允许”页面会显示是哪个 AI 连接在请求（名称和识别码与“AI 连接”里一致），以及它想做什么。",
       },

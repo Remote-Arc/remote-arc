@@ -25,10 +25,6 @@ import (
 // viewers or the publication change, or Live Desktop ends.
 
 const (
-	liveStreamFPS      = 60
-	liveStreamLowFPS   = 30
-	liveStreamMaxWidth = 2560
-	liveStreamLowWidth = 1280
 	// liveStreamWait is how long the stream waits for a frame before it
 	// answers a key frame request or keeps a still screen's video going.
 	liveStreamWait = 50 * time.Millisecond
@@ -45,7 +41,6 @@ const (
 	// liveStreamCursorEvery is how often the pointers may be sent while
 	// streaming; the Relay passes one update every 90 ms.
 	liveStreamCursorEvery = 100 * time.Millisecond
-	liveStreamLowBitrate  = 1_200_000
 	// liveStreamCompose is longer than any frame takes from being composed
 	// to being shown (a frame's time is the refresh it is composed for, up
 	// to a few refreshes later), so a check this long before that time is
@@ -113,7 +108,7 @@ func displayBounds(displays []Display) []Rect {
 type streamKey struct {
 	display Rect
 	sink    videoSink
-	low     bool
+	size    streamSize
 }
 
 // streamRun is one running stream, owned by the live loop.
@@ -146,6 +141,8 @@ func (r *streamRun) state() (masked []map[string]any, retry time.Duration) {
 type liveStream struct {
 	run     *streamRun
 	retryAt time.Time
+	// maxWidth and fps are the Relay's limits, 0 where it set none.
+	maxWidth, fps int
 }
 
 // liveStreamWanted reports whether the next frame may come from a stream:
@@ -175,7 +172,8 @@ func (m *Manager) liveStreamFrame(display Rect, index, count int) (map[string]an
 		return nil, streamDetails{}, false
 	}
 	m.live.mu.Lock()
-	want := streamKey{display, m.live.video.sink, m.live.quality == "low"}
+	size := liveStreamSize(m.live.stream.maxWidth, m.live.stream.fps, m.live.quality == "low")
+	want := streamKey{display, m.live.video.sink, size}
 	only, run := m.liveVideoOnlyLocked(), m.live.stream.run
 	m.live.mu.Unlock()
 	if run != nil {
@@ -209,10 +207,6 @@ func (m *Manager) liveStreamFrame(display Rect, index, count int) (map[string]an
 // startStream starts streaming and encoding for key, or returns nil and
 // holds off the next try.
 func (m *Manager) startStream(st screenStreamer, key streamKey) *streamRun {
-	fps, maxWidth := liveStreamFPS, liveStreamMaxWidth
-	if key.low {
-		fps, maxWidth = liveStreamLowFPS, liveStreamLowWidth
-	}
 	// Every frame of the stream is composed after this check, even the
 	// first, which ScreenCaptureKit sends however still the screen is.
 	first := st.StreamCheck()
@@ -221,13 +215,13 @@ func (m *Manager) startStream(st screenStreamer, key streamKey) *streamRun {
 		return nil
 	}
 	time.Sleep(liveStreamCompose)
-	stream, err := st.StreamDisplay(key.display, maxWidth, fps)
+	stream, err := st.StreamDisplay(key.display, key.size.maxWidth, key.size.fps)
 	if err != nil {
 		m.streamRetry(liveStreamBroken)
 		return nil
 	}
 	width, height := stream.Size()
-	cfg := desktopvideo.Config{Width: width, Height: height, FPS: fps, Bitrate: liveStreamBitrate(width, height, fps, key.low)}
+	cfg := desktopvideo.Config{Width: width, Height: height, FPS: key.size.fps, Bitrate: liveStreamBitrate(width, height, key.size)}
 	m.live.mu.Lock()
 	newEncoder := m.live.video.newEncoder
 	m.live.mu.Unlock()
@@ -250,15 +244,6 @@ func (m *Manager) startStream(st screenStreamer, key streamKey) *streamRun {
 	m.live.mu.Unlock()
 	go m.runStream(run, st, stream, surfaces, first)
 	return run
-}
-
-// liveStreamBitrate is about 0.05 bits a pixel for each frame, which keeps
-// text sharp, between 2 and 12 Mbit/s; data saver keeps to 1.2 Mbit/s.
-func liveStreamBitrate(width, height, fps int, low bool) int {
-	if low {
-		return liveStreamLowBitrate
-	}
-	return min(max(width*height*fps/20, 2_000_000), 12_000_000)
 }
 
 func (m *Manager) streamRetry(wait time.Duration) {

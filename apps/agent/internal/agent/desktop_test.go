@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"runtime"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -126,8 +127,12 @@ func TestDesktopViewFollowsDesktopControl(t *testing.T) {
 			if passedBefore && !video {
 				t.Fatal("desktop_video_v1 left out although the encoder check had passed")
 			}
+			if slices.Contains(capabilities, "desktop_stream_limits_v1") != video {
+				t.Fatal("desktop_stream_limits_v1 goes with desktop_video_v1")
+			}
 			for _, msg := range []string{
 				`{"type":"desktop_view","action":"watch","video_only":true}`,
+				`{"type":"desktop_view","action":"watch","video_only":true,"max_width":1920,"max_fps":30}`,
 				`{"type":"desktop_video","action":"start","stream_id":"s1"}`,
 				`{"type":"desktop_video","action":"answer","stream_id":"s1","sdp":"v=0"}`,
 				`{"type":"desktop_video","action":"stop","stream_id":"s1"}`,
@@ -300,6 +305,23 @@ func TestDesktopCallsStopBeforeTheRelayStopsWaiting(t *testing.T) {
 	} {
 		if got := desktopDeadline(remaining); got != want {
 			t.Fatalf("%v left: want %v, got %v", remaining, want, got)
+		}
+	}
+}
+
+// A watch says how large and how often the streamed screen may be; one from
+// an older Relay says nothing.
+func TestDesktopWatchCarriesTheStreamLimits(t *testing.T) {
+	for raw, want := range map[string][2]int{
+		`{"action":"watch","video_only":true,"max_width":1920,"max_fps":30}`: {1920, 30},
+		`{"action":"watch","video_only":true}`:                               {0, 0},
+	} {
+		var event desktopEvent
+		if err := json.Unmarshal([]byte(raw), &event); err != nil {
+			t.Fatal(err)
+		}
+		if got := [2]int{event.MaxWidth, event.MaxFPS}; got != want {
+			t.Fatalf("%s: %v, want %v", raw, got, want)
 		}
 	}
 }

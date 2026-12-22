@@ -577,9 +577,6 @@ func TestStreamMaskScalesProtectedWindowsToTheFrame(t *testing.T) {
 	if !slices.Equal(rects, want) || len(masked) != 1 || masked[0].app != "1password.exe" {
 		t.Fatalf("rects %v masked %v, want %v and the vault", rects, masked, want)
 	}
-	if liveStreamBitrate(1920, 1080, 60, false) != 6_220_800 || liveStreamBitrate(640, 360, 30, false) != 2_000_000 || liveStreamBitrate(3840, 2160, 60, false) != 12_000_000 {
-		t.Fatal("bitrate is 0.05 bits a pixel a frame, from 2 to 12 Mbit/s")
-	}
 }
 
 // A frame is masked with every check from the last one made

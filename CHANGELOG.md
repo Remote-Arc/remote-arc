@@ -10,6 +10,10 @@ All notable changes to Remote Arc are documented here.
 - Nothing changes until you press Continue. If you skip it or close the window, AI can only read files, and you can choose later on This computer.
 - A computer that is already connected keeps its settings. If it is still read-only, This computer offers the choice.
 
+### Agent: Live Desktop in 1080p
+
+- Live Desktop can now send your screen in 1080p. Before, the Agent could only send it in 720p or in up to 2K.
+
 ## 0.9.6 - 2026-12-20
 
 ### Agent: Live Desktop shows you your whole screen

@@ -33,7 +33,9 @@ func (a *Agent) checkDesktopVideo() {
 // desktop_view_v1, the owner's Live Desktop view (desktop_view);
 // desktop_input_v1, shared control from it (desktop_input, desktop_ai);
 // desktop_video_v1, its picture as video (desktop_video): H.264 from the
-// system encoder, or VP8 from the Agent's own on Linux, where it works; desktop_unlock_v1, the owner
+// system encoder, or VP8 from the Agent's own on Linux, where it works;
+// desktop_stream_limits_v1 beside it, a watch says how wide and how many
+// frames a second the streamed screen may be; desktop_unlock_v1, the owner
 // can lock and unlock this user's own screen from Live Desktop, and an AI
 // can with desktop_act (unlocking with a password the owner entered);
 // desktop_own_session_v1, while another person is at a Mac's screen, the
@@ -52,7 +54,7 @@ func (a *Agent) desktopCapabilities() []string {
 	}
 	capabilities := []string{"desktop_control_v1", "desktop_view_v1", "desktop_input_v1", "private_file_v1"}
 	if a.Desktop.VideoAvailable() {
-		capabilities = append(capabilities, "desktop_video_v1")
+		capabilities = append(capabilities, "desktop_video_v1", "desktop_stream_limits_v1")
 	}
 	if a.Desktop.AppsAvailable() {
 		capabilities = append(capabilities, "desktop_actions_v2")
@@ -273,6 +275,8 @@ type desktopEvent struct {
 	Patches   *bool          `json:"patches"`
 	Key       bool           `json:"key"`
 	VideoOnly *bool          `json:"video_only"`
+	MaxWidth  int            `json:"max_width"`
+	MaxFPS    int            `json:"max_fps"`
 	StreamID  string         `json:"stream_id"`
 	SDP       string         `json:"sdp"`
 	Session   string         `json:"session"`
@@ -332,10 +336,12 @@ func (a *Agent) desktopMessage(kind string, data []byte) bool {
 // quality choices. A Relay that paces numbered frames says with each watch
 // whether every viewer draws changed regions, and when one needs a whole
 // frame, and whether every viewer plays the video (so no JPEG frames are
-// needed). Anything but a watch or options stops capture.
+// needed) and how large and how often that video may be, which counts before
+// a stream starts. Anything but a watch or options stops capture.
 func (a *Agent) desktopViewControl(event desktopEvent) {
 	switch event.Action {
 	case "watch":
+		a.Desktop.LiveStreamLimits(event.MaxWidth, event.MaxFPS)
 		if event.VideoOnly != nil {
 			a.Desktop.LiveVideoOnly(*event.VideoOnly)
 		}

@@ -112,9 +112,10 @@ the old black-gold and navy themes.
 - The primary action is flat near-black with white text on light, and flat
   near-white with dark text on dark. `components/button.tsx` draws it: no page
   colours a button itself.
-- Status colours mean status only: danger, success and warning (values in
-  `references/tokens.md`). Say the state in words as well; colour alone is
-  never the message.
+- Status colours mean status only: the `--ra-status-*` variables in
+  `styles/components/tokens.css`. Colour sits on the mark, never on a tinted
+  area or a title. Say the state in words as well; colour alone is never the
+  message.
 - The one switch (`raSwitch`, `RaSwitch` on the phone) is the only blue fill a
   control gets: `#1683b1` on light, `#38bdf8` on dark.
 - Secondary text keeps 4.5:1 contrast on every surface it sits on, at every dark
@@ -218,6 +219,14 @@ neighbouring page first.
     as Beta can be pressed, so do not make them look like a button.
   - Pages not moved over yet still have the old ones. Do not copy those, and do
     not restyle the shared one: `pnpm button:check` fails.
+- **Results and notices:** how something ended is told with one set of shared
+  components (`docs/design/status-marks/README.md`): `ResultPanel` for a page or
+  a dialog that exists to tell it, `Notice` inside a page, both with the solid
+  `StatusMark` (green check, red cross, amber "!", turning ring). Confetti is
+  for a trial or plan that starts, a first computer or AI, and a reward. A state
+  that lasts (online, running) keeps its dot; plain information has no mark.
+- **Shared components** hold no product code, words or colours
+  (`docs/design/component-library.md`); `pnpm library:check` fails otherwise.
 - **Icons:** the web uses its own line set, `ProductIcon`
   (`apps/ui/src/components/product-icon.tsx`: 24px grid, 1.7 stroke, round
   joins, `currentColor`, 18px by default). Draw a missing icon there in the

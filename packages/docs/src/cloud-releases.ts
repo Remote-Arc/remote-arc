@@ -65,6 +65,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "结账页现在直接打开你选的套餐，列出它包含什么；今天付款，马上使用 Arc 的全部模型。从“免费试用”按钮进来时，可以选择先试用（使用 Auto）或直接开通。两种方式都写明什么时候扣多少钱。",
       },
       {
+        en: "If the payment form is slow or can't open, checkout now says why and what to do. An expired form is replaced by itself, and an order that may be paid shows its status. A payment method's form in Settings can now be reloaded.",
+        zh: "付款表单加载慢或打不开时，结账页现在会说明原因和该怎么做：过期的表单会自动换成新的；可能已经付过款的订单会直接显示它的状态。在设置里更换付款方式时，表单现在也能重新加载。",
+      },
+      {
         en: "During a Pro or Max trial, you can start your plan early from Arc or Settings → Billing, also when your trial Credits run out. Once paid, its Credits arrive, every model opens and unused trial Credits stay until the trial would have ended.",
         zh: "Pro 或 Max 试用期间，现在可以从 Arc 或“设置 → 套餐与账单”提前开始正式套餐，试用 Credits 用完时也可以：付款成功后套餐 Credits 到账、Arc 开放全部模型，剩余的试用 Credits 保留到原定试用结束日。",
       },

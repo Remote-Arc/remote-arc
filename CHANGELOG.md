@@ -22,6 +22,10 @@ All notable changes to Remote Arc are documented here.
 
 - When the browser task's window is minimized, or something covers the element, an AI can now also click links and buttons drawn in charts and icons. Before, the click failed with an error.
 
+### Agent: your AI knows when a Mac may be waiting for you
+
+- When a command on a Mac reaches its time limit without printing anything, your AI is now told that a macOS permission window may be waiting on the screen, so it can ask you to look. Before, it only saw that the command timed out.
+
 ## 0.9.7 - 2026-12-22
 
 ### Agent: slow computers stay connected

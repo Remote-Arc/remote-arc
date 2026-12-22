@@ -20,6 +20,8 @@ func TestProcessHelper(t *testing.T) {
 	case "wait":
 		fmt.Print("ready\n")
 		time.Sleep(20 * time.Second)
+	case "quiet":
+		time.Sleep(20 * time.Second)
 	case "large":
 		fmt.Print(strings.Repeat("x", MaxCaptureBytes+8192))
 	case "stdin":

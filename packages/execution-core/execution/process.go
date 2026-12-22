@@ -271,7 +271,7 @@ func (p *Processes) RunWithSecret(ctx context.Context, command, cwd string, time
 	p.mu.Lock()
 	delete(p.items, m.id)
 	p.mu.Unlock()
-	return map[string]any{"command": command, "cwd": s["cwd"], "exit_code": s["exit_code"], "signal": s["signal"], "stdout": m.text(&m.out), "stderr": m.text(&m.err), "duration_ms": s["duration_ms"], "timed_out": timedOut}, nil
+	return notePrompt(runtime.GOOS, map[string]any{"command": command, "cwd": s["cwd"], "exit_code": s["exit_code"], "signal": s["signal"], "stdout": m.text(&m.out), "stderr": m.text(&m.err), "duration_ms": s["duration_ms"], "timed_out": timedOut}), nil
 }
 func (p *Processes) get(id string) (*managed, error) {
 	p.mu.Lock()

@@ -89,6 +89,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Free 账号的第一次 Arc 对话现在可以一直免费聊，直到用完 20 Credits，不再只能完成一个任务。其他对话仍需开启免费试用或订阅。",
       },
       {
+        en: "Live Desktop has a Quality menu, on the web and in the phone app: Automatic, the best in your plan, or 720p to use less data. When nobody uses it for 5 minutes, or 15 if you choose so in Settings, it drops to 720p until you are back.",
+        zh: "实时桌面新增“画质”菜单，网页和手机 App 都有：自动、套餐最高画质，或更省流量的 720p。5 分钟没人操作，画面会降到 720p，你一动就恢复；也可以在“设置”里改成 15 分钟。",
+      },
+      {
         en: "On a Mac, adding a computer in the Dashboard now suggests the Mac app: download it, sign in, and it connects that Mac by itself. The Terminal command is still offered below it.",
         zh: "在 Mac 上添加电脑时，Dashboard 现在推荐 Mac 客户端：下载、登录后，它会自动连接这台 Mac。终端命令仍在下方提供。",
       },
@@ -179,6 +183,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "A computer's access levels now say what they do: Read only, Edit files and Full access, in place of Safe, Developer and Full. What each one allows has not changed.",
         zh: "英文界面里，电脑的权限级别改成直接说明能做什么：Read only、Edit files 和 Full access，取代 Safe、Developer 和 Full。每一级能做的事不变，中文名称也不变。",
+      },
+      {
+        en: "The Devices page shows how many of your plan's computers are in use and what state each one is in. The Reconnect button is gone: a computer that is on and has internet normally reconnects by itself.",
+        zh: "“设备”页会显示套餐里的电脑用了几台，以及每台现在的状态。“重新连接”按钮已去掉：电脑开机并联网后，通常会自己连回来。",
       },
       { en: "Security improvements.", zh: "安全性改进。" },
     ],

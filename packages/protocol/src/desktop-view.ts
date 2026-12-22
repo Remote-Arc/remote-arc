@@ -13,6 +13,10 @@ export type DesktopViewControl =
       key?: boolean;
       /** To an Agent that offers video: every viewer plays it, so no JPEG. */
       video_only?: boolean;
+      /** ... with desktop_stream_limits_v1: the widest its streamed video may
+       * be, in pixels, and the most frames a second. */
+      max_width?: number;
+      max_fps?: number;
     }
   | { type: "desktop_view"; action: "stop" }
   | { type: "desktop_view"; action: "options"; display: number; quality: DesktopViewQuality };
@@ -20,6 +24,9 @@ export type DesktopViewControl =
  * whole frame (key) because it has none or missed the one a frame names. */
 export type DesktopViewerFramesMessage = { type: "frames"; patches?: boolean; key?: boolean };
 export type DesktopViewQuality = "normal" | "low";
+/** The best picture a plan gives Live Desktop's video: up to 1280 pixels wide
+ * and 30 frames a second, 1920 and 30, or 2560 and 60. */
+export type LiveDesktopQuality = "720p" | "1080p" | "2k";
 /** A pointer position as fractions (0 to 1) of the frame's display. */
 export type DesktopPointer = { x: number; y: number };
 /** Who holds the one system pointer: RemoteArc's AI or the person. */
@@ -132,6 +139,19 @@ export type DesktopInputRefusedMessage = {
   error: string;
 };
 
+/** How long nobody may use Live Desktop before its picture is lowered, in
+ * minutes: what a person may choose for their account. There is no "never". */
+export const LIVE_AWAY_MINUTES = [5, 15] as const;
+export type LiveAwayMinutes = (typeof LIVE_AWAY_MINUTES)[number];
+export const DEFAULT_LIVE_AWAY_MINUTES: LiveAwayMinutes = 5;
+
+/** Relay to viewer: the picture is lowered because nobody has used the view
+ * for that long, or is back. A viewer from before this ignores it. */
+export type LiveAwayMessage = { type: "live_away"; away: boolean };
+/** Viewer to Relay, every 10 seconds and at once when the owner is back:
+ * whether they used the view since the last one. */
+export type LivePingMessage = { type: "ping"; active: boolean };
+
 /** Relay to a viewer when it joins, and when the owner changes the switch:
  * whether it may use the mouse and keyboard, and pause or resume the AI. */
 export type LiveHelloMessage = {
@@ -144,6 +164,14 @@ export type LiveHelloMessage = {
    * at a Mac's login window, or came back to their session): a viewer that
    * already played or tried it may start it once more. */
   video_again?: boolean;
+  /** The best picture the plan gives the video, where that is less than 2k. A
+   * viewer from before this ignores it; the Relay holds the picture itself. */
+  quality_limit?: Exclude<LiveDesktopQuality, "2k">;
+  /** ... because the plan is still a trial, and what it gives once it is paid. */
+  quality_after?: LiveDesktopQuality;
+  /** Minutes without anyone using the view until its picture is lowered, where
+   * the account did not keep the default 5. */
+  away_minutes?: LiveAwayMinutes;
   /** The owner can lock and unlock this computer's screen from here. */
   screen_lock?: boolean;
   /** ... and, while another account has the screen (lock "other_user"),

@@ -75,8 +75,16 @@ export const computerUseSections: DocSection[] = [
     list: {
       items: [
         {
-          en: "Open Live Desktop from the small screen icon on the computer's card, in the Dashboard or the phone app, to watch it live: RemoteArc's pointer is orange and yours is blue. On the Dashboard, Settings > Desktop control has every computer's switches in one place, with Live Desktop's data saver and first screen; the phone's Settings has those two as well.",
-          zh: "在 Dashboard 或手机 App 的电脑卡片上点小屏幕图标打开实时桌面，就能实时看到这台电脑：RemoteArc 的光标是橙色，你的是蓝色。在 Dashboard 的“设置”>“桌面控制”中可以集中管理每台电脑的开关，并设置实时桌面的省流量和打开时显示的屏幕；手机 App 的“设置”里也有这两项。",
+          en: "Open Live Desktop from the small screen icon on the computer's card, in the Dashboard or the phone app, to watch it live: RemoteArc's pointer is orange and yours is blue. On the Dashboard, Settings > Desktop control has every computer's switches in one place, with Live Desktop's picture quality and first screen; the phone's Settings has those two as well.",
+          zh: "在 Dashboard 或手机 App 的电脑卡片上点小屏幕图标打开实时桌面，就能实时看到这台电脑：RemoteArc 的光标是橙色，你的是蓝色。在 Dashboard 的“设置”>“桌面控制”中可以集中管理每台电脑的开关，并设置实时桌面的画质和打开时显示的屏幕；手机 App 的“设置”里也有这两项。",
+        },
+        {
+          en: "Choose the picture under Quality in Live Desktop: Automatic, the best your plan has, or 720p, which uses the least data. Automatic gets lighter when the connection is slow. How sharp it can be depends on your plan, the computer's screen and the connection, up to 2K (2560 pixels wide) at 60 frames a second; more than 720p needs Agent 0.9.2 or later.",
+          zh: "在实时桌面的“画质”里选择：自动、套餐里最好的，或最省流量的 720p。选“自动”时，网络慢画面会变轻。画面能有多清晰取决于套餐、电脑的屏幕和网络，最高为 2K（2560 像素宽）、每秒 60 帧；超过 720p 需要 0.9.2 或更高版本的 Agent。",
+        },
+        {
+          en: "While nobody uses Live Desktop, its picture drops to 720p after 5 minutes, whichever quality you chose, and comes back as soon as you move the mouse or tap. You can make that 15 minutes for your account in Settings. A view nobody uses for 30 minutes closes, and Keep watching opens it again.",
+          zh: "实时桌面没人操作时，不管选了哪种画质，5 分钟后都会降到 720p；动一下鼠标或点一下画面就恢复。可以在“设置”里为你的账号改成 15 分钟。30 分钟没人操作，画面会关闭；点“继续观看”就能重新打开。",
         },
         {
           en: "Keep working while the AI works. When it clicks, it borrows the pointer for a moment and puts it back where you left it. If a different window is now where it meant to click, the click is refused and it looks again.",

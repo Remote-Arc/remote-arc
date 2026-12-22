@@ -66,12 +66,15 @@ export function resolveCommand(command, pnpmEntry = process.env.npm_execpath) {
   return command;
 }
 
-export function executeTask(task, { extraArgs = [], stdio = "inherit", pnpmEntry } = {}) {
+export function executeTask(
+  task,
+  { extraArgs = [], stdio = "inherit", pnpmEntry, env = process.env } = {},
+) {
   for (const [index, command] of task.commands.entries()) {
     const planned = resolveCommand(command, pnpmEntry);
     if (index === task.commands.length - 1) planned.push(...extraArgs);
     console.log(`\n[${index + 1}/${task.commands.length}] ${command.join(" ")}`);
-    const result = spawnSync(planned[0], planned.slice(1), { cwd: task.cwd, stdio });
+    const result = spawnSync(planned[0], planned.slice(1), { cwd: task.cwd, stdio, env });
     if (result.error) throw result.error;
     if (result.status !== 0) return result.status ?? (result.signal === "SIGINT" ? 130 : 1);
   }

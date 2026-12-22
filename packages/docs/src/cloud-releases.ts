@@ -133,6 +133,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Arc 无法接收消息时（比如在免费对话之外发消息），Dashboard、桌面 App 和手机 App 现在会说明原因，把消息留在输入框里；免费对话还有 Credits 时，可以一键回到那个对话。Dashboard 和桌面 App 还可以开启 Pro 试用。",
       },
       {
+        en: "When you come back to Live Desktop on a phone or open it again on a page, the picture has the quality it says. Before, it could stay on the data saver of the view you had left.",
+        zh: "在手机上回到实时桌面，或在网页上重新打开时，画面的清晰度现在和界面显示的一致。以前可能会一直停在上一个画面的省流量模式。",
+      },
+      {
         en: "On the phone, a notification about a step your AI needs opens Live Desktop with mouse and keyboard on, and there is one Live Desktop however many you tap. Live Desktop also tries again by itself before it says it can't connect.",
         zh: "在手机上点开“AI 需要你”的通知，实时桌面会直接打开鼠标和键盘；点多少次都只有一层。连不上时，实时桌面会先自己重试，再提示原因。",
       },

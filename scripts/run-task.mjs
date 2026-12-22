@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { executeTask, loadTask } from "./task-manifest.mjs";
+import { runsTests, testEnvironment } from "./test-time-zone.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const [scope, name, ...forwarded] = process.argv.slice(2);
@@ -28,6 +29,7 @@ if (!scope || scope === "--list") {
     } else {
       process.exitCode = executeTask(task, {
         extraArgs: forwarded[0] === "--" ? forwarded.slice(1) : forwarded,
+        env: runsTests(name) ? testEnvironment() : process.env,
       });
     }
   } catch (error) {

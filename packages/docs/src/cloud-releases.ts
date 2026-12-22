@@ -53,6 +53,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "本月调用或 Credits 快用完，或者电脑数已满时，那个数字旁边会出现一个小的“升级”按钮，点开就能看到下一个套餐多了什么，付费套餐还可以只加 Credits 或一台电脑。确认之前不会扣款。",
       },
       {
+        en: "When your Credits run out, sending Arc a message no longer says your trial has ended. It shows what is used up and how to go on, and keeps your message.",
+        zh: "Credits 用完后给 Arc 发消息，不再误说试用已结束，而是说明用完了什么、怎么继续，并保留你写的消息。",
+      },
+      {
         en: "Checkout now opens on the plan you picked and lists what it includes. You are charged today and every model in Arc opens. From a free trial button you choose the trial, on Auto, or paying today; each says what is charged and when.",
         zh: "结账页现在直接打开你选的套餐，列出它包含什么；今天付款，马上使用 Arc 的全部模型。从“免费试用”按钮进来时，可以选择先试用（使用 Auto）或直接开通。两种方式都写明什么时候扣多少钱。",
       },

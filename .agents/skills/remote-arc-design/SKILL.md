@@ -60,11 +60,13 @@ the old black-gold and navy themes.
   one: the Relay's sign-in pages (`apps/relay/src/auth/auth-page.ts`), the
   page shell before the app loads (`site/marketing-shell.ts`), the status page
   (`uptime/status-style.ts`), the desktop app (`styles/shell.css`), the Chrome
-  extension (`popup.css` and its own font file) and the emails, which show it
-  as an image (`emailWordmark`, redrawn by `pnpm --filter @remotearc/ui
-  email-art`). The phone app sets the name in the system font. Never redraw,
+  extension (`popup.css` and its own font file) and the emails
+  (`emailWordmark`): the mark is a transparent image, redrawn by `pnpm --filter
+  @remotearc/ui email-art`, and the name is bold text, because mail clients do
+  not load the wordmark face and turn text, but not images, over in dark mode.
+  The phone app sets the name in the system font too. Never redraw,
   recolour, outline, crop or animate the mark, and never
-  set the name in another face. The one place the mark moves is the loading
+  set the name in another face anywhere else. The one place the mark moves is the loading
   animation, `ArcLoading` (`components/arc-loading.tsx`, and its copy in the
   desktop app): it draws the mark's own paths in its own colours, the bridge
   from the left end, the return arc back, then the whole mark, and with

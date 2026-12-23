@@ -21,8 +21,8 @@ export const memorySections: DocSection[] = [
   {
     heading: { en: "Across conversations", zh: "跨对话的记忆" },
     text: {
-      en: "To have Arc remember a preference or a project fact, tell it to, or add it in Settings → Memory.",
-      zh: "想让 Arc 记住某个偏好或项目事实，可以直接告诉它，或在设置 → 记忆中添加。",
+      en: "To have Arc remember a preference or a project fact, tell it to, or add it in Settings → Arc Agent → Memory.",
+      zh: "想让 Arc 记住某个偏好或项目事实，可以直接告诉它，或在设置 → Arc Agent → 记忆中添加。",
     },
     list: {
       items: [
@@ -44,8 +44,8 @@ export const memorySections: DocSection[] = [
   {
     heading: { en: "See, edit and delete", zh: "查看、修改与删除" },
     text: {
-      en: "Settings → Memory lists what is saved. You can edit a personal fact, remove an entry or turn memory off.",
-      zh: "设置 → 记忆中列出已保存的内容。你可以修改个人事实、删除条目或关闭记忆功能。",
+      en: "Settings → Arc Agent → Memory lists what is saved. You can edit a personal fact, remove an entry or turn memory off.",
+      zh: "设置 → Arc Agent → 记忆中列出已保存的内容。你可以修改个人事实、删除条目或关闭记忆功能。",
     },
     paragraphs: [
       {

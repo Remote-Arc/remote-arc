@@ -134,6 +134,12 @@ the old black-gold and navy themes.
   day `TimeField` (`docs/design/date-time/README.md`), never the browser's own.
   What a control opens over the page uses `FloatingPanel` or `useFloatingPanel`;
   do not write another one.
+- A box to type in is `TextField` or `TextAreaField` in `components/field.tsx`. In a
+  form, one with a line of its own has its `label` inside the box, and a dropdown
+  beside it is `labelled`: write no line of labels over the boxes. Search boxes and
+  small boxes in a row keep none (`docs/design/fields/README.md`, which also lists
+  the forms still to change). A long list to tick is `MultiSelectField`. A file is chosen
+  with `FileDrop` (`docs/design/files/README.md`).
 - A dialog is `Dialog` in `components/dialog.tsx`, in one of its three sizes. It
   brings the focus, Escape, the phone's Back and the still page behind with it; do
   not write another shell (`docs/design/dialog/README.md`).
@@ -278,7 +284,10 @@ neighbouring page first.
 - **Icons:** the web uses its own line set, `ProductIcon`
   (`apps/ui/src/components/product-icon.tsx`: 24px grid, 1.7 stroke, round
   joins, `currentColor`, 18px by default). Draw a missing icon there in the
-  same style instead of adding an icon library or emoji. The phone app names
+  same style instead of adding an icon library or emoji. Agents are
+  `agents`, Arc is `arc`, Credits are `credits` and skills are `book`. Never the
+  four-pointed star other AI products use; `pnpm star:check` finds one by its shape
+  (`docs/design/icons/README.md`). The phone app names
   icons as Ionicons through `components/icon.tsx`, which draws each as its SF
   Symbol on iOS (`components/icon-symbols.ts`; map a new name there). Never
   use text characters (●, ▾, ✓) as icons. An icon inside a button or link
@@ -296,10 +305,11 @@ neighbouring page first.
   (`docs/design/numbers/README.md`). Never the browser's own look, and never an
   `<input>` of these kinds in a page.
 - **Counts on menu items:** what waits behind an item shows as a small count
-  floating on its icon's top-right corner (`styles/dashboard/nav-count.css`),
-  the same in the open sidebar, the collapsed one and the phone's bottom bar.
-  Never put it in the row beside the name, where a long name and its Beta mark
-  push it to a second line. Add an item's count in `nav-badges.ts`.
+  at the far right of its row in the open side menu
+  (`styles/dashboard/nav-count.css`). In the collapsed menu and the phone's
+  bottom bar, which have only the icon, it floats on the icon's top-right
+  corner. The longest name, its Beta mark and a count must fit on one line
+  (`docs/design/side-menu/README.md`). Add an item's count in `nav-badges.ts`.
 - **Pricing:** plan names, prices and features come from the catalog and
   `features/marketing/plan-copy.ts`; `/pricing` words them in
   `plan-panel-terms.ts`, the home cards in `plan-card-features.ts`. Never type
@@ -370,7 +380,7 @@ Remote Arc look like everyone else. Do not add them.
 - Hairline newspaper columns with square corners.
 
 The product already uses a few of these on purpose, and they stay where they
-are: small uppercase labels for sidebar groups, Dashboard page headers, the
+are: small uppercase labels for Dashboard page headers, the
 pricing page's plan names and product tags; the
 website's white-and-grey two-sentence section headlines; " · " between facts in
 a Dashboard row's metadata line and in plan features. Use

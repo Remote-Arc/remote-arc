@@ -82,6 +82,14 @@ the old black-gold and navy themes.
   Arc's mark, such as the workspace menu. Menu items, buttons and small sizes
   use the `connect` line icon, the same circle and square linked together. The
   `link` icon is for web addresses and file links only.
+- **Arc's mark.** RemoteArc, the company, is the arc above. Arc, the agent, is
+  a piece of sky-blue jelly with two eyes: one drawing and one movement for the
+  Dashboard, the desktop app and the phone app
+  (`packages/app-client/src/arc-jelly.ts`). Where it moves, show it with
+  `ArcJelly` (`components/arc-jelly.tsx`; the phone app's is `FromArcMark`);
+  where it stands still, use `/arc.svg`. Flat, with no outline, shine, shadow or
+  tile behind it. The desktop sidebar draws it as a line icon like its
+  neighbours (`docs/design/from-arc/README.md`).
 - **Name.** Write **RemoteArc** as one word everywhere: titles, metadata,
   store listings, the wordmark, interface text, docs and the copyright line.
   Keep "Remote Arc" only where text names what another program shows today
@@ -340,6 +348,13 @@ neighbouring page first.
   green, Edit files has a blue current, Full access burns orange-red) keep their own
   colours and animation. The owner chose to keep them (2026-12-21); do not
   flatten them to the plain card style.
+- **Deliberate exception:** Arc's mark walks while something in the From Arc
+  row is unread, on Arc's welcome page and beside the answer Arc is working on.
+  While something is unread, the one on the welcome page only looks left and
+  right, as the one in the row does once everything is read. Everywhere else it
+  stands still. The owner chose this (2026-12-23 and 24).
+  It moves only its transform, so nothing around it is laid out or painted
+  again, and with reduced motion it stands still.
 
 ## 7. Words
 

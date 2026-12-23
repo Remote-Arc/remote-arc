@@ -7,17 +7,18 @@
 //   node scripts/report-public-status.mjs --context public-client-mcp \
 //     --passed "Real MCP clients qualified" --failed "Real MCP client qualification failed"
 //
-// Environment: MESSAGE (head commit message), FAILED ("true" when any needed job
-// failed or was cancelled), PRIVATE_REPOSITORY, GITHUB_REPOSITORY_OWNER and
-// TARGET_URL. `gh` must be signed in with the export App's token. When NEEDS
-// holds the workflow's toJSON(needs), it decides the result instead of FAILED,
-// and the failure description names the failed jobs.
+// Environment: MESSAGE (head commit message), NEEDS (the workflow's
+// toJSON(needs)), PRIVATE_REPOSITORY, GITHUB_REPOSITORY_OWNER and TARGET_URL.
+// `gh` must be signed in with the report App's token. Only needed jobs that
+// ended success or skipped pass: any other result, such as a matrix whose Mac
+// job never got a machine (`abandoned`), one GitHub adds later, or none, is
+// reported as a failure, and the description names the jobs that did not pass.
 //
 // The private repository cannot read the public run's logs, so with RUN_TOKEN
 // (the public run's own token, allowed to read Actions), GITHUB_REPOSITORY and
-// GITHUB_RUN_ID, a failure description instead names the failed job, its failed
-// step and the line that says why, read from that job's log. If the log cannot be
-// read, the description falls back to naming the failed jobs.
+// GITHUB_RUN_ID, the description instead names the failed job, its failed step
+// and the line that says why, read from that job's log, and then any job that
+// did not run (no steps) or did not finish (timed out or cancelled). If the run cannot be read, it falls back to naming the jobs.
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
@@ -40,12 +41,32 @@ export function publicStatus({ message = "", failed, context, passed, failedText
   };
 }
 
-/** Names of needed jobs that failed or were cancelled, from toJSON(needs). */
-export function failedNeeds(needsJson) {
+// The only results that count as passed, for needed jobs and for a run's jobs.
+const PASSED = ["success", "skipped"];
+
+/** Needed jobs that did not pass, with how each ended, from toJSON(needs). */
+export function notPassedNeeds(needsJson) {
   const needs = JSON.parse(needsJson);
-  return Object.keys(needs).filter((name) =>
-    ["failure", "cancelled"].includes(needs[name]?.result),
-  );
+  return Object.keys(needs)
+    .map((name) => ({ name, result: String(needs[name]?.result ?? "") }))
+    .filter(({ result }) => !PASSED.includes(result));
+}
+
+/**
+ * Finished jobs of a run that neither passed nor failed, from the run's jobs
+ * API, each said as it ended: a job with no steps never got a machine and "did
+ * not run"; one with steps started, then timed out or was cancelled, and "did
+ * not finish". Failed jobs are described from their logs instead; jobs still
+ * running, such as the report job itself, are left out.
+ */
+export function unfinishedJobs(payload) {
+  return (payload?.jobs ?? [])
+    .filter(
+      (job) =>
+        (job.conclusion != null || job.status === "completed") &&
+        ![...PASSED, "failure"].includes(job.conclusion),
+    )
+    .map((job) => `${job.name} ${job.steps?.length ? "did not finish" : "did not run"}`);
 }
 
 /** Failed jobs of a run, from the run's jobs API, with each one's failed step. */
@@ -104,11 +125,20 @@ export function failureLine(text) {
 }
 
 /**
- * One status description for the failures, within GitHub's length limit: the
- * first failed job and why it failed, with its step's name when that still fits.
+ * One status description within GitHub's length limit: the first failed job
+ * and why it failed, with its step's name when that still fits, then the first
+ * job that did not run or did not finish, so such a job is not read as a
+ * failure and does not hide one.
  */
-export function failureDescription(failures, limit = DESCRIPTION_LIMIT) {
-  if (failures.length === 0) return null;
+export function failureDescription(failures, limit = DESCRIPTION_LIMIT, unfinished = []) {
+  const skipped = unfinished.length
+    ? unfinished[0] + (unfinished.length > 1 ? ` (+${unfinished.length - 1} more)` : "")
+    : "";
+  if (failures.length === 0) return skipped ? skipped.slice(0, limit) : null;
+  if (skipped) {
+    const room = limit - skipped.length - 2;
+    return `${failureDescription(failures, Math.max(room, 1))}; ${skipped}`.slice(0, limit);
+  }
   const [first, ...rest] = failures;
   const job = first.job + (rest.length ? ` (+${rest.length} more)` : "");
   const full = [job, first.step, first.line].filter(Boolean).join(" › ");
@@ -135,7 +165,7 @@ export async function readFailureDescription(env, request = fetch) {
   const failures = failedJobSteps(jobs).slice(0, 3);
   for (const failure of failures)
     failure.line = failureLine(await (await read(`${api}/jobs/${failure.id}/logs`)).text());
-  return failureDescription(failures);
+  return failureDescription(failures, DESCRIPTION_LIMIT, unfinishedJobs(jobs));
 }
 
 function option(args, name) {
@@ -145,8 +175,9 @@ function option(args, name) {
 }
 
 /**
- * The failure description: why the first failed job failed when its log can be
- * read, else the failure text naming the failed jobs.
+ * The failure description: why the first failed job failed and which jobs did
+ * not run when the run can be read, else the failure text naming the needed
+ * jobs that did not pass, each with how it ended unless it failed.
  */
 export async function failureText({ failedText, failedJobs, env, request = fetch }) {
   if (!failedJobs?.length) return failedText;
@@ -161,11 +192,14 @@ export async function failureText({ failedText, failedJobs, env, request = fetch
 }
 
 async function main(args, env) {
-  const failedJobs = env.NEEDS ? failedNeeds(env.NEEDS) : null;
+  if (!env.NEEDS) throw new Error("Missing NEEDS");
+  const failedJobs = notPassedNeeds(env.NEEDS).map(({ name, result }) =>
+    result === "failure" ? name : `${name} (${result || "no result"})`,
+  );
   const failedText = await failureText({ failedText: option(args, "--failed"), failedJobs, env });
   const status = publicStatus({
     message: env.MESSAGE,
-    failed: failedJobs ? failedJobs.length > 0 : env.FAILED === "true",
+    failed: failedJobs.length > 0,
     context: option(args, "--context"),
     passed: option(args, "--passed"),
     failedText,

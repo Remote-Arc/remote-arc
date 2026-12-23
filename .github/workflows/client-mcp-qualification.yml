@@ -102,7 +102,8 @@ jobs:
           MESSAGE: ${{ github.event.head_commit.message }}
           PRIVATE_REPOSITORY: ${{ secrets.PRIVATE_REPOSITORY }}
           TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+          # Only success and skipped pass: a job that never got a machine does not.
+          NEEDS: ${{ toJSON(needs) }}
         run: >-
           node scripts/report-public-status.mjs --context public-client-mcp
           --passed "Real MCP clients qualified in the public repository"

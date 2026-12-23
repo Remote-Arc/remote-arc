@@ -34,16 +34,15 @@ grey, R, G and B equal. `LIGHT_LEVELS` and `DARK_LEVELS` in
 
 Buttons (`components/button.css`, `--ra-button-*`), the website's too:
 
-| Kind      | Light                                           | Dark                                                 |
-| --------- | ----------------------------------------------- | ---------------------------------------------------- |
-| Primary   | `#1d1b19`, white text; hover `#000000`          | `#f6f6f7`, `#0e0e10` text; hover `#ffffff`           |
-| Secondary | 4% ink fill, hairline 17-28%, `#1d1b19` text    | 5.5% white fill, hairline 20-9%, `#f4f4f5` text      |
-| Quiet     | no fill, `#4a4743` text; 7% ink fill on hover   | no fill, `#c4c4c7` text; 7% white fill on hover      |
-| Danger    | 6% red fill, hairline 30-44%, `#a8201a` text    | 9% red fill, hairline 40-20%, `#ff8a82` text         |
-| Focus     | 2px `#0284c7` ring, 3px out                     | 2px `#7dd3fc` ring, 3px out                          |
-
-Pages not moved to it yet take their dark primary from
-`components/action-primary.css`.
+| Kind      | Light                                            | Dark                                                |
+| --------- | ------------------------------------------------ | --------------------------------------------------- |
+| Primary   | `#1d1b19`, white text; hover `#000000`           | `#f6f6f7`, `#0e0e10` text; hover `#ffffff`          |
+| Secondary | 7% ink fill, 12% on hover, `#1d1b19` text        | 9% white fill, 15% on hover, `#f2f2f3` text         |
+| Quiet     | no fill, 7% ink fill on hover                    | no fill, `#b4b4b6` text; 7% white fill on hover     |
+| Danger    | as secondary, `#a8201a` text                     | as secondary, `#ff8a82` text                        |
+| Destroy   | `#bf2730`, white text                            | `#d93b41`, white text                               |
+| Go        | no fill, secondary's text and a thin arrow       | the same                                            |
+| Focus     | 2px `#0284c7` ring, 3px out                      | 2px `#7dd3fc` ring, 3px out                         |
 
 Arc's glow (`arc-product-polish.css`): `--arc-glow-a` `#b99ee5` / `#79668e`,
 `--arc-glow-b` `#e8bca9` / `#976f5e` (light / dark).

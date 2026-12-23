@@ -192,7 +192,7 @@ neighbouring page first.
   `--site-line`), not shadows. Shadows are for floating layers only: menus,
   dialogs, the dark primary glow.
 - **Radius** follows the level of the thing: small controls 5-7px, inputs
-  7-8px, cards and panels 10-12px, website stages 20-24px, pills 999px. A button's come with the
+  6-8px, cards and panels 10-12px, website stages 20-24px. A button's come with the
   component; a control beside it uses `--ra-control-radius-*`. Match the neighbour instead of picking a
   new number.
 - **Phone app:** sizes come from `apps/mobile/src/theme/metrics.ts` (radius
@@ -213,15 +213,17 @@ neighbouring page first.
   that is loading shows `ArcLoading`, and a spinner stays only inside a
   button or row that is busy.
 - **Buttons:** one button for the whole web product, chosen by the owner
-  (22 December 2026): `Button`, `ButtonLink` and `IconButton` in
+  (23 December 2026): `Button`, `ButtonLink` and `IconButton` in
   `components/button.tsx`, drawn by `styles/components/button.css`. Flat, with
-  no gradient fill, shadow or glow. A button with words has fully round ends at every height where it
-  stands on the page, and small corners in a card or a dialog, which says so
-  with `raSmallCorners`. An icon alone, a
-  segmented bar, a search field, a picker, the small tools in a table or a code
-  block, and everything in Admin have small corners, about a quarter of the
-  height (`--ra-control-radius-*`). The chat's send button is a circle.
-  - Four kinds: `primary`, `secondary`, `quiet` and `danger`. A screen for one
+  no edge, gradient, shadow or glow. Every button has one small corner, 8px and
+  6px on a small one, on the page, in a card and in a dialog, with words or with
+  only an icon. A field, a dropdown and a filter beside it have 6px, the list
+  that opens 8px and a row in it 5px (`--ra-control-radius-*`). The public
+  website keeps round ends and a hairline (`website-controls.css`).
+  - Six kinds: `primary`; `secondary`, a quiet grey ground; `quiet`, no ground;
+    `danger`, the same grey with red words, which asks first; `destroy`, solid
+    red, only for the last press in the dialog that asks; and `go`, words and a
+    thin arrow, for what leads somewhere else ("See all"). A screen for one
     thing at a time (sign-in, a second step, checkout, a dialog) has one
     `primary` at most. Cards that each wait for an answer, as on Security, have
     one each at most. Rows of a list and ordinary settings cards have none. A
@@ -240,16 +242,21 @@ neighbouring page first.
     between buttons, and between a button and anything else to tap.
   - Label buttons with a verb and its object. A state (Online, Offline, Failed)
     is a dot and its word, with no fill behind them. A role (Owner), a plan
-    (Pro) or a version is plain text. What cannot be pressed never gets a round
-    frame or a fill: beside a round button it reads as one.
-  - Picking one of a few is not a button. `SegmentedControl` is the one bar for
-    it, on the website, the Dashboard and in Admin. It always has its frame and
-    keeps one line: with more answers than may fit (`many`) they slide in it.
-    With `panel` it switches a whole part of the page and works as tabs. Choices
-    that come in groups, or of which none is needed, are `OptionChip`: the
+    (Pro) or a version is plain text. What cannot be pressed never gets a
+    frame or a fill: beside a button it reads as one.
+  - Picking one of a few is not a button. A filter or a view of two to six is
+    `SegmentedControl`: no frame, a soft grey under the chosen one. An answer
+    that is kept, such as a setting or monthly and yearly, takes `asSwitch`: two
+    or three on one quiet ground. A long list of categories is a `SelectField`
+    with counts, on the search box's line. Where a
+    bar's answers do not fit, as on a phone, it becomes that dropdown by itself:
+    words are never cut (only the public website's `slides`). With `panel` it
+    switches a whole part of the page and works as tabs. Choices that come in groups, or of which none is needed, are `OptionChip`: the
     chosen one is grey with a brighter line, never the primary button's white.
-  - Pages not moved over yet still have the old ones. Do not copy those, and do
-    not restyle the shared one: `pnpm button:check` fails.
+  - A row that opens is pressed anywhere on it and shows an arrow; the word
+    appears on the row that is pointed at (AI connections).
+  - Admin still has old ones (`adminOutlineBtn`). Do not copy those, and do not
+    restyle the shared one: `pnpm button:check` fails.
 - **Results and notices:** how something ended is told with one set of shared
   components (`docs/design/status-marks/README.md`): `ResultPanel` for a page or
   a dialog that exists to tell it, `Notice` inside a page, both with the solid

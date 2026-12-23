@@ -297,6 +297,16 @@ var virtualKeys = func() map[string]uint16 {
 var extendedKeys = map[string]bool{"pageup": true, "pagedown": true, "end": true, "home": true, "left": true, "up": true, "right": true, "down": true, "insert": true, "delete": true, "win": true, "menu": true}
 
 func (p *windowsPlatform) Send(steps []Step, abort func() bool) (int, error) {
+	return p.send(steps, abort, true)
+}
+
+// SendOwner sends the owner's own input, which the pointer moving away does not
+// stop: a button would stay down.
+func (p *windowsPlatform) SendOwner(steps []Step) (int, error) {
+	return p.send(steps, func() bool { return false }, false)
+}
+
+func (p *windowsPlatform) send(steps []Step, abort func() bool, check bool) (int, error) {
 	sent := 0
 	err := p.w.do(func() error {
 		// The pointer stays where this action put it: if the person moves it
@@ -313,7 +323,7 @@ func (p *windowsPlatform) Send(steps []Step, abort func() bool) (int, error) {
 		}
 		moved := func() bool {
 			now, ok := cursor()
-			return placed && ok && !near(now, at)
+			return check && placed && ok && !near(now, at)
 		}
 		// An injected move reaches the pointer shortly after SendInput returns;
 		// wait for it so it is not mistaken for the person moving the mouse.

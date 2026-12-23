@@ -19,7 +19,7 @@ func activeProcessLimit() int {
 	return n
 }
 func (p *Processes) backgroundCountLocked() int {
-	running := 0
+	running := p.startingBackground
 	for _, m := range p.items {
 		select {
 		case <-m.done:
@@ -32,7 +32,7 @@ func (p *Processes) backgroundCountLocked() int {
 	return running
 }
 func (p *Processes) activeCountLocked() int {
-	active := 0
+	active := p.starting
 	for _, m := range p.items {
 		select {
 		case <-m.done:

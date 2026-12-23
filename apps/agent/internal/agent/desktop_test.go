@@ -285,6 +285,7 @@ func TestDesktopStatusForTheTray(t *testing.T) {
 				t.Fatal("pausing from the tray shows as paused")
 			}
 			a.SetAIPaused(false)
+			<-a.Desktop.ResumeAI() // one more waits until the first has counted
 			if a.DesktopStatus()["ai_paused"] != false {
 				t.Fatal("resuming from the tray shows as running")
 			}

@@ -106,7 +106,7 @@ func (m *Manager) unlock(ctx context.Context, password string, ai bool) (bool, e
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if ai {
-		if err := m.aiPausedErr(); err != nil {
+		if err := m.aiTurn(); err != nil {
 			return false, err
 		}
 	}

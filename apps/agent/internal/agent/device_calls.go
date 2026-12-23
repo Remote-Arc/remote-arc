@@ -21,10 +21,10 @@ const (
 )
 
 // callReplyMargin is how long before the Relay stops waiting an unfinished call
-// is answered, so that the answer still arrives. Keep it below 1.7 seconds: a
-// command that runs into its own limit leaves the Relay 5 seconds, stopping it
-// takes up to 3.3 (execution/process.go), and its output is lost when this
-// answer comes first. Tests shorten it.
+// is answered, so that the answer still arrives. Keep it well below
+// execution.StopReplyMargin: a command that does not stop in time is reported
+// with its output then, which is lost when this answer comes first. Tests
+// shorten it.
 var callReplyMargin = time.Second
 
 // callStopWait is how long the end of a connection waits for its calls: a

@@ -64,7 +64,8 @@ type Agent struct {
 	settings           sync.Mutex
 	capacity           *capacityProbe
 	state              computerState
-	path               pathMemory // what earlier connections say about the way to the Relay
+	desktopSeen        desktopReading // for the local status (status.go)
+	path               pathMemory     // what earlier connections say about the way to the Relay
 	wallClock          func() time.Time
 	stuckCalls         atomic.Int32 // answered as unfinished and still going on (device_calls.go)
 	releasePrune       sync.Once    // one cleanup attempt after the first healthy service connection
@@ -105,23 +106,6 @@ func (a *Agent) wallNow() time.Time {
 var runnerBypass = regexp.MustCompile(`(?i)(playwright|puppeteer|selenium|chromedriver|webdriver)`)
 
 func (a *Agent) cfg() config.Config { a.mu.Lock(); defer a.mu.Unlock(); return a.Config }
-func (a *Agent) Status() map[string]any {
-	// Work that stopping this Agent would interrupt, reported as counts only so
-	// a newer CLI can decide whether an automatic upgrade is safe.
-	work := map[string]any{"managedProcesses": 0, "browser_runner_sessions": 0}
-	if a.Core != nil && a.Core.Processes != nil {
-		work["managedProcesses"] = a.Core.Processes.ActiveCount()
-	}
-	if a.Browser != nil {
-		work["browser_runner_sessions"] = a.Browser.ActiveSessions()
-	}
-	// rc.5 launchers still read this field before deciding whether work is idle.
-	// Keep the deprecated alias so mixed-version upgrades cannot lose sessions.
-	work["browserRunnerSessions"] = work["browser_runner_sessions"]
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	return map[string]any{"activeWork": work, "executionPaused": a.WakeOnly || a.Config.ExecutionPaused, "engine": "go", "version": a.Version, "pid": os.Getpid(), "deviceId": a.Config.DeviceID, "mode": a.Config.Mode, "connected": a.connected, "connectedAt": a.connectedAt, "connectionSequence": a.connectionSequence, "liveSequence": a.liveSequence, "fileDurability": config.FileDurability(), "undoDurability": config.UndoDurability(), "backgroundProcess": a.BackgroundProcess, "desktop": a.DesktopStatus()}
-}
 func (a *Agent) identityValid() bool {
 	saved, e := a.Load()
 	cfg := a.cfg()
@@ -389,6 +373,7 @@ func (a *Agent) perform(ctx context.Context, call protocol.Call, awake *power.Ma
 	}
 }
 func (a *Agent) Run(ctx context.Context) error {
+	defer a.startDesktop()() // first here, so that it is the last to wait
 	if a.Core != nil {
 		defer a.Core.Close()
 		a.resumeTransfers()
@@ -401,7 +386,6 @@ func (a *Agent) Run(ctx context.Context) error {
 		// A coding agent does not outlive the Agent; the Relay resumes its session.
 		defer a.Sessions.StopAll()
 	}
-	a.checkDesktopVideo()
 	for ctx.Err() == nil {
 		if !a.identityValid() {
 			return ErrRevoked

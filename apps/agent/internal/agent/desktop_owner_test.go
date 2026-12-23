@@ -258,9 +258,10 @@ func TestLiveDesktopMessagesReachTheDesktop(t *testing.T) {
 	if !a.Desktop.AIPaused() || a.DesktopStatus()["ai_paused"] != true {
 		t.Fatal("the computer's own menu pauses the AI")
 	}
+	next(desktop.ControlStateType)
 	a.SetAIPaused(false)
-	if a.Desktop.AIPaused() {
-		t.Fatal("and resumes it")
+	if state := next(desktop.ControlStateType); state["ai_paused"] != false || a.Desktop.AIPaused() {
+		t.Fatalf("and resumes it: %v", state)
 	}
 
 	// A viewer's input that cannot be used is refused back to it.

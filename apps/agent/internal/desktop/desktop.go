@@ -114,7 +114,10 @@ type Platform = platform
 func NewOn(p Platform) *Manager { return newManager(p, time.Now) }
 
 func newManager(p platform, now func() time.Time) *Manager {
-	return &Manager{p: p, now: now}
+	m := &Manager{p: p, now: now}
+	m.ctl.out = make(chan map[string]any, 16)
+	m.ctl.queue = newInputQueue(inputQueueSize, m.runInput)
+	return m
 }
 
 // Available reports whether this computer can serve desktop control at all.
@@ -149,12 +152,17 @@ func (m *Manager) Call(ctx context.Context, tool string, args map[string]any, po
 	if tool == "desktop_act" && screenActions[protocol.OptionalString(args, "action")] {
 		return m.screenAction(ctx, args)
 	}
+	// Refused before it waits for its turn, and again once it has it: the
+	// owner may pause the AI meanwhile.
+	if err := m.aiPausedErr(); err != nil {
+		return nil, err
+	}
 	if err := m.p.Start(); err != nil {
 		return nil, fail(ErrUnsupported, err.Error())
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if err := m.aiPausedErr(); err != nil {
+	if err := m.aiTurn(); err != nil {
 		return nil, err
 	}
 	if reason := m.lockReason(); reason != "" {

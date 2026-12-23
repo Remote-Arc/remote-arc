@@ -20,12 +20,32 @@ func (a *Agent) desktopReady() bool {
 	return a.Desktop != nil && a.Core != nil && a.Core.Mode != "safe" && a.Core.Mode != "developer" && a.Desktop.Available()
 }
 
-// checkDesktopVideo starts the system encoder check before the first
-// connection: the hello offers video only once it has passed, and waits for
-// it only briefly.
-func (a *Agent) checkDesktopVideo() {
+// desktopReleaseWait is how long the Agent, before it ends, waits for the
+// computer to let go of what viewers held. A long text that is still being
+// typed takes about 2 seconds. With callStopWait it stays below the 10 seconds
+// after which the supervisor ends the process (cli/supervisor.go). Tests
+// shorten it.
+var desktopReleaseWait = 3 * time.Second
+
+// startDesktop starts the system encoder check before the first connection:
+// the hello offers video only once it has passed, and waits for it only
+// briefly. The function it returns runs when the Agent ends, after everything
+// else has: no key or button that a viewer held may stay down, and nobody lets
+// it go once the process is gone. The end of the connection has already asked
+// for the release, which goes on while the rest of the Agent ends.
+func (a *Agent) startDesktop() (end func()) {
 	if a.desktopReady() {
 		a.Desktop.CheckVideo()
+	}
+	return func() {
+		if a.Desktop == nil {
+			return
+		}
+		select {
+		case <-a.Desktop.EndAllInput():
+		case <-time.After(desktopReleaseWait):
+			a.log("warn", "Live Desktop: this computer did not take input while the Agent stopped, so a key or mouse button may still be held. Press and release it at the computer.")
+		}
 	}
 }
 
@@ -256,7 +276,9 @@ func (a *Agent) logVideo(signal desktopvideo.Signal) {
 }
 
 // stopDesktop ends watching and releases every key and button a viewer held,
-// when the Relay connection ends. A paused AI stays paused.
+// when the Relay connection ends. The release may come later, once the
+// computer takes input again: neither the next connection nor the loop that
+// reads from the Relay waits for it. A paused AI stays paused.
 func (a *Agent) stopDesktop() {
 	if a.Desktop == nil {
 		return
@@ -298,6 +320,9 @@ func (a *Agent) desktopMessage(kind string, data []byte) bool {
 	if json.Unmarshal(data, &event) != nil {
 		return true
 	}
+	if kind == "desktop_ai" && event.Action == "pause" {
+		a.Desktop.PauseAI() // before anything that can take time or refuse it
+	}
 	if !a.desktopServes() {
 		a.stopDesktop()
 		return true
@@ -320,8 +345,6 @@ func (a *Agent) desktopMessage(kind string, data []byte) bool {
 		a.Desktop.QueueInput(event.Session, event.Seq, event.Event, event.End)
 	case "desktop_ai":
 		switch event.Action {
-		case "pause":
-			go a.Desktop.PauseAI() // waits for the AI's current step
 		case "resume":
 			a.Desktop.ResumeAI()
 		case "state":
@@ -371,7 +394,8 @@ func (a *Agent) DesktopStatus() map[string]any {
 	return map[string]any{"ai_active": a.Desktop.AIActive(), "ai_paused": a.Desktop.AIPaused()}
 }
 
-// SetAIPaused pauses or resumes the AI's desktop input from this computer.
+// SetAIPaused pauses or resumes the AI's desktop input from this computer. A
+// pause counts at once, a resume as soon as the action it stopped has ended.
 func (a *Agent) SetAIPaused(paused bool) {
 	if a.Desktop == nil {
 		return

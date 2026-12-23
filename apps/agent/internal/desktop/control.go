@@ -13,9 +13,11 @@ package desktop
 //     security prompts included: this is the owner's own computer, which
 //     they also see in full (protected.go). No AI ever reaches those.
 //   - When a viewer leaves, every key and button it held is released.
-//   - The owner can pause the AI. Pausing stops any AI input at its next step
-//     and refuses new desktop calls; only the owner resumes it, and the AI
-//     must look again first. A pause never ends on its own.
+//   - The owner can pause the AI (ai_pause.go).
+//
+// The computer can take long over one input, or not come back from it. What
+// sends input waits for that, and so does an AI's desktop action (aiTurn). The
+// loop that reads from the Relay, a pause and the end of a connection never do.
 
 import (
 	"fmt"
@@ -24,13 +26,8 @@ import (
 	"time"
 )
 
-// ControlStateType tells viewers whether the AI is paused.
-const ControlStateType = "desktop_control_state"
-
 // InputRefusedType tells one viewer why its input was not sent.
 const InputRefusedType = "desktop_input_refused"
-
-const ErrAIPaused = "DESKTOP_AI_PAUSED"
 
 const (
 	maxRemoteText   = 500
@@ -52,25 +49,32 @@ type inputSession struct {
 }
 
 type controlState struct {
-	mu       sync.Mutex
-	paused   bool
+	// out carries control changes to the viewers.
+	out chan map[string]any
+	// queue runs viewer input in order, off the Relay connection's read loop
+	// (control_queue.go).
+	queue *inputQueue
+	// generation changes when the Relay connection ends, so input queued
+	// before that is never sent after its keys were released.
+	generation atomic.Int64
+	// paused is the number of the pause the AI is under, 0 for none, and
+	// pauses counts them (ai_pause.go).
+	paused, pauses atomic.Int64
+
+	// sending is held while a viewer's input goes to the computer, for as long
+	// as the computer takes. Only what sends input and an AI's action before it
+	// begins (aiTurn) may wait for it.
+	sending  sync.Mutex
 	sessions map[string]*inputSession
-	out      chan map[string]any
+
+	// mu is held for a moment, to read or set the fields below or to keep two
+	// messages in order, and never while the computer is asked for anything.
+	mu sync.Mutex
 	// lastRemote is when a viewer last sent input, which speeds up frames;
 	// lastRemoteAct when it last clicked, pressed a key, typed or scrolled,
 	// which stops an AI's batch of actions (batch.go).
 	lastRemote    time.Time
 	lastRemoteAct time.Time
-	// pausing stops AI input at its next step while a pause waits for it.
-	pausing atomic.Bool
-	// queue runs viewer input in order, off the Relay connection's read loop
-	// (control_queue.go).
-	queue     *inputQueue
-	queueOnce sync.Once
-	// generation changes when the Relay connection ends, so input queued
-	// before that is never sent after its keys were released. It is read
-	// without mu, so queuing input never waits for input being sent.
-	generation atomic.Int64
 }
 
 // keyboardWindowLister is a platform that can list the windows, with the one
@@ -98,35 +102,14 @@ func sendOwner(p platform, steps []Step) {
 }
 
 // ControlMessages are control changes for the Relay to pass to viewers.
-func (m *Manager) ControlMessages() <-chan map[string]any {
-	m.ctl.mu.Lock()
-	defer m.ctl.mu.Unlock()
-	return m.controlOutLocked()
-}
+func (m *Manager) ControlMessages() <-chan map[string]any { return m.ctl.out }
 
-func (m *Manager) controlOutLocked() chan map[string]any {
-	if m.ctl.out == nil {
-		m.ctl.out = make(chan map[string]any, 16)
-	}
-	return m.ctl.out
-}
-
-func (m *Manager) emitControlLocked(msg map[string]any) {
+// emitControl queues a control message, or drops it when nobody takes them.
+func (m *Manager) emitControl(msg map[string]any) {
 	select {
-	case m.controlOutLocked() <- msg:
+	case m.ctl.out <- msg:
 	default:
 	}
-}
-
-func (m *Manager) stateLocked(reason string) map[string]any {
-	return map[string]any{"type": ControlStateType, "ai_paused": m.ctl.paused, "reason": reason}
-}
-
-// ControlState sends whether the AI is paused, for a viewer that just joined.
-func (m *Manager) ControlState() {
-	m.ctl.mu.Lock()
-	defer m.ctl.mu.Unlock()
-	m.emitControlLocked(m.stateLocked("current"))
 }
 
 // remoteActive reports whether the owner used the computer from a viewer in
@@ -137,76 +120,32 @@ func (m *Manager) remoteActive() bool {
 	return !m.ctl.lastRemote.IsZero() && m.now().Sub(m.ctl.lastRemote) < remoteActiveFor
 }
 
-// AIPaused reports whether the owner paused the AI.
-func (m *Manager) AIPaused() bool {
-	m.ctl.mu.Lock()
-	defer m.ctl.mu.Unlock()
-	return m.ctl.paused
-}
-
-// PauseAI stops the AI's desktop input until the owner resumes it.
-func (m *Manager) PauseAI() {
-	if m == nil {
-		return
-	}
-	m.ctl.pausing.Store(true)
-	m.mu.Lock() // waits for any AI action, which stops at its next step
-	m.ctl.pausing.Store(false)
-	m.ctl.mu.Lock()
-	m.ctl.paused = true
-	m.emitControlLocked(m.stateLocked("paused"))
-	m.ctl.mu.Unlock()
-	m.mu.Unlock()
-}
-
-// ResumeAI lets the AI act again. Its old snapshots are forgotten: the screen
-// changed while it was paused, so it must look again.
-func (m *Manager) ResumeAI() {
-	if m == nil {
-		return
-	}
-	m.mu.Lock()
-	m.snapshots = nil
-	m.ctl.mu.Lock()
-	m.ctl.paused = false
-	m.emitControlLocked(m.stateLocked("resumed"))
-	m.ctl.mu.Unlock()
-	m.mu.Unlock()
-}
-
-// aiPausedErr refuses an AI desktop call while the owner has paused the AI.
-func (m *Manager) aiPausedErr() error {
-	if m.ctl.pausing.Load() || m.AIPaused() {
-		return fail(ErrAIPaused, "the owner paused Remote Arc in Live Desktop. Wait until they resume it, then take a new desktop_snapshot. Do not try to work around the pause.")
-	}
-	return nil
-}
-
 // QueueInput sends a viewer's input, or ends its session when end is set, in
 // order and without holding up the caller: a long text, or a computer slower
 // than the mouse, never delays the Relay connection's other messages. Moves
 // waiting their turn collapse into the newest (control_queue.go). A full
-// queue refuses other input; an end waits for room.
+// queue refuses other input, but always takes an end.
 func (m *Manager) QueueInput(session string, seq int64, event map[string]any, end bool) {
 	if m == nil {
 		return
 	}
-	m.ctl.queueOnce.Do(func() { m.ctl.queue = newInputQueue(inputQueueSize, m.runInput) })
 	job := &inputJob{session: session, seq: seq, event: event, end: end, generation: m.ctl.generation.Load()}
 	if m.ctl.queue.add(job) {
 		return
 	}
-	m.ctl.mu.Lock()
-	m.emitControlLocked(map[string]any{"type": InputRefusedType, "session": session, "error": ErrInvalidRequest + ": input is arriving faster than the computer can take it; it was dropped."})
-	m.ctl.mu.Unlock()
+	m.emitControl(map[string]any{"type": InputRefusedType, "session": session, "error": ErrInvalidRequest + ": input is arriving faster than the computer can take it; it was dropped."})
 }
 
 func (m *Manager) runInput(job *inputJob) {
-	if job.end {
+	switch {
+	case job.released != nil:
+		m.releaseAll()
+		close(job.released)
+	case job.end:
 		m.EndInput(job.session)
-		return
+	default:
+		m.remoteInput(job.session, job.seq, job.event, job.generation)
 	}
-	m.remoteInput(job.session, job.seq, job.event, job.generation)
 }
 
 // EndInput releases every key and button a viewer held, when it leaves.
@@ -214,8 +153,8 @@ func (m *Manager) EndInput(session string) {
 	if m == nil {
 		return
 	}
-	m.ctl.mu.Lock()
-	defer m.ctl.mu.Unlock()
+	m.ctl.sending.Lock()
+	defer m.ctl.sending.Unlock()
 	if s := m.ctl.sessions[session]; s != nil {
 		m.releaseLocked(s)
 		delete(m.ctl.sessions, session)
@@ -223,14 +162,18 @@ func (m *Manager) EndInput(session string) {
 }
 
 // EndAllInput releases everything every viewer held, when the Relay
-// connection drops.
-func (m *Manager) EndAllInput() {
-	if m == nil {
-		return
-	}
-	m.ctl.mu.Lock()
-	defer m.ctl.mu.Unlock()
+// connection drops. It does not wait for the computer: the release takes its
+// turn after the input being sent, and before anything a viewer of the next
+// connection sends, whose keys it so never touches. What the viewers sent and
+// is still waiting is dropped. The channel is closed once all is released.
+func (m *Manager) EndAllInput() <-chan struct{} {
 	m.ctl.generation.Add(1)
+	return m.ctl.queue.releaseAll()
+}
+
+func (m *Manager) releaseAll() {
+	m.ctl.sending.Lock()
+	defer m.ctl.sending.Unlock()
 	for id, s := range m.ctl.sessions {
 		m.releaseLocked(s)
 		delete(m.ctl.sessions, id)
@@ -251,7 +194,10 @@ func (m *Manager) releaseLocked(s *inputSession) {
 		if own, _ := m.ownInput(); own != nil {
 			p = own
 		}
-		sendOwner(p, steps)
+		// One by one: what the computer refuses must not keep the rest down.
+		for _, step := range steps {
+			sendOwner(p, []Step{step})
+		}
 	}
 }
 
@@ -297,8 +243,8 @@ func (m *Manager) remoteInput(session string, seq int64, event map[string]any, g
 	if own == nil && ownErr == nil && (m.p.Ready() != nil || m.p.Start() != nil) {
 		return
 	}
-	m.ctl.mu.Lock()
-	defer m.ctl.mu.Unlock()
+	m.ctl.sending.Lock()
+	defer m.ctl.sending.Unlock()
 	if generation >= 0 && generation != m.ctl.generation.Load() {
 		return
 	}
@@ -307,12 +253,10 @@ func (m *Manager) remoteInput(session string, seq int64, event map[string]any, g
 		return
 	}
 	s.lastSeq, s.seen = seq, m.now()
-	m.ctl.lastRemote = s.seen
-	if kind, _ := event["kind"].(string); kind != "move" {
-		m.ctl.lastRemoteAct = s.seen
-	}
+	kind, _ := event["kind"].(string)
+	m.noteRemote(s.seen, kind != "move")
 	refuse := func(err error) {
-		m.emitControlLocked(map[string]any{"type": InputRefusedType, "session": session, "error": err.Error()})
+		m.emitControl(map[string]any{"type": InputRefusedType, "session": session, "error": err.Error()})
 	}
 	p := m.p
 	switch reason := m.lockReason(); {
@@ -335,6 +279,17 @@ func (m *Manager) remoteInput(session string, seq int64, event map[string]any, g
 	}
 	if len(steps) > 0 {
 		sendOwner(p, steps)
+	}
+}
+
+// noteRemote records that a viewer used the computer at that moment; acted
+// is false when it only moved the pointer.
+func (m *Manager) noteRemote(at time.Time, acted bool) {
+	m.ctl.mu.Lock()
+	defer m.ctl.mu.Unlock()
+	m.ctl.lastRemote = at
+	if acted {
+		m.ctl.lastRemoteAct = at
 	}
 }
 

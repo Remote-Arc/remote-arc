@@ -244,15 +244,15 @@ func TestAIScreenActionsStopForAPauseThatCameWhileTheyWaited(t *testing.T) {
 	if len(u.typed) != 0 {
 		t.Fatalf("typed %q while paused", u.typed)
 	}
-	m.ResumeAI()
+	<-m.ResumeAI()
 	u.reason = ""
 	l := &lockPlatform{unlockPlatform: u}
 	m.p = l
-	m.ctl.pausing.Store(true)
+	m.PauseAI()
 	if _, err := m.lock(context.Background(), true); err == nil || !strings.HasPrefix(err.Error(), ErrAIPaused) {
 		t.Fatalf("got %v", err)
 	}
-	m.ctl.pausing.Store(false)
+	<-m.ResumeAI()
 	if l.presses != 0 {
 		t.Fatalf("pressed %d times while paused", l.presses)
 	}

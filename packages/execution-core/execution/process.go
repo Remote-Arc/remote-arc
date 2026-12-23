@@ -7,8 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
-	"os"
 	"os/exec"
 	"regexp"
 	"runtime"
@@ -94,10 +92,13 @@ type Processes struct {
 	items   map[string]*managed
 	closed  bool
 	history processHistory
+	// Commands on their way to items (process_start.go).
+	starting, startingBackground int
+	launches                     sync.WaitGroup
 }
 
 func NewProcesses() *Processes { return &Processes{items: map[string]*managed{}} }
-func (m *managed) kill()       { m.killOnce.Do(func() { terminateTree(m.cmd) }) }
+func (m *managed) kill()       { m.killOnce.Do(func() { stopTree(m.cmd) }) }
 func (m *managed) status() map[string]any {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -126,97 +127,6 @@ func (m *managed) text(b *cappedBuffer) string {
 	return s
 }
 
-// start launches a managed process. backgroundLimit, when above zero, is how
-// many background tasks this computer may run under the account's plan; a
-// new background task beyond it is refused before anything starts.
-func (p *Processes) start(command, cwd string, deadline time.Duration, secret string, background bool, backgroundLimit int) (*managed, error) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if p.closed {
-		return nil, errors.New("Execution core is closed.")
-	}
-	p.cleanup()
-	if background && backgroundLimit > 0 {
-		if running := p.backgroundCountLocked(); running >= backgroundLimit {
-			return nil, fmt.Errorf("BACKGROUND_TASK_LIMIT: this account's plan allows no more background tasks right now (%d running on this computer). Wait for one to finish with process_status, or stop one with stop_process, then start this again.", running)
-		}
-	}
-	if active, limit := p.activeCountLocked(), activeProcessLimit(); active >= limit {
-		return nil, fmt.Errorf("Remote Arc already has the maximum number of managed background processes on this device. Running: %d; limit: %d. Finished tasks do not count. Set REMOTEARC_MAX_ACTIVE_PROCESSES to 1-256 to change the limit.", active, limit)
-	}
-	// os.StartProcess checks the working directory only when SysProcAttr is
-	// unset, and Windows always sets it. Check it here so a missing or wrong
-	// cwd is reported the same way on every platform.
-	if cwd != "" {
-		info, e := os.Stat(cwd)
-		if e != nil {
-			if pathErr, ok := e.(*fs.PathError); ok {
-				pathErr.Op = "chdir"
-			}
-			return nil, e
-		}
-		if !info.IsDir() {
-			return nil, &fs.PathError{Op: "chdir", Path: cwd, Err: errNotADirectory}
-		}
-	}
-	cmd := shellCommand(command)
-	cmd.Dir = cwd
-	cmd.WaitDelay = 3 * time.Second
-	m := &managed{id: randomID(), command: command, cwd: cwd, cmd: cmd, started: time.Now(), secret: secret, background: background, done: make(chan struct{})}
-	cmd.Stdout = &m.out
-	cmd.Stderr = &m.err
-	if secret != "" {
-		cmd.Stdin = strings.NewReader(secret)
-	}
-	if e := cmd.Start(); e != nil {
-		return nil, e
-	}
-	p.items[m.id] = m
-	if background {
-		p.remember(m.id, "running")
-		p.history.save()
-	}
-	go func() {
-		e := cmd.Wait()
-		m.mu.Lock()
-		now := time.Now()
-		m.ended = &now
-		code := 0
-		if e != nil {
-			code = cmd.ProcessState.ExitCode()
-			m.signal = processSignal(cmd.ProcessState)
-			if code < 0 {
-				m.code = nil
-			} else {
-				m.code = &code
-			}
-		} else {
-			m.code = &code
-		}
-		m.mu.Unlock()
-		p.mu.Lock()
-		if m.background && p.items[m.id] == m {
-			p.remember(m.id, "finished")
-			p.history.save()
-		}
-		close(m.done)
-		p.cleanup()
-		p.mu.Unlock()
-	}()
-	if deadline > 0 {
-		go func() {
-			t := time.NewTimer(deadline)
-			defer t.Stop()
-			select {
-			case <-m.done:
-			case <-t.C:
-				m.err.Write([]byte("\nRemote Arc: authorized process time budget exhausted."))
-				m.kill()
-			}
-		}()
-	}
-	return m, nil
-}
 func (p *Processes) Background(command, cwd string, seconds int) (map[string]any, error) {
 	return p.BackgroundWithSecret(command, cwd, seconds, "")
 }
@@ -224,16 +134,17 @@ func (p *Processes) Background(command, cwd string, seconds int) (map[string]any
 // BackgroundWithSecret gives secret to the command on stdin and keeps it out
 // of everything the process reports.
 func (p *Processes) BackgroundWithSecret(command, cwd string, seconds int, secret string) (map[string]any, error) {
-	return p.BackgroundWithin(command, cwd, seconds, secret, 0)
+	return p.BackgroundWithin(context.Background(), command, cwd, seconds, secret, 0)
 }
 
 // BackgroundWithin is BackgroundWithSecret under a plan's allowance of
-// background tasks on this computer; 0 means no allowance applies.
-func (p *Processes) BackgroundWithin(command, cwd string, seconds int, secret string, limit int) (map[string]any, error) {
+// background tasks on this computer; 0 means no allowance applies. A command
+// that has not started when ctx ends does not start.
+func (p *Processes) BackgroundWithin(ctx context.Context, command, cwd string, seconds int, secret string, limit int) (map[string]any, error) {
 	if seconds < 0 || seconds > 7*86400 {
 		return nil, errors.New("Invalid managed process duration.")
 	}
-	m, e := p.start(command, cwd, time.Duration(seconds)*time.Second, secret, true, limit)
+	m, e := p.start(ctx, command, cwd, time.Duration(seconds)*time.Second, secret, true, limit)
 	if e != nil {
 		return nil, e
 	}
@@ -250,22 +161,25 @@ func (p *Processes) Run(ctx context.Context, command, cwd string, timeout int) (
 // RunWithSecret gives secret to the command on stdin and keeps it out of the
 // output it returns.
 func (p *Processes) RunWithSecret(ctx context.Context, command, cwd string, timeout int, secret string) (map[string]any, error) {
-	m, e := p.start(command, cwd, 0, secret, false, 0)
+	m, e := p.start(ctx, command, cwd, 0, secret, false, 0)
 	if e != nil {
 		return nil, e
 	}
-	t := time.NewTimer(time.Duration(max(100, min(120000, timeout))) * time.Millisecond)
-	defer t.Stop()
+	answer, stopAnswer := answerBy(ctx)
+	defer stopAnswer()
+	limit, stopLimit := context.WithTimeout(answer, time.Duration(max(100, min(120000, timeout)))*time.Millisecond)
+	defer stopLimit()
 	timedOut := false
 	select {
 	case <-m.done:
 	case <-ctx.Done():
 		m.kill()
 		<-m.done
-	case <-t.C:
+	case <-limit.Done():
 		timedOut = true
-		m.kill()
-		<-m.done
+		if !m.stopBefore(answer) {
+			return m.stillStopping(), nil
+		}
 	}
 	s := m.status()
 	p.mu.Lock()
@@ -275,7 +189,7 @@ func (p *Processes) RunWithSecret(ctx context.Context, command, cwd string, time
 }
 func (p *Processes) get(id string) (*managed, error) {
 	p.mu.Lock()
-	defer p.mu.Unlock()
+	defer p.unlock()
 	p.cleanup()
 	m := p.items[id]
 	if m == nil {
@@ -401,7 +315,7 @@ func (p *Processes) List() []map[string]any {
 	for _, m := range p.items {
 		items = append(items, m)
 	}
-	p.mu.Unlock()
+	p.unlock()
 	sort.Slice(items, func(i, j int) bool { return items[i].started.After(items[j].started) })
 	result := []map[string]any{}
 	for _, m := range items {
@@ -421,6 +335,7 @@ func (p *Processes) Close() {
 	}
 	p.mu.Unlock()
 	var wg sync.WaitGroup
+	wg.Go(p.awaitLaunches)
 	for _, m := range items {
 		wg.Add(1)
 		go func(m *managed) {

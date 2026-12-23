@@ -91,6 +91,16 @@ func keysymFor(r rune) xproto.Keysym {
 }
 
 func (p *x11Platform) Send(steps []Step, abort func() bool) (int, error) {
+	return p.send(steps, abort, true)
+}
+
+// SendOwner sends the owner's own input, which the pointer moving away does not
+// stop: a button would stay down.
+func (p *x11Platform) SendOwner(steps []Step) (int, error) {
+	return p.send(steps, func() bool { return false }, false)
+}
+
+func (p *x11Platform) send(steps []Step, abort func() bool, check bool) (int, error) {
 	if err := p.loadKeymap(); err != nil {
 		return 0, err
 	}
@@ -104,7 +114,7 @@ func (p *x11Platform) Send(steps []Step, abort func() bool) (int, error) {
 	// The pointer stays where this action put it, unless the person moves it.
 	placed, atX, atY := false, 0, 0
 	moved := func() bool {
-		if !placed {
+		if !check || !placed {
 			return false
 		}
 		x, y, err := p.Cursor()

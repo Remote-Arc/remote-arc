@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"sync"
 	"time"
 
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
@@ -30,7 +31,12 @@ type processHistory struct {
 	path    string
 	scope   string
 	records []processMarker
+	changed bool       // since they were last given to writeHistory
+	writing sync.Mutex // one write at a time; taken without p.mu
 }
+
+// writeHistoryFile replaces the file. Tests hold it up.
+var writeHistoryFile = config.AtomicWriteWithDurability
 
 // NewWithProcessHistory is for the paired Agent. Embedded execution, local
 // MCP and one-shot foreground commands do not need persistent process history.
@@ -72,9 +78,11 @@ func (h *processHistory) key(id string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// Caller holds p.mu. Protect live handles from a burst of short jobs.
+// Caller holds p.mu and gives it back with unlock. Protect live handles from a
+// burst of short jobs.
 func (p *Processes) remember(id, state string) {
 	h := &p.history
+	h.changed = true
 	key := h.key(id)
 	for i, m := range h.records {
 		if m.Key == key {
@@ -95,14 +103,28 @@ func (p *Processes) remember(id, state string) {
 	}
 }
 
-func (h *processHistory) save() {
-	if h.path == "" {
-		return
+// unlock gives p.mu back and then writes the markers that changed under it. The
+// disk can take long, and every other command needs p.mu meanwhile.
+func (p *Processes) unlock() {
+	changed := p.history.changed
+	p.history.changed = false
+	p.mu.Unlock()
+	if changed && p.history.path != "" {
+		p.writeHistory()
 	}
+}
+
+func (p *Processes) writeHistory() {
+	h := &p.history
+	h.writing.Lock()
+	defer h.writing.Unlock()
+	p.mu.Lock() // only now, so that the last write has the newest markers
+	data, err := json.Marshal(h.records)
+	p.mu.Unlock()
 	// The job may already be running. A history I/O error must not turn a
 	// successful start into a failure that invites the caller to start it again.
-	if data, err := json.Marshal(h.records); err == nil {
-		_ = config.AtomicWriteWithDurability(h.path, data, 0600, "atomic")
+	if err == nil {
+		_ = writeHistoryFile(h.path, data, 0600, "atomic")
 	}
 }
 
@@ -123,6 +145,7 @@ func (p *Processes) missingProcess(id string) error {
 	return errors.New("PROCESS_NOT_FOUND: Managed process not found. Check the device and process ID. This does not establish whether the command ran.")
 }
 
+// Caller holds p.mu and gives it back with unlock.
 func (p *Processes) cleanup() {
 	type completed struct {
 		id string
@@ -138,18 +161,13 @@ func (p *Processes) cleanup() {
 	}
 	sort.Slice(finished, func(i, j int) bool { return finished[i].at.Before(finished[j].at) })
 	now := time.Now()
-	changed := false
 	for i, job := range finished {
 		if len(finished)-i <= maxFinishedProcesses && now.Sub(job.at) <= processRetention {
 			break
 		}
 		if p.items[job.id].background {
 			p.remember(job.id, "expired")
-			changed = true
 		}
 		delete(p.items, job.id)
-	}
-	if changed {
-		p.history.save()
 	}
 }

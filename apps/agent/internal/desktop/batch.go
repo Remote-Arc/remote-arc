@@ -96,7 +96,7 @@ func (m *Manager) waitFront(ctx context.Context, names []string, title string, d
 		if w.Handle != 0 && windowMatches(w, names, title) {
 			return w, true
 		}
-		if !time.Now().Before(end) || ctx.Err() != nil || m.ctl.pausing.Load() {
+		if !time.Now().Before(end) || ctx.Err() != nil || m.AIPaused() {
 			return w, false
 		}
 		time.Sleep(100 * time.Millisecond)
@@ -197,7 +197,7 @@ func (m *Manager) batchLocked(ctx context.Context, args map[string]any) (any, er
 		out := map[string]any{"action": "actions", "done": false, "completed": i, "results": done,
 			"stopped": map[string]any{"action": action["action"], "error": why}}
 		// No new look when the call ran out of time or the AI may not act.
-		if ctx.Err() == nil && m.aiPausedErr() == nil && m.lockReason() == "" {
+		if ctx.Err() == nil && m.aiTurn() == nil && m.lockReason() == "" {
 			if shot, err := m.snapshotLocked(map[string]any{}); err == nil {
 				out["snapshot"] = shot
 			}
@@ -243,7 +243,7 @@ func (m *Manager) stopBefore(ctx context.Context, started time.Time) error {
 	if ctx.Err() != nil {
 		return fmt.Errorf("%s", outOfTime)
 	}
-	if err := m.aiPausedErr(); err != nil {
+	if err := m.aiTurn(); err != nil {
 		return err
 	}
 	if reason := m.lockReason(); reason != "" {

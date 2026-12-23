@@ -127,7 +127,7 @@ func (m *Manager) lock(ctx context.Context, ai bool) (bool, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if ai {
-		if err := m.aiPausedErr(); err != nil {
+		if err := m.aiTurn(); err != nil {
 			return false, err
 		}
 	}

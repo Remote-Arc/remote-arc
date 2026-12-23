@@ -214,8 +214,8 @@ func TestAConnectionThatHoldsBringsBackTheUsualRhythm(t *testing.T) {
 	if closely < 8 || closely > 10 {
 		t.Errorf("%d pings in the first 95 s, want one every 10", closely)
 	}
-	if usually < 6 || usually > 8 {
-		t.Errorf("%d pings in the next 205 s, want one at once and then every 30", usually)
+	if usually < 12 || usually > 15 { // the close rhythm would send 21
+		t.Errorf("%d pings in the next 205 s, want one at once and then every 15", usually)
 	}
 }
 

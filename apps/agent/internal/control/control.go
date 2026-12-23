@@ -64,10 +64,9 @@ func Start(dir, version string, status func() any, stop func(), pauseAI ...func(
 		}
 		if r.Method == "POST" && (r.URL.Path == "/desktop/pause" || r.URL.Path == "/desktop/resume") && len(pauseAI) == 1 {
 			paused := r.URL.Path == "/desktop/pause"
+			pauseAI[0](paused) // never waits for the AI's current step
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(map[string]bool{"ai_paused": paused})
-			// A pause waits for the AI's current step; the reply does not.
-			go pauseAI[0](paused)
 			return
 		}
 		if r.Method == "POST" && r.URL.Path == "/stop" {

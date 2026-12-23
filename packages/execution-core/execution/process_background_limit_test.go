@@ -13,14 +13,14 @@ import (
 func TestBackgroundTaskLimitFromThePlan(t *testing.T) {
 	p := NewProcesses()
 	defer p.Close()
-	first, e := p.BackgroundWithin(helper(t, "wait"), "", 0, "", 1)
+	first, e := p.BackgroundWithin(context.Background(), helper(t, "wait"), "", 0, "", 1)
 	if e != nil {
 		t.Fatal(e)
 	}
 	if p.BackgroundCount() != 1 || p.ActiveCount() != 1 {
 		t.Fatalf("one background task: background=%d active=%d", p.BackgroundCount(), p.ActiveCount())
 	}
-	if _, e := p.BackgroundWithin(helper(t, "wait"), "", 0, "", 1); e == nil || !strings.HasPrefix(e.Error(), "BACKGROUND_TASK_LIMIT:") {
+	if _, e := p.BackgroundWithin(context.Background(), helper(t, "wait"), "", 0, "", 1); e == nil || !strings.HasPrefix(e.Error(), "BACKGROUND_TASK_LIMIT:") {
 		t.Fatalf("a second background task beyond the allowance is refused: %v", e)
 	}
 	// A foreground command still runs and is not a background task.
@@ -28,7 +28,7 @@ func TestBackgroundTaskLimitFromThePlan(t *testing.T) {
 		t.Fatalf("foreground run: %v %v", out, e)
 	}
 	// No allowance means no plan limit; the computer's own admission limit still applies.
-	second, e := p.BackgroundWithin(helper(t, "wait"), "", 0, "", 0)
+	second, e := p.BackgroundWithin(context.Background(), helper(t, "wait"), "", 0, "", 0)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -44,7 +44,7 @@ func TestBackgroundTaskLimitFromThePlan(t *testing.T) {
 	if p.BackgroundCount() != 0 {
 		t.Fatalf("finished tasks do not count: %d", p.BackgroundCount())
 	}
-	if _, e := p.BackgroundWithin(helper(t, "wait"), "", 0, "", 1); e != nil {
+	if _, e := p.BackgroundWithin(context.Background(), helper(t, "wait"), "", 0, "", 1); e != nil {
 		t.Fatalf("a slot frees once a task ends: %v", e)
 	}
 }

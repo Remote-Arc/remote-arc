@@ -9,9 +9,10 @@ type rhythm struct{ ping, silence time.Duration }
 // A path that went silent is watched closely from then on, so the next silence
 // is noticed after 30 seconds instead of 75. Every other path keeps the usual
 // rhythm: closer watching finds nothing there, and reconnects over a hiccup
-// that would have passed. Tests shorten all of these together.
+// that would have passed. It does ask often, so that a connection with nothing
+// to say does not look unused on the way. Tests shorten all of these together.
 var (
-	usualRhythm = rhythm{ping: 30 * time.Second, silence: 75 * time.Second}
+	usualRhythm = rhythm{ping: 15 * time.Second, silence: 75 * time.Second}
 	closeRhythm = rhythm{ping: 10 * time.Second, silence: 30 * time.Second}
 	// steadyAfter is how long one connection must hold for the usual rhythm to return.
 	steadyAfter = time.Hour

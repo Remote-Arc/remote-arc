@@ -261,6 +261,10 @@ func (m *Manager) stepLocked(ctx context.Context, snap *snapshot, args map[strin
 	} else if err := m.keyboardTargetLocked(keysTo, snap); err != nil {
 		return nil, err
 	}
+	// The owner may have begun to type while the target was checked.
+	if err := m.aiTurn(); err != nil {
+		return nil, err
+	}
 	if pointer {
 		endX, endY := pointX, pointY
 		if last := lastMove(steps); last != nil {
@@ -275,7 +279,7 @@ func (m *Manager) stepLocked(ctx context.Context, snap *snapshot, args map[strin
 	backX, backY, cursorErr := m.p.Cursor()
 	putBack := pointer && action != "move" && cursorErr == nil && m.personRecent()
 	sent, err := m.p.Send(steps, func() bool {
-		return ctx.Err() != nil || m.ctl.pausing.Load()
+		return ctx.Err() != nil || m.AIPaused()
 	})
 	complete := err == nil && sent == len(steps)
 	if !complete {
@@ -283,7 +287,7 @@ func (m *Manager) stepLocked(ctx context.Context, snap *snapshot, args map[strin
 	}
 	// The platforms stop an action when the pointer leaves where it put it: the
 	// person took the pointer, so it is theirs now.
-	moved := !complete && err == nil && ctx.Err() == nil && !m.ctl.pausing.Load()
+	moved := !complete && err == nil && ctx.Err() == nil && !m.AIPaused()
 	if putBack && sent > 0 && !moved {
 		_, _ = m.p.Send([]Step{{Kind: StepMove, X: backX, Y: backY}}, func() bool { return false })
 	}
@@ -354,7 +358,7 @@ func (m *Manager) waitLocked(ctx context.Context, d time.Duration) error {
 		case <-deadline.C:
 			return nil
 		case <-poll.C:
-			if m.ctl.pausing.Load() {
+			if m.AIPaused() {
 				return fail(ErrAIPaused, "the owner paused Remote Arc in Live Desktop. Wait until they resume it, then take a new desktop_snapshot.")
 			}
 		}
@@ -443,6 +447,9 @@ func (m *Manager) focusLocked(snap *snapshot, args map[string]any) (map[string]a
 	if protected(w.App) {
 		return nil, appBlockedError(w.App, "brings forward")
 	}
+	if err := m.aiPausedErr(); err != nil {
+		return nil, err
+	}
 	if err := m.p.Focus(w); err != nil {
 		return nil, fmt.Errorf("could not bring the window to the front: %v", err)
 	}
@@ -457,7 +464,11 @@ func (m *Manager) afterLocked(action string, args map[string]any, result map[str
 	if protocol.Bool(args, "snapshot") {
 		// Give the application a moment to draw the result of the input.
 		time.Sleep(350 * time.Millisecond)
-		snap, err := m.snapshotLocked(map[string]any{})
+		var snap any
+		err := m.aiPausedErr()
+		if err == nil {
+			snap, err = m.snapshotLocked(map[string]any{})
+		}
 		if err != nil {
 			result["snapshot_error"] = err.Error() + " Call desktop_snapshot."
 		} else {

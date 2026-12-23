@@ -114,7 +114,7 @@ func TestALeavingViewerReleasesWhatItHeld(t *testing.T) {
 	// A dropped Relay connection releases every viewer's keys.
 	m.RemoteInput("s2", 1, map[string]any{"kind": "key", "key": "ctrl", "down": true})
 	f.sent = nil
-	m.EndAllInput()
+	<-m.EndAllInput()
 	if len(f.sent) != 1 || f.sent[0].Kind != StepKeyUp || f.sent[0].Key != "ctrl" {
 		t.Fatalf("ctrl is released when the connection drops: %+v", f.sent)
 	}
@@ -137,7 +137,7 @@ func TestPausingTheAIStopsItUntilTheOwnerResumes(t *testing.T) {
 	if len(f.sent) != 1 {
 		t.Fatal("the owner keeps working while the AI is paused")
 	}
-	m.ResumeAI()
+	<-m.ResumeAI()
 	if m.AIPaused() {
 		t.Fatal("resumed")
 	}
@@ -148,22 +148,13 @@ func TestPausingTheAIStopsItUntilTheOwnerResumes(t *testing.T) {
 func TestPausingStopsAnAIActionAtItsNextStep(t *testing.T) {
 	m, f, _ := fixture(t)
 	snap(t, m, map[string]any{})
-	paused := make(chan struct{})
 	f.onSend = func(i int) {
 		if i == 3 {
-			go func() {
-				m.PauseAI()
-				close(paused)
-			}()
-			// Wait until the pause is waiting for this action.
-			for !m.ctl.pausing.Load() {
-				time.Sleep(time.Millisecond)
-			}
+			m.PauseAI() // does not wait for the action it stops
 		}
 	}
 	_, err := act(m, map[string]any{"snapshot_id": "d1", "action": "type", "text": "hello world"})
 	wantCode(t, err, ErrAIPaused)
-	<-paused
 	if len(f.sent) != 3 || !m.AIPaused() {
 		t.Fatalf("the action stopped after 3 steps and the AI is paused: %d %v", len(f.sent), m.AIPaused())
 	}
@@ -256,7 +247,7 @@ func TestQueuedInputRunsInOrderAndNeverAfterTheConnectionEnds(t *testing.T) {
 
 	// Input queued before the connection dropped is not sent after it.
 	generation := m.ctl.generation.Load()
-	m.EndAllInput()
+	<-m.EndAllInput()
 	m.remoteInput("s2", 1, map[string]any{"kind": "key", "key": "ctrl", "down": true}, generation)
 	if len(sentSteps(f)) != 4 {
 		t.Fatalf("a key from the old connection was pressed: %+v", sentSteps(f))

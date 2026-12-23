@@ -4,6 +4,22 @@ All notable changes to Remote Arc are documented here.
 
 ## 0.9.9 - Unreleased
 
+### Agent: a busy screen no longer holds up your AI
+
+- When the desktop app checked on this computer while its screen was slow to respond, for example while you typed a long text into it from Live Desktop, everything your AI asked of the computer waited. It now goes on.
+- When the connection was lost while the computer was slow to take your mouse or keyboard input from Live Desktop, the computer stayed offline until it had taken it. It now reconnects at once, and lets go of the keys and buttons you held as soon as it can.
+- Pause AI in Live Desktop and in the desktop app's menu now counts at once. Before, an app or a window that your AI was just opening or closing could still open or close after you pressed it.
+- On Windows and Linux, when you dragged something from Live Desktop while the mouse at the computer moved, the mouse button could stay pressed after you let go. It now comes up.
+
+### Agent: a lost connection comes back sooner
+
+- The Agent now checks its connection every 15 seconds instead of 30. On Windows it notices sooner that the connection is gone, and connects again.
+
+### Agent: one slow command no longer holds up the others
+
+- While a computer took long to start one command, for example because antivirus was looking at the program, no other command could start or report back. They now go on.
+- When a command reaches its time limit and does not stop in time, your AI now still sees what it printed, and can ask later how it ended.
+
 ### Desktop app: Activity says what happened
 
 - The Activity page now says what happened in plain words, as the Dashboard and the phone do. Before, some events and tools showed as internal codes instead.

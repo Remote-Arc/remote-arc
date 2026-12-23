@@ -109,21 +109,12 @@ func TestAFullQueueRefusesInputButStillTakesTheNewestMove(t *testing.T) {
 	if !q.add(job("s1", 6, "move")) {
 		t.Fatal("a move that replaces the one waiting needs no room")
 	}
-	// An end waits for room instead of being refused.
-	ended := make(chan struct{})
-	go func() {
-		if !q.add(&inputJob{session: "s1", end: true}) {
-			t.Error("an end is never refused")
-		}
-		close(ended)
-	}()
-	select {
-	case <-ended:
-		t.Fatal("the end found room in a full queue")
-	case <-time.After(50 * time.Millisecond):
+	// An end is never refused, and does not wait for room either: the loop
+	// that reads from the Relay adds it.
+	if !q.add(&inputJob{session: "s1", end: true}) {
+		t.Fatal("a full queue refused an end")
 	}
 	close(q.release)
-	<-ended
 	want := []string{"s1:1:down", "s1:2:up", "s1:3:down", "s1:6:move", "s1:end"}
 	if got := q.result(t, len(want)); !reflect.DeepEqual(got, want) {
 		t.Fatalf("ran %v, want %v", got, want)

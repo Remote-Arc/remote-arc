@@ -117,13 +117,8 @@ func TestBatchStopsWhenTheOwnerActsFromLiveDesktopButNotForAHover(t *testing.T) 
 func TestBatchStopsWhenTheOwnerPausesTheAI(t *testing.T) {
 	m, l := launchFixture(t)
 	snap(t, m, map[string]any{})
-	l.onSend = func(i int) {
-		if i == 3 { // the last step of ctrl+s: the owner presses Pause AI
-			m.ctl.mu.Lock()
-			m.ctl.paused = true
-			m.ctl.mu.Unlock()
-		}
-	}
+	// The owner presses Pause AI as soon as ctrl+s is done.
+	m.p = &pausedMeanwhile{launchPlatform: l, m: m, inInput: true}
 	out, err := act(m, map[string]any{"snapshot_id": "d1", "actions": []any{
 		map[string]any{"action": "key", "keys": "ctrl+s"},
 		map[string]any{"action": "quit", "target": "Notepad"},

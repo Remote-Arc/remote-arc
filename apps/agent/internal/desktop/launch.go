@@ -161,6 +161,9 @@ func (m *Manager) openLocked(ctx context.Context, args map[string]any, last bool
 	var w Window
 	var met bool
 	if address != "" {
+		if err := m.aiPausedErr(); err != nil {
+			return nil, nil, err
+		}
 		if err := l.OpenURL(address); err != nil {
 			return nil, nil, fmt.Errorf("could not open %s: %v", address, err)
 		}
@@ -190,13 +193,16 @@ func (m *Manager) openLocked(ctx context.Context, args map[string]any, last bool
 		if why := openRefusal(*app); why != "" {
 			return nil, nil, fail(ErrAppBlocked, why)
 		}
+		if err := m.aiPausedErr(); err != nil {
+			return nil, nil, err
+		}
 		if err := l.Launch(*app); err != nil {
 			return nil, nil, fmt.Errorf("could not open %s: %v", app.Name, err)
 		}
 		front := append([]string{app.Name}, app.Aliases...)
 		result["app"] = app.Name
 		w, met = m.waitFront(ctx, front, "", openWait)
-		if !met && ctx.Err() == nil {
+		if !met && ctx.Err() == nil && !m.AIPaused() {
 			// It opened behind another window, as Windows does for a program
 			// that is not in front itself: bring it forward.
 			if windows, err := m.p.Windows(); err == nil {
@@ -225,7 +231,7 @@ func (m *Manager) waitChange(ctx context.Context, before Window, d time.Duration
 		if w.Handle != 0 && (w.Handle != before.Handle || w.Title != before.Title) {
 			return m.settled(ctx), true
 		}
-		if !time.Now().Before(end) || ctx.Err() != nil || m.ctl.pausing.Load() {
+		if !time.Now().Before(end) || ctx.Err() != nil || m.AIPaused() {
 			return w, false
 		}
 		time.Sleep(100 * time.Millisecond)
@@ -242,7 +248,7 @@ func (m *Manager) waitBrowser(ctx context.Context, before Window, d time.Duratio
 		if w.Handle != 0 && (w.Handle != before.Handle || w.Title != before.Title || browserApps[appKey(w.App)]) {
 			return w, true
 		}
-		if !time.Now().Before(end) || ctx.Err() != nil || m.ctl.pausing.Load() {
+		if !time.Now().Before(end) || ctx.Err() != nil || m.AIPaused() {
 			return w, false
 		}
 		time.Sleep(50 * time.Millisecond)
@@ -305,6 +311,9 @@ func (m *Manager) quitLocked(ctx context.Context, snap *snapshot, args map[strin
 		return map[string]any{"action": "quit", "done": true, "app": target, "was_open": false}, nil
 	}
 	app := mine[0].App
+	if err := m.aiPausedErr(); err != nil {
+		return nil, err
+	}
 	if err := q.Quit(mine); err != nil {
 		return nil, fmt.Errorf("could not quit %s: %v", app, err)
 	}

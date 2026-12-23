@@ -39,6 +39,11 @@ All notable changes to Remote Arc are documented here.
 - While a computer took long to start one command, for example because antivirus was looking at the program, no other command could start or report back. They now go on.
 - When a command reaches its time limit and does not stop in time, your AI now still sees what it printed, and can ask later how it ended.
 
+### Desktop app: put back files that your AI deleted
+
+- Activity now lists the important files that your AI's commands deleted on this computer, together with its edits. You can put them back, or delete them for good to free the space.
+- On Access and files you choose what is kept: documents, photos and videos, code, and everything in the folders you add.
+
 ### Agent: writing to a file keeps its Windows line endings
 
 - When your AI rewrites a file whose lines all end the Windows way (CRLF), or adds to it, the file now keeps those line endings. Before, a rewrite changed every line to the other kind (LF), so Git could show the whole file as changed after a one-line edit, and an addition left both kinds in the file.

@@ -134,6 +134,11 @@ the old black-gold and navy themes.
   day `TimeField` (`docs/design/date-time/README.md`), never the browser's own.
   What a control opens over the page uses `FloatingPanel` or `useFloatingPanel`;
   do not write another one.
+- A box to type in is `TextField` or `TextAreaField` in `components/field.tsx`. In a
+  form, one with a line of its own has its `label` inside the box, and a dropdown
+  beside it is `labelled`: write no line of labels over the boxes. Search boxes and
+  small boxes in a row keep none (`docs/design/fields/README.md`, which also lists
+  the forms still to change). A long list to tick is `MultiSelectField`.
 - A dialog is `Dialog` in `components/dialog.tsx`, in one of its three sizes. It
   brings the focus, Escape, the phone's Back and the still page behind with it; do
   not write another shell (`docs/design/dialog/README.md`).

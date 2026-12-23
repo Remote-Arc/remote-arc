@@ -27,6 +27,11 @@ All notable changes to Remote Arc are documented here.
 - While a computer took long to start one command, for example because antivirus was looking at the program, no other command could start or report back. They now go on.
 - When a command reaches its time limit and does not stop in time, your AI now still sees what it printed, and can ask later how it ended.
 
+### Agent: writing to a file keeps its Windows line endings
+
+- When your AI rewrites a file whose lines all end the Windows way (CRLF), or adds to it, the file now keeps those line endings. Before, a rewrite changed every line to the other kind (LF), so Git could show the whole file as changed after a one-line edit, and an addition left both kinds in the file.
+- Scripts that start with `#!` are still written exactly as your AI sends them, because they don't start on a Mac or on Linux with Windows line endings.
+
 ### Desktop app: Activity says what happened
 
 - The Activity page now says what happened in plain words, as the Dashboard and the phone do. Before, some events and tools showed as internal codes instead.

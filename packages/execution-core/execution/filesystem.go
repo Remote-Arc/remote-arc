@@ -281,6 +281,7 @@ func writeText(target, content, mode string) (map[string]any, error) {
 	if e := os.MkdirAll(filepath.Dir(target), 0755); e != nil {
 		return nil, e
 	}
+	content, crlf := withLineEndingsOf(target, content, mode)
 	if mode == "append" {
 		f, e := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
 		if e != nil {
@@ -306,7 +307,11 @@ func writeText(target, content, mode string) (map[string]any, error) {
 	if e != nil {
 		return nil, e
 	}
-	return map[string]any{"path": target, "mode": mode, "bytes": len(content), "file_size": s.Size(), "atomic": mode != "append"}, nil
+	result := map[string]any{"path": target, "mode": mode, "bytes": len(content), "file_size": s.Size(), "atomic": mode != "append"}
+	if crlf {
+		result["line_endings"] = "crlf"
+	}
+	return result, nil
 }
 func browse(target string, p protocol.Policy) (map[string]any, error) {
 	s, e := os.Stat(target)

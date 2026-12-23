@@ -105,7 +105,7 @@ These two share one palette, close to iOS, and follow the system theme.
 
 | Element (web product)     | Size and weight                                         |
 | ------------------------- | ------------------------------------------------------- |
-| Page title                | 30px, 600, `-0.045em`, line-height 1.2 (26px on phones) |
+| Page title                | 30px, 600, `-0.022em`, line-height 1.2 (23px on phones) |
 | Page lead under the title | 16px, line-height 1.6, muted                            |
 | Body and inputs           | 16px, line-height 1.5                                   |
 | Task title                | 17px                                                    |

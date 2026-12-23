@@ -7,9 +7,8 @@ description: Remote Arc's design system and the rules every UI change follows - 
 
 Remote Arc already has a settled look. The signed-in product is quiet graphite
 on warm paper grey in light mode, or neutral grey in dark mode. The website is always dark, in the
-same neutral greys, with the brand's sky as its one bright note. Inter carries
-the product's text; the website sets all of its text in Rack, our own face
-drawn from Geist.
+same neutral greys, with the brand's sky as its one bright note. Both set all
+of their text in Rack, our own face drawn from Geist.
 Real product screenshots stand in for illustration. Every UI change should
 make the product read as one thing, so fit this system instead of inventing a
 palette, typeface or layout for a page. Spend the effort on hierarchy, clarity
@@ -24,10 +23,10 @@ to judge a design.
 
 | Surface                                    | Tokens and source                                                                           | Theme                                                        | Font                     |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------ |
-| Dashboard, Arc, Agent Orchestration, admin | `--dash-*` in `apps/ui/src/styles/workspace-design.css`; light from `theme/light-palette.css`, dark from `theme/dark-palette.css` | Dark by default, light or system by choice, four levels of each | Inter (`--font-product`) |
+| Dashboard, Arc, Agent Orchestration, admin | `--dash-*` in `apps/ui/src/styles/workspace-design.css`; light from `theme/light-palette.css`, dark from `theme/dark-palette.css` | Dark by default, light or system by choice, four levels of each | Rack (`--font-product`)  |
 | Website, pricing, docs, releases, trust    | `--site-*` in `styles/marketing/marketing-design.css` and `marketing/home/`                 | Always dark                                                  | Rack                     |
-| Sign-in, pairing, OAuth consent            | The product's neutral tokens (`styles/auth/`)                                               | Follows the product                                          | Inter                    |
-| Pages outside the Dashboard (`/secret/`)   | The product's neutral tokens on a `workspaceSurface` root                                   | Follows the product                                          | Inter                    |
+| Sign-in, pairing, OAuth consent            | The product's neutral tokens (`styles/auth/`)                                               | Follows the product                                          | Rack                     |
+| Pages outside the Dashboard (`/secret/`)   | The product's neutral tokens on a `workspaceSurface` root                                   | Follows the product                                          | Rack                     |
 | Chrome extension popup                     | Website dark tokens in `apps/browser-extension/popup.css`                                   | Dark only                                                    | Inter                    |
 | Phone app                                  | `apps/mobile/src/theme/palette.ts`                                                          | Follows the system                                           | System font              |
 | Desktop app                                | `apps/desktop/src/styles.css`, components in `styles/kit.css`                               | Follows the system or Settings                               | System font              |
@@ -142,18 +141,27 @@ the old black-gold and navy themes.
 
 ## 4. Type
 
-- **Product (Dashboard, Arc, admin, sign-in):** Inter only, with
-  `font-feature-settings: "cv11", "ss01", "calt"`.
-- **Website:** Rack for titles and text alike: Geist drawn 5% wider and a
+- **One face, Rack**, for the website, the Dashboard, Arc, checkout, admin and
+  the sign-in and status pages (owner, 2026-12-24): Geist drawn 5% wider and a
   little heavier, built by `scripts/build-rack-font.py` (rerun it to change
-  the face, never edit the file). `styles/marketing/site-type.css` loads it
-  and changes `--font-product` on `.publicPage`; the Relay preloads it.
-  Titles keep the weights and tracking in `page-title.css`; Chinese titles
-  are 700, so they take the system's bold Chinese face.
+  the face, never edit the files). `styles/product-typography.css` loads it and
+  sets `--font-product`; write `var(--font-product)`, never a family's name.
+  Outside that stylesheet (the Relay's own pages, Stripe's fields) it comes from
+  `packages/protocol/src/product-face.ts`. A symbol our text uses and Rack lacks
+  is added by building the font again, not by loading another.
+- **Tracking:** Rack is drawn close. In the product a title or a big figure
+  (22px and up) takes `var(--title-tracking)` and a smaller heading
+  `var(--heading-tracking)`; more than that makes "tt" and "ll" touch. Text
+  takes none.
+- **Figures:** `tabular-nums` only where numbers stand under each other (a
+  table, a bill) or change while you look (a timer). Rack's fixed-width "1" has
+  a foot, which looks wrong in a big number, a price, a count or a badge.
+- **Website titles** keep the weights and tracking in `page-title.css`; Chinese
+  titles are 700, so they take the system's bold Chinese face.
 - **Everywhere:** Chinese falls back to PingFang SC and Microsoft YaHei. Do
   not add another face, or a monospace for labels. Rack Rounded appears only
   in the wordmark; `index.html` preloads it.
-- **Phone and desktop apps:** the system font. Do not load Inter there.
+- **Phone and desktop apps:** the system font. Do not load Rack there.
 - **Monospace** (`ui-monospace`, Menlo) only for real code, commands, paths,
   IDs and tool output.
 - **Scale:** follow `references/tokens.md`. Product page titles are 30px/600

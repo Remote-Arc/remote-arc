@@ -4,6 +4,8 @@ This module is part of the **Remote Arc monorepo**. It is not independently publ
 
 It owns the Go device runtime's filesystem and process execution, policy/path enforcement, shared tool protocol, local Undo snapshots, and atomic writes. The Agent in `apps/agent` depends on it through a local Go module replacement.
 
+`kept` is the store for important files that a command deletes: hard links in `~/.remotearc/deleted`, apart from the edits in `~/.remotearc/undo`, because earlier releases remove what they find there beyond 200 MB. Nothing calls it yet. Several processes may use this store at once; it has a lock for each command.
+
 ## Compatibility constraints
 
 - Keep the `~/.remotearc` configuration and Undo snapshot paths unchanged, including `REMOTEARC_HOME` handling.

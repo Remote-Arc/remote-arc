@@ -239,6 +239,9 @@ pub fn run() {
                 use tauri_plugin_deep_link::DeepLinkExt;
                 let _ = app.deep_link().register_all();
             }
+            if cfg!(windows) {
+                std::thread::spawn(setup::delete_old_agents);
+            }
             // A menu bar (tray) icon keeps the app one click away, and shows
             // when Remote Arc's AI is using this computer's desktop.
             let open = MenuItem::with_id(app, "open", "Open Remote Arc", true, None::<&str>)?;

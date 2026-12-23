@@ -53,8 +53,8 @@ func TestAgentInstallCommandsPassTheDeleteGuard(t *testing.T) {
 			t.Errorf("%s on %s is refused: %s", c.Agent, c.Platform, reason)
 		}
 	}
-	// The form the first Node.js installer used is refused, so this test can fail.
-	if FindDangerousDelete(`T="$(mktemp -d)"; rm -rf "$T"`, contexts["darwin"]) == "" {
-		t.Fatal("a delete through a shell variable should be refused")
+	// A variable the guard cannot know is refused, so this test can fail.
+	if FindDangerousDelete(`T="$(cat target)"; rm -rf "$T"`, contexts["darwin"]) == "" {
+		t.Fatal("a delete through an unknown shell variable should be refused")
 	}
 }

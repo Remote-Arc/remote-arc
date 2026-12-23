@@ -47,8 +47,10 @@ func Canonical(value string) (string, error) {
 }
 
 // key drops letter case where the file system ignores it.
-func key(path string) string {
-	if runtime.GOOS == "windows" {
+func key(path string) string { return keyOn(runtime.GOOS, path) }
+
+func keyOn(goos, path string) string {
+	if goos == "windows" {
 		return strings.ToLower(path)
 	}
 	return path
@@ -99,26 +101,42 @@ func Inside(target, root string) bool {
 	rel, e := filepath.Rel(root, target)
 	return e == nil && (rel == "." || rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) && !filepath.IsAbs(rel))
 }
-func matches(target string, roots []string) bool { return matchesFolded(target, roots, false) }
 
-// matchesFolded is matches, comparing without letter case when fold is set.
-// Only the comparison is folded: the path a tool opens keeps its spelling.
-func matchesFolded(target string, roots []string, fold bool) bool {
-	if fold {
-		target = foldCase(target)
+// allows reports whether one of the roots gives access to real, a resolved
+// path. Windows paths are compared without letter case, but a folder there can
+// tell case apart (letter_case.go). lookalike is true when only that kept the
+// path out of every root.
+func allows(real string, roots []string, goos string) (allowed, lookalike bool) {
+	for _, root := range roots {
+		if strings.TrimSpace(root) == "" {
+			continue
+		}
+		r, e := resolve(root)
+		if e != nil || !Inside(keyOn(goos, real), keyOn(goos, r)) {
+			continue
+		}
+		if leadsThrough(real, r) {
+			return true, false
+		}
+		lookalike = true
+	}
+	return false, lookalike
+}
+
+// protects reports whether one of the roots holds target, in any letter case
+// where the platform may ignore it. Only the comparison is folded: the path a
+// tool opens keeps its spelling. A look-alike folder is protected too.
+func protects(target string, roots []string, goos string) bool {
+	fold := func(path string) string { return path }
+	if ignoresCase(goos) {
+		fold = foldCase
 	}
 	for _, root := range roots {
 		if strings.TrimSpace(root) == "" {
 			continue
 		}
-		r, e := Canonical(root)
-		if e != nil {
-			continue
-		}
-		if fold {
-			r = foldCase(r)
-		}
-		if Inside(target, r) {
+		r, e := resolve(root)
+		if e == nil && Inside(fold(target), fold(keyOn(goos, r))) {
 			return true
 		}
 	}
@@ -129,7 +147,7 @@ func matchesFolded(target string, roots []string, fold bool) bool {
 // case. A Mac's default volume opens ~/.SSH as ~/.ssh, and Canonical keeps
 // the spelling it was given there, so protection compares folded paths. On a
 // case-sensitive Mac volume a folder that differs only in case is protected
-// too. Windows paths are already lower-cased by Canonical.
+// too. Windows paths are already in lower case here (keyOn).
 func ignoresCase(goos string) bool { return goos == "darwin" }
 
 // foldCase gives each letter one spelling shared by all of its case variants
@@ -245,15 +263,26 @@ func enforce(value string, p protocol.Policy, workspace bool, goos string, geten
 	if e != nil {
 		return "", e
 	}
-	target := key(real)
-	if workspace && len(p.WorkspaceRoots) > 0 && !matches(target, p.WorkspaceRoots) {
-		return "", errors.New("Blocked by Remote Arc Trusted Write Locations: path is outside the allowed write roots.")
+	target := keyOn(goos, real)
+	if workspace && len(p.WorkspaceRoots) > 0 {
+		if allowed, lookalike := allows(real, p.WorkspaceRoots, goos); !allowed {
+			reason := "Blocked by Remote Arc Trusted Write Locations: path is outside the allowed write roots."
+			if lookalike {
+				reason += " It differs from a trusted folder in letter case, and this disk may tell the two apart. If it is the folder that was meant, choose it again as a trusted folder."
+			}
+			return "", errors.New(reason)
+		}
 	}
-	if p.TaskWorkspaceRoot != "" && !matches(target, []string{p.TaskWorkspaceRoot}) {
-		return "", errors.New("Blocked by Remote Arc Task Workspace: path escapes the owned candidate.")
+	if p.TaskWorkspaceRoot != "" {
+		if allowed, _ := allows(real, []string{p.TaskWorkspaceRoot}, goos); !allowed {
+			return "", errors.New("Blocked by Remote Arc Task Workspace: path escapes the owned candidate.")
+		}
 	}
-	if protocol.Enabled(p.ProtectSensitivePaths) && !matches(target, p.SensitiveAllowPaths) && (Sensitive(target) || matchesFolded(target, append(defaultRootsFor(config.Home(), goos, getenv), p.SensitivePaths...), ignoresCase(goos))) {
-		return "", errors.New("Blocked by Remote Arc Sensitive Path Policy. Add a narrow sensitive-path exception for this device if you intentionally need access.")
+	if protocol.Enabled(p.ProtectSensitivePaths) {
+		excepted, _ := allows(real, p.SensitiveAllowPaths, goos)
+		if !excepted && (Sensitive(target) || protects(target, append(defaultRootsFor(config.Home(), goos, getenv), p.SensitivePaths...), goos)) {
+			return "", errors.New("Blocked by Remote Arc Sensitive Path Policy. Add a narrow sensitive-path exception for this device if you intentionally need access.")
+		}
 	}
 	return spelled(real, target), nil
 }

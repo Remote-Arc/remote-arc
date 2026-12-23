@@ -19,19 +19,42 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 		}
 		start := i
 		var text strings.Builder
-		quoted, unresolved, pipeItem, inQuote := false, false, false, false
+		quoted, unresolved, pipeItem, placed, inQuote, split := false, false, false, false, false, false
 		add := func(j int) {
 			if j < len(raw) {
 				text.WriteByte(raw[j])
+			}
+		}
+		// unknown is a part the guard cannot expand.
+		unknown := func() {
+			unresolved = true
+			if st.fill {
+				text.WriteString(unknownMark)
+			}
+		}
+		// value is what a variable or a command gives. The shell splits it at
+		// spaces unless it is in double quotes.
+		value := func(v string) {
+			if !inQuote && st.splitsElsewhere(v) {
+				unknown()
+				return
+			}
+			text.WriteString(v)
+			if !inQuote {
+				for _, one := range st.expand(v) {
+					split = split || strings.ContainsAny(one, " \t\n")
+				}
 			}
 		}
 		// $(pwd) and `pwd` are the working directory when it is known; any other
 		// command substitution cannot be resolved here.
 		substitute := func(inner string) {
 			if strings.TrimSpace(inner) == "pwd" && st.cwdKnown && st.cwd != "" {
-				text.WriteString(st.cwd)
+				value(st.cwd)
+			} else if v, ok := st.knownOutput(inner); ok && shell == shellSh {
+				value(v)
 			} else {
-				unresolved = true
+				unknown()
 			}
 		}
 		expandSh := func() {
@@ -39,7 +62,7 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 			if n == '(' {
 				end := matchParen(raw, i+1, shell)
 				if end < 0 {
-					unresolved = true
+					unknown()
 					i = len(raw)
 				} else {
 					substitute(raw[i+2 : end])
@@ -56,28 +79,36 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 				} else {
 					i = len(raw)
 				}
+				if m := defaultRe.FindStringSubmatch(name); m != nil {
+					if v, ok := st.orDefaultValue(m[1], m[2]); ok {
+						value(v)
+					} else {
+						unknown()
+					}
+					return
+				}
 				if !fullIdentRe.MatchString(name) {
-					unresolved = true
+					unknown()
 					return
 				}
 				if v, ok := st.shVar(name); ok {
-					text.WriteString(v)
+					value(v)
 				} else {
-					unresolved = true
+					unknown()
 				}
 				return
 			}
 			if m := identRe.FindString(raw[clampLen(raw, i+1):]); m != "" {
 				i += 1 + len(m)
 				if v, ok := st.shVar(m); ok {
-					text.WriteString(v)
+					value(v)
 				} else {
-					unresolved = true
+					unknown()
 				}
 				return
 			}
 			if n != 0 && strings.IndexByte("0123456789@*#?$!-", n) >= 0 {
-				unresolved = true
+				unknown()
 				i += 2
 				return
 			}
@@ -85,7 +116,7 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 			i++
 		}
 		expandPs := func() {
-			n := charAt(raw, i+1)
+			n, atStart := charAt(raw, i+1), psValueStarts(raw[start:i])
 			if n == '(' {
 				end := matchParen(raw, i+1, shell)
 				unresolved = true
@@ -116,15 +147,24 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 			i += 1 + len(name)
 			lower := strings.ToLower(name)
 			switch {
+			case strings.HasPrefix(lower, "env:") && st.vars[lower] != nil && *st.vars[lower] != "":
+				text.WriteString(*st.vars[lower])
 			case strings.HasPrefix(lower, "env:"):
-				if v := lookupGuardEnv(st.ctx, name[4:]); v != "" {
+				_, changed := st.vars[lower]
+				if changed {
+					unresolved = true
+				} else if v := lookupGuardEnv(st.ctx, name[4:]); v != "" {
 					text.WriteString(v)
 				} else {
 					unresolved = true
 				}
 			case lower == "_" || lower == "psitem":
 				pipeItem = true
-				if prop := psPropRe.FindString(raw[clampLen(raw, i):]); prop != "" {
+				if text.Len() > 0 && !atStart {
+					placed = true
+					text.WriteByte('*')
+				}
+				if prop := psMemberRe.FindString(raw[clampLen(raw, i):]); prop != "" && !atStart {
 					i += len(prop)
 				}
 			case lower == "home":
@@ -145,6 +185,10 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 		}
 		for i < len(raw) {
 			c := raw[i]
+			if !inQuote && shell != shellPS && i > start && startsRedirect(raw[i:], shell) && !redirectPartRe.MatchString(raw[start:i]) {
+				// It ends the word it is written against.
+				break
+			}
 			if shell == shellCmd {
 				if !inQuote && isGuardSpace(c, shell) {
 					break
@@ -173,6 +217,11 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 					}
 					if end < 0 || name == "" || strings.ContainsAny(name, " \t\n\r\f\v:~\"") {
 						next := charAt(raw, i+1)
+						if v := st.vars["%"+string(next)]; v != nil {
+							text.WriteString(*v)
+							i += 2
+							continue
+						}
 						if next == '~' || (next >= 'A' && next <= 'Z') || (next >= 'a' && next <= 'z') {
 							unresolved = true
 							i += 2
@@ -216,7 +265,7 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 					quoted = true
 					i = end + 1
 				case c == '"':
-					quoted = true
+					quoted, inQuote = true, true
 					i++
 					for i < len(raw) && raw[i] != '"' {
 						if raw[i] == '\\' && charAt(raw, i+1) != 0 && strings.IndexByte("$`\"\\\n", raw[i+1]) >= 0 {
@@ -231,7 +280,7 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 						if raw[i] == '`' {
 							end := indexFrom(raw, "`", i+1)
 							if end < 0 {
-								unresolved = true
+								unknown()
 								i = len(raw)
 							} else {
 								substitute(raw[i+1 : end])
@@ -242,6 +291,7 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 						text.WriteByte(raw[i])
 						i++
 					}
+					inQuote = false
 					i++
 				case c == '$':
 					expandSh()
@@ -313,6 +363,18 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 					i++
 				}
 				i++
+			case c == '$' && psValueStarts(raw[start:i]):
+				expandPs()
+				kind, size := readPsMember(raw[clampLen(raw, i):])
+				i += size
+				if kind == psItsName {
+					// A name in the current folder, but the name of a root is the root.
+					text.Reset()
+					text.WriteByte('*')
+					placed = pipeItem
+				} else if kind == psUnknownMember {
+					unresolved, pipeItem = true, false
+				}
 			case c == '$':
 				expandPs()
 			case c == '(' || (c == '@' && charAt(raw, i+1) == '('):
@@ -321,6 +383,19 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 					open = i + 1
 				}
 				end := matchParen(raw, open, shell)
+				if end > open && c == '(' && charAt(raw, end+1) != '.' && charAt(raw, end+1) != '[' {
+					if v, ok := st.joinedPath(raw[open+1 : end]); ok {
+						text.WriteString(v)
+						i = end + 1
+						continue
+					}
+					if rest, ok := st.joinedItem(raw[open+1 : end]); ok && psValueStarts(raw[start:i]) {
+						pipeItem = true
+						text.WriteString(rest)
+						i = end + 1
+						continue
+					}
+				}
 				unresolved = true
 				if end < 0 {
 					i = len(raw)
@@ -336,9 +411,20 @@ func allGuardWords(seg guardSegment, shell shellKind, st *guardState) []guardWor
 			}
 		}
 		i = clampLen(raw, i)
-		out = append(out, guardWord{text: text.String(), raw: raw[start:i], start: start, end: i, quoted: quoted, unresolved: unresolved, pipeItem: pipeItem})
+		if pipeItem && !placed && parentRe.MatchString(text.String()) {
+			// A folder above the item, not the item.
+			unresolved, pipeItem = true, false
+		}
+		unresolved = unresolved || (strings.Contains(text.String(), unknownMark) && !st.fill)
+		choice := !unresolved && st.hasChoice(text.String())
+		more := shell == shellPS && strings.HasPrefix(strings.TrimLeft(raw[i:], " \t\r"), ",")
+		out = append(out, guardWord{text: text.String(), raw: raw[start:i], more: more, start: start, end: i, quoted: quoted, unresolved: unresolved || choice, pipeItem: pipeItem, placed: placed, choice: choice, split: split && !assignRe.MatchString(raw[start:i])})
 	}
 	return out
+}
+
+func startsRedirect(raw string, shell shellKind) bool {
+	return raw[0] == '<' || raw[0] == '>' || (shell == shellSh && strings.HasPrefix(raw, "&>"))
 }
 
 func isAlnum(c byte) bool {

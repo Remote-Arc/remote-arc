@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"strings"
 	"unicode/utf16"
+	"unicode/utf8"
 )
 
 // ------------------------------------------------------- command shapes
@@ -100,33 +101,7 @@ func skipPrefixes(ws []guardWord, shell shellKind) int {
 			}
 			return k
 		}
-		switch {
-		case assignRe.MatchString(w.raw):
-			k++
-		case t == "sudo" || t == "doas":
-			k++
-			for k < len(ws) && strings.HasPrefix(ws[k].text, "-") {
-				if inList(ws[k].text, "-u", "-g", "-h", "-p", "-c", "-r", "-t") {
-					k += 2
-				} else {
-					k++
-				}
-			}
-		case t == "env":
-			k++
-			for k < len(ws) && (strings.HasPrefix(ws[k].text, "-") || strings.Contains(ws[k].text, "=")) {
-				k++
-			}
-		case t == "timeout":
-			k += 2
-		case inList(t, "command", "builtin", "exec", "nohup", "time", "nice", "ionice", "stdbuf", "caffeinate", "npx", "pnpx", "bunx", "then", "do", "else", "elif", "if", "while", "until", "!", "{", "}"):
-			k++
-			for k < len(ws) && !ws[k].quoted && strings.HasPrefix(ws[k].text, "-") && ws[k].text != "-" {
-				k++
-			}
-		default:
-			return k
-		}
+		return skipShPrefixes(ws, k)
 	}
 	return k
 }
@@ -153,6 +128,27 @@ func rejoin(ws []guardWord) string {
 		}
 	}
 	return strings.Join(parts, " ")
+}
+
+// handedOver is the line a nested shell is given: one word is the whole line,
+// as in cmd /c 'rd /s x', and several are its words. cmd.exe takes the outer
+// quotes off then. PowerShell joins the words without any, so that a string can
+// hold a command; the line with the quotes is judged as well.
+func handedOver(ws []guardWord, inner shellKind) string {
+	if len(ws) == 1 {
+		return ws[0].text
+	}
+	line := rejoin(ws)
+	if inner == shellCmd {
+		return stripOuterQuotes(line)
+	}
+	if parts := make([]string, len(ws)); strings.Contains(line, `"`) {
+		for i, w := range ws {
+			parts[i] = w.text
+		}
+		return strings.Join(parts, " ") + "\n" + line
+	}
+	return line
 }
 
 func stripOuterQuotes(s string) string {
@@ -185,10 +181,12 @@ func nestedScript(ws []guardWord, k int, seg guardSegment, outer, inner shellKin
 		for j := k + 1; j < len(ws); j++ {
 			t := strings.ToLower(ws[j].text)
 			if strings.HasPrefix(t, "/c") || strings.HasPrefix(t, "/k") {
+				// The letter as written can be longer than its lower case.
+				_, letter := utf8.DecodeRuneInString(ws[j].text[1:])
 				if outer == shellCmd {
-					return &nested{script: stripOuterQuotes(seg.raw[clampLen(seg.raw, ws[j].start+2):]), shell: shellCmd}
+					return &nested{script: stripOuterQuotes(seg.raw[clampLen(seg.raw, ws[j].start+1+letter):]), shell: shellCmd}
 				}
-				return &nested{script: strings.TrimSpace(ws[j].text[2:] + " " + rejoin(ws[j+1:])), shell: shellCmd}
+				return &nested{script: strings.TrimSpace(ws[j].text[1+letter:] + " " + handedOver(ws[j+1:], shellCmd)), shell: shellCmd}
 			}
 			if !strings.HasPrefix(t, "/") {
 				return nil
@@ -196,38 +194,7 @@ func nestedScript(ws []guardWord, k int, seg guardSegment, outer, inner shellKin
 		}
 		return nil
 	case shellPS:
-		valued := []string{"-executionpolicy", "-ep", "-ex", "-windowstyle", "-w", "-inputformat", "-outputformat", "-of", "-configurationname", "-workingdirectory", "-wd", "-settingsfile", "-custompipename", "-version", "-psconsolefile"}
-		for j := k + 1; j < len(ws); j++ {
-			t := strings.ToLower(ws[j].text)
-			if len(t) >= 2 && strings.HasPrefix("-command", t) {
-				if outer == shellCmd {
-					return &nested{script: stripOuterQuotes(seg.raw[ws[j].end:]), shell: shellPS}
-				}
-				return &nested{script: rejoin(ws[j+1:]), shell: shellPS}
-			}
-			if (len(t) >= 2 && strings.HasPrefix("-encodedcommand", t)) || t == "-ec" {
-				encoded := wordText(ws, j+1)
-				decoded, ok := decodeUTF16Base64(encoded)
-				if encoded == "" || !base64Re.MatchString(encoded) || !ok {
-					ambiguousTarget("undecodable -EncodedCommand")
-				}
-				return &nested{script: decoded, shell: shellPS}
-			}
-			if len(t) >= 2 && strings.HasPrefix("-file", t) {
-				return &nested{shell: shellPS, hasFile: j+1 < len(ws), file: wordText(ws, j+1)}
-			}
-			if strings.HasPrefix(t, "-") {
-				if inList(t, valued...) {
-					j++
-				}
-				continue
-			}
-			if outer == shellCmd {
-				return &nested{script: stripOuterQuotes(seg.raw[ws[j].start:]), shell: shellPS}
-			}
-			return &nested{script: rejoin(ws[j:]), shell: shellPS}
-		}
-		return nil
+		return nestedPowerShell(ws, k, seg, outer)
 	}
 	for j := k + 1; j < len(ws); j++ {
 		t := ws[j].text
@@ -252,48 +219,8 @@ func decodeUTF16Base64(encoded string) (string, bool) {
 	for i := range units {
 		units[i] = uint16(b[2*i]) | uint16(b[2*i+1])<<8
 	}
-	s := string(utf16.Decode(units))
+	s := plainText(string(utf16.Decode(units)))
 	return s, !strings.ContainsRune(s, '�')
-}
-
-func psTargets(ws []guardWord, from int) []guardWord {
-	out := []guardWord{}
-	for j := from; j < len(ws); j++ {
-		w := ws[j]
-		if w.pipeItem || w.quoted || !strings.HasPrefix(w.text, "-") || w.text == "-" {
-			out = append(out, w)
-			continue
-		}
-		name := strings.ToLower(w.text[1:])
-		inline, hasInline := "", false
-		if colon := strings.Index(name, ":"); colon >= 0 {
-			inline, hasInline = w.text[colon+2:], true
-			name = name[:colon]
-		}
-		pathParam := (len(name) >= 1 && strings.HasPrefix("path", name)) || (len(name) >= 2 && (strings.HasPrefix("literalpath", name) || strings.HasPrefix("pspath", name))) || name == "lp"
-		valueParam := false
-		if len(name) >= 2 {
-			for _, x := range []string{"filter", "include", "exclude", "credential", "stream"} {
-				if strings.HasPrefix(x, name) {
-					valueParam = true
-				}
-			}
-		}
-		if pathParam {
-			if hasInline {
-				w.text = inline
-				out = append(out, w)
-			} else if j+1 < len(ws) {
-				j++
-				out = append(out, ws[j])
-			}
-			continue
-		}
-		if valueParam && !hasInline {
-			j++
-		}
-	}
-	return out
 }
 
 func posixTargets(ws []guardWord, from int) []guardWord {
@@ -327,16 +254,27 @@ func listingTargets(info *segInfo) []guardWord {
 	if info == nil || info.k >= len(info.words) {
 		return nil
 	}
+	if info = filteredSource(info); info == nil || info.k >= len(info.words) {
+		return nil
+	}
 	ws, k := info.words, info.k
+	if info.shell == shellPS && psIsValue(ws[k]) {
+		return psListed(ws[k:])
+	}
 	name := commandName(ws[k].text)
-	dot := []guardWord{{text: ".", raw: "."}}
+	if info.shell == shellSh && inList(name, "git", "grep", "egrep", "fgrep") {
+		return listedPaths(name, ws[k+1:])
+	}
 	if inList(name, "get-childitem", "gci", "ls", "dir", "get-item", "gi") {
 		found := []guardWord{}
 		if info.shell == shellPS {
-			for _, w := range psTargets(ws, k+1) {
+			for _, w := range psTargets(ws, k+1, false) {
 				if !w.pipeItem {
 					found = append(found, w)
 				}
+			}
+			if psGivesNames(ws[k+1:]) {
+				return append(orHere(found), guardWord{text: "*", raw: "*"})
 			}
 		} else {
 			for _, w := range ws[k+1:] {
@@ -345,10 +283,7 @@ func listingTargets(info *segInfo) []guardWord {
 				}
 			}
 		}
-		if len(found) == 0 {
-			return dot
-		}
-		return found
+		return orHere(found)
 	}
 	if name == "find" || name == "fd" {
 		found := []guardWord{}
@@ -358,10 +293,18 @@ func listingTargets(info *segInfo) []guardWord {
 			}
 			found = append(found, w)
 		}
-		if len(found) == 0 {
-			return dot
-		}
-		return found
+		return orHere(found)
 	}
 	return nil
+}
+
+// orHere adds the current folder where a listing names none: with no folder
+// at all, or with an unquoted value that can be empty.
+func orHere(found []guardWord) []guardWord {
+	for _, w := range found {
+		if !w.choice || w.quoted {
+			return found
+		}
+	}
+	return append(found, guardWord{text: ".", raw: "."})
 }

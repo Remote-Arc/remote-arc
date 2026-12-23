@@ -136,44 +136,55 @@ func TestAPathThatKeepsDyingIsNoticedSooner(t *testing.T) {
 	// The answer at 60 seconds still arrives, and the next one, at 70, does not.
 	// Halfway between them, so that neither is decided by a slow computer.
 	const works = 65 * time.Second
-	watch := func(connections int) []pathConnection {
+	// From a connection's first report to the next connection. The first Agent
+	// shows the later rounds, each one its first, and the middle ones count.
+	var first, later []float64
+	cut := 0
+	for len(first) < 5 || len(later) < 7 {
 		path := &dyingPath{works: func(int) time.Duration { return works / clockSpeed }}
+		connections := 2 + max(0, 7-len(later))
 		runOver(t, path, func() bool { return len(path.connections()) >= connections })
-		return path.connections()
-	}
-	// From a connection's first report to the next connection, on average.
-	cycle := func(seen []pathConnection, from, to int) float64 {
-		var total time.Duration
-		for n := from; n < to; n++ {
-			total += seen[n+1].began.Sub(seen[n].reported)
+		seen := path.connections()
+		for n := range len(seen) - 1 {
+			// The Agent gave up while the path still worked: the computer stood still
+			// for 0.6 seconds, 30 on this clock. That says nothing about the path, so
+			// another round takes its place. An Agent that does it by itself fails.
+			lasted := seen[n+1].began.Sub(seen[n].reported)
+			if seen[n].reported.IsZero() || lasted < works/clockSpeed {
+				if cut++; cut > 8 {
+					t.Fatalf("given up %d times while the path worked", cut)
+				}
+				continue
+			}
+			if n == 0 {
+				first = append(first, lasted.Seconds()*clockSpeed)
+			} else {
+				later = append(later, lasted.Seconds()*clockSpeed)
+			}
+			if next := seen[n+1]; !next.reported.IsZero() && next.previous["reason"] != "no_answer" {
+				t.Errorf("connection %d: reason %v", n+1, next.previous["reason"])
+			}
 		}
-		return total.Seconds() * clockSpeed / float64(to-from)
+		if t.Failed() {
+			return
+		}
 	}
-	seen := watch(8)
-	before, after := cycle(seen, 0, 1), cycle(seen, 1, 7)
-	// Only the first cycle of an Agent shows what came before, and on this clock
-	// a tenth of a second is five. A slow computer can make one longer, or
-	// shorter when it loses an answer, so the middle one of three Agents counts,
-	// each new to the path.
-	firsts := []float64{before, cycle(watch(2), 0, 1), cycle(watch(2), 0, 1)}
-	slices.Sort(firsts)
-	before = firsts[1]
+	middle := func(rounds []float64) float64 {
+		slices.Sort(rounds)
+		return rounds[len(rounds)/2]
+	}
+	before, after := middle(first), middle(later)
 	perHour := func(cycle float64) float64 { return 3600 / cycle }
 	online := func(cycle float64) float64 { return 100 * works.Seconds() / cycle }
 	t.Logf("before: a cycle of %.0f s, %.1f reconnects an hour, reachable %.0f%% of the time", before, perHour(before), online(before))
 	t.Logf("after:  a cycle of %.0f s, %.1f reconnects an hour, reachable %.0f%% of the time", after, perHour(after), online(after))
+	t.Logf("rounds: %.0f, then %.0f; %d left out", first, later, cut)
 	if math.Abs(before-136) > 8 || math.Abs(after-91) > 8 {
 		t.Errorf("cycles of %.0f and %.0f s, want about 136 and 91", before, after)
 	}
 	if growth := perHour(after) / perHour(before); growth > 1.55 {
 		t.Errorf("%.2f times the reconnects", growth)
 	}
-	for n, connection := range seen[1:7] {
-		if reason := connection.previous["reason"]; reason != "no_answer" {
-			t.Errorf("connection %d: reason %v", n, reason)
-		}
-	}
-
 }
 
 // One connection that holds is enough to go back to the usual rhythm, within

@@ -178,7 +178,8 @@ func rulesFor(ctx DeleteGuardContext) guardRules {
 			h("Desktop", "Documents", "Downloads", "Pictures", "Music", "Movies", "Videos", "Public", "Templates", "Library", "Library/Application Support", "Library/Mobile Documents", "Library/CloudStorage", "Library/Containers", "Library/Group Containers", "Library/Mail", "Library/Messages", "Dropbox", "OneDrive", "Google Drive", ".config", ".local", ".local/share")...),
 		inside: append([]string{"/bin", "/sbin", "/usr", "/etc", "/boot", "/lib", "/lib32", "/lib64", "/libx32", "/root/.ssh", "/root/.gnupg", "/root/.aws", "/proc", "/sys", "/dev", "/run", "/snap", "/System", "/Library", "/private/etc", "/var/lib", "/var/db", "/private/var/db", "/cores"},
 			h(".ssh", ".gnupg", ".aws", ".azure", ".kube", ".password-store", "Library/Keychains", ".local/share/keyrings")...),
-		allow:        []string{"/usr/local", "/Library/Caches", "/Library/Logs"},
+		// apt builds its package lists again, and images remove them to stay small.
+		allow:        []string{"/usr/local", "/Library/Caches", "/Library/Logs", "/var/lib/apt/lists"},
 		homeParents:  []string{"/Users", "/home"},
 		mountParents: []string{"/Volumes", "/mnt", "/media"},
 	}
@@ -214,7 +215,10 @@ func (r guardRules) isRoot(p string) bool {
 
 // ProtectedDeleteReason explains why deleting abs (or its contents) is refused, or "".
 func ProtectedDeleteReason(ctx DeleteGuardContext, abs string) string {
-	r := rulesFor(ctx)
+	return rulesFor(ctx).reason(abs)
+}
+
+func (r guardRules) reason(abs string) string {
 	sep := "/"
 	if r.win {
 		sep = `\`

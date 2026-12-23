@@ -6,20 +6,9 @@ package execution
 // resolve unambiguously. Its cases live in testdata/delete_guard_cases.json.
 
 import (
-	"os"
 	"regexp"
-	"runtime"
 	"strings"
 )
-
-// DeleteGuardContext uses Node platform names (win32, darwin, linux) so the
-// shared fixtures are identical for both ports.
-type DeleteGuardContext struct {
-	Platform string            `json:"platform"`
-	Cwd      string            `json:"cwd"`
-	Home     string            `json:"home"`
-	Env      map[string]string `json:"env"`
-}
 
 type shellKind int
 
@@ -31,12 +20,22 @@ const (
 
 type guardSegment struct {
 	raw, sep string
+	// op is the operator before it as written: &&, ;, | or a bracket.
+	op       string
 	heredocs []heredoc
 }
 type guardWord struct {
 	text, raw                    string
 	start, end                   int
 	quoted, unresolved, pipeItem bool
+	// split: the shell splits its text at spaces, as for $LIST without quotes.
+	split bool
+	// placed: $_ stands after a folder in it, and is written as a wildcard.
+	placed bool
+	// choice: unresolved only because it is one of several known values.
+	choice bool
+	// more: a comma follows, and the next word belongs to the same list.
+	more bool
 }
 type guardState struct {
 	ctx      DeleteGuardContext
@@ -47,6 +46,20 @@ type guardState struct {
 	depth    int
 	// sourced: inside a file read by source or `.`, see narrowUnresolved.
 	sourced bool
+	// item: what $_ stands for around code in parentheses.
+	item *segInfo
+	// knownOnly: refuse only a delete known to reach a protected place, see lenient.
+	knownOnly bool
+	// What delete_guard_choices.go follows from one segment to the next.
+	choices   *[][]string
+	loops     map[string]bool
+	ownMktemp bool
+	// fill: an unknown value is written as unknownMark, see commandLine.
+	fill bool
+	// rules holds the protected places. work counts what has been judged so far.
+	rules *guardRules
+	work  *int
+	guardSteps
 }
 type segInfo struct {
 	words    []guardWord
@@ -54,7 +67,10 @@ type segInfo struct {
 	shell    shellKind
 	upstream *segInfo
 }
-type guardRefusal struct{ msg string }
+type guardRefusal struct {
+	msg       string
+	ambiguous bool
+}
 
 const maxGuardDepth = 4
 const maxScriptBytes = 256 * 1024
@@ -62,20 +78,21 @@ const maxScriptBytes = 256 * 1024
 var (
 	deleteMention = regexp.MustCompile(`(?i)(?:^|[^a-z0-9_-])(?:rd|rmdir|del|erase|rm|ri|remove-item|unlink|shred|srm|rimraf|rmtree|rmsync|rmdirsync|robocopy|rsync)(?:[^a-z0-9_-]|$)|::delete`)
 	// Past maxGuardDepth nothing is inspected, so a further shell or script layer could hide a delete.
-	nestedMention  = regexp.MustCompile(`(?i)(?:^|[^a-z0-9_-])(?:cmd|powershell|pwsh|bash|sh|zsh|dash|ksh)(?:\.exe)?(?:[^a-z0-9_-]|$)|\.(?:ps1|bat|cmd|sh)(?:[^a-z0-9_]|$)`)
-	inlineDelete   = regexp.MustCompile(`(?:shutil\.rmtree|os\.removedirs|os\.rmdir|os\.remove|os\.unlink|rmtree|rmSync|rmdirSync|unlinkSync|rimraf\.sync|rimraf|fsp\.rm|promises\.rm|fs\.rm|FileUtils\.rm_rf|FileUtils\.rm_r|FileUtils\.remove_dir|remove_tree)\s*\(\s*(?:[rRbBuUfF]{0,2}(?:'([^']*)'|"([^"]*)"|` + "`([^`]*)`" + `))?`)
-	dotnetDelete   = regexp.MustCompile(`(?i)\[(?:system\.)?io\.(?:directory|file)\]::delete\s*\(\s*(?:'([^']*)'|"([^"]*)")?`)
-	driveRe        = regexp.MustCompile(`^[A-Za-z]:`)
-	driveRootRe    = regexp.MustCompile(`^[A-Za-z]:\\$`)
-	driveAbsRe     = regexp.MustCompile(`^[A-Za-z]:\\`)
-	identRe        = regexp.MustCompile(`^[A-Za-z_]\w*`)
-	fullIdentRe    = regexp.MustCompile(`^[A-Za-z_]\w*$`)
-	psNameRe       = regexp.MustCompile(`^[A-Za-z0-9_?:]+`)
-	psPropRe       = regexp.MustCompile(`^\.[A-Za-z_]\w*`)
-	assignRe       = regexp.MustCompile(`^[A-Za-z_]\w*=`)
-	psAssignRe     = regexp.MustCompile(`(?s)^\s*\$([A-Za-z_]\w*)\s*=\s*(.*)$`)
-	redirectOnlyRe = regexp.MustCompile(`^(?:\d|&)?(?:>>?|<)(?:&\d)?$`)
-	redirectRe     = regexp.MustCompile(`^(?:\d|&)?(?:>>?|<)`)
+	nestedMention = regexp.MustCompile(`(?i)(?:^|[^a-z0-9_-])(?:cmd|powershell|pwsh|bash|sh|zsh|dash|ksh)(?:\.exe)?(?:[^a-z0-9_-]|$)|\.(?:ps1|bat|cmd|sh)(?:[^a-z0-9_]|$)`)
+	inlineDelete  = regexp.MustCompile(`(?:shutil\.rmtree|os\.removedirs|os\.rmdir|os\.remove|os\.unlink|rmtree|rmSync|rmdirSync|unlinkSync|rimraf\.sync|rimraf|fsp\.rm|promises\.rm|fs\.rm|FileUtils\.rm_rf|FileUtils\.rm_r|FileUtils\.remove_dir|remove_tree)\s*\(\s*(?:[rRbBuUfF]{0,2}(?:'([^']*)'|"([^"]*)"|` + "`([^`]*)`" + `))?`)
+	dotnetDelete  = regexp.MustCompile(`(?i)\[(?:(?:system\.)?io\.(?:directory|file)\]::delete|microsoft\.visualbasic\.fileio\.filesystem\]::delete(?:directory|file))\s*\(\s*(?:'([^']*)'|"([^"]*)")?`)
+	driveRe       = regexp.MustCompile(`^[A-Za-z]:`)
+	driveRootRe   = regexp.MustCompile(`^[A-Za-z]:\\$`)
+	driveAbsRe    = regexp.MustCompile(`^[A-Za-z]:\\`)
+	identRe       = regexp.MustCompile(`^[A-Za-z_]\w*`)
+	fullIdentRe   = regexp.MustCompile(`^[A-Za-z_]\w*$`)
+	psNameRe      = regexp.MustCompile(`^[A-Za-z0-9_?:]+`)
+	assignRe      = regexp.MustCompile(`^[A-Za-z_]\w*=`)
+	// A redirection, alone with its target in the next word, or with it. *> is PowerShell's.
+	redirectOnlyRe = regexp.MustCompile(`^(?:\d+|&|\*|\{[A-Za-z_]\w*\})?(?:>>?|<>?)[&|]?$`)
+	redirectRe     = regexp.MustCompile(`^(?:\d+|&|\*|\{[A-Za-z_]\w*\})?(?:>>?|<)`)
+	// What may stand before a < or > that belongs to the same redirection.
+	redirectPartRe = regexp.MustCompile(`^(?:\d+|&|\{[A-Za-z_]\w*\})?(?:[<>]{1,3}[&|]?)?$`)
 	exeSuffixRe    = regexp.MustCompile(`\.(?:exe|com|cmd|bat)$`)
 	gluedCmdRe     = regexp.MustCompile(`(?i)^(rd|rmdir|del|erase)(/.*)$`)
 	xargsValueRe   = regexp.MustCompile(`^-[IinPLdEs]$`)
@@ -93,7 +110,8 @@ var (
 )
 
 func ambiguousTarget(why string) {
-	panic(guardRefusal{"the delete target could not be resolved unambiguously (" + why + ")"})
+	why = strings.ReplaceAll(why, `\x01`, "$(…)")
+	panic(guardRefusal{"the delete target could not be resolved unambiguously (" + why + ")", true})
 }
 
 func charAt(s string, i int) byte {
@@ -136,7 +154,7 @@ func (st *guardState) child(freshVars bool) *guardState {
 			exported[k] = v
 		}
 	}
-	return &guardState{ctx: st.ctx, cwd: st.cwd, cwdKnown: st.cwdKnown, vars: vars, exported: exported, depth: st.depth + 1, sourced: st.sourced}
+	return &guardState{ctx: st.ctx, cwd: st.cwd, cwdKnown: st.cwdKnown, vars: vars, exported: exported, depth: st.depth + 1, sourced: st.sourced, knownOnly: st.knownOnly, choices: st.choices, loops: map[string]bool{}, ownMktemp: st.ownMktemp, rules: st.rules, work: st.work, guardSteps: st.guardSteps.child(freshVars)}
 }
 
 func analyzeShell(src string, shell shellKind, st *guardState) {
@@ -146,14 +164,61 @@ func analyzeShell(src string, shell shellKind, st *guardState) {
 		}
 		return
 	}
+	src = plainShellText(src, shell)
+	st.spendOn(src)
+	if st.hasChoice(src) {
+		lines := st.expand(src)
+		if lines == nil && deleteMention.MatchString(src) {
+			ambiguousTarget("a list too long to follow")
+		}
+		for _, line := range lines {
+			one := st.child(false)
+			one.depth = st.depth
+			analyzeShell(line, shell, one)
+		}
+		return
+	}
 	segments, unbalanced := splitSegments(src, shell)
 	if unbalanced && deleteMention.MatchString(src) {
 		ambiguousTarget("unbalanced quotes")
 	}
 	var last *segInfo
+	blocks := &psBlocks{}
 	pipeline := ""
-	for si, seg := range segments {
-		ws := guardWords(seg, shell, st)
+	for si := 0; si < len(segments); si++ {
+		seg := segments[si]
+		st.spend()
+		st.startSegment(segments, si, shell)
+		switch {
+		case shell == shellPS:
+			bindPsLoop(seg.raw, st)
+			st.forgetPsVariables(seg.raw)
+			owner, again := blocks.follow(segments, si, last, st)
+			if again > 0 {
+				si, last, pipeline = again-1, owner, ""
+				continue
+			}
+			if owner != nil && strings.TrimSpace(seg.raw) == "" {
+				// `command { … } | next` pipes what the command gives.
+				last = owner
+				continue
+			}
+		case shell == shellCmd:
+			bindCmdLoop(segments, si, st)
+		}
+		ws, first := guardWords(seg, shell, st), 0
+		if shell == shellSh {
+			var again int
+			if first, again = st.followKeywords(ws, si); again > 0 {
+				// The body once more, from where its first pass left things.
+				si, last, pipeline = again-1, nil, ""
+				continue
+			}
+			if first > 0 {
+				// An else changes what the words after it stand for.
+				ws = guardWords(seg, shell, st)
+			}
+		}
 		if seg.sep != "|" {
 			pipeline = ""
 		}
@@ -167,56 +232,55 @@ func analyzeShell(src string, shell shellKind, st *guardState) {
 		var upstream *segInfo
 		if seg.sep == "|" {
 			upstream = last
-		} else if seg.sep == "{" && last != nil {
-			upstream = last.upstream
+		} else if shell == shellPS {
+			upstream = blocks.item(st)
 		}
 		if shell == shellSh {
 			checkHeredocs(segments, si, ws, skipPrefixes(ws, shellSh), st)
 		}
+		assigned := false
 		if shell == shellPS {
-			checkInline(seg.raw, st, dotnetDelete)
+			st.checkPsCode(seg.raw, blocks.item(st))
+			assigned = st.followPsAssignment(seg.raw, blocks.item(st), si+1 < len(segments) && inList(segments[si+1].op, "&&", "||"))
 		}
-		// Variable assignments used by later segments: NAME=value (sh), $name = value (ps).
-		if shell == shellSh && len(ws) > 0 {
-			all := true
-			for _, w := range ws {
-				if !assignRe.MatchString(w.raw) {
-					all = false
-					break
-				}
-			}
-			if all {
-				for _, w := range ws {
-					if name, value, ok := assignment(w, true, st); ok {
-						st.vars[name] = value
-					}
-				}
-				last = &segInfo{words: ws, k: len(ws), shell: shell, upstream: upstream}
-				continue
-			}
+		if assigned {
+			// `$x = list | next` pipes the list on, and the variable gets the result.
+			last = &segInfo{words: st.psAssigned(seg.raw), shell: shell, upstream: upstream}
+			continue
 		}
-		if shell == shellPS {
-			if m := psAssignRe.FindStringSubmatch(seg.raw); m != nil {
-				value := guardWords(guardSegment{raw: m[2]}, shell, st)
-				// A bareword on the right of `$x =` is a command call, not a string.
-				if len(value) == 1 && !value[0].unresolved && !value[0].pipeItem && (value[0].quoted || strings.HasPrefix(value[0].raw, "$")) {
-					v := value[0].text
-					st.vars[strings.ToLower(m[1])] = &v
-				} else {
-					st.vars[strings.ToLower(m[1])] = nil
-				}
-				last = &segInfo{words: ws, k: len(ws), shell: shell, upstream: upstream}
-				continue
-			}
+		if st.followAssignments(ws[first:], shell) {
+			last = &segInfo{words: ws, k: len(ws), shell: shell, upstream: upstream}
+			continue
 		}
 		k := skipPrefixes(ws, shell)
+		if shell == shellSh {
+			forgetChanged(ws, k, st)
+		}
 		info := &segInfo{words: ws, k: k, shell: shell, upstream: upstream}
 		last = info
 		if k >= len(ws) {
 			continue
 		}
+		if shell == shellPS && k == 0 && psIsValue(ws[0]) {
+			// A value runs nothing, and is what a pipe after it passes on.
+			if list := st.psList(seg.raw); list != nil {
+				info.words = list
+			}
+			continue
+		}
+		if ws[k].choice {
+			// The command itself is one of several.
+			for _, command := range st.expand(ws[k].text) {
+				// Counted as a layer, so that no value can make this go on forever.
+				analyzeShell(commandValue(command, ws[k], shell)+" "+seg.raw[ws[k].end:], shell, st.child(false))
+			}
+			continue
+		}
 		name := commandName(ws[k].text)
 		if shell == shellSh && !ws[k].quoted {
+			if bindShLoop(ws, k, upstream, st) {
+				continue
+			}
 			if trackShVariables(name, ws[k+1:], st) {
 				continue
 			}
@@ -245,6 +309,7 @@ func analyzeShell(src string, shell shellKind, st *guardState) {
 		}
 		piped := upstream != nil
 		viaXargs := false
+		var xargsOptions []guardWord
 		// cmd.exe accepts switches glued to the builtin name: rd/s/q, del/q.
 		if shell == shellCmd && !ws[k].quoted {
 			if g := gluedCmdRe.FindStringSubmatch(ws[k].text); g != nil {
@@ -264,18 +329,19 @@ func analyzeShell(src string, shell shellKind, st *guardState) {
 					k++
 				}
 			}
-			if k >= len(ws) {
+			if k = skipShPrefixes(ws, k); k >= len(ws) {
 				continue
 			}
 			name = commandName(ws[k].text)
 			piped, viaXargs = true, true
+			xargsOptions = ws[info.k:k]
 			info.k = k
 		}
 		if innerShell, ok := nestedShellOf(name); ok {
 			var inner *nested
 			if innerShell == shellSh {
 				var noexec bool
-				if inner, noexec = shScriptArgs(ws, k); noexec {
+				if inner, noexec = shScriptArgs(ws, k, st, shell); noexec {
 					// -n reads the script without running it.
 					continue
 				}
@@ -303,6 +369,11 @@ func analyzeShell(src string, shell shellKind, st *guardState) {
 				continue
 			}
 			script := inner.script
+			if viaXargs && deleteMention.MatchString(script) {
+				st.lenient(func(inner *guardState) {
+					checkTargets(xargsListed(upstream, xargsOptions, !strings.Contains(script, "/"+xargsToken(xargsOptions))), inner, shell)
+				})
+			}
 			if inner.hasFile {
 				var found bool
 				if script, found = readGuardScript(inner.file, st, shell); !found {
@@ -311,6 +382,9 @@ func analyzeShell(src string, shell shellKind, st *guardState) {
 			}
 			if shell != shellSh && strings.Contains(seg.raw[ws[k].start:], `\"`) && deleteMention.MatchString(script) {
 				ambiguousTarget(`\" escaped quotes inside a nested ` + name + ` command; cmd.exe and PowerShell do not treat \" as an escape`)
+			}
+			if viaXargs {
+				script = placeholders(script, xargsToken(xargsOptions))
 			}
 			analyzeNestedShell(script, inner.shell, st, ws[:k])
 			continue
@@ -326,32 +400,7 @@ func analyzeShell(src string, shell shellKind, st *guardState) {
 			}
 			continue
 		}
-		if inList(name, "cd", "chdir", "pushd", "set-location", "sl", "push-location") {
-			var args []guardWord
-			if shell == shellPS {
-				args = psTargets(ws, k+1)
-			} else {
-				for _, w := range ws[k+1:] {
-					if w.quoted || (!(strings.HasPrefix(w.text, "/") && shell == shellCmd && len(w.text) == 2) && !(shell == shellSh && strings.HasPrefix(w.text, "-") && w.text != "-")) {
-						args = append(args, w)
-					}
-				}
-			}
-			if len(args) == 0 {
-				if shell == shellSh {
-					st.cwd, st.cwdKnown = st.ctx.Home, true
-				}
-				continue
-			}
-			if args[0].text == "-" && shell != shellCmd {
-				st.cwd, st.cwdKnown = "", false
-				continue
-			}
-			st.cwd, st.cwdKnown = resolveCwd(args[0], st, shell)
-			continue
-		}
-		if inList(name, "popd", "pop-location") {
-			st.cwd, st.cwdKnown = "", false
+		if st.followFolder(name, ws, k, shell) {
 			continue
 		}
 		if shell == shellPS && inList(name, "start-process", "saps", "invoke-expression", "iex", "invoke-command", "icm") {
@@ -372,63 +421,57 @@ func analyzeShell(src string, shell shellKind, st *guardState) {
 		var targets []guardWord
 		hasTargets := false
 		switch {
-		case shell == shellPS && inList(name, "remove-item", "ri", "rm", "rmdir", "del", "erase", "rd"):
-			targets, hasTargets = psTargets(ws, k+1), true
+		case shell == shellPS && isDeleteCommand(name, shellPS) && (st.rules.win || !inList(name, posixDeletes...)):
+			targets, hasTargets = psTargets(ws, k+1, true), true
+			if splat := psSplatted(ws[k+1:]); len(targets) == 0 && !piped && splat != nil {
+				targets = []guardWord{*splat}
+			}
 		case shell == shellCmd && inList(name, "rd", "rmdir", "del", "erase"):
 			targets, hasTargets = cmdTargets(ws, k+1), true
-		case inList(name, "rm", "rmdir", "unlink", "shred", "srm", "rimraf"):
+		case inList(name, posixDeletes...):
 			targets, hasTargets = posixTargets(ws, k+1), true
 		case name == "find" && shell != shellCmd:
-			deletes := false
-			rest := ws[k+1:]
-			for j, w := range rest {
-				next := ""
-				if j+1 < len(rest) {
-					next = rest[j+1].text
-				}
-				if w.text == "-delete" || (inList(w.text, "-exec", "-execdir", "-ok", "-okdir") && inList(commandName(next), "rm", "rmdir", "unlink", "shred")) {
-					deletes = true
-				}
-			}
-			if deletes {
+			if findDeletes(ws[k+1:]) {
 				targets = listingTargets(info)
 				hasTargets = targets != nil
-			}
-		case name == "robocopy":
-			for _, w := range ws[k+1:] {
-				if mirRe.MatchString(w.text) {
-					if pos := cmdTargets(ws, k+1); len(pos) > 1 {
-						targets, hasTargets = []guardWord{pos[1]}, true
-					}
-					break
+				for _, command := range findCommands(ws[k+1:]) {
+					line := seg.raw[command[0].start:command[len(command)-1].end]
+					st.lenient(func(inner *guardState) { analyzeShell(placeholders(line, "{}"), shell, inner) })
 				}
 			}
-		case name == "rsync":
-			for _, w := range ws[k+1:] {
-				if strings.HasPrefix(w.text, "--delete") {
-					pos := []guardWord{}
-					for _, p := range posixTargets(ws, k+1) {
-						if !remoteRe.MatchString(p.text) {
-							pos = append(pos, p)
-						}
-					}
-					if len(pos) > 0 {
-						targets, hasTargets = []guardWord{pos[len(pos)-1]}, true
-					}
-					break
-				}
+		case inList(name, "robocopy", "rsync"):
+			targets, hasTargets = mirrorTargets(name, ws, k)
+		case name == "git" || name == "forfiles":
+			found, deletes := gitCleanTargets(ws, k)
+			if name == "forfiles" {
+				found, deletes = forfilesTargets(ws, k)
+			}
+			if deletes {
+				st.lenient(func(inner *guardState) { checkTargets(found, inner, shell) })
+				continue
 			}
 		}
 		if !hasTargets {
+			analyzeWrapped(name, ws, k, seg, shell, st)
 			continue
 		}
-		hasPipeItem := false
-		explicit := []guardWord{}
+		hasPipeItem, alone := false, false
+		explicit, partly := []guardWord{}, []guardWord{}
+		token := xargsToken(xargsOptions)
 		for _, w := range targets {
-			if w.pipeItem {
+			switch {
+			case w.pipeItem:
 				hasPipeItem = true
-			} else if w.text != "{}" || !piped {
+				if w.placed {
+					w.pipeItem = false
+					explicit = append(explicit, w)
+				}
+			case viaXargs && w.text != token && strings.Contains(w.text, token):
+				partly = append(partly, w)
+			case w.text != token || !piped:
 				explicit = append(explicit, w)
+			default:
+				alone = true
 			}
 		}
 		if piped {
@@ -436,6 +479,10 @@ func analyzeShell(src string, shell shellKind, st *guardState) {
 				fromUpstream := listingTargets(upstream)
 				if fromUpstream == nil {
 					ambiguousTarget("pipeline input from a command whose paths are unknown")
+				}
+				if viaXargs {
+					explicit = append(explicit, filledIn(partly, token, fromUpstream)...)
+					fromUpstream = xargsListed(upstream, xargsOptions, alone || len(partly) == 0)
 				}
 				targets = append(explicit, fromUpstream...)
 			}
@@ -448,66 +495,4 @@ func analyzeShell(src string, shell shellKind, st *guardState) {
 		}
 		checkTargets(targets, st, shell)
 	}
-}
-
-func resolveCwd(w guardWord, st *guardState, shell shellKind) (cwd string, known bool) {
-	defer func() {
-		if r := recover(); r != nil {
-			if _, isRefusal := r.(guardRefusal); !isRefusal {
-				panic(r)
-			}
-			cwd, known = "", false
-		}
-	}()
-	return resolveTarget(w, st, shell)
-}
-
-// FindDangerousDelete returns why the command must not run, or "". Only deletion
-// is judged here; the other catastrophic-command rules live in guards.json.
-func FindDangerousDelete(command string, ctx DeleteGuardContext) (reason string) {
-	win := ctx.Platform == "win32"
-	st := &guardState{ctx: ctx, vars: map[string]*string{}, exported: map[string]bool{}}
-	if ctx.Cwd != "" {
-		st.cwdKnown = true
-		if win {
-			st.cwd = normWin(ctx.Cwd)
-		} else {
-			st.cwd = normPosix(ctx.Cwd)
-		}
-	}
-	shell := shellSh
-	if win {
-		shell = shellCmd
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			refusal, ok := r.(guardRefusal)
-			if !ok {
-				panic(r)
-			}
-			reason = refusal.msg
-		}
-	}()
-	analyzeShell(command, shell, st)
-	return ""
-}
-
-// LocalDeleteGuardContext describes this device: platform, home, environment
-// and the working directory a command will start in ("" = this process's).
-func LocalDeleteGuardContext(cwd string) DeleteGuardContext {
-	platform := runtime.GOOS
-	if platform == "windows" {
-		platform = "win32"
-	}
-	if cwd == "" {
-		cwd, _ = os.Getwd()
-	}
-	home, _ := os.UserHomeDir()
-	env := map[string]string{}
-	for _, kv := range os.Environ() {
-		if eq := strings.Index(kv, "="); eq > 0 {
-			env[kv[:eq]] = kv[eq+1:]
-		}
-	}
-	return DeleteGuardContext{Platform: platform, Cwd: cwd, Home: home, Env: env}
 }

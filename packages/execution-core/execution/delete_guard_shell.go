@@ -72,7 +72,8 @@ func parseHeredocOperator(src string, at int) (heredoc, int) {
 	if doc.delim == "" {
 		return doc, at
 	}
-	return doc, i
+	// A backslash at the very end escapes nothing.
+	return doc, min(i, len(src))
 }
 
 // readHeredocBodies fills each pending body from the lines starting at from and
@@ -216,7 +217,7 @@ func assignment(w guardWord, rawOnly bool, st *guardState) (name string, value *
 		return "", nil, false
 	}
 	name = w.text[:eq]
-	if w.unresolved {
+	if w.unresolved && !w.choice {
 		return name, nil, true
 	}
 	v := w.text[eq+1:]
@@ -252,10 +253,10 @@ func trackShVariables(name string, args []guardWord, st *guardState) bool {
 				}
 				v = w.text
 				if name == "local" {
-					st.vars[v] = nil
+					st.assign(v, nil)
 				}
 			} else {
-				st.vars[v] = value
+				st.assign(v, value)
 			}
 			if exported {
 				st.exported[v] = true
@@ -268,7 +269,7 @@ func trackShVariables(name string, args []guardWord, st *guardState) bool {
 				return true
 			}
 			if fullIdentRe.MatchString(w.text) {
-				st.vars[w.text] = nil
+				st.assign(w.text, nil)
 			}
 		}
 		return true
@@ -278,7 +279,7 @@ func trackShVariables(name string, args []guardWord, st *guardState) bool {
 
 // shScriptArgs reads a POSIX shell's options. It returns the -c script or the
 // script file; noexec (-n, -o noexec) means nothing is run.
-func shScriptArgs(ws []guardWord, k int) (inner *nested, noexec bool) {
+func shScriptArgs(ws []guardWord, k int, st *guardState, shell shellKind) (inner *nested, noexec bool) {
 	for j := k + 1; j < len(ws); j++ {
 		t := ws[j].text
 		if t == "--" {
@@ -291,7 +292,11 @@ func shScriptArgs(ws []guardWord, k int) (inner *nested, noexec bool) {
 			noexec = true
 		}
 		if shDashCRe.MatchString(t) && !strings.HasPrefix(t, "--") {
-			return &nested{script: wordText(ws, j+1), shell: shellSh}, noexec
+			script := ""
+			if j+1 < len(ws) {
+				script = commandLine(ws[j+1], st, shell)
+			}
+			return &nested{script: script, shell: shellSh}, noexec
 		}
 		if shOptValueRe.MatchString(t) || inList(t, "--rcfile", "--init-file") {
 			if strings.EqualFold(wordText(ws, j+1), "noexec") {

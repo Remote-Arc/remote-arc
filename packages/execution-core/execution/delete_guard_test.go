@@ -91,6 +91,7 @@ func TestDeleteGuardReadsScriptsOnlyWhenRun(t *testing.T) {
 		"TMPDIR=" + dir + "/r1 bash " + script,
 		"env TMPDIR=" + dir + "/r1 " + script,
 		"export TMPDIR=" + dir + "/r1; " + script,
+		"TMPDIR=$(mktemp -d) " + script,
 	}
 	for _, command := range allowed {
 		if reason := FindDangerousDelete(command, ctx); reason != "" {
@@ -106,7 +107,7 @@ func TestDeleteGuardReadsScriptsOnlyWhenRun(t *testing.T) {
 		"bash < " + script:                       "unambiguously",
 		"cat " + script + " | sh":                "unambiguously",
 		"TMPDIR=" + dir + "/r1; " + script:       "unambiguously",
-		"TMPDIR=$(mktemp -d) " + script:          "unambiguously",
+		"TMPDIR=$(cat where) " + script:          "unambiguously",
 		"TMPDIR=/ " + script:                     "root",
 		"TMPDIR=~ " + script:                     "protected",
 		"TMPDIR=/home/ann bash " + script:        "protected",
@@ -227,7 +228,7 @@ func TestDeleteGuardMessageAndBypass(t *testing.T) {
 func TestDeleteGuardPowerShellOpenExpansions(t *testing.T) {
 	ctx := DeleteGuardContext{Platform: "win32", Cwd: `D:\work`, Home: `C:\Users\Ann`, Env: map[string]string{"SystemDrive": "C:"}}
 	judge := func(script string) (reason string) {
-		st := &guardState{ctx: ctx, cwd: normWin(ctx.Cwd), cwdKnown: true, vars: map[string]*string{}, exported: map[string]bool{}}
+		st := newGuardState(ctx)
 		defer func() {
 			if r := recover(); r != nil {
 				reason = r.(guardRefusal).msg

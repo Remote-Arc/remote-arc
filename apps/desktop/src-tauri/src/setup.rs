@@ -72,6 +72,32 @@ fn agent_in(dir: &Path) -> Option<PathBuf> {
     path.is_file().then_some(path)
 }
 
+/// Deletes the Agents that updates of the Windows app set aside while they ran
+/// (windows/hooks.nsh). Windows refuses for one that still runs, and the app
+/// tries again when it next opens.
+pub fn delete_old_agents() {
+    let executable = std::env::current_exe();
+    if let Some(dir) = executable.as_deref().ok().and_then(Path::parent) {
+        delete_old_agents_in(dir);
+    }
+}
+
+fn delete_old_agents_in(dir: &Path) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.filter_map(Result::ok) {
+        let name = entry.file_name();
+        let number = name
+            .to_str()
+            .and_then(|name| name.strip_prefix("remotelink-old-"))
+            .and_then(|rest| rest.strip_suffix(".exe"));
+        if number.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit())) {
+            let _ = std::fs::remove_file(entry.path());
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct AgentSetup {
     child: Mutex<Option<Child>>,
@@ -170,6 +196,38 @@ mod tests {
             parse_pairing_line(r#"{"remotearc_pairing":{"user_code":"","expires_in":600}}"#),
             None
         );
+    }
+
+    #[test]
+    fn deletes_only_the_agents_an_update_set_aside() {
+        let dir = std::env::temp_dir().join(format!("ra-old-agents-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("remotelink-old-3.exe")).unwrap();
+        let kept = [
+            "remotelink.exe",
+            "remote-arc-desktop.exe",
+            "remotelink-old-.exe",
+            "remotelink-old-1.exe.txt",
+            "my-remotelink-old-1.exe",
+            "remotelink-old-copy.exe",
+        ];
+        for name in kept
+            .iter()
+            .chain(&["remotelink-old-1.exe", "remotelink-old-12.exe"])
+        {
+            std::fs::write(dir.join(name), b"agent").unwrap();
+        }
+        delete_old_agents_in(&dir);
+        let mut left: Vec<String> = std::fs::read_dir(&dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .collect();
+        left.sort();
+        let mut expected: Vec<&str> = kept.to_vec();
+        expected.push("remotelink-old-3.exe"); // A folder: not one of them.
+        expected.sort();
+        assert_eq!(left, expected);
+        delete_old_agents_in(&dir.join("missing"));
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

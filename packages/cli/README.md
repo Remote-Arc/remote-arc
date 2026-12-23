@@ -64,16 +64,16 @@ download), see [Downloads](https://remotearc.app/downloads).
 <!-- latest-release:start -->
 ## Latest release
 
-**remotearc 0.9.7 — Agent: slow computers stay connected**
+**remotearc 0.9.8 — Desktop app: closing it no longer takes your computer offline**
 
-Published 2026-12-22
+Published 2026-12-23
 
-- On a slow Windows computer, or a Linux without a working systemd, checking the computer before each report could take close to a minute, and the connection was dropped and made again every two minutes or so. Commands an AI was running at that moment were lost. The Agent now stays connected while it checks.
-- On Windows the Agent no longer starts PowerShell in the background every 30 seconds to look at its own service and the computer's load, which used processor time and battery.
-- When a network or a proxy goes silent without closing the connection, the Agent now watches the next ones more closely: it notices after 30 seconds instead of 75 and connects again. Once a connection has held for an hour, it goes back to normal. Computers on a steady network see no change.
-- When what a computer last reported about its background service is more than two minutes old, the Dashboard says when it was checked.
-- On a Windows computer, files and folders an AI creates or changes now keep the capital letters in their names. Before, `MyComponent.tsx` became `mycomponent.tsx`.
-- Live Desktop can now send your screen in 1080p. Before, the Agent could only send it in 720p or in up to 2K.
+- On a Mac or Linux computer where the Agent could not be set up to run in the background, it stopped a while after you quit the desktop app, in the middle of what your AI was doing. It now goes on working.
+- When the Agent the app starts closes again at once, the app starts it again after a few seconds. Before, it stayed on Connecting for two minutes and then said that setup did not finish.
+- When you start the Agent right after it closed unexpectedly, it now says to wait 15 seconds and try again. Before, it spoke of a retired TypeScript agent.
+- The Windows desktop app goes from 0.9.6 straight to 0.9.8. It also brings everything that 0.9.7 lists for the desktop app.
+- When you open the desktop app after an update, it now brings the Agent on this computer up to the same version by itself. The computer shows Connecting for a few seconds and keeps its permissions. If your AI is running something at that moment, the app leaves the Agent alone until you next open it. Before, the older Agent went on until you updated it in the Dashboard.
+- On Windows, an update of the app now also replaces the Agent's file while the Agent is running. Before, the installer left the old one in place.
 
 See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

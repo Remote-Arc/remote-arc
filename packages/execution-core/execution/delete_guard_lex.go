@@ -3,7 +3,10 @@ package execution
 // Lexing for the delete guard: splitting a shell line into the segments that
 // run as separate commands.
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+)
 
 // ---------------------------------------------------------------- lexing
 
@@ -63,18 +66,21 @@ func skipQuoted(src string, i int, shell shellKind) int {
 	return -1
 }
 
+// powershellLineRe matches a line of cmd.exe that is PowerShell code from here on.
+var powershellLineRe = regexp.MustCompile(`(?i)(?:^|[\s\\/"@])(?:powershell|pwsh)(?:\.exe)?"?\s`)
+
 func splitSegments(src string, shell shellKind) ([]guardSegment, bool) {
 	segments := []guardSegment{}
-	start, sep, unbalanced := 0, "", false
+	start, sep, op, unbalanced := 0, "", "", false
 	clean := []byte(src)
 	// Heredocs whose operator was read on the current line; their bodies start
 	// after its newline. docs maps a segment index to the bodies it reads.
 	pending := []heredoc{}
 	docs := map[int][]heredoc{}
-	arithmetic := false
+	arithmetic, inWord, redirect := false, 0, -1
 	cut := func(end int, next string, width int) {
-		segments = append(segments, guardSegment{raw: string(clean[start:end]), sep: sep})
-		sep = next
+		segments = append(segments, guardSegment{raw: string(clean[start:end]), sep: sep, op: op})
+		sep, op = next, src[end:min(end+width, len(src))]
 		start = end + width
 	}
 	// Comments are blanked rather than cut, so `Remove-Item <# x #> C:\` stays one command.
@@ -91,6 +97,15 @@ loop:
 		if shell == shellCmd {
 			if c == '^' {
 				i++
+				continue
+			}
+			// A parenthesis inside a word of PowerShell code, as in $(…), groups nothing.
+			if c == '(' && !wordStart && powershellLineRe.MatchString(src[start:i]) {
+				inWord++
+				continue
+			}
+			if c == ')' && inWord > 0 {
+				inWord--
 				continue
 			}
 			if c == '"' {
@@ -138,7 +153,7 @@ loop:
 				i = end - 1
 				continue
 			}
-			if shell == shellPS && c == '<' && n == '#' {
+			if shell == shellPS && c == '<' && n == '#' && wordStart {
 				end := len(src)
 				if close := indexFrom(src, "#>", i+2); close >= 0 {
 					end = close + 2
@@ -208,6 +223,14 @@ loop:
 				continue
 			}
 		}
+		if c == '<' || c == '>' {
+			redirect = i
+		} else if redirect == i-1 && i > 0 && (c == '&' || (c == '|' && shell == shellSh)) {
+			// >& and >| are one redirection.
+			continue
+		} else if shell == shellSh && c == '&' && n == '>' {
+			continue
+		}
 		switch {
 		case c == '\n' && len(pending) > 0:
 			cut(i, ";", 1)
@@ -220,6 +243,9 @@ loop:
 				i = next - 1
 			}
 			pending = pending[:0]
+		case c == '\n' && inList(op, "&&", "||", "|") && shell != shellCmd && strings.TrimSpace(string(clean[start:i])) == "":
+			// The command goes on after an operator at the end of a line.
+			clean[i] = ' '
 		case c == '\n':
 			cut(i, ";", 1)
 		case (c == '&' && n == '&') || (c == '|' && n == '|'):
@@ -244,7 +270,7 @@ loop:
 	if start > len(src) {
 		start = len(src)
 	}
-	segments = append(segments, guardSegment{raw: string(clean[start:]), sep: sep})
+	segments = append(segments, guardSegment{raw: string(clean[start:]), sep: sep, op: op})
 	for owner, list := range docs {
 		if owner < len(segments) {
 			segments[owner].heredocs = list
@@ -285,6 +311,18 @@ func guardWords(seg guardSegment, shell shellKind, st *guardState) []guardWord {
 			continue
 		}
 		if strings.HasPrefix(w.raw, "<<<") || (!w.quoted && redirectRe.MatchString(w.raw)) {
+			continue
+		}
+		if shell == shellSh && w.text == "" && !w.quoted && !w.unresolved {
+			// $EMPTY without quotes is no word at all.
+			continue
+		}
+		if fields := strings.Fields(w.text); w.split && !w.unresolved {
+			for _, text := range fields {
+				one := w
+				one.text, one.split = text, false
+				kept = append(kept, one)
+			}
 			continue
 		}
 		kept = append(kept, w)

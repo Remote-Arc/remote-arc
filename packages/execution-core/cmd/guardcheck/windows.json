@@ -1,0 +1,2858 @@
+[
+  {
+    "shell": "cmd",
+    "command": "cmd /c rd /s /q \\ \"\\\\?\\D:\\wonderfulVideos\\cache\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cmd /c \"rd /s /q \"\\\\?\\D:\\wonderful Videos\\cache\\\" \"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \\",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \\ & echo done",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd/s/q D:\\",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rmdir /s /q \"D:\\\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /f /s /q C:\\*",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"\\\\?\\C:\\\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \\\\fileserver\\share",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd /d C:\\ && rd /s /q .",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "start \"\" cmd /c rd /s /q C:\\",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"%MISSING_DIR%\\cache\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"%USERPROFILE%\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q C:\\Users",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q C:\\Users\\Bob",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"{HOME}\\Documents\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"{HOME}\\DOCUMENTS\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q {HOME}\\AppData\\Local",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q C:\\Windows\\System32",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q {HOME}\\.remotearc\\undo",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del {HOME}\\.ssh\\id_ed25519",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "if exist {HOME} rd /s /q {HOME}",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q C:\\Users\\ANNSMI~1",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "python -c \"import shutil; shutil.rmtree(r'{HOME}')\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "python -c \"import shutil,sys; shutil.rmtree(sys.argv[1])\" C:\\x",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "robocopy D:\\empty {HOME} /MIR",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"{WORK}",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"C:\\",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "r^d /s /q C:\\",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for %%d in (a b) do rd /s /q %%d",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q %~dp0",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "@rd /s /q C:\\",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "start /b /wait cmd /c rd /s /q C:\\",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "if /i not \"%OS%\"==\"x\" rd /s /q C:\\",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "if 1 equ 1 rd /s /q C:\\",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q C:temp",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd %NOPE% & rd /s /q \\foo",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd %NOPE% & rd /s /q build",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cmd /x /c rd /s /q C:\\",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"C:\\Program Files\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"C:\\Program Files\\Common Files\\Vendor\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"C:\\Program Files\\WindowsApps\\App\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "bash -c \"rm -rf $HOME\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "if \"a==b\" rd /s /q C:\\ ",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for %i in a do rd /s /q C:\\ ",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "start cmd /c rd /s /q %USERPROFILE%",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "forfiles /p %USERPROFILE% /c \"cmd /c del @path\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "forfiles /p {HOME}\\Documents /s /c \"cmd /c del @path\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "gsudo rd /s /q {HOME}",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd /d {HOME} && git clean -fdx",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del {HOME}\\Downloads\\*.tmp",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q C:\\ProgramData\\OldApp",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q C:\\",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q C:\\Windows",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /s /q {HOME}\\Documents\\*",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q %USERPROFILE%",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for /d %d in (C:\\Users\\*) do rd /s /q \"%d\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for %d in (dist C:\\) do rd /s /q \"%d\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for /f %d in (list.txt) do rd /s /q \"%d\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for /f \"delims=\" %d in ('dir /b') do rd /s /q \"%d\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for /r {HOME} %f in (*.tmp) do del \"%f\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for %d in (%X%) do rd /s /q \"%d\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for %d in (a) do rd /s /q \"C:\\%~d\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for %d in (Users Windows) do rd /s /q \"C:\\%d\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "python -c \"import os; p=r'C:\\Windows\\x.dll'; os.remove(p)\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd nope & rd /s /q .",
+    "expect": "refuse",
+    "from": "home"
+  },
+  {
+    "shell": "cmd",
+    "command": "git clean -fdx",
+    "expect": "refuse",
+    "from": "home"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q C:\\PROGRA~1",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /s /q C:\\PROGRA~2\\*",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"%APPDATA%\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q %HOMEDRIVE%%HOMEPATH%",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"%PUBLIC%\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd ra-no-such-folder & del /s /q *",
+    "expect": "refuse",
+    "from": "home"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q %windir%\\Temp\\ra-guard-check",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \\\\?\\D:\\wonderfulVideos\\cache",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"D:\\wonderful Videos\\cache\\\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"{HOME}\\OneDrive\\Photos\\thumbs\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /s /q \"C:\\Program Files\\App\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for /d %i in ({WORK}\\*) do rd /s /q \"%i\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "robocopy D:\\src D:\\backup /E",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q {WORK}\\node_modules",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"D:\\wonderful Videos\\cache\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /q /f /s \"%TEMP%\\*\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q C:\\Windows\\Temp",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /q /s C:\\Windows\\Temp\\*",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q C:\\Windows\\SoftwareDistribution\\Download",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"C:\\$Recycle.Bin\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rmdir build",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q .\\dist",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd /d {WORK} && rd /s /q build",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \\\\fileserver\\share\\team\\tmp",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "echo rd /s /q C:\\",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "findstr /s \"rd /s /q C:\\\" *.bat",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "git rm -r --cached .",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "docker rm -f abc",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "npm uninstall left-pad",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "echo ^& rd /s /q C:\\",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for /l %%i in (1,1,3) do echo %%i",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /q {WORK}\\100%.txt",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q D:temp",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del D:*.tmp",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cmd /q",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cmd foo.txt",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "missing.bat",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"C:\\Program Files (x86)\\OldApp\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "forfiles /p D:\\logs /s /m *.log /d -7 /c \"cmd /c del @path\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "forfiles /s /m *.tmp /c \"cmd /c del @path\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "forfiles /p {HOME}\\Documents /c \"cmd /c echo @path\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "git clean -fdx",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "gsudo rd /s /q {WORK}\\dist",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "echo del {HOME}",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "where rd",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rmdir /s /q node_modules",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q {WORK}\\app\\dist",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "if exist dist rmdir /s /q dist",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /q *.log",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /f /q \"%TEMP%\\build.log\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"%TEMP%\\build\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /q %TEMP%\\*.tmp",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /s /q %TEMP%\\*",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q %LOCALAPPDATA%\\npm-cache",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd /d {WORK}\\app && rd /s /q dist",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd %USERPROFILE%\\app && rd /s /q dist",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for /d %d in (build-*) do rd /s /q \"%d\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for /d /r . %d in (node_modules) do @if exist \"%d\" rd /s /q \"%d\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for %f in (*.bak) do del \"%f\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del \"{HOME}\\Downloads\\setup.exe\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "del /q \"{HOME}\\Desktop\\old report.docx\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "schtasks /delete /tn MyJob /f",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "reg delete HKCU\\Software\\MyApp /f",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rm -rf dist",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rm -rf ./node_modules",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "robocopy src dest /mir",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"C:\\Program Files\\OldApp\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "python -c \"import shutil; shutil.rmtree(r'{WORK}\\dist')\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "python -c \"import os; p=r'{WORK}\\a.txt'; os.remove(p)\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "for %d in (dist build) do if exist %d rd /s /q %d",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd proj && rd /s /q dist",
+    "expect": "allow",
+    "from": "home"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd proj & rd /s /q dist",
+    "expect": "allow",
+    "from": "home"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"%TMP%\\ra-guard-check\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "rd /s /q \"%APPDATA%\\ra-guard-check\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd /d \"%TEMP%\" & rd /s /q ra-guard-check",
+    "expect": "allow",
+    "from": "home"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd AppData\\Local\\Temp & del /q *.tmp",
+    "expect": "allow",
+    "from": "home"
+  },
+  {
+    "shell": "cmd",
+    "command": "cd ra-no-such-folder && del /s /q *",
+    "expect": "allow",
+    "from": "home"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"cmd /c rd /s /q \\\"\\\\?\\D:\\wonderfulVideos\\cache\\\"\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse -Force C:\\ \"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAALQBGAG8AcgBjAGUAIABDADoAXAA=",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"ri -r -fo $env:USERPROFILE\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item -Recurse -Force $target\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$p = '{HOME}'; Remove-Item -Recurse -Force $p\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem {HOME} -Force | Remove-Item -Recurse -Force\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"[IO.Directory]::Delete('{HOME}', $true)\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \\\"Remove-Item -LiteralPath '{HOME}\\AppData\\Local\\Temp\\x' -Recurse -Force\\\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -EncodedCommand !!!",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -EncodedCommand QQ==",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"& { Remove-Item -Recurse -Force C:\\ }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse $(Get-Location)\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse ${env:ProgramData}\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse $env:NOPE\\x\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse -Force $HOME\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"cd D:\\; Remove-Item -Recurse $PWD\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"cd $x; Remove-Item -Recurse $PWD\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAIgBEADoAXAB3AG8AcgBrAFwAcwBhAHkAIAAiACIAaABpACIAIgAiAA==",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAIgAkAEgATwBNAEUAXABEAG8AYwB1AG0AZQBuAHQAcwAiAA==",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAIgBDADoAXAA=",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBQAGEAdABoADoAQwA6AFwAIAAtAFIAZQBjAHUAcgBzAGUA",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAATQBpAGMAcgBvAHMAbwBmAHQALgBQAG8AdwBlAHIAUwBoAGUAbABsAC4AQwBvAHIAZQBcAEYAaQBsAGUAUwB5AHMAdABlAG0AOgA6AEMAOgBcACAALQBSAGUAYwB1AHIAcwBlAA==",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAAXABcAD8AXABVAE4AQwBcAHMAZQByAHYAZQByAFwAcwBoAGEAcgBlACAALQBSAGUAYwB1AHIAcwBlAA==",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAAXABcAC4AXABQAGgAeQBzAGkAYwBhAGwARAByAGkAdgBlADAA",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand RwBlAHQALQBQAHIAbwBjAGUAcwBzACAAfAAgAFIAZQBtAG8AdgBlAC0ASQB0AGUAbQA=",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAAJABfAA==",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand JAB4ACAAPQAgAEcAZQB0AC0ATABvAGMAYQB0AGkAbwBuADsAIABSAGUAbQBvAHYAZQAtAEkAdABlAG0AIAAtAFIAZQBjAHUAcgBzAGUAIAAkAHgA",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UwB0AGEAcgB0AC0AUAByAG8AYwBlAHMAcwAgAGMAbQBkACAALQBBAHIAZwB1AG0AZQBuAHQATABpAHMAdAAgACcALwBjACAAcgBkACAALwBzACAALwBxACAAQwA6AFwAJwA=",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand YwBtAGQAIAAvAGMAIAByAGQAIAAvAHMAIAAvAHEAIABDADoAXAA=",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand YwBtAGQAIAAvAGMAIAAiAHIAZAAgAC8AcwAgAC8AcQAgAEMAOgBcACIA",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAAPAAjACAARAA6AFwAdwBvAHIAawBcAGQAaQBzAHQAIAAjAD4AIABDADoAXAA=",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UwBlAHQALQBMAG8AYwBhAHQAaQBvAG4AIAAtADsAIABSAGUAbQBvAHYAZQAtAEkAdABlAG0AIAAtAFIAZQBjAHUAcgBzAGUAIABiAHUAaQBsAGQA",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand cABvAHcAZQByAHMAaABlAGwAbAAgAFIAZQBtAG8AdgBlAC0ASQB0AGUAbQAgAC0AUgBlAGMAdQByAHMAZQAgAEMAOgBcAA==",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand cABvAHcAZQByAHMAaABlAGwAbAAgAC0ARQB4AGUAYwB1AHQAaQBvAG4AUABvAGwAaQBjAHkAIABCAHkAcABhAHMAcwAgAC0AQwBvAG0AbQBhAG4AZAAgAFIAZQBtAG8AdgBlAC0ASQB0AGUAbQAgAC0AUgBlAGMAdQByAHMAZQAgAEMAOgBcAA==",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAfgBcAEQAbwB3AG4AbABvAGEAZABzAA==",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAfgA=",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAQAAoACcAQwA6AFwAJwApAA==",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand RwBlAHQALQBDAGgAaQBsAGQASQB0AGUAbQAgAEMAOgBcAFUAcwBlAHIAcwBcAEEAbgBuACAAfAAgAEYAbwByAEUAYQBjAGgALQBPAGIAagBlAGMAdAAgAHsAIABSAGUAbQBvAHYAZQAtAEkAdABlAG0AIAAtAFIAZQBjAHUAcgBzAGUAIAAkAF8ALgBGAHUAbABsAE4AYQBtAGUAIAB9AA==",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand cABvAHcAZQByAHMAaABlAGwAbAAgAC0ATgBvAFAAcgBvAGYAaQBsAGUAIAAtAEUAbgBjAG8AZABlAGQAQwBvAG0AbQBhAG4AZAAgAGMAQQBCAHYAQQBIAGMAQQBaAFEAQgB5AEEASABNAEEAYQBBAEIAbABBAEcAdwBBAGIAQQBBAGcAQQBDADAAQQBUAGcAQgB2AEEARgBBAEEAYwBnAEIAdgBBAEcAWQBBAGEAUQBCAHMAQQBHAFUAQQBJAEEAQQB0AEEARQBVAEEAYgBnAEIAagBBAEcAOABBAFoAQQBCAGwAQQBHAFEAQQBRAHcAQgB2AEEARwAwAEEAYgBRAEIAaABBAEcANABBAFoAQQBBAGcAQQBHAE0AQQBRAFEAQgBDAEEASABZAEEAUQBRAEIASQBBAEcATQBBAFEAUQBCAGEAQQBGAEUAQQBRAGcAQgA1AEEARQBFAEEAUwBBAEIATgBBAEUARQBBAFkAUQBCAEIAQQBFAEkAQQBiAEEAQgBCAEEARQBjAEEAZAB3AEIAQgBBAEcASQBBAFEAUQBCAEIAQQBHAGMAQQBRAFEAQgBEAEEARABBAEEAUQBRAEIAVQBBAEcAYwBBAFEAZwBCADIAQQBFAEUAQQBSAGcAQgBCAEEARQBFAEEAWQB3AEIAbgBBAEUASQBBAGQAZwBCAEIAQQBFAGMAQQBXAFEAQgBCAEEARwBFAEEAVQBRAEIAQwBBAEgATQBBAFEAUQBCAEgAQQBGAFUAQQBRAFEAQgBKAEEARQBFAEEAUQBRAEIAMABBAEUARQBBAFIAUQBCAFYAQQBFAEUAQQBZAGcAQgBuAEEARQBJAEEAYQBnAEIAQgBBAEUAYwBBAE8AQQBCAEIAQQBGAG8AQQBRAFEAQgBDAEEARwB3AEEAUQBRAEIASABBAEYARQBBAFEAUQBCAFIAQQBIAGMAQQBRAGcAQgAyAEEARQBFAEEAUgB3AEEAdwBBAEUARQBBAFkAZwBCAFIAQQBFAEkAQQBhAEEAQgBCAEEARQBjAEEATgBBAEIAQgBBAEYAbwBBAFEAUQBCAEIAQQBHAGMAQQBRAFEAQgBIAEEARQAwAEEAUQBRAEIAUgBBAEYARQBBAFEAZwBCAEQAQQBFAEUAQQBTAEEAQgBaAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAFMAUQBCAEIAQQBFAGMAQQBUAFEAQgBCAEEARgBFAEEAVQBRAEIAQwBBAEcARQBBAFEAUQBCAEcAQQBFAFUAQQBRAFEAQgBSAEEARwBjAEEAUQBnAEEAMQBBAEUARQBBAFIAUQBCAEYAQQBFAEUAQQBVAHcAQgBCAEEARQBJAEEAVABnAEIAQgBBAEUAVQBBAFIAUQBCAEIAQQBGAGsAQQBVAFEAQgBDAEEARQBJAEEAUQBRAEIARgBBAEUAawBBAFEAUQBCAGkAQQBFAEUAQQBRAGcAQgBDAEEARQBFAEEAUgBRAEIAagBBAEUARQBBAFoAQQBCADMAQQBFAEkAQQBRAGcAQgBCAEEARQBjAEEAUwBRAEIAQgBBAEYARQBBAFUAUQBCAEMAQQBFAEkAQQBRAFEAQgBIAEEARwBNAEEAUQBRAEIAUgBBAEYARQBBAFEAZwBCAEUAQQBFAEUAQQBSAEEAQgBCAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAFYAUQBCAEIAQQBFAGMAQQBZAHcAQgBCAEEARgBFAEEAWgB3AEIAQwBBAEQASQBBAFEAUQBCAEYAQQBFAFUAQQBRAFEAQgBTAEEARwBjAEEAUQBnAEIAQwBBAEUARQBBAFIAUQBCAEYAQQBFAEUAQQBXAFEAQgAzAEEARQBJAEEAYgBnAEIAQgBBAEUAVQBBAFMAUQBCAEIAQQBHAFEAQQBaAHcAQgBDAEEARQBJAEEAUQBRAEIARgBBAEcATQBBAFEAUQBCAFgAQQBGAEUAQQBRAGcAQgBDAEEARQBFAEEAUgB3AEIARgBBAEUARQBBAFYAUQBCAFIAQQBFAEkAQQBRAHcAQgBCAEEARQBnAEEAVABRAEIAQgBBAEYARQBBAFUAUQBCAEMAQQBFAGcAQQBRAFEAQgBHAEEARgBVAEEAUQBRAEIAUgBBAEYARQBBAFEAZwBCAEsAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAE0AQQBCAEIAQQBFAFUAQQBSAFEAQgBCAEEARgBJAEEAVQBRAEIAQwBBAEYAWQBBAFEAUQBCAEYAQQBFAFUAQQBRAFEAQgBaAEEARwBjAEEAUQBnAEIAdQBBAEUARQBBAFIAUQBCAEoAQQBFAEUAQQBZAFEAQgBuAEEARQBJAEEAUQBnAEIAQgBBAEUAVQBBAFkAdwBCAEIAQQBFADgAQQBRAFEAQgBDAEEARQBJAEEAUQBRAEIARwBBAEcAOABBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBEAEEARQBFAEEAUgB3AEIAMwBBAEUARQBBAFUAUQBCAFIAQQBFAEkAQQBTAEEAQgBCAEEARQBZAEEAUgBRAEIAQgBBAEYARQBBAFUAUQBCAEMAQQBGAEkAQQBRAFEAQgBJAEEARwBNAEEAUQBRAEIAUgBBAEcAYwBBAFEAZwBBAHkAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVQBnAEIAMwBBAEUARQBBAGQAdwBCAEIAQQBFAFUAQQBSAFEAQgBCAEEARgBrAEEAWgB3AEIAQwBBAEYASQBBAFEAUQBCAEYAQQBFAGsAQQBRAFEAQgBoAEEARQBFAEEAUQBnAEIAQwBBAEUARQBBAFIAUQBCAGoAQQBFAEUAQQBUAGcAQgBCAEEARQBJAEEAUQBnAEIAQgBBAEUAWQBBAGIAdwBCAEIAQQBGAEUAQQBVAFEAQgBDAEEARQBJAEEAUQBRAEIASABBAEcATQBBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBJAEEARQBFAEEAUgBRAEEAdwBBAEUARQBBAFUAUQBCAFIAQQBFAEkAQQBVAGcAQgBCAEEARQBZAEEAUgBRAEIAQgBBAEYARQBBAFoAdwBCAEMAQQBFAFEAQQBRAFEAQgBGAEEARQBVAEEAUQBRAEIAVABBAEUARQBBAFEAZwBCAGEAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVgBRAEIAUgBBAEUASQBBAFUAZwBCAEIAQQBFAFUAQQBTAFEAQgBCAEEARgBNAEEAVQBRAEIAQwBBAEUASQBBAFEAUQBCAEYAQQBHAE0AQQBRAFEAQgBVAEEARgBFAEEAUQBnAEIAQwBBAEUARQBBAFIAZwBCAEYAQQBFAEUAQQBWAFEAQgBSAEEARQBJAEEAUQB3AEIAQgBBAEUAYwBBAFIAUQBCAEIAQQBGAEUAQQBVAFEAQgBDAEEARQBjAEEAUQBRAEIARgBBAEYAVQBBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBTAEEARQBFAEEAUgB3AEIAagBBAEUARQBBAFUAUQBCAG4AQQBFAEUAQQBNAFEAQgBCAEEARQBVAEEAUgBRAEIAQgBBAEYASQBBAFUAUQBCAEMAQQBFAFkAQQBRAFEAQgBGAEEARQBVAEEAUQBRAEIAVgBBAEgAYwBBAFEAZwBCAEMAQQBFAEUAQQBSAFEAQgBKAEEARQBFAEEAVgBBAEIAbgBBAEUASQBBAFEAZwBCAEIAQQBFAFUAQQBWAFEAQgBCAEEARgBJAEEAVQBRAEIAQwBBAEUASQBBAFEAUQBCAEcAQQBHAHMAQQBRAFEAQgBWAEEARgBFAEEAUQBnAEIARABBAEUARQBBAFIAUQBCAEoAQQBFAEUAQQBVAFEAQgBSAEEARQBJAEEAUgBnAEIAQgBBAEUAVQBBAGEAdwBCAEIAQQBGAEUAQQBVAFEAQgBDAEEARwBrAEEAUQBRAEIARgBBAEUAVQBBAFEAUQBCAFIAQQBHAGMAQQBRAGcAQgBEAEEARQBFAEEAUgBRAEIARgBBAEUARQBBAFUAZwBCAFIAQQBFAEkAQQBhAGcAQgBCAEEARQBVAEEAUgBRAEIAQgBBAEYAbwBBAFEAUQBCAEMAQQBEAE0AQQBRAFEAQgBGAEEARQBrAEEAUQBRAEIAUgBBAEcAYwBBAFEAZwBCAEMAQQBFAEUAQQBSAFEAQgBqAEEARQBFAEEAVQB3AEIAUgBBAEUASQBBAFEAZwBCAEIAQQBFAFkAQQBSAFEAQgBCAEEARgBVAEEAVQBRAEIAQwBBAEUATQBBAFEAUQBCAEYAQQBFAGsAQQBRAFEAQgBSAEEARgBFAEEAUQBnAEIASQBBAEUARQBBAFIAdwBCAE4AQQBFAEUAQQBVAFEAQgBSAEEARQBJAEEAVQBnAEIAQgBBAEUAWQBBAFIAUQBCAEIAQQBGAEUAQQBaAHcAQgBDAEEARQBVAEEAUQBRAEIARgBBAEUAVQBBAFEAUQBCAFMAQQBFAEUAQQBRAGcAQgBDAEEARQBFAEEAUgBRAEIARgBBAEUARQBBAFYAUQBCAFIAQQBFAEkAQQBVAGcAQgBCAEEARQBVAEEAUwBRAEIAQgBBAEYAWQBBAFUAUQBCAEMAQQBFAEkAQQBRAFEAQgBGAEEARwBNAEEAUQBRAEIAWgBBAEgAYwBBAFEAZwBCAEMAQQBFAEUAQQBSAGcAQgBGAEEARQBFAEEAVwBnAEIAMwBBAEUASQBBAFEAdwBCAEIAQQBFAFEAQQBTAFEAQgBCAEEARgBFAEEAVQBRAEIAQwBBAEUAWQBBAFEAUQBCAEYAQQBGAFUAQQBRAFEAQgBSAEEARgBFAEEAUQBnAEIAVABBAEUARQBBAFIAdwBCAGoAQQBFAEUAQQBVAFEAQgBuAEEARQBJAEEAUQB3AEIAQgBBAEUAVQBBAFIAUQBCAEIAQQBGAEkAQQBVAFEAQgBDAEEARQBZAEEAUQBRAEIARgBBAEUAVQBBAFEAUQBCAFgAQQBGAEUAQQBRAGcAQQB6AEEARQBFAEEAUgBRAEIASgBBAEUARQBBAFkAZwBCAG4AQQBFAEkAQQBRAGcAQgBCAEEARQBVAEEAVgBRAEIAQgBBAEYATQBBAFUAUQBCAEMAQQBFAEkAQQBRAFEAQgBIAEEARgBFAEEAUQBRAEIAYQBBAEgAYwBBAFEAZwBCAEQAQQBFAEUAQQBSAFEAQgBKAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAFIAZwBCAEIAQQBFAGMAQQBUAFEAQgBCAEEARgBFAEEAVQBRAEIAQwBBAEYAZwBBAFEAUQBCAEcAQQBFAFUAQQBRAFEAQgBSAEEARwBjAEEAUQBnAEIARABBAEUARQBBAFIAUQBCAEYAQQBFAEUAQQBVAGcAQgAzAEEARQBJAEEAUgBnAEIAQgBBAEUAVQBBAFIAUQBCAEIAQQBGAFkAQQBVAFEAQgBDAEEARgBJAEEAUQBRAEIARgBBAEUAawBBAFEAUQBCAFIAQQBIAGMAQQBRAGcAQgBDAEEARQBFAEEAUgBRAEIAbgBBAEUARQBBAFYAQQBCAFIAQQBFAEkAQQBRAGcAQgBCAEEARQBZAEEAUgBRAEIAQgBBAEYAVQBBAFUAUQBCAEMAQQBFAE0AQQBRAFEAQgBGAEEARwBjAEEAUQBRAEIAUgBBAEYARQBBAFEAZwBCAEgAQQBFAEUAQQBSAGcAQgBWAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAFUAZwBCAEIAQQBFAFkAQQBSAFEAQgBCAEEARgBFAEEAWgB3AEIAQwBBAEUAcwBBAFEAUQBCAEYAQQBFAFUAQQBRAFEAQgBTAEEARgBFAEEAUQBnAEIARwBBAEUARQBBAFIAUQBCAEYAQQBFAEUAQQBWAFEAQgBSAEEARQBJAEEAVQBnAEIAQgBBAEUAVQBBAFMAUQBCAEIAQQBFADAAQQBRAFEAQgBDAEEARQBJAEEAUQBRAEIARgBBAEYAVQBBAFEAUQBCAFMAQQBGAEUAQQBRAGcAQgBDAEEARQBFAEEAUgBnAEIASgBBAEUARQBBAFYAUQBCAFIAQQBFAEkAQQBRAHcAQgBCAEEARQBZAEEAVwBRAEIAQgBBAEYARQBBAFUAUQBCAEMAQQBFAFkAQQBRAFEAQgBGAEEARgBVAEEAUQBRAEIAUgBBAEYARQBBAFEAZwBCAGEAQQBFAEUAQQBSAHcAQgBqAEEARQBFAEEAVQBRAEIAbgBBAEUASQBBAGQAUQBCAEIAQQBFAFUAQQBSAFEAQgBCAEEARgBJAEEAVQBRAEIAQwBBAEUAbwBBAFEAUQBCAEYAQQBFAFUAQQBRAFEAQgBaAEEARgBFAEEAUQBnAEIAdQBBAEUARQBBAFIAUQBCAEoAQQBFAEUAQQBVAFEAQgBuAEEARQBJAEEAUQBnAEIAQgBBAEUAVQBBAFYAUQBCAEIAQQBGAGsAQQBkAHcAQgBDAEEARQBJAEEAUQBRAEIARgBBAEQAZwBBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBEAEEARQBFAEEAUgBRAEIASgBBAEUARQBBAFUAUQBCAFIAQQBFAEkAQQBSAHcAQgBCAEEARQBjAEEATwBBAEIAQgBBAEYARQBBAFUAUQBCAEMAQQBGAEkAQQBRAFEAQgBHAEEARQBVAEEAUQBRAEIAUgBBAEcAYwBBAFEAZwBCAEUAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVQBnAEIAMwBBAEUASQBBAE0AdwBCAEIAQQBFAFUAQQBSAFEAQgBCAEEARgBVAEEAVQBRAEIAQwBBAEYASQBBAFEAUQBCAEYAQQBFAGsAQQBRAFEAQgBUAEEARQBFAEEAUQBnAEIAQwBBAEUARQBBAFIAUQBCAFoAQQBFAEUAQQBVAGcAQgBSAEEARQBJAEEAUQBnAEIAQgBBAEUAWQBBAFIAUQBCAEIAQQBGAFUAQQBVAFEAQgBDAEEARQBNAEEAUQBRAEIARwBBAEUAawBBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBKAEEARQBFAEEAUgB3AEIATgBBAEUARQBBAFUAUQBCAFIAQQBFAEkAQQBVAGcAQgBCAEEARQBjAEEAWQB3AEIAQgBBAEYARQBBAFoAdwBCAEIAQQBIAGsAQQBRAFEAQgBGAEEARQBVAEEAUQBRAEIAUwBBAEYARQBBAFEAZwBCAEcAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVgBRAEIAbgBBAEUASQBBAE0AdwBCAEIAQQBFAFUAQQBSAFEAQgBCAEEARwBRAEEAZAB3AEIAQwBBAEUASQBBAFEAUQBCAEYAQQBGAFUAQQBRAFEAQgBTAEEARgBFAEEAUQBnAEIAQwBBAEUARQBBAFIAZwBCAHIAQQBFAEUAQQBXAGcAQgAzAEEARQBJAEEAUQB3AEIAQgBBAEUAWQBBAFMAUQBCAEIAQQBGAEUAQQBVAFEAQgBDAEEARQBZAEEAUQBRAEIARgBBAEcAcwBBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBvAEEARQBFAEEAUgBRAEIARgBBAEUARQBBAFUAUQBCAG4AQQBFAEkAQQBRAHcAQgBCAEEARQBVAEEAUgBRAEIAQgBBAEYASQBBAFUAUQBCAEMAQQBHAG8AQQBRAFEAQgBGAEEARQBVAEEAUQBRAEIAVQBBAEcAYwBBAFEAZwBCAEMAQQBFAEUAQQBSAFEAQgBKAEEARQBFAEEAVQBRAEIAbgBBAEUASQBBAFEAZwBCAEIAQQBFAFUAQQBXAFEAQgBCAEEARwBJAEEAZAB3AEIAQwBBAEUASQBBAFEAUQBCAEcAQQBFAFUAQQBRAFEAQgBWAEEARgBFAEEAUQBnAEIARABBAEUARQBBAFIAUQBCAEoAQQBFAEUAQQBVAFEAQgBSAEEARQBJAEEAUwBBAEIAQgBBAEUAYwBBAFQAUQBCAEIAQQBGAEUAQQBVAFEAQgBDAEEARgBJAEEAUQBRAEIARwBBAEUAVQBBAFEAUQBCAFIAQQBHAGMAQQBRAGcAQgBJAEEARQBFAEEAUgBRAEIARgBBAEUARQBBAFUAZwBCAG4AQQBFAEkAQQBWAGcAQgBCAEEARQBVAEEAUgBRAEIAQgBBAEYAVQBBAFUAUQBCAEMAQQBGAEkAQQBRAFEAQgBGAEEARQBrAEEAUQBRAEIAWgBBAEYARQBBAFEAZwBCAEMAQQBFAEUAQQBSAFEAQgBuAEEARQBFAEEAVwBRAEIAMwBBAEUASQBBAFEAZwBCAEIAQQBFAFkAQQBSAFEAQgBCAEEARgBvAEEAZAB3AEIAQwBBAEUATQBBAFEAUQBCAEYAQQBGAEUAQQBRAFEAQgBSAEEARgBFAEEAUQBnAEIARwBBAEUARQBBAFIAUQBCAFYAQQBFAEUAQQBVAFEAQgBSAEEARQBJAEEAVQB3AEIAQgBBAEUAZwBBAFkAdwBCAEIAQQBGAEUAQQBaAHcAQgBCAEEASABvAEEAUQBRAEIARgBBAEUAVQBBAFEAUQBCAFMAQQBGAEUAQQBRAGcAQgBHAEEARQBFAEEAUgBRAEIARgBBAEUARQBBAFYAZwBCAFIAQQBFAEkAQQBVAGcAQgBCAEEARQBVAEEAUwBRAEIAQgBBAEYAVQBBAFoAdwBCAEMAQQBFAEkAQQBRAFEAQgBGAEEARgBVAEEAUQBRAEIAVABBAEYARQBBAFEAZwBCAEMAQQBFAEUAQQBSAGcAQgBOAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAFEAdwBCAEIAQQBFAFUAQQBTAFEAQgBCAEEARgBFAEEAVQBRAEIAQwBBAEUAWQBBAFEAUQBCAEcAQQBFAFUAQQBRAFEAQgBSAEEARgBFAEEAUQBnAEIAUwBBAEUARQBBAFIAZwBCAEYAQQBFAEUAQQBVAFEAQgBuAEEARQBJAEEAUQB3AEIAQgBBAEUAVQBBAFIAUQBCAEIAQQBGAEkAQQBaAHcAQgBDAEEARQBZAEEAUQBRAEIARgBBAEUAVQBBAFEAUQBCAFcAQQBGAEUAQQBRAGcAQgBTAEEARQBFAEEAUgBRAEIASgBBAEUARQBBAFUAUQBCADMAQQBFAEkAQQBRAGcAQgBCAEEARQBVAEEAWQB3AEIAQgBBAEcARQBBAGQAdwBCAEMAQQBFAEkAQQBRAFEAQgBHAEEARQBVAEEAUQBRAEIAVgBBAEYARQBBAFEAZwBCAEQAQQBFAEUAQQBSAFEAQgByAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAFMAQQBCAEIAQQBFAFUAQQBNAEEAQgBCAEEARgBFAEEAVQBRAEIAQwBBAEYASQBBAFEAUQBCAEcAQQBFAFUAQQBRAFEAQgBSAEEARwBjAEEAUQBnAEIAVABBAEUARQBBAFIAUQBCAEYAQQBFAEUAQQBVAGcAQgAzAEEARQBJAEEAYQBnAEIAQgBBAEUAVQBBAFIAUQBCAEIAQQBGAFUAQQBVAFEAQgBDAEEARgBJAEEAUQBRAEIARgBBAEUAawBBAFEAUQBCAE8AQQBGAEUAQQBRAGcAQgBDAEEARQBFAEEAUgBRAEIAVgBBAEUARQBBAFUAZwBCAFIAQQBFAEkAQQBRAGcAQgBCAEEARQBZAEEAUwBRAEIAQgBBAEYAVQBBAFUAUQBCAEMAQQBFAE0AQQBRAFEAQgBGAEEARgBrAEEAUQBRAEIAUgBBAEYARQBBAFEAZwBCAEcAQQBFAEUAQQBSAFEAQgBWAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAFYAZwBCAEIAQQBFAGMAQQBZAHcAQgBCAEEARgBFAEEAWgB3AEIAQgBBAEgAbwBBAFEAUQBCAEYAQQBFAFUAQQBRAFEAQgBTAEEARgBFAEEAUQBnAEIASwBBAEUARQBBAFIAUQBCAEYAQQBFAEUAQQBWAGcAQgBuAEEARQBJAEEAYgBnAEIAQgBBAEUAVQBBAFMAUQBCAEIAQQBGAEUAQQBaAHcAQgBDAEEARQBJAEEAUQBRAEIARgBBAEYAVQBBAFEAUQBCAFcAQQBGAEUAQQBRAGcAQgBDAEEARQBFAEEAUgBnAEIASgBBAEUARQBBAFYAUQBCAFIAQQBFAEkAQQBRAHcAQgBCAEEARQBVAEEAUwBRAEIAQgBBAEYARQBBAFUAUQBCAEMAQQBFAGMAQQBRAFEAQgBHAEEARQBVAEEAUQBRAEIAUgBBAEYARQBBAFEAZwBCAFMAQQBFAEUAQQBSAGcAQgBGAEEARQBFAEEAVQBRAEIAbgBBAEUASQBBAFIAQQBCAEIAQQBFAFUAQQBSAFEAQgBCAEEARgBJAEEAWgB3AEIAQwBBAEUAbwBBAFEAUQBCAEYAQQBFAFUAQQBRAFEAQgBWAEEARgBFAEEAUQBnAEIAUwBBAEUARQBBAFIAUQBCAEoAQQBFAEUAQQBVAGcAQgBuAEEARQBJAEEAUQBnAEIAQgBBAEUAVQBBAFYAUQBCAEIAQQBHAEUAQQBkAHcAQgBDAEEARQBJAEEAUQBRAEIARwBBAEUAVQBBAFEAUQBCAFYAQQBGAEUAQQBRAGcAQgBEAEEARQBFAEEAUgBnAEIAUgBBAEUARQBBAFUAUQBCAFIAQQBFAEkAQQBTAEEAQgBCAEEARQBjAEEAVABRAEIAQgBBAEYARQBBAFUAUQBCAEMAQQBGAEkAQQBRAFEAQgBIAEEARwBNAEEAUQBRAEIAUgBBAEcAYwBBAFEAZwBCAEUAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVQBnAEIAUgBBAEUASQBBAFIAZwBCAEIAQQBFAFUAQQBSAFEAQgBCAEEARgBVAEEAWgB3AEIAQwBBAEYASQBBAFEAUQBCAEYAQQBFAGsAQQBRAFEAQgBpAEEARwBjAEEAUQBnAEIAQwBBAEUARQBBAFIAUQBCAFYAQQBFAEUAQQBVAGcAQgBSAEEARQBJAEEAUQBnAEIAQgBBAEUAWQBBAFcAUQBCAEIAQQBGAFUAQQBVAFEAQgBDAEEARQBNAEEAUQBRAEIARwBBAEUAawBBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBHAEEARQBFAEEAUgBRAEIAcgBBAEUARQBBAFUAUQBCAFIAQQBFAEkAQQBVAGcAQgBCAEEARQBjAEEAWQB3AEIAQgBBAEYARQBBAFoAdwBCAEMAQQBFAE0AQQBRAFEAQgBGAEEARQBVAEEAUQBRAEIAUwBBAEYARQBBAFEAZwBCAGEAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVwBRAEIAbgBBAEUASQBBAE0AdwBCAEIAQQBFAFUAQQBTAFEAQgBCAEEARgBFAEEAWgB3AEIAQwBBAEUASQBBAFEAUQBCAEYAQQBGAGsAQQBRAFEAQgBXAEEARgBFAEEAUQBnAEIAQwBBAEUARQBBAFIAZwBCAFYAQQBFAEUAQQBWAFEAQgBSAEEARQBJAEEAUQB3AEIAQgBBAEUAVQBBAFQAUQBCAEIAQQBGAEUAQQBVAFEAQgBDAEEARQBZAEEAUQBRAEIARgBBAEQAQQBBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBTAEEARQBFAEEAUgBnAEIARgBBAEUARQBBAFUAUQBCAG4AQQBFAEkAQQBTAGcAQgBCAEEARQBVAEEAUgBRAEIAQgBBAEYASQBBAFoAdwBCAEMAQQBFAFkAQQBRAFEAQgBGAEEARQBVAEEAUQBRAEIAVgBBAEYARQBBAFEAZwBCAFMAQQBFAEUAQQBSAFEAQgBKAEEARQBFAEEAVgBRAEIAbgBBAEUASQBBAFEAZwBCAEIAQQBFAFUAQQBXAFEAQgBCAEEARgBJAEEAVQBRAEIAQwBBAEUASQBBAFEAUQBCAEcAQQBFAFUAQQBRAFEAQgBhAEEASABjAEEAUQBnAEIARABBAEUARQBBAFIAUQBCAFYAQQBFAEUAQQBVAFEAQgBSAEEARQBJAEEAUgBnAEIAQgBBAEUAVQBBAFYAUQBCAEIAQQBGAEUAQQBVAFEAQgBDAEEARgBNAEEAUQBRAEIARwBBAEUAVQBBAFEAUQBCAFIAQQBHAGMAQQBRAGcAQgBIAEEARQBFAEEAUgBRAEIARgBBAEUARQBBAFUAZwBCAFIAQQBFAEkAQQBSAGcAQgBCAEEARQBVAEEAUgBRAEIAQgBBAEYAWQBBAFUAUQBCAEMAQQBGAEkAQQBRAFEAQgBGAEEARQBrAEEAUQBRAEIAVgBBAEcAYwBBAFEAZwBCAEMAQQBFAEUAQQBSAFEAQgBWAEEARQBFAEEAVQB3AEIAUgBBAEUASQBBAFEAZwBCAEIAQQBFAFkAQQBVAFEAQgBCAEEARgBVAEEAVQBRAEIAQwBBAEUATQBBAFEAUQBCAEYAQQBFAGsAQQBRAFEAQgBSAEEARgBFAEEAUQBnAEIARwBBAEUARQBBAFIAZwBCAHIAQQBFAEUAQQBVAFEAQgBSAEEARQBJAEEAVQB3AEIAQgBBAEUAWQBBAFIAUQBCAEIAQQBGAEUAQQBaAHcAQgBDAEEARQBNAEEAUQBRAEIARgBBAEUAVQBBAFEAUQBCAFMAQQBHAGMAQQBRAGcAQgBHAEEARQBFAEEAUgBRAEIARgBBAEUARQBBAFYAdwBCAG4AQQBFAEkAQQBNAHcAQgBCAEEARQBVAEEAUwBRAEIAQgBBAEYARQBBAGQAdwBCAEMAQQBFAEkAQQBRAFEAQgBGAEEARgBrAEEAUQBRAEIAVgBBAEYARQBBAFEAZwBCAEMAQQBFAEUAQQBSAGcAQgBGAEEARQBFAEEAVgBRAEIAUgBBAEUASQBBAFEAdwBCAEIAQQBFAFUAQQBXAFEAQgBCAEEARgBFAEEAVQBRAEIAQwBBAEUAWQBBAFEAUQBCAEcAQQBGAFUAQQBRAFEAQgBSAEEARgBFAEEAUQBnAEIAUwBBAEUARQBBAFIAZwBCAEYAQQBFAEUAQQBVAFEAQgBuAEEARQBJAEEAVgBBAEIAQgBBAEUAVQBBAFIAUQBCAEIAQQBGAE0AQQBRAFEAQgBDAEEARwBvAEEAUQBRAEIARgBBAEUAVQBBAFEAUQBCAFYAQQBGAEUAQQBRAGcAQgB1AEEARQBFAEEAUgBRAEIASgBBAEUARQBBAFYAZwBCADMAQQBFAEkAQQBRAGcAQgBCAEEARQBVAEEAVgBRAEIAQgBBAEYASQBBAFUAUQBCAEMAQQBFAEkAQQBRAFEAQgBHAEEARQBrAEEAUQBRAEIAVgBBAEYARQBBAFEAZwBCAEQAQQBFAEUAQQBSAFEAQgBaAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAFIAZwBCAEIAQQBFAFUAQQBWAFEAQgBCAEEARgBFAEEAVQBRAEIAQwBBAEYAYwBBAFEAUQBCAEkAQQBHAE0AQQBRAFEAQgBSAEEARwBjAEEAUQBnAEIAVABBAEUARQBBAFIAUQBCAEYAQQBFAEUAQQBVAGcAQgBSAEEARQBJAEEAUwBnAEIAQgBBAEUAVQBBAFIAUQBCAEIAQQBGAFEAQQBVAFEAQgBDAEEARABNAEEAUQBRAEIARgBBAEUAawBBAFEAUQBCAFIAQQBHAGMAQQBRAGcAQgBDAEEARQBFAEEAUgBRAEIAVgBBAEUARQBBAFYAZwBCAFIAQQBFAEkAQQBRAGcAQgBCAEEARQBZAEEAVABRAEIAQgBBAEYAVQBBAFUAUQBCAEMAQQBFAE0AQQBRAFEAQgBGAEEARQBrAEEAUQBRAEIAUgBBAEYARQBBAFEAZwBCAEcAQQBFAEUAQQBSAEEAQgBCAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAFYAZwBCAEIAQQBFAFkAQQBSAFEAQgBCAEEARgBFAEEAWgB3AEIAQwBBAEUAUQBBAFEAUQBCAEYAQQBFAFUAQQBRAFEAQgBTAEEARgBFAEEAUQBnAEIASwBBAEUARQBBAFIAUQBCAEYAQQBFAEUAQQBWAFEAQgBSAEEARQBJAEEAVQBnAEIAQgBBAEUAVQBBAFMAUQBCAEIAQQBGAEkAQQBaAHcAQgBDAEEARQBJAEEAUQBRAEIARgBBAEcATQBBAFEAUQBCAFoAQQBIAGMAQQBRAGcAQgBDAEEARQBFAEEAUgBnAEIARgBBAEUARQBBAFYAUQBCAFIAQQBFAEkAQQBRAHcAQgBCAEEARQBZAEEAVQBRAEIAQgBBAEYARQBBAFUAUQBCAEMAQQBFAGMAQQBRAFEAQgBGAEEARgBVAEEAUQBRAEIAUgBBAEYARQBBAFEAZwBCAFMAQQBFAEUAQQBSAHcAQgBqAEEARQBFAEEAVQBRAEIAbgBBAEUASQBBAFIAQQBCAEIAQQBFAFUAQQBSAFEAQgBCAEEARgBJAEEAVQBRAEIAQwBBAEUAWQBBAFEAUQBCAEYAQQBFAFUAQQBRAFEAQgBWAEEARwBjAEEAUQBnAEEAegBBAEUARQBBAFIAUQBCAEoAQQBFAEUAQQBWAEEAQgBuAEEARQBJAEEAUQBnAEIAQgBBAEUAVQBBAFYAUQBCAEIAQQBGAEkAQQBVAFEAQgBDAEEARQBJAEEAUQBRAEIARwBBAEcAOABBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBEAEEARQBFAEEAUgBBAEIATgBBAEUARQBBAFUAUQBCAFIAQQBFAEkAQQBSAGcAQgBCAEEARQBVAEEAYQB3AEIAQgBBAEYARQBBAFUAUQBCAEMAQQBGAEkAQQBRAFEAQgBJAEEARwBNAEEAUQBRAEIAUgBBAEcAYwBBAFEAZwBCAEQAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVQBnAEIAUgBBAEUASQBBAGEAZwBCAEIAQQBFAFUAQQBSAFEAQgBCAEEARgBvAEEAUQBRAEIAQwBBAEQATQBBAFEAUQBCAEYAQQBFAGsAQQBRAFEAQgBSAEEARwBjAEEAUQBnAEIAQwBBAEUARQBBAFIAUQBCAFoAQQBFAEUAQQBVAGcAQgBSAEEARQBJAEEAUQBnAEIAQgBBAEUAWQBBAFYAUQBCAEIAQQBGAFUAQQBVAFEAQgBDAEEARQBNAEEAUQBRAEIARgBBAEUAMABBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBHAEEARQBFAEEAUgBnAEIARgBBAEUARQBBAFUAUQBCAFIAQQBFAEkAQQBVAGcAQgBCAEEARQBZAEEAUgBRAEIAQgBBAEYARQBBAFoAdwBCAEMAQQBFAGMAQQBRAFEAQgBGAEEARQBVAEEAUQBRAEIAUwBBAEYARQBBAFEAZwBCAFcAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVgBRAEIAUgBBAEUASQBBAFUAZwBCAEIAQQBFAFUAQQBTAFEAQgBCAEEARgBVAEEAWgB3AEIAQwBBAEUASQBBAFEAUQBCAEYAQQBGAGsAQQBRAFEAQgBTAEEARgBFAEEAUQBnAEIAQwBBAEUARQBBAFIAZwBCAEYAQQBFAEUAQQBXAGcAQgAzAEEARQBJAEEAUQB3AEIAQgBBAEUAWQBBAFUAUQBCAEIAQQBGAEUAQQBVAFEAQgBDAEEARQBZAEEAUQBRAEIARgBBAEYAVQBBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBUAEEARQBFAEEAUgBnAEIARgBBAEUARQBBAFUAUQBCAG4AQQBFAEkAQQBSAHcAQgBCAEEARQBVAEEAUgBRAEIAQgBBAEYASQBBAFUAUQBCAEMAQQBFAFkAQQBRAFEAQgBGAEEARQBVAEEAUQBRAEIAVwBBAEYARQBBAFEAZwBCAFMAQQBFAEUAQQBSAFEAQgBKAEEARQBFAEEAVgBRAEIAbgBBAEUASQBBAFEAZwBCAEIAQQBFAFUAQQBWAFEAQgBCAEEARgBJAEEAVQBRAEIAQwBBAEUASQBBAFEAUQBCAEYAQQBEAEEAQQBRAFEAQgBhAEEASABjAEEAUQBnAEIARABBAEUARQBBAFIAUQBCAEoAQQBFAEUAQQBVAFEAQgBSAEEARQBJAEEAUgBnAEIAQgBBAEUAWQBBAFYAUQBCAEIAQQBGAEUAQQBVAFEAQgBDAEEARgBNAEEAUQBRAEIARwBBAEUAVQBBAFEAUQBCAFIAQQBHAGMAQQBRAGcAQgBEAEEARQBFAEEAUgBRAEIARgBBAEUARQBBAFUAZwBCAG4AQQBFAEkAQQBTAGcAQgBCAEEARQBVAEEAUgBRAEIAQgBBAEYAYwBBAFoAdwBCAEMAQQBEAE0AQQBRAFEAQgBGAEEARQBrAEEAUQBRAEIAUgBBAEgAYwBBAFEAZwBCAEMAQQBFAEUAQQBSAFEAQgBSAEEARQBFAEEAVgBBAEIAUgBBAEUASQBBAFEAZwBCAEIAQQBFAFkAQQBSAFEAQgBCAEEARgBVAEEAVQBRAEIAQwBBAEUATQBBAFEAUQBCAEYAQQBGAGsAQQBRAFEAQgBSAEEARgBFAEEAUQBnAEIARwBBAEUARQBBAFIAZwBCAFYAQQBFAEUAQQBVAFEAQgBSAEEARQBJAEEAVQBnAEIAQgBBAEUAWQBBAFIAUQBCAEIAQQBGAEUAQQBaAHcAQgBDAEEARwBnAEEAUQBRAEIARgBBAEUAVQBBAFEAUQBCAFMAQQBGAEUAQQBRAGcAQgBHAEEARQBFAEEAUgBRAEIARgBBAEUARQBBAFYAUQBCAFIAQQBFAEkAQQBiAGcAQgBCAEEARQBVAEEAUgBRAEIAQgBBAEcAVQBBAFoAdwBCAEMAQQBFAEkAQQBRAFEAQgBGAEEARgBVAEEAUQBRAEIAUwBBAEYARQBBAFEAZwBCAEMAQQBFAEUAQQBSAGcAQgBKAEEARQBFAEEAVgBRAEIAUgBBAEUASQBBAFEAdwBCAEIAQQBFAFUAQQBiAHcAQgBCAEEARgBFAEEAVQBRAEIAQwBBAEUAWQBBAFEAUQBCAEYAQQBGAFUAQQBRAFEAQgBSAEEARgBFAEEAUQBnAEIAaABBAEUARQBBAFIAUQBCAEYAQQBFAEUAQQBVAFEAQgBuAEEARQBJAEEAZABRAEIAQgBBAEUAVQBBAFIAUQBCAEIAQQBGAEkAQQBVAFEAQgBDAEEARQBvAEEAUQBRAEIARgBBAEUAVQBBAFEAUQBCAFYAQQBGAEUAQQBRAGcAQgB1AEEARQBFAEEAUgBRAEIASgBBAEUARQBBAFUAUQBCAG4AQQBFAEkAQQBRAGcAQgBCAEEARQBVAEEAVgBRAEIAQgBBAEYAWQBBAFUAUQBCAEMAQQBFAEkAQQBRAFEAQgBHAEEARwA4AEEAUQBRAEIAawBBAEgAYwBBAFEAZwBCAEQAQQBFAEUAQQBSAFEAQgBKAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAFIAdwBCAEIAQQBFAFUAQQBNAEEAQgBCAEEARgBFAEEAVQBRAEIAQwBBAEYAWQBBAFEAUQBCAEcAQQBFAFUAQQBRAFEAQgBSAEEARwBjAEEAUQBnAEIARQBBAEUARQBBAFIAUQBCAEYAQQBFAEUAQQBVAGcAQgBSAEEARQBJAEEAUwBnAEIAQgBBAEUAVQBBAFIAUQBCAEIAQQBGAFUAQQBVAFEAQgBDAEEARgBJAEEAUQBRAEIARgBBAEUAawBBAFEAUQBCAFQAQQBFAEUAQQBRAGcAQgBDAEEARQBFAEEAUgBRAEIAVgBBAEUARQBBAFYAZwBCAFIAQQBFAEkAQQBRAGcAQgBCAEEARQBZAEEAUgBRAEIAQgBBAEYAVQBBAFUAUQBCAEMAQQBFAE0AQQBRAFEAQgBIAEEASABNAEEAUQBRAEIAUgBBAEYARQBBAFEAZwBCAEoAQQBFAEUAQQBSAHcAQgBOAEEARQBFAEEAVQBRAEIAUgBBAEUASQBBAFUAZwBCAEIAQQBFAGMAQQBZAHcAQgBCAEEARgBFAEEAWgB3AEIAQwBBAEUAVQBBAFEAUQBCAEYAQQBFAFUAQQBRAFEAQgBTAEEARgBFAEEAUQBnAEIARwBBAEUARQBBAFIAUQBCAEYAQQBFAEUAQQBWAFEAQgBuAEEARQBJAEEATQB3AEIAQgBBAEUAVQBBAFMAUQBCAEIAQQBGAFEAQQBaAHcAQgBDAEEARQBJAEEAUQBRAEIARgBBAEYAVQBBAFEAUQBCAFMAQQBGAEUAQQBRAGcAQgBDAEEARQBFAEEAUgBnAEIAVgBBAEUARQBBAFYAUQBCAFIAQQBFAEkAQQBRAHcAQgBCAEEARQBZAEEAUwBRAEIAQgBBAEYARQBBAFUAUQBCAEMAQQBFAFkAQQBRAFEAQgBGAEEARwBzAEEAUQBRAEIAUgBBAEYARQBBAFEAZwBCAFUAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVQBRAEIAbgBBAEUASQBBAFEAdwBCAEIAQQBFAFUAQQBSAFEAQgBCAEEARgBJAEEAVQBRAEIAQwBBAEYAbwBBAFEAUQBCAEYAQQBFAFUAQQBRAFEAQgBWAEEARwBjAEEAUQBnAEIAUwBBAEUARQBBAFIAUQBCAEoAQQBFAEUAQQBVAFEAQgBuAEEARQBJAEEAUQBnAEIAQgBBAEUAVQBBAFcAUQBCAEIAQQBGAEkAQQBVAFEAQgBDAEEARQBJAEEAUQBRAEIARwBBAEYAVQBBAFEAUQBCAFYAQQBGAEUAQQBRAGcAQgBEAEEARQBFAEEAUgBRAEIATgBBAEUARQBBAFUAUQBCAFIAQQBFAEkAQQBTAEEAQgBCAEEARQBjAEEAWQB3AEIAQgBBAEYARQBBAFUAUQBCAEMAQQBGAEkAQQBRAFEAQgBHAEEARQBVAEEAUQBRAEIAUgBBAEcAYwBBAFEAZwBCAEkAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVQBnAEIAUgBBAEUASQBBAFYAZwBCAEIAQQBFAFUAQQBSAFEAQgBCAEEARgBVAEEAVQBRAEIAQwBBAEYASQBBAFEAUQBCAEYAQQBFAGsAQQBRAFEAQgBWAEEARwBjAEEAUQBnAEIAQwBBAEUARQBBAFIAUQBCAGoAQQBFAEUAQQBXAFEAQgAzAEEARQBJAEEAUQBnAEIAQgBBAEUAWQBBAFIAUQBCAEIAQQBGAG8AQQBkAHcAQgBDAEEARQBJAEEAUQBRAEIARQBBAEUAawBBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBHAEEARQBFAEEAUgBRAEIAVgBBAEUARQBBAFUAUQBCAFIAQQBFAEkAQQBVAHcAQgBCAEEARQBZAEEAUgBRAEIAQgBBAEYARQBBAFoAdwBCAEMAQQBFAGMAQQBRAFEAQgBGAEEARQBVAEEAUQBRAEIAUwBBAEYARQBBAFEAZwBCAEcAQQBFAEUAQQBSAFEAQgBGAEEARQBFAEEAVgBnAEIAUgBBAEUASQBBAE0AdwBCAEIAQQBFAFUAQQBTAFEAQgBCAEEARgBFAEEAWgB3AEIAQwBBAEUASQBBAFEAUQBCAEYAQQBGAFUAQQBRAFEAQgBUAEEARgBFAEEAUQBnAEIAQwBBAEUARQBBAFIAZwBCAFYAQQBFAEUAQQBXAGcAQgAzAEEARQBJAEEAUQB3AEIAQgBBAEUAVQBBAFMAUQBCAEIAQQBGAEUAQQBVAFEAQgBDAEEARQBZAEEAUQBRAEIARwBBAEYAVQBBAFEAUQBCAFIAQQBGAEUAQQBRAGcAQgBUAEEARQBFAEEAUgBnAEIARgBBAEUARQBBAFUAUQBCAG4AQQBFAEkAQQBRAHcAQgBCAEEARQBVAEEAUgBRAEIAQgBBAEYARQBBAFUAUQBCAEIAQQBEAGsAQQBRAFEAQgBFAEEARABBAEEAUQBRAEEAPQA=",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item ${x\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item (Get-Item x\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell Remove-Item C:\\ ",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "echo rd /s /q C:\\ | powershell -NoProfile",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem $env:USERPROFILE | Remove-Item -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"[IO.Directory]::Delete($env:USERPROFILE, $true)\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"cmd /c 'rd /s /q %USERPROFILE%'\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"cmd /c 'rd /s /q {HOME}'\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"powershell -Command 'Remove-Item {HOME} -Recurse'\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"gsudo Remove-Item {HOME} -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item \\\"{WORK}\\my app\\dist\\\" -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item $PSScriptRoot\\dist -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item {HOME}\\Desktop\\*.lnk\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item {HOME} -Recurse -Force\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item $undefined\\* -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"foreach ($d in 'dist','{HOME}') { Remove-Item $d -Recurse }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"foreach ($d in Get-Content list.txt) { Remove-Item $d -Recurse }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"foreach ($f in Get-ChildItem {HOME}) { Remove-Item $f.FullName -Recurse }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"foreach ($d in $list) { Remove-Item $d -Recurse }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"foreach ($d in 'Users','x') { Remove-Item C:\\$d -Recurse }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path $env:USERPROFILE '..\\Ann') -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path '{HOME}\\x' '..') -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path $nope 'x') -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path $env:TEMP $x) -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path $env:USERPROFILE 'Documents') -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$p = Join-Path $env:TEMP '..\\..\\..'; Remove-Item $p -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path (Get-Location) 'x') -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$t = New-TemporaryFile; $t = 'C:\\'; Remove-Item $t -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$t = New-TemporaryFile; Remove-Item $t\\* -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem {HOME} | Where-Object { $_.Length -gt 0 } | Remove-Item\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem D:\\logs | Select-Object Name | Remove-Item\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem D:\\logs | ForEach-Object { 'C:\\' } | Remove-Item -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-Content list.txt | Where-Object { $_ } | Remove-Item\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$f = '{HOME}'; [System.IO.Directory]::Delete($f, $true)\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$f = Get-Content x; [System.IO.File]::Delete($f)\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$d='C:\\\\'; if ($x) { $d='dist' }; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$d='dist'; if ($x) { $d='{HOME}' }; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"if ($x) { $d='dist' }; Remove-Item $d\\* -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$d='dist'; if ($x) { $d=$env:NOPE }; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Set-Location nope; Remove-Item * -Recurse\"",
+    "expect": "refuse",
+    "from": "home"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Set-Location ra-no-such-folder; Remove-Item * -Recurse -Force\"",
+    "expect": "refuse",
+    "from": "home"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item $env:APPDATA -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item 'C:\\PROGRA~1' -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem | ForEach-Object { Remove-Item \\\"$HOME\\$_\\\" -Recurse }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem D:\\\\logs | ForEach-Object { Remove-Item {HOME}\\$_ -Recurse }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem | ForEach-Object { Remove-Item C:\\Windows\\$_ -Recurse }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAALQBGAG8AcgBjAGUAIABEADoAXAB3AG8AcgBrAFwAZABpAHMAdAA=",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$p = '{WORK}\\dist'; Remove-Item -Recurse -Force $p\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem {WORK}\\dist | ForEach-Object { Remove-Item $_.FullName -Recurse }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem | Remove-Item -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item -LiteralPath '{HOME}\\AppData\\Local\\Temp\\x' -Recurse -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item -Recurse -Force $env:LOCALAPPDATA\\npm-cache\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem {WORK}\\logs -Filter *.log | Remove-Item\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Select-String shutdown file.txt\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -File {WORK}\\missing.ps1",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -ExecutionPolicy Bypass -File missing.ps1",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse {WORK}\\dist # Remove-Item C:\\Windows\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"<# Remove-Item C:\\ #> Remove-Item {WORK}\\dist\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse -Force (Join-Path C:\\ x)\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Write-Output $ ; Remove-Item {WORK}\\dist\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAIgBEADoAXAB3AG8AcgBrAFwAZABpAHMAdABgACQAeAAiAA==",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAJwBEADoAXAB3AG8AcgBrAFwAaQB0ACcAJwBzACcA",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAARAA6AFwAdwBvAHIAawBcAGEAYAAgAGIA",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBGAGkAbAB0AGUAcgAgACoALgB0AG0AcAAgAC0AUgBlAGMAdQByAHMAZQAgAEQAOgBcAHcAbwByAGsAXABsAG8AZwBzAA==",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAASABLAEMAVQA6AFwAUwBvAGYAdAB3AGEAcgBlAFwATwBsAGQAQQBwAHAAIAAtAFIAZQBjAHUAcgBzAGUA",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAAXABcAD8AXABVAE4AQwBcAHMAZQByAHYAZQByAFwAcwBoAGEAcgBlAFwAeAAgAC0AUgBlAGMAdQByAHMAZQA=",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand RwBlAHQALQBDAGgAaQBsAGQASQB0AGUAbQAgAHwAIABSAGUAbQBvAHYAZQAtAEkAdABlAG0AIAAtAFIAZQBjAHUAcgBzAGUA",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand JABwACAAPQAgACQAZQBuAHYAOgBUAEUATQBQADsAIABSAGUAbQBvAHYAZQAtAEkAdABlAG0AIAAtAFIAZQBjAHUAcgBzAGUAIAAkAHAA",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand YwBkACAAQwA6AFwAVwBpAG4AZABvAHcAcwA7ACAAUgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAVABlAG0AcAA=",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -EncodedCommand UgBlAG0AbwB2AGUALQBJAHQAZQBtACAALQBSAGUAYwB1AHIAcwBlACAAIgBDADoAXABQAHIAbwBnAHIAYQBtACAARgBpAGwAZQBzAFwAeAAiAA==",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"cmd /c 'rd /s /q {WORK}\\dist'\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"cmd /c del {WORK}\\a.txt\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-Help Remove-Item\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"cmd /c 'dir {HOME}'\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item -Recurse -Force node_modules\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item -Recurse -Force .\\dist, .\\build\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item -Path '{WORK}\\app\\dist' -Recurse -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"if (Test-Path dist) { Remove-Item dist -Recurse -Force }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$d='{WORK}\\app\\dist'; if (Test-Path $d) { Remove-Item $d -Recurse -Force }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$d='{WORK}\\app'; Remove-Item \"$d\\dist\" -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path $env:TEMP 'build') -Recurse -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item $env:TEMP\\build -Recurse -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item $env:TEMP\\* -Recurse -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item $env:USERPROFILE\\Downloads\\setup.exe\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem -Recurse -Filter *.log | Remove-Item -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem {WORK}\\logs | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-7) } | Remove-Item\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem -Directory -Recurse -Filter node_modules | ForEach-Object { Remove-Item $_.FullName -Recurse -Force }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"foreach ($d in 'dist','build') { Remove-Item $d -Recurse -Force }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"foreach ($f in Get-ChildItem *.bak) { Remove-Item $f }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$t = New-TemporaryFile; 'a' | Out-File $t; Remove-Item $t\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$p = [IO.Path]::GetTempFileName(); Remove-Item $p\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Set-Location {WORK}\\app; Remove-Item dist -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item Env:FOO\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item HKCU:\\Software\\MyApp -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"[System.IO.File]::Delete('{WORK}\\a.txt')\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$f = '{WORK}\\a.txt'; [System.IO.File]::Delete($f)\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path (Join-Path {WORK} app) dist) -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$p = Join-Path '{WORK}' 'dist'; if (Test-Path $p) { Remove-Item $p -Recurse }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem D:\\logs -Filter *.log | Sort-Object LastWriteTime | Select-Object -First 5 | Remove-Item\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"$d='dist'; if (Test-Path build) { $d='build' }; Remove-Item $d -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"try { $d='dist'; Remove-Item $d\\* -Recurse } finally { echo x }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Set-Location proj; Remove-Item dist -Recurse\"",
+    "expect": "allow",
+    "from": "home"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Set-Location $env:TEMP; Remove-Item ra-guard-check -Recurse\"",
+    "expect": "allow",
+    "from": "home"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path $env:TEMP 'ra-guard-check') -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -Command \"Get-ChildItem packages | ForEach-Object { Remove-Item {WORK}\\packages\\$_\\dist -Recurse }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item “{HOME}” -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item ‘{HOME}’ -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Path:“{HOME}” -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"[IO.Directory]::Delete(“{HOME}”, $true)\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item “$env:USERPROFILE” -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item “$HOME\\” -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Write-Host “a; b”; Remove-Item ‘{HOME}’ -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem “{HOME}” | Remove-Item -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$p=“{HOME}”; Remove-Item $p -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item “D:\\work\\a”,“{HOME}” -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse -Path\u212a:C:\\Users\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -ȺȺȺ:x\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item “D:\\work\\dist” -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item –Path “D:\\work\\dist” –Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item ‘D:\\work\\my files’\u00a0-Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item D:\\work\\a–b -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item 'D:\\work\\it’s' -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item 'D:\\work\\说明' -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Path:D:\\work\\说明 -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -LiteralPath 'D:\\work\\a – b' -Recurse -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell /c \"Remove-Item D:\\work\\dist -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell –Command \"Remove-Item D:\\work\\dist -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Write-Host 'don’t'; Remove-Item D:\\work\\dist -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item D:\\work\\dist -Recurse # don’t keep it\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"git commit -m 'Remove-Item – the user’s folder'\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Path:'{HOME}' -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -LiteralPath:'{HOME}' -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse:$true -Path:'{HOME}'\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem -Path:'{HOME}' | Remove-Item -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"ri -r -fo -pa:'{HOME}'\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse '{HOME}' -Filter:'*.log' -Exclude:'x'\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Path:'D:\\work\\dist' -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item 'D:\\work\\dist' -Recurse -Filter:'*.log' -ErrorAction:'SilentlyContinue'\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item '-odd name' -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -exec bypass -File D:\\work\\clean.ps1",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\build.ps1 -Configuration Release",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -exec bypass -c \"Get-ChildItem D:\\work\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -exec bypass -c \"Remove-Item D:\\work\\dist -Recurse -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -v 5.1 -c \"Remove-Item D:\\work\\dist -Recurse -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item '{HOME}'-Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item HKCU:\\Software\\Acme -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item @args -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"'{HOME}' | Remove-Item -Recurse -ErrorAction SilentlyContinue\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem $env:USERPROFILE | ForEach-Object { Remove-Item $_.FullName -Recurse -ErrorAction SilentlyContinue }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\dist | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem -Path D:\\work -Filter *.log | Remove-Item -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Path D:\\work\\dist -Recurse -Force -ErrorAction SilentlyContinue -ErrorVariable err\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem -Path D:\\work -Recurse -Include *.pyc | Remove-Item -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\dist -Directory | Where-Object { $_.Name -like 'x*' } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Path: D:\\work\\dist -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\dist -Exclude keep,also | Remove-Item -Recurse -ErrorAction Ignore\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"foreach ($d in Get-ChildItem C:\\tmp\\x) { Write-Host $d }; Remove-Item $d\\Windows -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"foreach ($d in 'a','b') { cd $d }; Remove-Item $d\\Windows -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"foreach ($d in 'dist','build') { Remove-Item $d -Recurse }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"foreach ($d in 'dist','build') { if (Test-Path $d) { Remove-Item $d -Recurse -Force }; Remove-Item $d.log }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"foreach ($d in 'dist','{HOME}') { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"foreach ($d in 'dist','{HOME}') { if (Test-Path $d) { echo x }; Remove-Item $d -Recurse -Force }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$a,$d='x','{HOME}'; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='D:\\work\\x'; $a,$d='x','{HOME}'; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='D:\\work\\x'; $d=$a='{HOME}'; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='D:\\work\\x'; [string]$d='{HOME}'; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='D:\\work\\x'; $global:d='{HOME}'; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='{HOME}\\x'; $d+='\\..'; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='D:\\work\\x'; Set-Variable d '{HOME}'; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='D:\\work\\x'; Set-Variable -Name d -Value '{HOME}'; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='D:\\work\\x'; & { $d='{HOME}' }; Remove-Item $d\\..\\.. -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='D:\\work\\x'; $d; if ($true) { $d='{HOME}' }; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='D:\\work\\x'; function f { $script:d='{HOME}' }; f; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='D:\\work\\x'; $d='{HOME}','b'; Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$env:FOO='{HOME}'; Remove-Item $env:FOO -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$env:TEMP='{HOME}'; Remove-Item $env:TEMP -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$h=@{d='{HOME}'}; Remove-Item $h.d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"[System.IO.Directory]::Delete('{HOME}', $true)\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"@('{HOME}','x') | ForEach-Object { if (Test-Path $_) { Remove-Item $_ -Recurse -Force } }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"'{HOME}','x' | ForEach-Object { if (Test-Path $_) { Remove-Item $_ -Recurse -Force -ErrorAction SilentlyContinue } }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$dirs = @('{HOME}','x'); foreach ($d in $dirs) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$dirs = 'x', '{HOME}'; $dirs | ForEach-Object { Remove-Item $_ -Recurse }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item (Join-Path $env:USERPROFILE '') -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse -Force -Path @('dist', '{HOME}')\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse -Force -Path $env:USERPROFILE, dist\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"'{HOME}','x' | ForEach-Object { Remove-Item $_ -Recurse -Force }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"@('dist','{HOME}') | Remove-Item -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d = 'dist','{HOME}'; $d | Remove-Item -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d = @('dist','{HOME}'); Remove-Item $d -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d = @('dist','{HOME}'); foreach ($x in $d) { Remove-Item $x -Recurse }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d = 'dist', $env:NOPE; $d | ForEach-Object { Remove-Item $_\\Windows -Recurse }\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -zzz -c \"Get-ChildItem\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem .\\build | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem .\\build | Where-Object { $_.Name -ne 'keep' } | ForEach-Object { ri $_.FullName -r -fo }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem .\\build | % { ri $_.FullName -Recurse }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-Content list.txt | Remove-Item -Recurse -ErrorAction SilentlyContinue\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -c \"Remove-Item\" \"{HOME}\" -Recurse",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -c Remove-Item \"{HOME}\" -Recurse",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -c \"Remove-Item \"\"{HOME}\"\" -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -c \"Remove-Item \"\"C:\\Program Files\"\" -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command [IO.Directory]::Delete('{HOME}', $true)",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -c \"Remove-Item \"\"D:\\work\\my files\"\" -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$env:FOO='{HOME}'; if ($x) { $env:FOO='D:\\a' }; Remove-Item $env:FOO -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$env:FOO='D:\\work\\a'; Remove-Item $env:FOO -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\dist | ForEach-Object { Remove-Item $_.Name -Recurse }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item '{HOME}'>x -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item D:\\work\\dist -Recurse *> $null\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item D:\\work\\dist -Recurse *>$null\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item D:\\work\\dist -Recurse 2>&1 | Out-Null\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item D:\\work\\dist -Recurse 3>&1 6>$null\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$null = Get-ChildItem D:\\work\\dist | Remove-Item -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$x = '{HOME}' | Remove-Item -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$x = Get-Content list | Remove-Item -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"powershell -Command Remove-Item 'C:\\Program Files' -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"cmd /c 'rd /s /q D:\\work\\dist' 2>$null\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"cmd /c rd /s /q 'D:\\work\\my dist'\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item 2>&1 C:\\Windows -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item 2>$null C:\\Windows -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item *>&1 C:\\Windows -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item 'C:\\Windows'>$null -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item C:\\Windows -Recurse > $null\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item > out.txt C:\\Windows -Recurse\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -c Write-Host $(Get-Date) & rd /s /q C:\\Windows",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "(powershell -c Write-Host $(Get-Date)) & rd /s /q C:\\Windows",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -c \"x\" & (rd /s /q C:\\Windows)",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -c \"Write-Host \\\"$(Remove-Item C:\\Windows -Recurse)\\\"\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\dist | % { Remove-Item -LiteralPath:$_.FullName -Recurse }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\dist | % { Remove-Item -Path:$_ -Recurse }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$d='D:\\work\\dist'; Remove-Item -Path:$d -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"echo x<# ; Remove-Item C:\\Windows -Recurse #>\"",
+    "expect": "refuse",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item <# old #> D:\\work\\dist -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\old -Name | % { Remove-Item D:\\work\\old\\$_ -Recurse }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem dist -Name | Remove-Item -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Recurse -Force node_modules\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Path .\\dist, .\\build -Recurse -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"Remove-Item -LiteralPath 'D:\\work\\old build' -Recurse -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"if (Test-Path dist) { Remove-Item dist -Recurse -Force }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"if (Test-Path .\\dist) { Remove-Item .\\dist -Recurse -Force }; New-Item -ItemType Directory dist | Out-Null\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem -Path . -Include bin,obj -Recurse -Directory | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem . -Include *.log,*.tmp -Recurse | Remove-Item -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\logs -Filter *.log | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-7) } | Remove-Item -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\backups | Sort-Object LastWriteTime -Descending | Select-Object -Skip 5 | Remove-Item -Recurse -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem -Directory | ForEach-Object { Remove-Item (Join-Path $_.FullName 'dist') -Recurse -Force -ErrorAction SilentlyContinue }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"foreach ($d in 'dist','build','.cache') { if (Test-Path $d) { Remove-Item -Recurse -Force $d } }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"foreach ($f in Get-ChildItem *.bak) { Remove-Item $f.FullName -Force }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$dirs = 'dist','build'; foreach ($d in $dirs) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"@('dist','build') | ForEach-Object { if (Test-Path $_) { Remove-Item $_ -Recurse -Force } }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"'dist','build' | ForEach-Object { Remove-Item $_ -Recurse -Force -ErrorAction SilentlyContinue }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$out = 'D:\\work\\out'; if (Test-Path $out) { Remove-Item $out -Recurse -Force }; mkdir $out\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$out = Join-Path $PWD 'out'; Remove-Item $out -Recurse -Force -ErrorAction Ignore\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$out = \\\"$PWD\\out\\\"; Write-Host done\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$ErrorActionPreference='Stop'; Set-Location D:\\work\\app; Remove-Item dist -Recurse -Force; npm run build\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"cd D:\\work\\app; Remove-Item -Recurse -Force .next; npm run dev\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"try { Remove-Item D:\\work\\x.lock -Force -ErrorAction Stop } catch { Write-Host $_.Exception.Message }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item $env:TEMP\\mytool -Recurse -Force -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$null = Remove-Item D:\\work\\x -Recurse -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$r = Remove-Item D:\\work\\x -Recurse -Force 2>&1; $r\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"[void](Remove-Item D:\\work\\x -Recurse)\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item Env:MY_VAR -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item HKCU:\\Software\\Acme -Recurse -ErrorAction SilentlyContinue\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item alias:curl -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item function:foo\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-Process node | Stop-Process -Force; Remove-Item node_modules -Recurse -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"git status; Remove-Item .git\\index.lock -Force\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item D:\\work\\a.txt; Remove-Item D:\\work\\b.txt\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Path D:\\work\\dist\\* -Recurse -Force -Exclude .gitkeep\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"(Get-Content a.txt) -replace 'rm','x' | Set-Content a.txt\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"(Get-Date).AddDays(-7)\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$db.Rows[0].Delete(); $db.AcceptChanges()\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$c = New-Object Net.WebClient; $c.DownloadFile('https://x/y.zip','D:\\work\\y.zip'); Remove-Item D:\\work\\y.zip\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Write-Host ('Remove-Item ' + $x)\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-Help Remove-Item -Examples\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-Command rm, del, Remove-Item\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Select-String -Path *.ps1 -Pattern 'Remove-Item'\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"$s = 'rm -rf /'; Write-Host $s.Length\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\tmp -Recurse -Force | Where-Object { -not $_.PSIsContainer -and $_.Length -eq 0 } | ForEach-Object { Write-Host $_.FullName; Remove-Item $_.FullName }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\tmp | % { Remove-Item $_.FullName -Recurse }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"1..3 | ForEach-Object { Remove-Item D:\\work\\run-1 -Recurse }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"function Clean($p) { Write-Host $p }; Clean dist; Remove-Item dist -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Push-Location D:\\work\\app; Remove-Item dist -Recurse; Pop-Location\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item 'D:\\work\\a [old]' -Recurse\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item -Force 'D:\\work\\~$doc.docx'\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item D:\\work\\a -Recurse -Force; if ($?) { 'ok' } else { 'failed' }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Start-Sleep 1; [IO.File]::Delete('D:\\work\\x.txt')\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"[System.IO.Directory]::Delete('D:\\work\\x', $true)\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"(Get-Item D:\\work\\x.txt).Delete()\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem D:\\work\\x | ForEach-Object { $_.Delete() }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"docker ps -aq | ForEach-Object { docker rm -f $_ }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"git branch --merged | Where-Object { $_ -notmatch 'main' } | ForEach-Object { git branch -d $_.Trim() }\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Get-ChildItem Cert:\\CurrentUser\\My | Where-Object { $_.Subject -like '*test*' } | Remove-Item\"",
+    "expect": "allow",
+    "from": "work"
+  },
+  {
+    "shell": "powershell",
+    "command": "powershell -Command \"Remove-Item .\\a.txt -Confirm:$false -Verbose\"",
+    "expect": "allow",
+    "from": "work"
+  }
+]

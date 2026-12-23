@@ -1,0 +1,2 @@
+go test fuzz v1
+string("\n\n\v\n\n\n\n|p||\n\n\n\n\n\n\nO\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\xebd\n\n")

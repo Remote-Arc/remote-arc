@@ -25,14 +25,14 @@ func resolveTarget(w guardWord, st *guardState, shell shellKind) (string, bool) 
 	if strings.Contains(t, `"`) {
 		ambiguousTarget("a quote character became part of the path " + strconv.Quote(w.raw))
 	}
+	if shell == shellPS {
+		var isPath bool
+		if t, isPath = psPath(t, st.ctx); !isPath {
+			return "", false
+		}
+	}
 	if win {
 		t = strings.ReplaceAll(t, "/", `\`)
-		if shell == shellPS {
-			t = providerRe.ReplaceAllString(t, "")
-			if psDriveRe.MatchString(t) {
-				return "", false
-			}
-		}
 		switch {
 		case uncLongRe.MatchString(t):
 			t = `\\` + t[8:]
@@ -48,6 +48,9 @@ func resolveTarget(w guardWord, st *guardState, shell shellKind) (string, bool) 
 		wildChars = "*?["
 	}
 	if wild := strings.IndexAny(t, wildChars); wild >= 0 {
+		if parentRe.MatchString(t[wild:]) {
+			ambiguousTarget("a parent folder after a wildcard in " + strconv.Quote(w.raw))
+		}
 		before := t[:wild]
 		sep := "/"
 		if win {
@@ -100,20 +103,60 @@ func resolveTarget(w guardWord, st *guardState, shell shellKind) (string, bool) 
 	return joinGuardPath(false, st.cwd, t), true
 }
 
+func resolveCwd(w guardWord, st *guardState, shell shellKind) (cwd string, known bool) {
+	defer func() {
+		if r := recover(); r != nil {
+			if _, isRefusal := r.(guardRefusal); !isRefusal {
+				panic(r)
+			}
+			cwd, known = "", false
+		}
+	}()
+	return resolveTarget(w, st, shell)
+}
+
 func checkTargets(targets []guardWord, st *guardState, shell shellKind) {
 	for _, w := range targets {
+		st.spend()
+		if w.choice || (st.hasChoice(st.cwd) && !w.unresolved) {
+			st.eachChoice(w, shell)
+			continue
+		}
+		if shell == shellSh && !w.quoted && !w.unresolved && strings.Contains(w.text, "{") {
+			words := braceWords(w.text)
+			if words == nil {
+				ambiguousTarget("a brace list too long to follow")
+			}
+			if len(words) > 1 {
+				for _, text := range words {
+					checkTargets([]guardWord{{text: text, raw: text, quoted: true}}, st, shell)
+				}
+				continue
+			}
+		}
 		if st.sourced && narrowUnresolved(w, st.ctx) {
 			continue
 		}
-		abs, ok := resolveTarget(w, st, shell)
+		abs, ok := "", false
+		if st.knownOnly {
+			abs, ok = resolveCwd(w, st, shell)
+		} else {
+			abs, ok = resolveTarget(w, st, shell)
+		}
 		if !ok {
 			continue
 		}
-		if reason := ProtectedDeleteReason(st.ctx, abs); reason != "" {
-			panic(guardRefusal{reason})
+		if reason := st.rules.reason(abs); reason != "" {
+			panic(guardRefusal{msg: reason})
 		}
 	}
 }
+
+// parentRe matches a .. folder in a path.
+var parentRe = regexp.MustCompile(`(?:^|[\\/])\.\.(?:[\\/]|$)`)
+
+// fStringRe matches a Python f-string argument with a value in it.
+var fStringRe = regexp.MustCompile(`\(\s*(?:[fF][rRbB]?|[rRbB][fF])(?:'[^']*\{|"[^"]*\{)`)
 
 func checkInline(code string, st *guardState, re *regexp.Regexp) {
 	for _, m := range re.FindAllStringSubmatchIndex(code, -1) {
@@ -125,8 +168,16 @@ func checkInline(code string, st *guardState, re *regexp.Regexp) {
 			}
 		}
 		whole := code[m[0]:m[1]]
-		if !found {
+		if found && fStringRe.MatchString(whole) {
 			ambiguousTarget("a computed path in " + strconv.Quote(whole))
+		}
+		if !found {
+			named := st.namedTargets(code, m[1], re)
+			if len(named) == 0 {
+				ambiguousTarget("a computed path in " + strconv.Quote(whole))
+			}
+			checkTargets(named, st, shellSh)
+			continue
 		}
 		after := strings.TrimLeft(code[m[1]:], " \t\n\r\f\v")
 		if after != "" && strings.IndexByte("+.%", after[0]) >= 0 {
@@ -148,6 +199,16 @@ func readGuardScript(file string, st *guardState, shell shellKind) (script strin
 			script, ok = "", false
 		}
 	}()
+	if folders := st.expand(st.cwd); len(folders) > 1 {
+		for _, folder := range folders {
+			one := *st
+			one.cwd = folder
+			if script, ok = readGuardScript(file, &one, shell); ok {
+				return script, true
+			}
+		}
+		return "", false
+	}
 	abs, found := resolveTarget(guardWord{text: file, raw: file, quoted: true}, st, shell)
 	if !found {
 		return "", false
@@ -160,7 +221,7 @@ func readGuardScript(file string, st *guardState, shell shellKind) (script strin
 	if err != nil {
 		return "", false
 	}
-	return string(b), true
+	return plainText(string(b)), true
 }
 
 func scriptShellFor(name string) (shellKind, bool) {

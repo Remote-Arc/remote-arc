@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 
@@ -260,25 +259,33 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		if err != nil {
 			return protocol.Result{}, err
 		}
-		// Relative delete targets are judged against the directory the shell starts in.
-		guardCwd := protocol.OptionalString(args, "cwd")
-		if guardCwd != "" {
-			if abs, absErr := filepath.Abs(guardCwd); absErr == nil {
-				guardCwd = abs
+		// The policy resolves cwd once: the guard judges the command in that
+		// folder (guardCwds) and the shell starts in it. Refusals keep their
+		// order: the guard, then a missing cwd, then the policy.
+		cwd := protocol.OptionalString(args, "cwd")
+		var enforced string
+		var enforceErr error
+		if cwd != "" {
+			enforced, enforceErr = policy.Enforce(cwd, p, true)
+		}
+		guardDirs := []string{""}
+		if cwd != "" {
+			home, _ := os.UserHomeDir()
+			guardDirs = guardCwds(cwd, enforced, enforceErr == nil, home)
+		}
+		for _, dir := range guardDirs {
+			if err = AssertCommandAllowedFor(command, dir, p); err != nil {
+				return protocol.Result{}, err
 			}
 		}
-		if err = AssertCommandAllowedFor(command, guardCwd, p); err != nil {
-			return protocol.Result{}, err
-		}
-		cwd := protocol.OptionalString(args, "cwd")
 		if (len(p.WorkspaceRoots) > 0 || p.TaskWorkspaceRoot != "") && cwd == "" {
 			return protocol.Result{}, errors.New("Trusted Write Locations are enabled. start_process requires an in-scope cwd. Terminal commands are not an OS sandbox and may still access paths outside that directory.")
 		}
 		if cwd != "" {
-			cwd, e = policy.Enforce(cwd, p, true)
-			if e != nil {
-				return protocol.Result{}, e
+			if enforceErr != nil {
+				return protocol.Result{}, enforceErr
 			}
+			cwd = enforced
 		}
 		var seconds int
 		if protocol.Bool(args, "background") {

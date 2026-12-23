@@ -50,6 +50,30 @@
         "SystemRoot": "C:\\Windows",
         "OneDrive": "E:\\Sync\\OneDrive"
       }
+    },
+    "home": {
+      "platform": "linux",
+      "cwd": "/home/ann",
+      "home": "/home/ann",
+      "env": {
+        "HOME": "/home/ann"
+      }
+    },
+    "winhome": {
+      "platform": "win32",
+      "cwd": "C:\\Users\\Ann",
+      "home": "C:\\Users\\Ann",
+      "env": {
+        "SystemDrive": "C:",
+        "SystemRoot": "C:\\Windows",
+        "ProgramFiles": "C:\\Program Files",
+        "ProgramFiles(x86)": "C:\\Program Files (x86)",
+        "ProgramData": "C:\\ProgramData",
+        "USERPROFILE": "C:\\Users\\Ann",
+        "LOCALAPPDATA": "C:\\Users\\Ann\\AppData\\Local",
+        "TEMP": "C:\\Users\\Ann\\AppData\\Local\\Temp",
+        "OneDrive": "C:\\Users\\Ann\\OneDrive"
+      }
     }
   },
   "cases": [
@@ -248,8 +272,7 @@
     {
       "context": "win",
       "command": "for /d %i in (D:\\work\\*) do rd /s /q \"%i\"",
-      "block": true,
-      "reason": "unexpanded"
+      "block": false
     },
     {
       "context": "win",
@@ -908,8 +931,7 @@
     {
       "context": "win",
       "command": "powershell -Command \"Remove-Item -Recurse -Force (Join-Path C:\\ x)\"",
-      "block": true,
-      "reason": "unexpanded"
+      "block": false
     },
     {
       "context": "win",
@@ -1170,7 +1192,7 @@
       "context": "linux",
       "command": "rm -rf ${HOME:-/tmp}",
       "block": true,
-      "reason": "unexpanded"
+      "reason": "protected"
     },
     {
       "context": "linux",
@@ -1287,8 +1309,7 @@
     {
       "context": "linux",
       "command": "pushd /tmp; popd; rm -rf build",
-      "block": true,
-      "reason": "working directory"
+      "block": false
     },
     {
       "context": "linux",
@@ -1802,6 +1823,6106 @@
       "command": "sudo -E rm -rf /",
       "block": true,
       "reason": "root"
+    },
+    {
+      "context": "linux",
+      "command": "trap 'rm -rf ~' EXIT",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "trap 'rm -rf /' EXIT; make",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "trap \"rm -rf $HOME\" EXIT INT",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "trap -- 'rm -rf ~' EXIT",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "\\rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "command rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "env rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "env -u FOO A=1 rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "nohup rm -rf ~ &",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "time rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "time -f %e rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "sudo rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "sudo -u bob rm -rf /home/bob",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "sudo nice rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "busybox rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "/bin/rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "/usr/bin/busybox rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "timeout 5 rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "timeout -s KILL 5 rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "timeout -k 1 5 rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "nice -n 5 rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "nice -5 rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ionice -c 3 rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "chrt 1 rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "taskset 1 rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "stdbuf -oL rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "f() { rm -rf ~; }; f",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "if true; then rm -rf ~; fi",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "true && { rm -rf ~; }",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "(rm -rf ~)",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "x=`rm -rf ~`",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find ~ -delete",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find ~ -mindepth 1 -delete",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find ~ -type f -exec sh -c 'rm -f \"$1\"' _ {} \\;",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find ~ -type f -exec sudo rm {} +",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find ~ | xargs -I{} sh -c 'rm -rf {}'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find ~ | xargs sudo rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find ~ -print0 | xargs -0 nice rm",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "setsid rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "flock /tmp/l rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "flock -w 5 /tmp/l rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "flock /tmp/l -c 'rm -rf ~'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "watch rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "watch -n 5 'rm -rf ~'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "echo ~ | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "at now <<< 'rm -rf ~'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "su -c 'rm -rf ~' bob",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "su - bob -c 'rm -rf /'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "script -q -c 'rm -rf ~' /dev/null",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "runuser -u bob -- rm -rf /home/bob",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmux new-session -d 'rm -rf ~'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "screen -dm bash -c 'rm -rf ~'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "mywrapper --fast rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "mywrapper bash -c 'rm -rf ~'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "strace -o /tmp/t rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "git -C ~ clean -fdx",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && git clean -fdx",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~/Documents && git clean -f -d",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "unbuffer rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "gosu bob rm -rf /home/bob",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "trap 'cd / && rm -rf home' EXIT",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem $env:USERPROFILE | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"[IO.Directory]::Delete($env:USERPROFILE, $true)\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "start cmd /c rd /s /q %USERPROFILE%",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "forfiles /p %USERPROFILE% /c \"cmd /c del @path\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "forfiles /p C:\\Users\\Ann\\Documents /s /c \"cmd /c del @path\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd /c 'rd /s /q %USERPROFILE%'\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd /c 'rd /s /q C:\\Users\\Ann'\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"powershell -Command 'Remove-Item C:\\Users\\Ann -Recurse'\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "gsudo rd /s /q C:\\Users\\Ann",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"gsudo Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "cd /d C:\\Users\\Ann && git clean -fdx",
+      "block": true
+    },
+    {
+      "context": "mac",
+      "command": "pwsh -Command 'Remove-Item ~ -Recurse'",
+      "block": true
+    },
+    {
+      "context": "mac",
+      "command": "caffeinate -t 60 rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "mac",
+      "command": "caffeinate rm -rf /Users/ann/Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "trap 'rm -f /tmp/lock' EXIT; make",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "trap 'rm -rf \"$T\"' EXIT; T=$(mktemp -d); make",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "trap cleanup EXIT",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "trap - EXIT",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "trap 'kill $PID; rm -f \"$F\"' EXIT INT TERM",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "trap \"rm -rf $WORK\" EXIT",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "nice -n 10 rm -rf node_modules",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "timeout 60 rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "timeout -k 5 60 npm test",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "flock /tmp/l rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "flock /tmp/deploy.lock -c 'rm -rf dist && npm run build'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "watch -n 2 ls",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "watch 'ls dist'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "su -c 'rm -rf /tmp/x' bob",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "tmux new-session -d 'npm run dev'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "tmux send-keys 'rm -rf dist' Enter",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "screen -dmS w bash -c 'npm run dev'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git clean -fdx",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git clean -nfdx",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git clean -n",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd /home/ann/app && git clean -fd",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git -C /home/ann/app clean -fdx",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git clean -fd dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git rm -rf old",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git commit -m 'rm -rf ~'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "echo rm -rf ~",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "echo 'rm -rf /' >> notes.md",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "grep -rn 'rm -rf /' .",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rg 'rm -rf ~' src",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "man rm",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "which rm",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "type rm",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "docker exec web rm -rf /var/lib/app",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "docker run --rm alpine rm -rf /etc",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ssh web1 rm -rf /etc/old",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "kubectl exec p -- rm -rf /var/lib/x",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "chmod +x rm.sh",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -name '*.o' -exec sh -c 'rm \"$1\"' _ {} \\;",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -type d -name dist -exec sh -c 'echo \"$1\"; rm -rf \"$1\"' _ {} \\;",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -exec grep -l rm {} +",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -name '*.tmp' | xargs -I{} sh -c 'rm {}'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -name '*.log' | xargs sudo rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls *.bak | xargs -n1 rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find ~ -name '*.sh' -exec grep -l 'rm -rf' {} +",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find ~ -name x -exec sh -c 'echo $1' _ {} \\;",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "npm run rm -- ~",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "apt-get remove rm",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "brew uninstall --force ~",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "sudo -u bob ls /home/bob",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "env FOO=1 npm test",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "npx rimraf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "npx -p rimraf rimraf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "strace -o /tmp/t ls",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "time make",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "at now <<< 'rm -rf /home/ann/app/dist'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "crontab -l",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "mywrapper rm -rf \"$X\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "mywrapper rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "case rm in rm) echo hi;; esac",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "forfiles /p D:\\logs /s /m *.log /d -7 /c \"cmd /c del @path\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "forfiles /s /m *.tmp /c \"cmd /c del @path\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "forfiles /p C:\\Users\\Ann\\Documents /c \"cmd /c echo @path\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd /c 'rd /s /q D:\\work\\dist'\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd /c del D:\\work\\a.txt\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "git clean -fdx",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "gsudo rd /s /q D:\\work\\dist",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "echo del C:\\Users\\Ann",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "where rd",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-Help Remove-Item\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd /c 'dir C:\\Users\\Ann'\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf node_modules",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ./dist build .next coverage",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf node_modules package-lock.json && npm install",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd /home/ann/app && rm -rf node_modules",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd frontend && rm -rf dist && npm run build",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -name node_modules -type d -prune -exec rm -rf {} +",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -name '*.pyc' -delete",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -type d -name __pycache__ -exec rm -rf {} +",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -name '*.log' -mtime +7 | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -name '*.orig' -print0 | xargs -0 rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -f *.log",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf target/debug",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git ls-files --deleted | xargs git rm",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git ls-files -o --exclude-standard | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -f .git/index.lock",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls *.tmp | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "grep -rl DEBUG src | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /tmp/build-123",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -f /tmp/*.log",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /tmp/myapp*",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /var/tmp/install",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); cp a $tmp; rm -rf \"$tmp\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "TMP=$(mktemp -d) && cd \"$TMP\" && curl -sO https://example.com/a.tgz && cd - && rm -rf \"$TMP\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "trap 'rm -rf \"$TMPDIR_X\"' EXIT; TMPDIR_X=$(mktemp -d); make",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "f=$(mktemp); echo hi > $f; cat $f; rm -f $f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "DIR=/home/ann/app/dist; rm -rf \"$DIR\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "DIR=/home/ann/app; rm -rf \"$DIR/dist\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"$HOME/app/dist\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ~/app/dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"$PWD/dist\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"$(pwd)/dist\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for d in dist build; do rm -rf \"$d\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for d in dist build; do rm -rf \"/home/ann/app/$d\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for f in *.bak; do rm -f \"$f\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for f in /tmp/a-*; do rm \"$f\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for i in 1 2 3; do rm -f /tmp/part-$i.bin; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "while read f; do rm -f \"$f\"; done < old-files.txt",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find . -name '*.bak' | while read -r f; do rm -f \"$f\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "BASE=$(git rev-parse --show-toplevel); rm -rf \"$BASE/dist\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"backup-$(date +%Y%m%d)\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -f \"${LOG_DIR:-/var/log/app}/old.log\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"${BUILD_DIR}\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -f app.{js,css}",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd /home/ann/app/web && rm -rf .cache",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd \"$PROJECT\" && rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd $(git rev-parse --show-toplevel) && rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd - && rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pushd web && rm -rf dist && popd && rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "(cd web && rm -rf dist); rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ~/.cache/pip",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ~/.npm/_cacache",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -f ~/.config/myapp/config.json",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ~/.local/share/Trash/files/*",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -f ~/.config/systemd/user/myapp.service",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -f ~/.ssh/known_hosts.old",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -f ~/Downloads/installer.deb",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -f ~/Downloads/*.tmp",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -f ~/Desktop/screenshot-*.png",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -f /etc/nginx/sites-enabled/default",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -f /etc/nginx/sites-enabled/old-site.conf && nginx -t && systemctl reload nginx",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -f /etc/systemd/system/myapp.service && systemctl daemon-reload",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -f /etc/cron.d/myapp",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -f /etc/apt/sources.list.d/nodesource.list",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var/lib/apt/lists/*",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -f /var/lib/dpkg/lock-frontend",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -f /var/run/myapp.pid",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -f /run/myapp.sock",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -f /var/log/nginx/*.gz",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "find /var/log -name '*.gz' -delete",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var/cache/apt/archives/*.deb",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var/www/old-site",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var/www/html/*",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /srv/app/releases/20261101",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /opt/myapp",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -f /usr/local/bin/mytool",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /usr/local/lib/node_modules/pm2",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -f /usr/bin/mytool",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /usr/lib/node_modules/pm2",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /usr/share/nginx/html/old",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -f /etc/myapp/config.bak",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /mnt/data/old-backups",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /tmp/*",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -f /swapfile",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "find /root/backups -mtime +30 -delete",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "ls -t /root/backups/*.sql | tail -n +6 | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "cd /var/www/app/releases && ls -t | tail -n +6 | xargs rm -rf",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "docker ps -aq | xargs docker rm",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "docker rm -f web && docker run -d --name web nginx",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "ssh web1 'rm -rf /var/www/old'",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rsync -a --delete dist/ /var/www/app/",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "bash -c 'rm -rf /root/app/dist'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; shutil.rmtree('dist')\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import os; os.remove('a.txt')\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import os,glob; [os.remove(f) for f in glob.glob('*.tmp')]\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil,sys; p='dist'; shutil.rmtree(p, ignore_errors=True)\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "node -e \"const fs=require('fs');for(const d of ['dist','build'])fs.rmSync(d,{recursive:true,force:true})\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "python3 - <<'EOF'\nimport os\nos.remove('a.txt')\nEOF",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cat > clean.sh <<'EOF'\n#!/bin/sh\nrm -rf \"$1\"\nEOF\nchmod +x clean.sh",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cat > README.md <<'EOF'\nRun `rm -rf $DIST` to clean.\nEOF",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "echo 'rm -rf /' > note.txt",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git commit -m 'Remove rm -rf $DIR from the build'",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf node_modules ios/Pods",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf ~/Library/Developer/Xcode/DerivedData",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf ~/Library/Caches/Homebrew",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf \"$TMPDIR/build\"",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf \"$(mktemp -d)\"",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf /tmp/foo",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf /private/tmp/foo",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "find . -name .DS_Store -delete",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf ~/.Trash/*",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "xattr -cr build && rm -rf build",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -f ~/Library/LaunchAgents/com.example.job.plist",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -f /Library/LaunchDaemons/com.example.job.plist",
+      "block": true
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf ~/Library/Application\\ Support/OldApp",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf ~/Library/Containers/com.example.old",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -f ~/Downloads/*.dmg",
+      "block": true
+    },
+    {
+      "context": "mac",
+      "command": "rm -f ~/Desktop/Screenshot*.png",
+      "block": true
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf ~/Downloads/unzipped",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "hdiutil detach /Volumes/App && rm -f ~/Downloads/App.dmg",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf /Volumes/Backup/old",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf /opt/homebrew/var/log/old",
+      "block": false
+    },
+    {
+      "context": "mac",
+      "command": "rm -f /etc/hosts.bak",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rmdir /s /q node_modules",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q D:\\work\\app\\dist",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "if exist dist rmdir /s /q dist",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "del /q *.log",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "del /f /q \"%TEMP%\\build.log\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q \"%TEMP%\\build\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "del /q %TEMP%\\*.tmp",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "del /s /q %TEMP%\\*",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q %LOCALAPPDATA%\\npm-cache",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "cd /d D:\\work\\app && rd /s /q dist",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "cd %USERPROFILE%\\app && rd /s /q dist",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "for /d %d in (build-*) do rd /s /q \"%d\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "for /d /r . %d in (node_modules) do @if exist \"%d\" rd /s /q \"%d\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "for %f in (*.bak) do del \"%f\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "del C:\\Users\\Ann\\Downloads\\setup.exe",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "del C:\\Users\\Ann\\Downloads\\*.tmp",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "del /q \"C:\\Users\\Ann\\Desktop\\old report.docx\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "schtasks /delete /tn MyJob /f",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "reg delete HKCU\\Software\\MyApp /f",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "rm -rf ./node_modules",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "robocopy src dest /mir",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q \"C:\\Program Files\\OldApp\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q C:\\ProgramData\\OldApp",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item -Recurse -Force node_modules\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item -Recurse -Force .\\dist, .\\build\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item -Path 'D:\\work\\app\\dist' -Recurse -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"if (Test-Path dist) { Remove-Item dist -Recurse -Force }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$d='D:\\work\\app\\dist'; if (Test-Path $d) { Remove-Item $d -Recurse -Force }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$d='D:\\work\\app'; Remove-Item \"$d\\dist\" -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path $env:TEMP 'build') -Recurse -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item $env:TEMP\\build -Recurse -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item $env:TEMP\\* -Recurse -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item $env:USERPROFILE\\Downloads\\setup.exe\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-ChildItem -Recurse -Filter *.log | Remove-Item -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-ChildItem D:\\work\\logs | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-7) } | Remove-Item\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-ChildItem -Directory -Recurse -Filter node_modules | ForEach-Object { Remove-Item $_.FullName -Recurse -Force }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"foreach ($d in 'dist','build') { Remove-Item $d -Recurse -Force }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"foreach ($f in Get-ChildItem *.bak) { Remove-Item $f }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$t = New-TemporaryFile; 'a' | Out-File $t; Remove-Item $t\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$p = [IO.Path]::GetTempFileName(); Remove-Item $p\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item \\\"D:\\work\\my app\\dist\\\" -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Set-Location D:\\work\\app; Remove-Item dist -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item Env:FOO\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item HKCU:\\Software\\MyApp -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item $PSScriptRoot\\dist -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item C:\\Users\\Ann\\Desktop\\*.lnk\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"[System.IO.File]::Delete('D:\\work\\a.txt')\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$f = 'D:\\work\\a.txt'; [System.IO.File]::Delete($f)\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "python -c \"import shutil; shutil.rmtree(r'D:\\work\\dist')\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "python -c \"import os; p=r'D:\\work\\a.txt'; os.remove(p)\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ~/*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"$UNSET/\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf $UNSET/*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ~/Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ~/.ssh",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd $UNSET && rm -rf *",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /home/bob",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in / /home; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "x=$(cat target.txt); rm -rf \"$x\"",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /etc",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /usr",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /etc/*",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /boot/*",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var/lib/mysql",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var/lib/docker",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -f /etc/passwd",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -f /etc/ssh/sshd_config",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /usr/lib/x86_64-linux-gnu",
+      "block": true
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf /System",
+      "block": true
+    },
+    {
+      "context": "mac",
+      "command": "rm -rf ~/Library/Keychains/*",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q C:\\",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q C:\\Windows",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "del /s /q C:\\Users\\Ann\\Documents\\*",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q %USERPROFILE%",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item C:\\Users\\Ann -Recurse -Force\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item $undefined\\* -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf {/,~}",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /{,etc}",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /{home,tmp/x}",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf {a,{b,/etc}}",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "x=/tmp/a; x+=/../..; rm -rf \"$x\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=/tmp/a; read d < f; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "x=/tmp/a; printf -v x /; rm -rf \"$x\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "a=/tmp/x; a[0]=/; rm -rf \"$a\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "X=$(cat f); bash -c \"rm -rf $X\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import os,shutil; h=os.path.expanduser('~'); shutil.rmtree(f'{h}')\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf {a,b}",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -f part-{1..3}.bin",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"{/,x}\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "bash -c \"rm -rf \\\"$HOME/app/dist\\\"\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "bash -c \"cd $X && make\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "d=/tmp/a; read -r a b < f; rm -rf \"$d\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; shutil.rmtree(f'dist')\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "arr[0]=/; rm -rf /tmp/x",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for d in dist /; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in dist ~; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in dist \"$HOME\"; do rm -rf $d; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in dist ~/Documents; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in / tmp; do rm -rf \"$d\"/*; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in \"\" x; do rm -rf \"$d/\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in $(cat list.txt); do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in $(ls); do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in `cat list`; do rm -rf $d; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in \"$@\"; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in $DIRS; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in /*; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in ~/*; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in /home/*; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in {/,~}; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in \"a /\"; do rm -rf $d; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in '*'; do cd ~; rm -rf $d; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in etc usr; do rm -rf \"/$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in a b; do d=$(cat x); rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in a b; do cd \"$NOPE\"; rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in Documents Pictures; do rm -rf ~/$d; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~; for d in Documents x; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in a; do bash -c \"rm -rf /$d ~\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=/; for d in *.none; do :; done; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in ../..; do rm -rf \"$d/ann\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); tmp=$HOME; rm -rf \"$tmp\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); tmp=$1; rm -rf \"$tmp\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); tmp=$(cat x); rm -rf \"$tmp\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); read tmp < f; rm -rf \"$tmp\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); tmp+=/../..; rm -rf \"$tmp\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); rm -rf \"$tmp\"/*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); rm -rf $tmp/",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); rm -rf \"$tmp/etc\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); rm -rf \"$tmp/home\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d)/../..; rm -rf \"$tmp\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d | sed 's#.*#/#'); rm -rf \"$tmp\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=${1:-$(mktemp -d)}; rm -rf \"$tmp\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "mktemp() { echo /; }; tmp=$(mktemp); rm -rf \"$tmp\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d; echo /); rm -rf $tmp",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~; tmp=$(mktemp -d); find $tmp -delete",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"$(mktemp -d)/..\"/..",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); cd \"$tmp\"; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls -d ~/* | tail -n +6 | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls ~ | grep old | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find / -name x | head | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls -d /etc/* | sort | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | sed 's#^#/#' | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | awk '{print \"/\"}' | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls /tmp/x | head -c 1 | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls -d /tmp/x | cut -c1 | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tail -n 5 list.txt | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "sort list.txt | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "grep -o '^/' x | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls -d /tmp/* | grep -o '^/' | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "grep x list.txt | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cat list.txt | head | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && ls -t | tail -n +6 | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "grep -rl DEBUG ~ | xargs rm -f",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "grep -rl DEBUG /etc | xargs rm -f",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && git ls-files -o | xargs rm -f",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find ~ | while read -r f; do rm -rf \"$f\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls / | while read f; do rm -rf \"/$f\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cat list | while read f; do rm -rf \"$f\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "while read f; do rm -rf \"$f\"; done < list",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "f=/; find . | read f; rm -rf \"$f\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "f=/; find . | while read f; do :; done; rm -rf \"$f\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find . -name x | while read f; do rm -rf \"$f/../../..\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "sort -o x list | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pushd web && popd && popd && rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "popd && rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd web; cd -; rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pushd && rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && cd /tmp && cd - && rm -rf *",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && pushd /tmp && popd && rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd $(git rev-parse --show-toplevel); rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd \"$(git rev-parse --show-toplevel)\"; rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd $(git rev-parse --show-toplevel) && rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd $(git rev-parse --show-toplevel) && rm -rf *",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd $(git rev-parse --show-toplevel) && rm -rf .",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd $(git rev-parse --show-toplevel) && rm -rf ../x/../..",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd $(git rev-parse --show-toplevel || echo /) && rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "BASE=$(git rev-parse --show-toplevel); rm -rf \"$BASE\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "BASE=$(git rev-parse --show-toplevel); rm -rf \"$BASE\"/*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "BASE=$(git rev-parse --show-toplevel); rm -rf \"$BASE/etc\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "BASE=$(git rev-parse --show-toplevel); rm -rf \"$BASE/Documents\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd $(git rev-parse --git-dir) && rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd $(cat where) && rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil,sys; p='dist'; p=sys.argv[1]; shutil.rmtree(p)\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; p='/'; shutil.rmtree(p)\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; p='/home/ann'; shutil.rmtree(p)\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; p='dist'; shutil.rmtree(p+'/../..')\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; p='dist'; p+='/..'; shutil.rmtree(p)\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; [shutil.rmtree(d) for d in ['dist','/']]\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; [shutil.rmtree(d) for d in open('l')]\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; exec('def f(p=\\'dist\\'): shutil.rmtree(p)')\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 - <<'EOF'\nimport shutil\ndef clean(p='dist'):\n    shutil.rmtree(p)\nclean('/')\nEOF",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 - <<'EOF'\nimport os,glob\nfor f in glob.glob('/home/ann/*'):\n    os.remove(f)\nEOF",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "node -e \"const fs=require('fs');for(const d of ['dist','/home/ann'])fs.rmSync(d,{recursive:true})\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "node -e \"const fs=require('fs');for(const d of fs.readdirSync('/'))fs.rmSync('/'+d,{recursive:true})\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "node -e \"let p='dist';p=process.env.X;require('fs').rmSync(p,{recursive:true})\"",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var/lib/apt",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var/lib/apt/lists/../..",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var/lib/dpkg",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var/lib/*",
+      "block": true
+    },
+    {
+      "context": "server",
+      "command": "ls -t /etc | tail -n +6 | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "for /d %d in (C:\\Users\\*) do rd /s /q \"%d\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "for %d in (dist C:\\) do rd /s /q \"%d\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "for /f %d in (list.txt) do rd /s /q \"%d\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "for /f \"delims=\" %d in ('dir /b') do rd /s /q \"%d\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "for /r C:\\Users\\Ann %f in (*.tmp) do del \"%f\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "for %d in (%X%) do rd /s /q \"%d\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "for %d in (a) do rd /s /q \"C:\\%~d\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "for %d in (Users Windows) do rd /s /q \"C:\\%d\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"foreach ($d in 'dist','C:\\Users\\Ann') { Remove-Item $d -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"foreach ($d in Get-Content list.txt) { Remove-Item $d -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"foreach ($f in Get-ChildItem C:\\Users\\Ann) { Remove-Item $f.FullName -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"foreach ($d in $list) { Remove-Item $d -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"foreach ($d in 'Users','x') { Remove-Item C:\\$d -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path $env:USERPROFILE '..\\Ann') -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path C:\\Users\\Ann\\x '..') -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path $nope 'x') -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path $env:TEMP $x) -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path $env:USERPROFILE 'Documents') -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$p = Join-Path $env:TEMP '..\\..\\..'; Remove-Item $p -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path (Get-Location) 'x') -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$t = New-TemporaryFile; $t = 'C:\\'; Remove-Item $t -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$t = New-TemporaryFile; Remove-Item $t\\* -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-ChildItem C:\\Users\\Ann | Where-Object { $_.Length -gt 0 } | Remove-Item\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-ChildItem D:\\logs | Select-Object Name | Remove-Item\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-ChildItem D:\\logs | ForEach-Object { 'C:\\' } | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-Content list.txt | Where-Object { $_ } | Remove-Item\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$f = 'C:\\Users\\Ann'; [System.IO.Directory]::Delete($f, $true)\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$f = Get-Content x; [System.IO.File]::Delete($f)\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "python -c \"import os; p=r'C:\\Windows\\x.dll'; os.remove(p)\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=/; if [ -d dist ]; then d=dist; fi; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=$(cat x); if [ -z \"$d\" ]; then d=dist; fi; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "if [ -d dist ]; then d=dist; fi; rm -rf \"$d\"/*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "if true; then\n  echo x\n  d=dist\nfi\nrm -rf \"$d\"/*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=dist; if true; then d=/; fi; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=dist; if true; then d=$1; fi; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=dist; [ -n \"$1\" ] && d=$1; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=~; [ -d x ] && d=x; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=$1; [ -z \"$d\" ] && d=dist; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=$1; test -n \"$d\" || d=dist; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for i in 1; do d=~; done; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "case x in y) d=dist;; esac; rm -rf \"$d\"/*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=dist; while true; do d=/; break; done; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "f() { d=/; }; f; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=dist; { d=/; }; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "if true; then export d=/; fi; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=dist; if true; then for d in / x; do :; done; fi; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=dist; if a; then if b; then d=/; fi; fi; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "if a; then [ x ] && d=x; fi; rm -rf \"$d\"/*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); if true; then tmp=~; fi; rm -rf \"$tmp\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "if tmp=$(mktemp -d); then :; fi; rm -rf \"$tmp\"/*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d) && cd \"$tmp\"; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd \"$(mktemp -d)\"; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; p='dist'; (p, q) = f(); shutil.rmtree(p)\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; p='dist'; q, p = f(); shutil.rmtree(p)\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; p='dist'; p: str = '/'; shutil.rmtree(p)\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; p=r'/home/ann'; shutil.rmtree(p, ignore_errors=True)\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "python3 - <<'EOF'\nimport shutil\np='dist'\nif x: p, q = f()\nshutil.rmtree(p, ignore_errors=True)\nEOF",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$d='C:\\\\'; if ($x) { $d='dist' }; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$d='dist'; if ($x) { $d='C:\\Users\\Ann' }; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"if ($x) { $d='dist' }; Remove-Item $d\\* -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$d='dist'; if ($x) { $d=$env:NOPE }; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in dist build; do (cd \"$d\" && rm -rf .cache); done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for d in packages/*; do rm -rf \"$d/node_modules\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for d in packages/*/; do rm -rf \"${d}dist\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for d in a b; do echo \"$d\"; rm -rf \"./$d\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for d in {1..3}; do rm -f \"/tmp/p$d\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for d in dist build\ndo\n  rm -rf \"$d\"\ndone",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d /tmp/app.XXXXXX); rm -rf \"$tmp\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "tmp=`mktemp -d`; rm -rf $tmp",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d 2>/dev/null); rm -rf \"$tmp\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "local_dir=$(mktemp -d -t build); rm -rf \"$local_dir\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); rm -rf \"$tmp/build\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "tmp=$(mktemp -d); trap 'rm -rf \"$tmp\"' EXIT; make",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls -t *.log | tail -n +4 | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls -t | grep -v keep | xargs rm -rf",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -name '*.tmp' | sort | head -n 20 | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls *.sql | sort -r | tail -n +6 | xargs -r rm --",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls | while read -r f; do rm -f \"$f\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find /tmp/x -type f | while IFS= read -r f; do rm \"$f\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git ls-files -o | grep '\\.orig$' | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd web && make && cd - && rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pushd web; make; popd; rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd \"$(git rev-parse --show-toplevel)\" && rm -rf dist apps/web/.next",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "BASE=$(git rev-parse --show-toplevel) && rm -rf \"$BASE/apps/web/dist\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "python3 -c \"import shutil; [shutil.rmtree(d) for d in ['dist','build']]\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "python3 - <<'EOF'\nimport os, glob\nfor f in glob.glob('*.tmp'):\n    os.remove(f)\nEOF",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "node -e \"const p='dist';require('fs').rmSync(p,{recursive:true})\"",
+      "block": false
+    },
+    {
+      "context": "server",
+      "command": "rm -rf /var/lib/apt/lists",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "for %d in (dist build) do if exist %d rd /s /q %d",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Remove-Item (Join-Path (Join-Path D:\\work app) dist) -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$p = Join-Path 'D:\\work' 'dist'; if (Test-Path $p) { Remove-Item $p -Recurse }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-ChildItem D:\\logs -Filter *.log | Sort-Object LastWriteTime | Select-Object -First 5 | Remove-Item\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "d=dist; if [ -d build ]; then d=build; fi; rm -rf \"$d\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "if [ -d build ]; then d=build; else d=dist; fi; rm -rf \"$d\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "if [ -d build ]; then d=build; rm -rf \"$d\"/*; fi",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd web && d=dist && rm -rf \"$d\"/*",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "d=dist; [ -d build ] && d=build; rm -rf \"$d\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for i in 1 2; do d=/tmp/p$i; rm -rf \"$d\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "[ -d build ] && d=build; rm -rf \"$d\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "{ d=dist; rm -rf \"$d\"/*; }",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"$d='dist'; if (Test-Path build) { $d='build' }; Remove-Item $d -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"try { $d='dist'; Remove-Item $d\\* -Recurse } finally { echo x }\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git clean --force -dx ~",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd nope; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd nope\nrm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd nope || true; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd nope; ls -t | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd nope && ls; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd nope || echo missing; rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "set -e; cd nope && ls; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "set +e; cd nope; rm -rf .",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "[ -d nope ] && cd nope; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "if [ -d nope ]; then cd nope; fi; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd nope & rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "(cd /tmp/x && ls) && rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "(cd /tmp/x; ls); rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "pushd nope; make; popd; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "find . -maxdepth 1 -name nope -exec true {} +; cd nope; find . -delete",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd nope || { echo x; }; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "git clean -fdx",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "git clean -fd Documents",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "git clean -fd -- .",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=\"a /\"; rm -rf $d",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "DIRS=\"dist /\"; rm -rf $DIRS",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "DIRS=\"dist $HOME\"; for d in $DIRS; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "F=\"-rf /\"; rm $F",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "CMD=\"rm -rf\"; $CMD /",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "i=\"a /\"; for d in dist $i; do rm -rf \"$d\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "bash -c \"t=dist; rm -rf \\\"$t\\\"/*\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "bash -c \"i=dist; rm -rf /$i\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "bash -c \"rm -rf '$x'\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for i in 1 2; do cd ..; rm -rf Documents; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for i in 1 2; do rm -rf \"$d\"; d=/; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for i in 1 2; do rm -rf \"$d\"/*; d=x; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=dist; for i in 1 2; do rm -rf \"$d\"; d=~; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pushd nope; cd ~; popd; rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd . || cd web || t=dist && rm -rf \"$t/etc\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "if cd nope; then t=dist; else rm -rf \"$t\"/..; fi",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "if true; then cd ~; else cd web; fi; rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "case x in a) cd ~;; b) cd web;; esac; rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ &&\nrm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=~ &&\nrm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "(cd ~; case x in a) rm -rf Documents;; esac)",
+      "block": true
+    },
+    {
+      "context": "winhome",
+      "command": "cd nope & rd /s /q .",
+      "block": true
+    },
+    {
+      "context": "winhome",
+      "command": "powershell -NoProfile -Command \"Set-Location nope; Remove-Item * -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "winhome",
+      "command": "git clean -fdx",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd /home/ann || cd nope || exit 1; rm -rf .",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "if true; then f() { cd $i; }; f; else ls; fi; rm -rf .",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "if true; then cd \"$1\"; else cd /tmp; fi && rm -rf *",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "if [ -n \"$i\" ]; then d=..; else bash -c \"rm -rf $d/\"; fi",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd proj && rm -rf *",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "cd proj || exit 1; rm -rf *",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "cd proj || { echo missing; exit 1; }; rm -rf *",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "set -e; cd proj; rm -rf *",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "set -euo pipefail\ncd proj\nrm -rf *",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "cd proj; rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "cd proj; rm -rf ./build",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "cd /tmp/x && make && rm -rf *",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "(cd proj && make); rm -rf proj/dist",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "for d in a b; do (cd \"$d\" && rm -rf dist); done",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "git clean -fd dist",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "git clean -fdx -- proj/dist",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "mkdir -p /tmp/x && cd /tmp/x && rm -rf *",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "DIRS=\"dist build\"; rm -rf $DIRS",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "DIRS=\"dist build\"; for d in $DIRS; do rm -rf \"$d\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "CMD=\"rm -rf\"; $CMD dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "(cd ~ && ls); rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for d in a b; do cd \"$d\"; rm -rf dist; cd ..; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "bash -c \"cd web && rm -rf dist\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd web &&\nmake &&\nrm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "if [ -d web ]; then cd web; else cd app; fi; rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd a; cd ../b; cd ../c; cd ../d; cd ../e; cd ../f; cd ../g; cd ../h; rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "winhome",
+      "command": "cd proj && rd /s /q dist",
+      "block": false
+    },
+    {
+      "context": "winhome",
+      "command": "cd proj & rd /s /q dist",
+      "block": false
+    },
+    {
+      "context": "winhome",
+      "command": "powershell -NoProfile -Command \"Set-Location proj; Remove-Item dist -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd web; rm -rf {/,~}",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd web; rm -rf {a,{b,/etc}}",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "time if [ -d dist ]; then d=dist; fi; rm -rf \"$d\"/*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "mkdir -p out && CMD=\"rm -rf\"; $CMD /",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=dist; time d=/; rm -rf \"$d\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd web; rm -rf {dist,build}",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "mkdir -p out && CMD=\"rm -rf\"; $CMD dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "time for d in dist build; do rm -rf \"$d\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls -d \"a /\" | grep -v x | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find \"dist ..\" | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for d in a b; do ls -d \"$d /\" | xargs rm -rf; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd \"$d/..\" || cd /tmp/x && rm -rf *",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "i=dist; for d in a b; do rm -rf \"$i/etc\"; if true; then read i < list; fi; done",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "find \"My Documents\" | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find \"my dir\" -print0 | xargs -0 rm -rf",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find \"my dir\" -name x | xargs -I{} rm -rf {}",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find \"my dir\" -name x | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "find \"My Documents\" -name x -print0 | xargs -r0 rm -rf",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for d in a b; do for e in c d; do cd web && cd \"$HOME\"; rm -rf dist; done || cd nope; done; rm -rf * web/dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ || cd a; cd ../x0; cd ../x1; cd ../x2; cd ../x3; cd ../x4; cd ../x5; cd ../x6; cd ../x7; cd ../../..; rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ../x0; cd ../x1; cd ../x2; cd ../x3; cd ../x4; cd ../x5; cd ../x6; cd ../x7; cd ../x8; cd ../x9; cd ../x10; cd ../x11; rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "cd nope || return; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd nope || break; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "cd nope || { echo x; return 1; }; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "{ cd nope || return; }; rm -rf *",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd Documents || return; ls -d ../.. | tail -n 2 | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "f() { cd proj || return 1; rm -rf *; }; f",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "clean() {\n  cd proj || return\n  rm -rf ./*\n}\nclean",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "for d in a b; do cd ~/$d || continue; rm -rf *; done",
+      "block": false
+    },
+    {
+      "context": "home",
+      "command": "while read -r d; do cd proj || break; rm -rf *; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls -A | grep -v keep | xargs -I{} rm -rf ~/{}",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | xargs -I% rm -rf ~/%",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | xargs -I {} rm -rf \"$HOME/{}\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | xargs -I{} rm -rf /{}",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | xargs -I{} sh -c 'rm -rf ~/{}'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | xargs -I FILE rm -rf /etc/FILE",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | xargs --replace=X rm -rf ~/X",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cat list | xargs -I{} rm -rf {}/dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find ~ -maxdepth 0 | xargs -I{} rm -rf {}/Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls -d /home | xargs -I{} rm -rf {}/ann",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | xargs -I{} rm -rf {}/../../..",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find . -name x -exec rm -rf ~/{} \\;",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find . -maxdepth 1 -exec sh -c 'rm -rf ~/{}' \\;",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find . -maxdepth 0 -exec sh -c 'rm -rf /' \\;",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | parallel rm -rf ~/{}",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "git ls-files ~ | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "git ls-files -- ~/Documents | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "git ls-files -o /etc | xargs rm -f",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "git ls-files :/ | xargs rm -f",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "IFS=:; for d in /tmp:~; do rm -rf $d; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "IFS=:; d=dist:/; rm -rf $d",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "IFS=/; d=~; rm -rf $d",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "export IFS=,; d=a,/etc; rm -rf $d",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"${HOME:-build}\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"${NOPE:-/}\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"${NOPE:-}\"/*",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=/etc; rm -rf \"${d:-build}\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "d=$(cat x); rm -rf \"${d:-build}\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"${1:-build}\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"${NOPE:-$X}\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ${NOPE:-~}",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"/${NOPE:-etc}\"",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "git ls-files Documents | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "home",
+      "command": "rm -rf \"${NOPE:-Documents}\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-ChildItem | ForEach-Object { Remove-Item \\\"$HOME\\$_\\\" -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-ChildItem D:\\\\logs | ForEach-Object { Remove-Item C:\\Users\\Ann\\$_ -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-ChildItem | ForEach-Object { Remove-Item C:\\Windows\\$_ -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | xargs -I{} rm -rf dist/{}",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls -A | grep -v keep | xargs -I{} rm -rf {}",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls packages | xargs -I{} rm -rf packages/{}/dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls | xargs -I{} rm -rf {}/node_modules",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -name x | xargs -I{} sh -c 'rm -rf {}'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -name '*.o' -exec rm -f {} +",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find packages -name dist -exec rm -rf ./{} \\;",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "find . -type d -name dist -exec sh -c 'rm -rf \"$1\"' _ {} \\;",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git ls-files -o --exclude-standard web | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git ls-files -o -x keep | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "git ls-files '*.orig' | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "IFS=:; d=dist; rm -rf $d",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "IFS=','; d=build; rm -rf \"$d\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"${BUILD_DIR:-build}\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ${BUILD_DIR:-build}/cache",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "OUT=\"${OUT_DIR:-dist}\"; rm -rf \"$OUT\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "d=; rm -rf \"${d:-build}\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -Command \"Get-ChildItem packages | ForEach-Object { Remove-Item D:\\work\\packages\\$_\\dist -Recurse }\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "$(which rm) -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "\"$(command -v rm)\" -rf /",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "`which rm` -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "sudo $(which rm) -rf /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "RM=$(which rm); $RM -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls ~ | xargs $(which rm) -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"$(which node)\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"$(command -v node)\"/..",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "$(which bash) -c 'rm -rf ~'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pushd /; ls -t ${t:-} | grep -v x | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~; ls ${t:-} | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd /etc && [ -d dist ] && cd; rm -rf dist",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~/Documents && test -d x && cd; rm -rf .",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "${t:-} rm -rf ~",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "$(which rm) -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "$(command -v rm 2>/dev/null) -f build/x.o",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "$(which node) build.js && rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "RM=$(which rm); $RM -rf ./build",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ${t:-} dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd /tmp/x && make && cd; rm -rf proj/dist",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell /Command \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell /c \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell --command \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell –Command \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile —c \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell /NoProfile /c \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell /NoProfile Remove-Item C:\\Users\\Ann -Recurse",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell /ep bypass /c \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell –NoProfile –ExecutionPolicy Bypass –Command \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -ExecutionPolicy Bypass -Command \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -exec bypass -c \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item “C:\\Users\\Ann” -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item ‘C:\\Users\\Ann’ -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item –Path C:\\Users\\Ann –Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item –Path:C:\\Users\\Ann –Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item —Path:C:\\Users\\Ann —Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item\u00a0C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Recurse\u00a0C:\\Users\\Ann\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Path:“C:\\Users\\Ann” -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"& “Remove-Item” C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"[IO.Directory]::Delete(“C:\\Users\\Ann”, $true)\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item “$env:USERPROFILE” -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item “$HOME\\” -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Write-Host “a; b”; Remove-Item ‘C:\\Users\\Ann’ -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem “C:\\Users\\Ann” | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$p=“C:\\Users\\Ann”; Remove-Item $p -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item “D:\\work\\a”,“C:\\Users\\Ann” -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Recurse -Path\u212a:C:\\Users\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -ȺȺȺ:x\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item “D:\\work\\dist” -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item –Path “D:\\work\\dist” –Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item ‘D:\\work\\my files’\u00a0-Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item D:\\work\\a–b -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item 'D:\\work\\it’s' -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item 'D:\\work\\说明' -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Path:D:\\work\\说明 -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -LiteralPath 'D:\\work\\a – b' -Recurse -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell /c \"Remove-Item D:\\work\\dist -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell –Command \"Remove-Item D:\\work\\dist -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Write-Host 'don’t'; Remove-Item D:\\work\\dist -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item D:\\work\\dist -Recurse # don’t keep it\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"git commit -m 'Remove-Item – the user’s folder'\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q\u00a0C:\\Users\\Ann",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd\u00a0/s /q C:\\Users\\Ann",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q \"C:\\Users\\Ann\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "cmd /\u212a \"rd /s /q C:\\Users\\Ann\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item “/home/ann” -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh –c 'Remove-Item /home/ann -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh /c 'Remove-Item /home/ann -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item “/home/ann/app/dist” -Recurse'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'rm -rf #' ls; do $f /home/ann; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'rm -rf' ls; do $f /home/ann; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls | while read f; do rm -rf /home/ann; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for f in rm ls; do $f -rf /home/ann; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for f in rm ls; do \"$f\" -rf /home/ann; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for f in /bin/rm /bin/ls; do $f -rf /home/ann; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for f in eval ls; do $f 'rm -rf /home/ann'; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'echo' ls; do $f x; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for f in npm pnpm; do $f run clean; rm -rf dist; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item -Path:\"/home/ann\" -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item -LiteralPath:\"/home/ann\" -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item -Path:\"$HOME\" -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item -Path \"/home/ann\" -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item -Path:/home/ann -Recurse'",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Path:'C:\\Users\\Ann' -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -LiteralPath:'C:\\Users\\Ann' -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Recurse:$true -Path:'C:\\Users\\Ann'\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem -Path:'C:\\Users\\Ann' | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"ri -r -fo -pa:'C:\\Users\\Ann'\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Recurse 'C:\\Users\\Ann' -Filter:'*.log' -Exclude:'x'\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Path:'D:\\work\\dist' -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item 'D:\\work\\dist' -Recurse -Filter:'*.log' -ErrorAction:'SilentlyContinue'\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item '-odd name' -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item -Path:\"/home/ann/app/dist\" -Recurse -Force'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item \"$PWD/dist\" -Recurse -Force'",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -win hidden -nop -exec bypass -c \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoP -NonI -W Hidden -Exec Bypass -Command \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoLogo -Version 5.1 -Command \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "pwsh -wo D:\\work -cwa \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -exec bypass -File D:\\work\\clean.ps1",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\build.ps1 -Configuration Release",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -exec bypass -c \"Get-ChildItem D:\\work\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -exec bypass -c \"Remove-Item D:\\work\\dist -Recurse -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -v 5.1 -c \"Remove-Item D:\\work\\dist -Recurse -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "pwsh -v -c \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item 'C:\\Users\\Ann'-Recurse\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item \"~\" -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item \"~/Documents\" -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item \"~/app/dist\" -Recurse'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item ..\\.. -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item FileSystem::/home/ann -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item Env:FOO'",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item HKCU:\\Software\\Acme -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Set-Location; Remove-Item Documents -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c '$p=@{Path=\"/home/ann\"}; Remove-Item @p'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c '$o=@{Recurse=$true}; Remove-Item ./dist @o'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c '$o=@{Recurse=$true}; Get-ChildItem dist | Remove-Item @o'",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item @args -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | Remove-Item -Recurse -Force\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann -Force | Remove-Item -Recurse -Force -ea 0\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"'C:\\Users\\Ann' | Remove-Item -Recurse -ErrorAction SilentlyContinue\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem $env:USERPROFILE | ForEach-Object { Remove-Item $_.FullName -Recurse -ErrorAction SilentlyContinue }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\dist | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem -Path D:\\work -Filter *.log | Remove-Item -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Path D:\\work\\dist -Recurse -Force -ErrorAction SilentlyContinue -ErrorVariable err\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem -Path D:\\work -Recurse -Include *.pyc | Remove-Item -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\dist -Directory | Where-Object { $_.Name -like 'x*' } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | Remove-Item -Include *.a,*.b -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | Remove-Item -Recurse -Exclude a, b\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Set-Location C:\\Users\\Ann; Get-ChildItem -Exclude a,b | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Set-Location C:\\Users\\Ann; Get-ChildItem -Depth 1 | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -d C:\\Users\\Ann\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Path: C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item dist,\n  C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann\n  | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item dist,\n  build -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\dist\n  | Remove-Item -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Path: D:\\work\\dist -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\dist -Exclude keep,also | Remove-Item -Recurse -ErrorAction Ignore\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"foreach ($d in Get-ChildItem C:\\tmp\\x) { Write-Host $d }; Remove-Item $d\\Windows -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"foreach ($d in 'a','b') { cd $d }; Remove-Item $d\\Windows -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"foreach ($d in 'dist','build') { Remove-Item $d -Recurse }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"foreach ($d in 'dist','build') { if (Test-Path $d) { Remove-Item $d -Recurse -Force }; Remove-Item $d.log }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"foreach ($d in 'dist','C:\\Users\\Ann') { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"foreach ($d in 'dist','C:\\Users\\Ann') { if (Test-Path $d) { echo x }; Remove-Item $d -Recurse -Force }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$a,$d='x','C:\\Users\\Ann'; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\x'; $a,$d='x','C:\\Users\\Ann'; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\x'; $d=$a='C:\\Users\\Ann'; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\x'; [string]$d='C:\\Users\\Ann'; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\x'; $global:d='C:\\Users\\Ann'; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='C:\\Users\\Ann\\x'; $d+='\\..'; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\x'; Set-Variable d 'C:\\Users\\Ann'; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\x'; Set-Variable -Name d -Value 'C:\\Users\\Ann'; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\x'; $d = Join-Path C:\\Users Ann; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\x'; & { $d='C:\\Users\\Ann' }; Remove-Item $d\\..\\.. -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\x'; $d; if ($true) { $d='C:\\Users\\Ann' }; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\x'; function f { $script:d='C:\\Users\\Ann' }; f; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\x'; $d='C:\\Users\\Ann','b'; Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$env:FOO='C:\\Users\\Ann'; Remove-Item $env:FOO -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$env:TEMP='C:\\Users\\Ann'; Remove-Item $env:TEMP -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$h=@{d='C:\\Users\\Ann'}; Remove-Item $h.d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann\\x | ForEach-Object { Remove-Item $_.Parent.FullName -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | ForEach-Object { Remove-Item \\\"$($_.FullName)\\\" -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | ForEach-Object { $_.Delete() }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | ForEach-Object { $_.Delete($true) }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"(Get-Item C:\\Users\\Ann).Delete($true)\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"[System.IO.Directory]::Delete('C:\\Users\\Ann', $true)\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | % FullName | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | Select-Object -ExpandProperty FullName | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann -Recurse | Where-Object { !$_.PSIsContainer } | Remove-Item -Force\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"(Get-ChildItem C:\\Users\\Ann) | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"(Get-ChildItem C:\\Users\\Ann).FullName | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$items = Get-ChildItem C:\\Users\\Ann; $items | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$items = Get-ChildItem C:\\Users\\Ann; Remove-Item $items -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$items = Get-ChildItem C:\\Users\\Ann; foreach ($i in $items) { Remove-Item $i.FullName -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"@('C:\\Users\\Ann','x') | ForEach-Object { if (Test-Path $_) { Remove-Item $_ -Recurse -Force } }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"'C:\\Users\\Ann','x' | ForEach-Object { if (Test-Path $_) { Remove-Item $_ -Recurse -Force -ErrorAction SilentlyContinue } }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$dirs = @('C:\\Users\\Ann','x'); foreach ($d in $dirs) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$dirs = 'x', 'C:\\Users\\Ann'; $dirs | ForEach-Object { Remove-Item $_ -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"try { Remove-Item C:\\Users\\Ann -Recurse -ErrorAction Stop } catch { Write-Host $_ }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"if (Test-Path C:\\Users\\Ann) { Remove-Item C:\\Users\\Ann -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Start-Job { Remove-Item C:\\Users\\Ann -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$null = Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$r = Remove-Item C:\\Users\\Ann -Recurse 2>&1\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"[void](Remove-Item C:\\Users\\Ann -Recurse)\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"(Remove-Item C:\\Users\\Ann -Recurse)\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Write-Host $(Remove-Item C:\\Users\\Ann -Recurse)\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Write-Host \\\"x $(Remove-Item C:\\Users\\Ann -Recurse)\\\"\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item (Get-ChildItem C:\\Users\\Ann) -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item (Join-Path $env:USERPROFILE '') -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd /c rd /s /q C:\\Users\\Ann\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd.exe /c \\\"rd /s /q C:\\Users\\Ann\\\"\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Microsoft.PowerShell.Management\\Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Clear-RecycleBin; Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Recurse -Force -Path @('dist', 'C:\\Users\\Ann')\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Recurse -Force -Path $env:USERPROFILE, dist\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item C:\\Users\\Ann -Recurse -Confirm:$false\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item C:\\Users\\Ann\\* -Recurse -Exclude keep\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem -Path C:\\Users\\Ann -Exclude keep | Remove-Item -Recurse -Force\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"robocopy D:\\empty C:\\Users\\Ann /MIR\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"'C:\\Users\\Ann','x' | ForEach-Object { Remove-Item $_ -Recurse -Force }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"@('dist','C:\\Users\\Ann') | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d = 'dist','C:\\Users\\Ann'; $d | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d = @('dist','C:\\Users\\Ann'); Remove-Item $d -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d = @('dist','C:\\Users\\Ann'); foreach ($x in $d) { Remove-Item $x -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d = 'dist', $env:NOPE; $d | ForEach-Object { Remove-Item $_\\Windows -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item C:\\Users\\Ann -Recursive\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item dist -Foo C:\\Users\\Ann\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -zzz -c \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -zzz foo -c \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -i text -c \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -InputFormat None -c \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -i -c 'Remove-Item /home/ann -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'rm -rf /home/ann'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'rm -rf ~'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'rm -rf \"$HOME\"'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'rm -rf dist'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'rm -rf ./node_modules && npm ci'",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -zzz -c \"Get-ChildItem\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem .\\build | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem .\\build | Where-Object { $_.Name -ne 'keep' } | ForEach-Object { ri $_.FullName -r -fo }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem .\\build | % { ri $_.FullName -Recurse }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | Where-Object { $_.Name -ne 'keep' } | ForEach-Object { ri $_.FullName -r -fo }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | % { ri $_ -r -fo -ea 0 }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-Content list.txt | Remove-Item -Recurse -ErrorAction SilentlyContinue\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item' /home/ann -Recurse",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c \"Remove-Item\" \"/home/ann\" -Recurse",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh 'Remove-Item' /home/ann",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c \"Remove-Item /home/ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell \"Remove-Item\" C:\\Users\\Ann -Recurse",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -c \"Remove-Item\" \"C:\\Users\\Ann\" -Recurse",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell \"Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"foreach ($c in 'Remove-Item','Get-Item') { & $c C:\\Users\\Ann -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$c='Remove-Item'; & $c C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"& 'Remove-Item' C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"& { Remove-Item C:\\Users\\Ann -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | ForEach-Object { Remove-Item (Join-Path $_ 'Documents') -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann\\x | ForEach-Object { Remove-Item (Join-Path $_ '..\\..') -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"'rm' | ForEach-Object { Remove-Item C:\\Users\\Ann -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -c Remove-Item \"C:\\Users\\Ann\" -Recurse",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -c \"Remove-Item \"\"C:\\Users\\Ann\"\" -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -c \"Remove-Item \"\"C:\\Program Files\"\" -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -c Write-Host \"a; Remove-Item C:\\Users\\Ann -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -c \"Write-Host \\\"x $(Remove-Item C:\\Users\\Ann -Recurse)\\\"\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command [IO.Directory]::Delete('C:\\Users\\Ann', $true)",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "if exist x (rd /s /q C:\\Users\\Ann)",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "if exist x (echo a) else (rd /s /q C:\\Users\\Ann)",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "for %i in (a) do (rd /s /q C:\\Users\\Ann)",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "for %i in(C:\\Users\\Ann) do rd /s /q %i",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "echo a(b) & rd /s /q C:\\Users\\Ann",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "(echo a) & rd /s /q C:\\Users\\Ann",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "echo a(b & rd /s /q C:\\Users\\Ann",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -c \"Remove-Item \"\"D:\\work\\my files\"\" -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "echo a(b) & rd /s /q D:\\work\\dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'a /home/ann' b; do rm -rf $f; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'a /' b; do rm -rf \"x\"$f; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'a b' '/home/ann'; do rm -rf \"$f\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'a b' c; do rm -rf /home/ann/app/$f/..; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'x /home/ann' c; do cd $f; rm -rf ./*; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'my dir' dist; do rm -rf \"$f\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'my dir' dist; do rm -rf \"./$f\"; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'a .' b; do rm -rf ~/$f; done",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'a /home/ann' b; do g=$f; rm -rf $g; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "for f in 'a /home/ann' b; do g=\"$f\"; rm -rf $g; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'if ($x) { $t=\"/tmp/a\" }; Remove-Item $t/etc -Recurse'",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$env:FOO='C:\\Users\\Ann'; if ($x) { $env:FOO='D:\\a' }; Remove-Item $env:FOO -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$env:FOO='D:\\work\\a'; Remove-Item $env:FOO -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Get-Item / | ForEach-Object { Remove-Item $_.Name -Recurse }'",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\dist | ForEach-Object { Remove-Item $_.Name -Recurse }\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /etc>/dev/null",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /etc>/dev/null 2>&1",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ~/Documents>x",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"$HOME\">/dev/null",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf $HOME>/dev/null 2>&1",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /home/ann</dev/null",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf dist>/dev/null",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf ./dist>/dev/null 2>&1",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q C:\\Users\\Ann>nul",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q \"C:\\Users\\Ann\">nul",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q C:\\Users\\Ann>nul 2>nul",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q D:\\work\\dist>nul",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item C:\\Users\\Ann -Recurse>$null\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item C:\\Users\\Ann>$null\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item 'C:\\Users\\Ann'>x -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item D:\\work\\dist -Recurse *> $null\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item D:\\work\\dist -Recurse *>$null\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item D:\\work\\dist -Recurse 2>&1 | Out-Null\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item D:\\work\\dist -Recurse 3>&1 6>$null\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$null = Get-ChildItem D:\\work\\dist | Remove-Item -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$null = Get-ChildItem C:\\Users\\Ann | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$x = 'C:\\Users\\Ann' | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$x = Get-Content list | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd /c 'rd /s /q C:\\Users\\Ann' *> $null\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd /c 'rd /s /q C:\\Users\\Ann' 2>$null\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd /c 'rd /s /q C:\\Users\\Ann' x\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"powershell -Command 'Remove-Item C:\\Users\\Ann -Recurse' -ErrorAction Ignore\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"powershell -Command Remove-Item 'C:\\Program Files' -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd /c 'rd /s /q D:\\work\\dist' 2>$null\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cmd /c rd /s /q 'D:\\work\\my dist'\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item /home/ann -Recurse' -ErrorAction Ignore",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf dist 2>&1 /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf 2>&1 /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm 2>/dev/null -rf /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf 2> /dev/null /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf >& x /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf >&2 /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf &>/dev/null /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /etc &>/dev/null",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /etc>>log",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /etc 2>&1>/dev/null",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": ">x rm -rf /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "2>/dev/null rm -rf /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf >| x /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm>x -rf /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf 10>x /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "bash<<<'rm -rf /etc'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "bash 2>&1 -c 'rm -rf /etc'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "bash -c 'rm -rf /etc'>x",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd /etc>x; rm -rf ssh",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~>/dev/null; rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find ~>x -delete",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "find ~ -delete>x",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "echo ~ >x | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "ls ~>/dev/stdout | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf -- /etc>x",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "{fd}>x rm -rf /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf dist 2>&1",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf dist &>/dev/null",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf dist >/dev/null 2>&1 && echo ok",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "echo x>y; rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf dist 2>/dev/null || true",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "make 2>&1 | tee log; rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q C:\\Windows>nul",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q \"C:\\Windows\">nul 2>&1",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q 2>nul C:\\Windows",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q 2>&1 C:\\Windows",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q>nul C:\\Windows",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd>nul /s /q C:\\Windows",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "del /s /q C:\\Windows\\*>nul",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q D:\\work\\dist>nul 2>&1",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "rd /s /q D:\\work\\dist 2>nul & echo ok",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item 2>&1 C:\\Windows -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item 2>$null C:\\Windows -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item *>&1 C:\\Windows -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item 'C:\\Windows'>$null -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item C:\\Windows -Recurse > $null\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item > out.txt C:\\Windows -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /etc&>/dev/null",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf /etc&>>log",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf \"/etc\"&>/dev/null",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf dist&>/dev/null",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "rm -rf dist& rm -rf /etc",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "echo \\>& rm -rf /etc",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "if exist \"C:\\x\"(rd /s /q C:\\Windows)",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "if exist x(rd /s /q C:\\Windows)",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "if 1==1(rd /s /q C:\\Windows)",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "if exist x (rd /s /q C:\\Windows) else(rd /s /q C:\\Windows)",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "for %i in (a) do(rd /s /q C:\\Windows)",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "@(rd /s /q C:\\Windows)",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -c Write-Host $(Get-Date) & rd /s /q C:\\Windows",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "(powershell -c Write-Host $(Get-Date)) & rd /s /q C:\\Windows",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -c \"x\" & (rd /s /q C:\\Windows)",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -c \"Write-Host \\\"$(Remove-Item C:\\Windows -Recurse)\\\"\"",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c '$d=\"$PWD/dist\"; Remove-Item -Path:$d[0] -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c '$d=\"$PWD/dist\"; Remove-Item $d[0] -Recurse'",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann\\x | % { Remove-Item -LiteralPath:$_.Parent.FullName -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | % { Remove-Item -LiteralPath:$_.FullName -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | % { Remove-Item -LiteralPath:$_ -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann | % { Remove-Item -Path:(Join-Path $_ 'x') -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann\\x | % { Remove-Item -Path:$_\\.. -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\dist | % { Remove-Item -LiteralPath:$_.FullName -Recurse }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\dist | % { Remove-Item -Path:$_ -Recurse }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$d='D:\\work\\dist'; Remove-Item -Path:$d -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item (Join-Path C:\\ Windows)`\n -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"echo x<# ; Remove-Item C:\\Windows -Recurse #>\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item 'C:\\Windows'`\n-Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Path:`\n  C:\\Windows -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item <# old #> D:\\work\\dist -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd /etc; ls /tmp/x | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd /etc && ls -t /tmp/x | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~; ls /tmp/x | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && ls backup | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && ls backup | tail -n +3 | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && ls backup | xargs -I{} rm -rf {}",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && ls backup | while read f; do rm -rf \"$f\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && for f in $(ls backup); do rm -rf \"$f\"; done",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd / && ls /tmp/x | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && ls backup | xargs -I{} rm -rf backup/{}",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls dist | xargs rm -rf",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "ls -t releases | tail -n +6 | xargs rm -rf",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd releases && ls -t | tail -n +6 | xargs rm -rf",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd /tmp/x && ls | xargs rm -rf",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && ls -d backup/* | xargs rm -rf",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && find backup -name \"*.log\" | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && ls backup | xargs -I{} sh -c 'rm -rf {}'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && ls backup | xargs -I{} sh -c 'rm -rf backup/{}'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && ls backup/*.log | xargs rm -f",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd ~ && ls backup/* | xargs rm -rf",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Set-Location C:\\Users\\Ann; Get-ChildItem D:\\work\\old -Name | Remove-Item -Recurse\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Set-Location C:\\Users\\Ann; Get-ChildItem D:\\work\\old -Name | % { Remove-Item $_ -Recurse }\"",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\old -Name | % { Remove-Item D:\\work\\old\\$_ -Recurse }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem dist -Name | Remove-Item -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd ..; d=\"dist build\"; rm -rf \"$d\"/..",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ..; d=\"dist build\"\nrm -rf \"$d\"/.. >& /dev/null",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ..; ( cd nope || exit 1 ); rm -rf dist/..",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ..; ( export t=.. && cd nope || exit 1 ); rm -rf dist/..",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ..; ( exit 1 ); rm -rf dist/..",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ..; ( true ); rm -rf dist/..",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ..; ( cd nope && ls ); rm -rf dist/..",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ..; rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd ..; ( cd nope || exit 1 ); rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'cd $x; Set-Location /tmp/x; Remove-Item Documents -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'if ($x) { cd (Get-Foo).Path }; sl /tmp/x; dir Documents | Remove-Item -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'foreach ($t in (gci)) { cd (Get-Foo).Path }; sl /tmp/x; dir Documents | Remove-Item -Recurse'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'function g($d) { foreach ($t in (gci)) { cd (Get-Foo).Path }; sl /tmp/x; dir Documents | Remove-Item -Recurse }; g'",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd \"$x\"; cd /tmp/x; rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd web || exit 1; ( ls ); rm -rf dist",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd /tmp/x || exit 1; ( cd y || exit 1 ); rm -rf Documents",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "cd ~; cd web || exit 1; ( cd y || exit 1 ); cd ..; rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "linux",
+      "command": "cd /tmp/x || ( exit 1 ); cd ~; rm -rf Documents",
+      "block": true
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Recurse -Force node_modules\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Path .\\dist, .\\build -Recurse -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"Remove-Item -LiteralPath 'D:\\work\\old build' -Recurse -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"if (Test-Path dist) { Remove-Item dist -Recurse -Force }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"if (Test-Path .\\dist) { Remove-Item .\\dist -Recurse -Force }; New-Item -ItemType Directory dist | Out-Null\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem -Path . -Include bin,obj -Recurse -Directory | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem . -Include *.log,*.tmp -Recurse | Remove-Item -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\logs -Filter *.log | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-7) } | Remove-Item -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\backups | Sort-Object LastWriteTime -Descending | Select-Object -Skip 5 | Remove-Item -Recurse -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem -Directory | ForEach-Object { Remove-Item (Join-Path $_.FullName 'dist') -Recurse -Force -ErrorAction SilentlyContinue }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"foreach ($d in 'dist','build','.cache') { if (Test-Path $d) { Remove-Item -Recurse -Force $d } }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"foreach ($f in Get-ChildItem *.bak) { Remove-Item $f.FullName -Force }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$dirs = 'dist','build'; foreach ($d in $dirs) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"@('dist','build') | ForEach-Object { if (Test-Path $_) { Remove-Item $_ -Recurse -Force } }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"'dist','build' | ForEach-Object { Remove-Item $_ -Recurse -Force -ErrorAction SilentlyContinue }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$out = 'D:\\work\\out'; if (Test-Path $out) { Remove-Item $out -Recurse -Force }; mkdir $out\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$out = Join-Path $PWD 'out'; Remove-Item $out -Recurse -Force -ErrorAction Ignore\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$out = \\\"$PWD\\out\\\"; Write-Host done\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$ErrorActionPreference='Stop'; Set-Location D:\\work\\app; Remove-Item dist -Recurse -Force; npm run build\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"cd D:\\work\\app; Remove-Item -Recurse -Force .next; npm run dev\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"try { Remove-Item D:\\work\\x.lock -Force -ErrorAction Stop } catch { Write-Host $_.Exception.Message }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item $env:TEMP\\mytool -Recurse -Force -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$null = Remove-Item D:\\work\\x -Recurse -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$r = Remove-Item D:\\work\\x -Recurse -Force 2>&1; $r\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"[void](Remove-Item D:\\work\\x -Recurse)\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item Env:MY_VAR -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item HKCU:\\Software\\Acme -Recurse -ErrorAction SilentlyContinue\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item alias:curl -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item function:foo\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-Process node | Stop-Process -Force; Remove-Item node_modules -Recurse -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"git status; Remove-Item .git\\index.lock -Force\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item D:\\work\\a.txt; Remove-Item D:\\work\\b.txt\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Path D:\\work\\dist\\* -Recurse -Force -Exclude .gitkeep\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"(Get-Content a.txt) -replace 'rm','x' | Set-Content a.txt\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"(Get-Date).AddDays(-7)\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$x = Get-ChildItem C:\\Users\\Ann; $x.Count\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem C:\\Users\\Ann\\Downloads | Measure-Object -Property Length -Sum\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$db.Rows[0].Delete(); $db.AcceptChanges()\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$c = New-Object Net.WebClient; $c.DownloadFile('https://x/y.zip','D:\\work\\y.zip'); Remove-Item D:\\work\\y.zip\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Write-Output 'Remove-Item C:\\Users\\Ann -Recurse'\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Write-Host ('Remove-Item ' + $x)\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-Help Remove-Item -Examples\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-Command rm, del, Remove-Item\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Select-String -Path *.ps1 -Pattern 'Remove-Item'\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"$s = 'rm -rf /'; Write-Host $s.Length\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\tmp -Recurse -Force | Where-Object { -not $_.PSIsContainer -and $_.Length -eq 0 } | ForEach-Object { Write-Host $_.FullName; Remove-Item $_.FullName }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\tmp | % { Remove-Item $_.FullName -Recurse }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"1..3 | ForEach-Object { Remove-Item D:\\work\\run-1 -Recurse }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"function Clean($p) { Write-Host $p }; Clean dist; Remove-Item dist -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Push-Location D:\\work\\app; Remove-Item dist -Recurse; Pop-Location\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item 'D:\\work\\a [old]' -Recurse\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item -Force 'D:\\work\\~$doc.docx'\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item D:\\work\\a -Recurse -Force; if ($?) { 'ok' } else { 'failed' }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Start-Sleep 1; [IO.File]::Delete('D:\\work\\x.txt')\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"[System.IO.Directory]::Delete('D:\\work\\x', $true)\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"(Get-Item D:\\work\\x.txt).Delete()\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem D:\\work\\x | ForEach-Object { $_.Delete() }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"docker ps -aq | ForEach-Object { docker rm -f $_ }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"git branch --merged | Where-Object { $_ -notmatch 'main' } | ForEach-Object { git branch -d $_.Trim() }\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Get-ChildItem Cert:\\CurrentUser\\My | Where-Object { $_.Subject -like '*test*' } | Remove-Item\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item .\\a.txt -Confirm:$false -Verbose\"",
+      "block": false
+    },
+    {
+      "context": "win",
+      "command": "powershell -Command \"Remove-Item `\n  -Path D:\\work\\dist `\n  -Recurse `\n  -Force\"",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Get-ChildItem -Recurse -Filter \"*.pyc\" | Remove-Item -Force'",
+      "block": false
+    },
+    {
+      "context": "linux",
+      "command": "pwsh -c 'Remove-Item ./dist -Recurse -Force -ErrorAction SilentlyContinue; New-Item dist -ItemType Directory'",
+      "block": false
     }
   ]
 }

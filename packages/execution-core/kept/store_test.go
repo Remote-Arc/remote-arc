@@ -121,7 +121,7 @@ func TestADiskTooFullForTheList(t *testing.T) {
 	}
 	equal(t, "at home", h.files(), []string{"a.md", "b.md"})
 
-	if b, err := h.store.Keep(h.paths("a.md"), everything); err == nil {
+	if b, err := h.store.Keep(h.paths("a.md"), nil, everything); err == nil {
 		t.Fatalf("kept without a list: %+v", b)
 	}
 	h.nothingLeft()

@@ -59,6 +59,7 @@ type guardState struct {
 	// rules holds the protected places. work counts what has been judged so far.
 	rules *guardRules
 	work  *int
+	guardDeletes
 	guardSteps
 }
 type segInfo struct {
@@ -154,7 +155,7 @@ func (st *guardState) child(freshVars bool) *guardState {
 			exported[k] = v
 		}
 	}
-	return &guardState{ctx: st.ctx, cwd: st.cwd, cwdKnown: st.cwdKnown, vars: vars, exported: exported, depth: st.depth + 1, sourced: st.sourced, knownOnly: st.knownOnly, choices: st.choices, loops: map[string]bool{}, ownMktemp: st.ownMktemp, rules: st.rules, work: st.work, guardSteps: st.guardSteps.child(freshVars)}
+	return &guardState{ctx: st.ctx, cwd: st.cwd, cwdKnown: st.cwdKnown, vars: vars, exported: exported, depth: st.depth + 1, sourced: st.sourced, knownOnly: st.knownOnly, choices: st.choices, loops: map[string]bool{}, ownMktemp: st.ownMktemp, rules: st.rules, work: st.work, guardDeletes: guardDeletes{found: st.found}, guardSteps: st.guardSteps.child(freshVars)}
 }
 
 func analyzeShell(src string, shell shellKind, st *guardState) {
@@ -493,6 +494,6 @@ func analyzeShell(src string, shell shellKind, st *guardState) {
 			}
 			targets = append(explicit, fromUpstream...)
 		}
-		checkTargets(targets, st, shell)
+		st.checkDelete(name, seg.raw, targets, shell, piped || hasPipeItem)
 	}
 }

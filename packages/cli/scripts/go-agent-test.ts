@@ -183,6 +183,11 @@ try {
       "agent_session_input",
       "agent_session_read",
       "agent_session_stop",
+      // The files an AI's commands deleted. Only the owner lists, restores and empties
+      // them: the Relay offers these to no AI, and the local MCP server does not list them.
+      "list_deleted_files",
+      "restore_deleted_files",
+      "empty_deleted_files",
     ]),
   );
   assert(
@@ -212,6 +217,7 @@ try {
   if (process.platform === "win32")
     assert.equal(desktop.length, goDesktopTools.length, "Windows offers desktop control");
   assert(hello.capabilities.includes("go_agent_v1"));
+  assert(hello.capabilities.includes("deleted_files_v1"));
   assert(hello.capabilities.includes("one_time_secret_v1"));
   assert(hello.capabilities.includes("remembered_secret_v1"));
   assert(hello.capabilities.includes("device_pause_v1"));

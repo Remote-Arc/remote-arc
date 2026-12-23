@@ -3,11 +3,14 @@ package kept
 import (
 	"errors"
 	"os"
+	"slices"
 	"sort"
+	"time"
 )
 
 // Batch is what one command deletes, from before it runs until it has ended.
-// Every batch ends with Settle, or with Cancel when the command does not run.
+// Every batch ends with Settle, with Cancel when the command does not run, or with
+// Leave when this Agent ends first.
 type Batch struct {
 	// Missed are the important files that cannot be kept, largest first.
 	Missed []Missed
@@ -19,24 +22,33 @@ type Batch struct {
 	release  func()
 	item     Item
 	contents contents
+	until    time.Time
 }
 
 // Keep gives every important file among the targets a second name in the store.
-// It returns nil when the targets do not exist. An error means nothing can be
-// kept on this computer now; the command itself is not affected.
-func (s *Store) Keep(targets []string, rules Rules) (*Batch, error) {
+// maybe are folders in which the command deletes something, without saying what.
+// It returns nil when none of them exists. An error means nothing can be kept on
+// this computer now; the command itself is not affected.
+func (s *Store) Keep(targets, maybe []string, rules Rules) (*Batch, error) {
 	w := walker{rules: rules, around: lookAround(rules), seen: map[string]bool{}, folders: map[string]folder{}}
 	item := Item{ID: s.newID(), Created: s.now().UTC()}
 	item.Expires = item.Created.Add(s.limit.Age)
-	for _, path := range targets {
-		if found, ok := w.target(path); ok {
-			item.Targets = append(item.Targets, found)
+	look := func(paths []string) {
+		for _, path := range paths {
+			if found, ok := w.target(path); ok {
+				item.Targets = append(item.Targets, found)
+			}
 		}
+	}
+	look(targets)
+	if len(maybe) > 0 {
+		w.until = time.Now().Add(maxWandering)
+		look(maybe)
 	}
 	if len(item.Targets) == 0 {
 		return nil, nil
 	}
-	b := &Batch{store: s, item: item, Unseen: w.unseen, release: func() {}}
+	b := &Batch{store: s, item: item, Unseen: w.unseen, until: w.until, release: func() {}}
 	b.contents.Files, b.Missed = fit(w.files, s.limit)
 	sort.Slice(b.Missed, func(i, j int) bool { return b.Missed[i].Bytes > b.Missed[j].Bytes })
 	if len(b.contents.Files) == 0 {
@@ -88,8 +100,10 @@ func (b *Batch) link(now bool) {
 		}
 		if !now {
 			f.Names, _ = namesOf(f.Path)
+		} else if f.maybe && late(b.until) {
+			b.Missed = append(b.Missed, Missed{Path: f.Path, Bytes: f.Bytes, Reason: NoRoom, Maybe: true})
 		} else if os.Link(f.Path, b.store.file(b.item.ID, f.N)) != nil {
-			b.Missed = append(b.Missed, Missed{Path: f.Path, Bytes: f.Bytes, Reason: Refused})
+			b.Missed = append(b.Missed, Missed{Path: f.Path, Bytes: f.Bytes, Reason: Refused, Maybe: f.maybe})
 		}
 	}
 }
@@ -104,16 +118,21 @@ func (b *Batch) Cancel() {
 	}
 }
 
-// Settle is for when the command has ended. Only what is gone stays kept.
+// Leave is for a command that may have deleted something when nobody can wait for it
+// any more. The next Tidy, by whichever Agent, settles what it left.
+func (b *Batch) Leave() { b.release() }
+
+// Settle is for when the command has ended. Only what is gone stays kept, and
+// the item says what is gone without being kept. The store wants a Tidy after it,
+// for which nobody has to wait.
 func (b *Batch) Settle() Item {
-	defer func() { b.store.Tidy() }()
 	defer b.release()
-	return b.store.settle(b.item, b.contents)
+	return b.store.settle(b.item, b.contents, b.Missed...)
 }
 
 // settle keeps what is gone from where it was, and drops the rest. Done twice,
 // it does no harm, so a stop in the middle is made good by the next start.
-func (s *Store) settle(item Item, c contents) Item {
+func (s *Store) settle(item Item, c contents, missed ...Missed) Item {
 	readOnly := readOnlyOf(c.Files)
 	gone := []file{}
 	item.Files, item.Bytes, item.Changed = 0, 0, 0
@@ -142,6 +161,12 @@ func (s *Store) settle(item Item, c contents) Item {
 		}
 		targets, passed = append(targets, t), passed || len(t.NotKept) > 0
 	}
+	for _, m := range missed {
+		if !exists(m.Path) {
+			// It was worth keeping, so this was not a delete of nothing.
+			targets, passed = without(targets, item.Targets, m), false
+		}
+	}
 	item.Targets = targets
 	if len(gone) > 0 {
 		// Should this fail, the batch stays open and is settled again.
@@ -157,6 +182,24 @@ func (s *Store) settle(item Item, c contents) Item {
 		s.noteNothing()
 	}
 	return item
+}
+
+// without counts a file that is gone and not kept with the target it was in.
+func without(targets, all []Target, m Missed) []Target {
+	at := slices.IndexFunc(targets, func(t Target) bool { return within(m.Path, t.Path) })
+	if at < 0 {
+		in := slices.IndexFunc(all, func(t Target) bool { return within(m.Path, t.Path) })
+		if in < 0 {
+			return targets
+		}
+		targets, at = append(targets, Target{Path: all[in].Path}), len(targets)
+	}
+	counts := map[Reason]int{m.Reason: 1}
+	for why, n := range targets[at].NotKept {
+		counts[why] += n
+	}
+	targets[at].NotKept = counts
+	return targets
 }
 
 func holds(files []file, dir string) bool {

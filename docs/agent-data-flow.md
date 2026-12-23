@@ -182,6 +182,10 @@ information about the computer.
   (`claudesetup/`, `codexsetup/`, `mcpregistration/`, `onboarding/`).
 - Local Undo history, the event log and the reasons the Agent stopped stay in
   local files until a tool call asks for them.
+- Important files that a command deletes stay in `~/.remotearc/deleted` for 7 days
+  (`packages/execution-core/kept`). Their content is never sent. The paths that the
+  command named, with numbers and sizes, are sent when the owner opens the list in
+  the Dashboard or an app; the service passes them on and stores nothing.
 - The Browser Runner controls its browser over `127.0.0.1`.
 
 ## The desktop app

@@ -31,6 +31,11 @@ type snapshot struct {
 	Manifest manifest
 }
 
+func (a snapshot) created() time.Time {
+	at, _ := time.Parse(time.RFC3339, a.Manifest.Created)
+	return at
+}
+
 func undoRoot() string {
 	if s := os.Getenv("REMOTEARC_UNDO_ROOT"); s != "" {
 		return s

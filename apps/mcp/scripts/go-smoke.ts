@@ -50,6 +50,12 @@ try {
       assert(names.has("list_undo_actions"));
       assert(names.has("remote_arc_status"));
       assert.equal(names.has("start_process"), mode === "full");
+      // The owner's own requests, never an AI's: not listed, and refused by name.
+      for (const tool of ["list_deleted_files", "restore_deleted_files", "empty_deleted_files"]) {
+        assert(!names.has(tool), mode + ": " + tool);
+        const answer = await client.callTool({ name: tool, arguments: {} }).catch(() => null);
+        assert(!answer || answer.isError, mode + " answers " + tool);
+      }
       const status = await client.callTool({
         name: "remote_arc_status",
         arguments: {},

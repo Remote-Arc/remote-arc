@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"slices"
 
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/kept"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/policy"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/secrets"
@@ -113,6 +114,7 @@ type Core struct {
 	// Transfers reaches the Relay's file transfer API; nil hides receive_file and send_file.
 	Transfers TransferClient
 	jobs      transferJobs
+	deletes   deletesHeld
 }
 
 func New(mode string) *Core {
@@ -134,7 +136,7 @@ func (c *Core) ListTools() []Definition {
 	}
 	return result
 }
-func (c *Core) Close() { c.stopTransfers(); c.Processes.Close() }
+func (c *Core) Close() { c.stopTransfers(); c.Processes.Close(); c.deletes.tidying.Wait() }
 
 // Call runs one tool. An os file error leaves with a fixed code in front of
 // its message, so the Relay does not have to read platform-specific text, and
@@ -205,7 +207,19 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 			return protocol.Result{}, err
 		}
 		defer release()
+		if id := protocol.OptionalString(args, "action_id"); name == "undo_change" && kept.IsID(id) {
+			result, e = undoDelete(id, p)
+			break
+		}
+		deleted, hasDeleted := kept.Item{}, false
+		if name == "undo_last_change" {
+			deleted, hasDeleted = lastDelete(p)
+		}
 		if name != "list_undo_actions" && !protocol.Enabled(p.UndoEnabled) {
+			if hasDeleted {
+				result, e = undoDelete(deleted.ID, p)
+				break
+			}
 			return protocol.Result{}, errors.New("Local Undo is disabled for this device.")
 		}
 		limit := 100
@@ -224,6 +238,10 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 				a.Manifest.Target = policy.Respell(a.Manifest.Target, target)
 				visible = append(visible, a)
 			}
+		}
+		if hasDeleted && (len(visible) == 0 || deleted.Created.After(visible[0].created())) {
+			result, e = undoDelete(deleted.ID, p)
+			break
 		}
 		if name == "list_undo_actions" {
 			// List metadata and validation status only for authorized records.
@@ -294,6 +312,11 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 				return protocol.Result{}, errors.New("Invalid managed process duration.")
 			}
 		}
+		deletes, err := c.keepDeletes(command, cwd, p)
+		if err != nil {
+			return protocol.Result{}, err
+		}
+		defer deletes.drop()
 		// Taken last, so a command refused above leaves the secret for a retry.
 		secret := ""
 		if handle := protocol.OptionalString(args, "stdin_secret"); handle != "" {
@@ -307,10 +330,16 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 				return protocol.Result{}, err
 			}
 		}
+		var process map[string]any
 		if protocol.Bool(args, "background") {
-			result, e = c.Processes.BackgroundWithin(ctx, command, cwd, seconds, secret, p.BackgroundTaskLimit)
+			process, e = c.Processes.BackgroundWithin(ctx, command, cwd, seconds, secret, p.BackgroundTaskLimit)
 		} else {
-			result, e = c.Processes.RunWithSecret(ctx, command, cwd, protocol.Number(args, "timeout_ms", 5000), secret)
+			process, e = c.Processes.RunWithSecret(ctx, command, cwd, protocol.Number(args, "timeout_ms", 5000), secret)
+		}
+		if e == nil {
+			result = deletes.follow(process)
+		} else if errors.Is(e, errCoreClosed) {
+			deletes.leave()
 		}
 	case "list_managed_processes":
 		result = c.Processes.List()
@@ -319,17 +348,21 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		if err != nil {
 			return protocol.Result{}, err
 		}
+		var process map[string]any
 		switch name {
 		case "process_status":
 			waitMS, err := protocol.Integer(args, "wait_ms", 0, 0, 9007199254740991)
 			if err != nil {
 				return protocol.Result{}, err
 			}
-			result, e = c.Processes.WaitStatus(ctx, id, waitMS, protocol.OptionalString(args, "until_text"))
+			process, e = c.Processes.WaitStatus(ctx, id, waitMS, protocol.OptionalString(args, "until_text"))
 		case "process_output":
-			result, e = c.Processes.Output(id)
+			process, e = c.Processes.Output(id)
 		case "stop_process":
-			result, e = c.Processes.Stop(id)
+			process, e = c.Processes.Stop(id)
+		}
+		if e == nil {
+			result = c.withDeletes(id, process)
 		}
 	case "write_file", "edit_block":
 		release, err := c.acquireMutation(ctx)

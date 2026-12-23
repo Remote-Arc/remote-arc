@@ -58,7 +58,7 @@ func (h *home) paths(names ...string) (paths []string) {
 
 func (h *home) keep(rules Rules, names ...string) *Batch {
 	h.t.Helper()
-	b, err := h.store.Keep(h.paths(names...), rules)
+	b, err := h.store.Keep(h.paths(names...), nil, rules)
 	if err != nil {
 		h.t.Fatal(err)
 	}
@@ -78,6 +78,7 @@ func (h *home) remove(names ...string) Item {
 		}
 	}
 	h.clock = h.clock.Add(time.Second)
+	defer h.store.Tidy()
 	return b.Settle()
 }
 

@@ -132,7 +132,7 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 		for _, t := range a.Core.ListTools() {
 			names = append(names, t.Name)
 		}
-		names = append(names, "background_agent_status", "set_background_agent", "set_task_keep_awake", "goal_workspace", "agent_execution_log", AgentSessionsTool)
+		names = append(names, append([]string{"background_agent_status", "set_background_agent", "set_task_keep_awake", "goal_workspace", "agent_execution_log", AgentSessionsTool}, a.Core.OwnerTools()...)...)
 		if a.secretsReady() {
 			names = append(names, secretTools...)
 		}
@@ -155,7 +155,7 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 	capabilities := []string{"device_policy_v1", "background_agent_v1", "background_recovery_v2", "device_stop_v1", "device_pause_v1", "go_agent_v1", "device_probe_v1"}
 	if !a.WakeOnly {
 		// power_commands_v1: start_process honours the owner's allowPowerCommands setting.
-		capabilities = append(capabilities, "native_core_v1", "undo_history_v1", "power_commands_v1", "file_transfer_v1")
+		capabilities = append(capabilities, "native_core_v1", "undo_history_v1", "power_commands_v1", "file_transfer_v1", execution.DeletedFilesCapability)
 		if a.secretsReady() {
 			capabilities = append(capabilities, "one_time_secret_v1", "remembered_secret_v1")
 		}
@@ -357,7 +357,7 @@ func (a *Agent) perform(ctx context.Context, call protocol.Call, awake *power.Ma
 			coreCtx, cancel = context.WithTimeout(ctx, remaining)
 			defer cancel()
 		}
-		result, err := a.Core.Call(coreCtx, call.Tool, args, call.Policy)
+		result, err := a.callCore(coreCtx, call.Tool, args, call.Policy)
 		if err == nil && call.Tool == "start_process" && call.Policy.BrowserRunnerEnabled && runnerBypass.MatchString(protocol.OptionalString(args, "command")) {
 			a.log("warn", "RUNNER_BYPASS: browser automation started outside Browser Runner; handoff and submit deduplication are unavailable.")
 			if len(result.Content) > 0 {
@@ -376,7 +376,7 @@ func (a *Agent) Run(ctx context.Context) error {
 	defer a.startDesktop()() // first here, so that it is the last to wait
 	if a.Core != nil {
 		defer a.Core.Close()
-		a.resumeTransfers()
+		a.startCoreWork(ctx)
 	}
 	if a.Browser != nil {
 		// Stop task browsers but keep their checkpoints for a later resume.

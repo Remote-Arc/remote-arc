@@ -4,7 +4,7 @@ This module is part of the **Remote Arc monorepo**. It is not independently publ
 
 It owns the Go device runtime's filesystem and process execution, policy/path enforcement, shared tool protocol, local Undo snapshots, and atomic writes. The Agent in `apps/agent` depends on it through a local Go module replacement.
 
-`kept` is the store for important files that a command deletes: hard links in `~/.remotearc/deleted`, apart from the edits in `~/.remotearc/undo`, because earlier releases remove what they find there beyond 200 MB. Nothing calls it yet. Several processes may use this store at once; it has a lock for each command.
+`kept` is the store for important files that a command deletes: hard links in `~/.remotearc/deleted`, apart from the edits in `~/.remotearc/undo`, because earlier releases remove what they find there beyond 200 MB. `execution/deleted_files.go` keeps files before a command runs and settles them when it has ended; `execution/deletes.go` has what the deletion guard says the command deletes. Several processes may use this store at once; it has a lock for each command.
 
 ## Compatibility constraints
 

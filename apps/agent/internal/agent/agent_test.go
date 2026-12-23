@@ -209,9 +209,10 @@ func TestAuthenticatedWebsocketToolCallsReconnectAndPrivateJournal(t *testing.T)
 				// desktop tools only where the screen can be used (desktop_unlock
 				// too, where the screen can also be locked and unlocked, as on a Mac);
 				// 25 core and Agent tools (receive_file and send_file included) plus
-				// secret_prepare, secret_deliver and secret_restore; the Agent
+				// secret_prepare, secret_deliver and secret_restore, and the owner's
+				// three requests about deleted files; the Agent
 				// Orchestration sessions come with terminal mode, all or none.
-				if core != 28 || (runner != 0 && runner != len(browserrunner.Tools)) || (screen != 0 && screen != len(a.desktopTools())) || (sessions != 0 && sessions != len(codingagent.Tools)) {
+				if core != 31 || (runner != 0 && runner != len(browserrunner.Tools)) || (screen != 0 && screen != len(a.desktopTools())) || (sessions != 0 && sessions != len(codingagent.Tools)) {
 					t.Fatalf("tool surface incomplete: core=%d runner=%d desktop=%d sessions=%d", core, runner, screen, sessions)
 				}
 			} else if reply["error"] != nil {

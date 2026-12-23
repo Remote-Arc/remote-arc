@@ -236,3 +236,56 @@ func TestAStoppedAgentLosesNothing(t *testing.T) {
 	}
 	equal(t, "at home", h.files(), []string{"w/a.md", "w/b.md", "w/c.md"})
 }
+
+// `git clean` and the like name a folder and delete some of what is in it.
+func TestAFolderInWhichSomethingIsDeleted(t *testing.T) {
+	h := newHome(t)
+	h.put("w/a.md", "w/b.md", "w/c.md", "a longer name.md")
+	h.store.limit.Files = 3
+	b, err := h.store.Keep(h.paths("a longer name.md"), h.paths("w"), everything)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// What surely goes comes first, also when it is larger.
+	if len(b.Missed) != 1 || !b.Missed[0].Maybe || b.Unseen {
+		t.Fatalf("missed: %+v %v", b.Missed, b.Unseen)
+	}
+	os.Remove(b.Missed[0].Path)
+	os.Remove(h.path("a longer name.md"))
+	item := b.Settle()
+	equal(t, "kept", item.Files, 1)
+	equal(t, "targets", len(item.Targets), 2)
+	equal(t, "gone without being kept", item.Targets[1].NotKept[NoRoom], 1)
+	equal(t, "the owner sees it too", h.store.List()[0].Targets[1].NotKept[NoRoom], 1)
+
+	// Only what is not kept is deleted: that is not a delete of nothing.
+	h.store.limit.Files = 1
+	h.put("w/a.md", "w/b.md", "w/c.md")
+	b, _ = h.store.Keep(nil, h.paths("w"), everything)
+	os.Remove(b.Missed[0].Path)
+	item = b.Settle()
+	equal(t, "kept", item.Files, 0)
+	equal(t, "gone without being kept", item.Targets[0].NotKept[NoRoom], 1)
+	equal(t, "deletes of nothing", h.store.Nothing(), 0)
+}
+
+func TestALargeFolderDoesNotHoldUpACommand(t *testing.T) {
+	was := maxWandering
+	defer func() { maxWandering = was }()
+	h := newHome(t)
+	h.put("w/a.md", "x.md")
+	maxWandering = -time.Second
+	b, err := h.store.Keep(h.paths("x.md"), h.paths("w"), everything)
+	if err != nil || b.Unseen || len(b.Missed) != 0 {
+		t.Fatalf("%+v %v", b, err)
+	}
+	os.Remove(h.path("x.md"))
+	equal(t, "what surely goes is kept all the same", b.Settle().Files, 1)
+
+	// There may be time to see a file and none left to keep it.
+	b, _ = h.store.Keep(nil, h.paths("w/a.md"), everything)
+	if len(b.Missed) != 1 || b.Missed[0] != (Missed{h.path("w/a.md"), 6, NoRoom, true}) {
+		t.Fatalf("missed: %+v", b.Missed)
+	}
+	b.Cancel()
+}

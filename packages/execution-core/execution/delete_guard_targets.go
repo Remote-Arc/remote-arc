@@ -14,6 +14,13 @@ import (
 // resolveTarget returns the absolute path a delete would reach; ok=false means
 // the target is not a filesystem path (PowerShell registry or env drives).
 func resolveTarget(w guardWord, st *guardState, shell shellKind) (string, bool) {
+	abs, _, ok := resolvePattern(w, st, shell)
+	return abs, ok
+}
+
+// resolvePattern is resolveTarget for a target that may hold a wildcard. Then the
+// path is the folder it starts in, and pattern is the rest of what is written.
+func resolvePattern(w guardWord, st *guardState, shell shellKind) (abs, pattern string, ok bool) {
 	win := st.ctx.Platform == "win32"
 	if w.unresolved {
 		ambiguousTarget("unexpanded variable or command substitution in " + strconv.Quote(w.raw))
@@ -28,7 +35,7 @@ func resolveTarget(w guardWord, st *guardState, shell shellKind) (string, bool) 
 	if shell == shellPS {
 		var isPath bool
 		if t, isPath = psPath(t, st.ctx); !isPath {
-			return "", false
+			return "", "", false
 		}
 	}
 	if win {
@@ -57,14 +64,13 @@ func resolveTarget(w guardWord, st *guardState, shell shellKind) (string, bool) 
 			sep = `\`
 		}
 		if sepAt := strings.LastIndex(before, sep); sepAt >= 0 {
-			t = t[:sepAt+1]
+			t, pattern = t[:sepAt+1], t[sepAt+1:]
 		} else if win && driveRe.MatchString(before) {
-			t = before[:2]
+			t, pattern = before[:2], t[2:]
 		} else {
-			t = "."
+			t, pattern = ".", t
 		}
 	}
-	var abs string
 	if win {
 		switch {
 		case strings.HasPrefix(t, `\\`), driveAbsRe.MatchString(t):
@@ -92,27 +98,34 @@ func resolveTarget(w guardWord, st *guardState, shell shellKind) (string, bool) 
 			}
 			abs = long
 		}
-		return abs, true
+		return abs, pattern, true
 	}
 	if strings.HasPrefix(t, "/") {
-		return normPosix(t), true
+		return normPosix(t), pattern, true
 	}
 	if !st.cwdKnown {
 		ambiguousTarget("relative path after the working directory changed to an unknown location")
 	}
-	return joinGuardPath(false, st.cwd, t), true
+	return joinGuardPath(false, st.cwd, t), pattern, true
 }
 
-func resolveCwd(w guardWord, st *guardState, shell shellKind) (cwd string, known bool) {
+func resolveCwd(w guardWord, st *guardState, shell shellKind) (string, bool) {
+	cwd, _, known := resolveKnown(w, st, shell)
+	return cwd, known
+}
+
+// resolveKnown is resolvePattern where a path that cannot be known is no reason
+// to refuse.
+func resolveKnown(w guardWord, st *guardState, shell shellKind) (abs, pattern string, known bool) {
 	defer func() {
 		if r := recover(); r != nil {
 			if _, isRefusal := r.(guardRefusal); !isRefusal {
 				panic(r)
 			}
-			cwd, known = "", false
+			abs, pattern, known = "", "", false
 		}
 	}()
-	return resolveTarget(w, st, shell)
+	return resolvePattern(w, st, shell)
 }
 
 func checkTargets(targets []guardWord, st *guardState, shell shellKind) {
@@ -137,18 +150,18 @@ func checkTargets(targets []guardWord, st *guardState, shell shellKind) {
 		if st.sourced && narrowUnresolved(w, st.ctx) {
 			continue
 		}
-		abs, ok := "", false
+		resolve := resolvePattern
 		if st.knownOnly {
-			abs, ok = resolveCwd(w, st, shell)
-		} else {
-			abs, ok = resolveTarget(w, st, shell)
+			resolve = resolveKnown
 		}
+		abs, pattern, ok := resolve(w, st, shell)
 		if !ok {
 			continue
 		}
 		if reason := st.rules.reason(abs); reason != "" {
 			panic(guardRefusal{msg: reason})
 		}
+		st.noteDelete(abs, pattern)
 	}
 }
 

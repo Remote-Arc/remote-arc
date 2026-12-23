@@ -96,7 +96,7 @@ func TestImportantFilesThatDoNotFitAreNamed(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := h.keep(everything, "w")
-	if len(b.Missed) != 2 || b.Missed[0] != (Missed{h.path("w/film.mov"), 1000, NoRoom}) || b.Missed[1].Path != h.path("w/a longer.md") {
+	if len(b.Missed) != 2 || b.Missed[0] != (Missed{h.path("w/film.mov"), 1000, NoRoom, false}) || b.Missed[1].Path != h.path("w/a longer.md") {
 		t.Fatalf("missed: %+v", b.Missed)
 	}
 	equal(t, "the small ones are kept", len(b.contents.Files), 2)

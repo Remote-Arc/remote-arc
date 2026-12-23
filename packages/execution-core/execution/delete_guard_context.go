@@ -69,6 +69,12 @@ func FindDangerousDelete(command string, ctx DeleteGuardContext) string {
 }
 
 func findDangerousDelete(command string, ctx DeleteGuardContext) (reason string, failure any) {
+	return followDeletes(command, ctx, nil)
+}
+
+// followDeletes reads the command as its shell would, and adds what it deletes
+// to found.
+func followDeletes(command string, ctx DeleteGuardContext, found *[]deletion) (reason string, failure any) {
 	defer func() {
 		if r := recover(); r != nil {
 			if refusal, ok := r.(guardRefusal); ok {
@@ -84,6 +90,7 @@ func findDangerousDelete(command string, ctx DeleteGuardContext) (reason string,
 	}
 	command, ctx.Cwd, ctx.Home, ctx.Env = plainText(command), plainText(ctx.Cwd), plainText(ctx.Home), env
 	st := newGuardState(ctx)
+	st.found = found
 	st.ownMktemp = ownMktempRe.MatchString(command)
 	shell := shellSh
 	if st.rules.win {

@@ -14,6 +14,18 @@ type BrowserAuth struct {
 	Mailbox string   `json:"mailbox"`
 }
 
+// KeepDeleted is the owner's choice of which files stay on this computer for a
+// week after a command deletes them.
+type KeepDeleted struct {
+	Enabled   bool     `json:"enabled"`
+	Documents bool     `json:"documents"`
+	Media     bool     `json:"media"`
+	Code      bool     `json:"code"`
+	Folders   []string `json:"folders"`
+	// Unattended: a routine's command. No AI reads an answer before it runs.
+	Unattended bool `json:"unattended,omitempty"`
+}
+
 type Policy struct {
 	BrowserAuth           BrowserAuth `json:"browserAuth,omitempty"`
 	RunnerAttentionMode   string      `json:"runnerAttentionMode,omitempty"`
@@ -24,6 +36,9 @@ type Policy struct {
 	SensitivePaths        []string    `json:"sensitivePaths,omitempty"`
 	SensitiveAllowPaths   []string    `json:"sensitiveAllowPaths,omitempty"`
 	UndoEnabled           *bool       `json:"undoEnabled,omitempty"`
+	// KeepDeleted comes with start_process. Absent, as from an older Relay, means
+	// that nothing a command deletes is kept.
+	KeepDeleted *KeepDeleted `json:"keepDeleted,omitempty"`
 	// AllowPowerCommands is the owner's per-computer choice, made in the Dashboard,
 	// to let start_process shut down or restart this computer. Absent means off.
 	AllowPowerCommands bool `json:"allowPowerCommands,omitempty"`

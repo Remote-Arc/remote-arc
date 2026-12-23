@@ -129,6 +129,9 @@ func (s *Store) lockSoon(id string) (release func(), ok bool) {
 	}
 }
 
+// IsID tells the number of a delete from that of an edit.
+func IsID(id string) bool { return strings.HasPrefix(id, idPrefix) }
+
 func (s *Store) newID() string {
 	b := make([]byte, 4)
 	rand.Read(b)

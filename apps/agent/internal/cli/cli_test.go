@@ -117,8 +117,9 @@ func TestNativeForegroundCLIHardCapAndLocalControl(t *testing.T) {
 	case hello := <-hellos:
 		// Safe mode: read-only core tools plus agent controls, including the
 		// read-only list_agent_sessions metadata tool and send_file, which
-		// only reads a file to copy it to the owner's other computer.
-		if len(hello["tools"].([]any)) != 15 {
+		// only reads a file to copy it to the owner's other computer, and
+		// list_deleted_files, without the requests that put back or empty.
+		if len(hello["tools"].([]any)) != 16 {
 			t.Fatal("native CLI did not apply the safe cap")
 		}
 	case <-time.After(15 * time.Second):

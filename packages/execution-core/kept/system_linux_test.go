@@ -20,7 +20,7 @@ func TestFilesOnAnotherDiskAreNamedAsMissed(t *testing.T) {
 		t.Fatal(err)
 	}
 	h.put("here.md")
-	b, err := h.store.Keep([]string{there, h.path("here.md")}, everything)
+	b, err := h.store.Keep([]string{there, h.path("here.md")}, nil, everything)
 	if err != nil {
 		t.Fatal(err)
 	}

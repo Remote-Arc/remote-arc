@@ -49,6 +49,10 @@ All notable changes to Remote Arc are documented here.
 - When your AI asks you to approve something or to give it a password or key, the row has a grey mark instead of a red cross, because nothing failed. Real failures are still red.
 - Below each row it says only who acted, such as the AI's name. It no longer repeats "You" under something you did, or names the tool.
 
+### Desktop app: a teammate's results appear by themselves in Arc's chat
+
+- When Arc hands work to a teammate, their results now appear in the open chat as soon as they finish. Before, you had to open the chat again to see them. What is left of your Credits is brought up to date then too.
+
 ### Desktop app: the Agent's log on This computer
 
 - This computer now shows the Agent's own log, in the colours of its command-line window: each call your AI makes on this computer, how long it took and what went wrong. Expand shows it over the whole window, and Copy puts the lines on the clipboard. The log is read on this computer only and never sent anywhere. On Windows and on a Mac.

@@ -129,6 +129,10 @@ the old black-gold and navy themes.
   pressed, return the promise from `onChange`: the switch then shows that it is
   saving, and goes back if it was not saved. Say why beside it
   (`docs/design/switch/README.md`).
+- A dropdown is `SelectField` in `components/select-field.tsx`, never a `<select>`:
+  its list is ours, names are shown in full, and an answer that cannot be chosen
+  says why (`docs/design/dropdown/README.md`). What a control opens over the page
+  uses `FloatingPanel` or `useFloatingPanel`; do not write another one.
 - A dialog is `Dialog` in `components/dialog.tsx`, in one of its three sizes. It
   brings the focus, Escape, the phone's Back and the still page behind with it; do
   not write another shell (`docs/design/dialog/README.md`).

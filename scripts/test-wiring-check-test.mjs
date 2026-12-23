@@ -104,13 +104,66 @@ try {
     "Unused suite definitions must not hide an unwired test",
   );
 
+  // Two packages can hold tests with the same name. Each one is wired only by a
+  // command that runs in its own package: a package script, `pnpm --filter`, a
+  // `cd`, a task's cwd or a workflow step's working-directory.
+  const same = ["filter", "cd", "task", "step"].map((how) => how + "-same-test.mjs");
+  for (const name of ["own-same-test.mjs", ...same]) {
+    write("apps/phone/scripts/" + name);
+    write("apps/desk/scripts/" + name);
+  }
+  const wiredIn = () => {
+    const unwired = findUnwiredTests(root, none).unwired;
+    return (name) =>
+      ["phone", "desk"].filter((app) => !unwired.includes(`apps/${app}/scripts/${name}`));
+  };
+  write(
+    "apps/phone/package.json",
+    JSON.stringify({ name: "@x/phone", scripts: { test: "node scripts/own-same-test.mjs" } }),
+  );
+  write("apps/desk/package.json", JSON.stringify({ name: "@x/desk", scripts: {} }));
+  let wired = wiredIn();
+  assert.deepEqual(same.map(wired), [[], [], [], []], "Nothing names these in either package yet");
+  assert.deepEqual(wired("own-same-test.mjs"), ["phone"], "A package script runs in its package");
+
+  manifest.scripts.same =
+    "pnpm --filter @x/desk exec node scripts/filter-same-test.mjs && cd apps/phone && node scripts/cd-same-test.mjs && node ../../scripts/run-task.mjs desk same";
+  write("package.json", JSON.stringify(manifest));
+  write(
+    "scripts/tasks/desk.json",
+    JSON.stringify({ cwd: "apps/desk", tasks: { same: [["node", "scripts/task-same-test.mjs"]] } }),
+  );
+  write(
+    ".github/workflows/same.yml",
+    "steps:\n  - run: node scripts/step-same-test.mjs\n    working-directory: apps/phone\n",
+  );
+  wired = wiredIn();
+  assert.deepEqual(
+    same.map(wired),
+    [["desk"], ["phone"], ["desk"], ["phone"]],
+    "--filter, cd, a task's cwd and working-directory each pick one package",
+  );
+
+  // Dropping either one of a pair leaves only that one unwired.
+  write("apps/phone/package.json", JSON.stringify({ name: "@x/phone", scripts: {} }));
+  write(
+    "apps/desk/package.json",
+    JSON.stringify({ name: "@x/desk", scripts: { test: "node scripts/own-same-test.mjs" } }),
+  );
+  assert.deepEqual(wiredIn()("own-same-test.mjs"), ["desk"]);
+  write(
+    "apps/phone/package.json",
+    JSON.stringify({ name: "@x/phone", scripts: { test: "node scripts/own-same-test.mjs" } }),
+  );
+  assert.deepEqual(wiredIn()("own-same-test.mjs"), ["phone", "desk"]);
+
   // The real repository is clean, so a new unwired test fails on its own.
   const real = findUnwiredTests(fileURLToPath(new URL("../", import.meta.url)));
   assert.deepEqual([real.unwired, real.stale], [[], []]);
   // The private repository has about 200 test files and its public export 16.
   assert(real.tests > 10, "The check must still find the repository's tests");
   console.log(
-    "PASS: direct, workspace, workflow and indirect references, unreached files, exceptions, stale exceptions and the real repository",
+    "PASS: direct, workspace, workflow and indirect references, same-name tests told apart by package, unreached files, exceptions, stale exceptions and the real repository",
   );
 } finally {
   fs.rmSync(root, { recursive: true, force: true });

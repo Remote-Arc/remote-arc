@@ -2,6 +2,14 @@
 
 All notable changes to Remote Arc are documented here.
 
+## 0.9.9 - Unreleased
+
+### Desktop app: Activity says what happened
+
+- The Activity page now says what happened in plain words, as the Dashboard and the phone do. Before, some events and tools showed as internal codes instead.
+- When your AI asks you to approve something or to give it a password or key, the row has a grey mark instead of a red cross, because nothing failed. Real failures are still red.
+- Below each row it says only who acted, such as the AI's name. It no longer repeats "You" under something you did, or names the tool.
+
 ## 0.9.8 - 2026-12-23
 
 ### Desktop app: closing it no longer takes your computer offline

@@ -392,6 +392,32 @@ func TestARoutineIsNotStopped(t *testing.T) {
 	}
 }
 
+// Of what nobody looked at, a routine could delete anything, and no one would hear of it.
+func TestARoutineDoesNotDeleteWhatNobodyLookedAt(t *testing.T) {
+	film := kept.Missed{Path: "/w/film.mov", Bytes: 6 << 30, Reason: kept.NoRoom}
+	for _, c := range []struct {
+		batch   kept.Batch
+		routine bool
+		first   string
+		again   string
+	}{
+		{kept.Batch{Unseen: true}, true, "nothing was deleted. This command deletes more files", "nothing was deleted. This command deletes more files"},
+		{kept.Batch{Unseen: true, Missed: []kept.Missed{film}}, true, "nothing was deleted. This command deletes more files", "nothing was deleted. This command deletes more files"},
+		{kept.Batch{Missed: []kept.Missed{film}}, true, "", ""},
+		{kept.Batch{Unseen: true}, false, "nothing was deleted yet. This command deletes more files", ""},
+		{kept.Batch{Missed: []kept.Missed{film}}, false, "nothing was deleted yet. Undo cannot keep 1 important file", ""},
+		{kept.Batch{}, false, "", ""},
+	} {
+		var d deletesHeld
+		for _, want := range []string{c.first, c.again} {
+			err := d.refusal(&c.batch, "a", c.routine)
+			if want == "" && err != nil || want != "" && (err == nil || !strings.HasPrefix(err.Error(), "IMPORTANT_FILES_NOT_KEPT: "+want)) {
+				t.Errorf("%+v, routine %v: %v, want %q", c.batch, c.routine, err, want)
+			}
+		}
+	}
+}
+
 // Told once, the AI has ten minutes to run the command again. After that, and
 // for any other command, it is told again.
 func TestHowLongTheAIHasToRunACommandAgain(t *testing.T) {

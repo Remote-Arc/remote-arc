@@ -86,9 +86,9 @@ func (c *Core) keepDeletes(ctx context.Context, command, cwd string, p protocol.
 		}
 		return &commandDeletes{core: c, failed: true}, nil
 	}
-	if warning := cannotKeep(batch); warning != "" && !p.KeepDeleted.Unattended && c.deletes.tellFirst(command+"\x00"+cwd) {
+	if err := c.deletes.refusal(batch, command+"\x00"+cwd, p.KeepDeleted.Unattended); err != nil {
 		batch.Cancel()
-		return nil, errors.New("IMPORTANT_FILES_NOT_KEPT: nothing was deleted yet. " + warning + " If the user wants them deleted for good, run the same command again.")
+		return nil, err
 	}
 	return &commandDeletes{core: c, batch: batch}, nil
 }
@@ -167,6 +167,22 @@ func (d *deletesHeld) tellFirst(command string) bool {
 	return true
 }
 
+// refusal says why a command that deletes what cannot be kept does not run. An AI is told
+// once. A routine has nobody to ask, so it deletes what is known to be lost, and never
+// what nobody looked at.
+func (d *deletesHeld) refusal(b *kept.Batch, command string, routine bool) error {
+	warning := cannotKeep(b)
+	switch {
+	case routine && b.Unseen:
+		return errors.New("IMPORTANT_FILES_NOT_KEPT: nothing was deleted. " + unseen + " A routine cannot ask the user, so it has to delete a smaller part at a time.")
+	case routine || warning == "" || !d.tellFirst(command):
+		return nil
+	}
+	return errors.New("IMPORTANT_FILES_NOT_KEPT: nothing was deleted yet. " + warning + " If the user wants them deleted for good, run the same command again.")
+}
+
+const unseen = "This command deletes more files than Undo can look through, and some may be important."
+
 // cannotKeep names the important files that surely go and cannot be kept.
 func cannotKeep(b *kept.Batch) string {
 	const named = 5
@@ -190,7 +206,7 @@ func cannotKeep(b *kept.Batch) string {
 	case count > 0:
 		return fmt.Sprintf("Undo cannot keep %s that this command deletes: %s.", files(count, "important file"), strings.Join(names, "; "))
 	case b.Unseen:
-		return "This command deletes more files than Undo can look through, and some may be important."
+		return unseen
 	}
 	return ""
 }

@@ -3,6 +3,7 @@
 package kept
 
 import (
+	"io/fs"
 	"os"
 	"syscall"
 
@@ -32,3 +33,6 @@ func space(dir string) (free, total uint64, err error) {
 func tryLock(f *os.File) bool {
 	return syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) == nil
 }
+
+// hasContent: a file, and not a pipe or a device.
+func hasContent(info fs.FileInfo) bool { return info.Mode().IsRegular() }

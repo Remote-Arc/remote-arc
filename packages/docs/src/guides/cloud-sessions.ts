@@ -61,8 +61,8 @@ export const cloudSessionSections: DocSection[] = [
           zh: "用 RemoteArc 配对这台电脑，并开启工作需要的权限：文件、终端，或者 Pro 和 Max 上的桌面控制。",
         },
         {
-          en: "In Claude, open Customize → Connectors, add a custom connector with the URL https://mcp.remotearc.app/mcp and sign in to RemoteArc.",
-          zh: "在 Claude 中打开 Customize → Connectors，添加一个自定义连接器，地址填 https://mcp.remotearc.app/mcp，然后登录 RemoteArc。",
+          en: "On the Claude setup page (remotearc.app/install/claude), choose Add to Claude. Claude opens with the name and address filled in: add it with OAuth as the sign-in method, connect and sign in to RemoteArc.",
+          zh: "在 Claude 安装页（remotearc.app/zh/install/claude）点“添加到 Claude”。Claude 会打开，名字和地址都已填好：登录方式选 OAuth，添加后再连接并登录 RemoteArc。",
         },
         {
           en: "Start a new session at claude.ai/code or in the Code tab of the Claude app. Connectors are read when a session starts, so sessions that were already open do not see RemoteArc.",

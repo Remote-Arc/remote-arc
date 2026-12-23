@@ -12,7 +12,7 @@ All notable changes to Remote Arc are documented here.
 ### Agent: important files that your AI deletes can be put back
 
 - When your AI's command deletes documents, photos, videos or code, or anything in Desktop, Documents or Pictures, this computer now keeps those files for 7 days. Your AI can put them back when you ask. The files stay on your computer and are never uploaded.
-- When an important file cannot be kept, because it is too large or on another disk, the Agent deletes nothing at first and tells your AI which file it is. A routine that runs by itself is not stopped.
+- When an important file cannot be kept, because it is too large or on another disk, the Agent deletes nothing at first and tells your AI which file it is. A routine that runs by itself is only stopped when it would delete more files than the Agent can look through, and it then says so.
 - When there are so many files that keeping them would take longer than your AI's command may, nothing is deleted, and your AI is told how much time to allow.
 - What a program can make again, such as build output and downloaded packages, is not kept. At most 5 GB are kept, and less on a nearly full disk.
 - With `--safe`, nothing can be put back or removed from the Dashboard either.
@@ -58,6 +58,10 @@ All notable changes to Remote Arc are documented here.
 ### Desktop app: your AIs go by the names you gave them
 
 - When you named an AI's connection, such as "Work Claude", its requests, their notifications and the Activity page now use that name, so you can tell two connections of the same app apart. An AI you did not name keeps the app's own name.
+
+### Desktop app: requests answer to your click as on the Dashboard
+
+- When a request has just appeared or moved, its Allow button starts to work after a moment, as on the Dashboard. Deny works at once.
 
 ### Desktop app: a teammate's results appear by themselves in Arc's chat
 

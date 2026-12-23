@@ -329,7 +329,7 @@ func readOnlyOf(files []file) (paths []string) {
 }
 
 func keepReadOnly(path string) {
-	if info, err := os.Lstat(path); err == nil && info.Mode().IsRegular() && info.Mode().Perm()&0200 != 0 {
+	if info, err := os.Lstat(path); err == nil && hasContent(info) && info.Mode().Perm()&0200 != 0 {
 		_ = os.Chmod(path, info.Mode().Perm()&^0222)
 	}
 }

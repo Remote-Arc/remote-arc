@@ -45,6 +45,14 @@ func tryLock(f *os.File) bool {
 	return windows.LockFileEx(windows.Handle(f.Fd()), flags, 0, 1, 0, new(windows.Overlapped)) == nil
 }
 
+// hasContent: a file. Programs such as OneDrive mark the files they look after, and Go
+// calls those irregular, as it does a junction, which leads to a folder.
+func hasContent(info fs.FileInfo) bool {
+	data, ok := info.Sys().(*syscall.Win32FileAttributeData)
+	return info.Mode().IsRegular() || ok && info.Mode()&fs.ModeType == fs.ModeIrregular &&
+		data.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY == 0
+}
+
 // onlineOnly: OneDrive and others show files whose content is not here yet.
 func onlineOnly(info fs.FileInfo) bool {
 	const notHere = windows.FILE_ATTRIBUTE_OFFLINE | windows.FILE_ATTRIBUTE_RECALL_ON_OPEN | windows.FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS

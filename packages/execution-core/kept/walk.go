@@ -156,7 +156,7 @@ func (w *walker) dir(path string, info fs.FileInfo, in place) {
 
 func (w *walker) file(path string, info fs.FileInfo, in place) {
 	link := info.Mode()&fs.ModeSymlink != 0
-	if w.seen[path] || !link && !info.Mode().IsRegular() {
+	if w.seen[path] || !link && !hasContent(info) {
 		return
 	}
 	w.seen[path] = true

@@ -3,6 +3,7 @@ package journal
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -14,11 +15,16 @@ import (
 // heldWriter takes no text while held is locked, as a console window does
 // while text is selected in it.
 type heldWriter struct {
-	held  sync.Mutex
-	shown bytes.Buffer
+	held    sync.Mutex
+	reached chan struct{} // told of a write before it waits; nil if no test asks
+	shown   bytes.Buffer
 }
 
 func (w *heldWriter) Write(b []byte) (int, error) {
+	select {
+	case w.reached <- struct{}{}:
+	default:
+	}
 	w.held.Lock()
 	defer w.held.Unlock()
 	return w.shown.Write(b)
@@ -43,6 +49,19 @@ func patience(t *testing.T, wait, pause time.Duration) {
 	writePatience, writePause = wait, pause
 }
 
+// newJournal logs to a folder of its own. However the test ends, the last write
+// ends before the folder goes and before patience restores the usual waits. A
+// test that holds a writer lets go of it in a defer, which runs before this.
+func newJournal(t *testing.T, window io.Writer) *Journal {
+	t.Helper()
+	j := &Journal{Dir: t.TempDir(), Output: window}
+	t.Cleanup(func() {
+		j.window.settle(20 * time.Second) // may still log to the file
+		j.file.settle(20 * time.Second)
+	})
+	return j
+}
+
 func logged(t *testing.T, j *Journal) string {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join(j.Dir, "events.log"))
@@ -54,18 +73,23 @@ func logged(t *testing.T, j *Journal) string {
 
 func TestAPausedWindowHoldsNoCallUp(t *testing.T) {
 	patience(t, 20*time.Millisecond, 10*time.Millisecond)
-	window := &heldWriter{}
-	j := &Journal{Dir: t.TempDir(), Output: window}
+	window := &heldWriter{reached: make(chan struct{}, 1)}
+	j := newJournal(t, window)
 	window.held.Lock()
+	release := sync.OnceFunc(window.held.Unlock)
+	defer release()
 	within(t, "the log", func() {
 		for i := range 3 {
 			j.Log("event", fmt.Sprintf("call %d", i))
 		}
 	})
+	j.file.settle(20 * time.Second) // a slow file, with the window still held
 	if file := logged(t, j); strings.Count(file, "call ") != 3 {
 		t.Fatalf("the file waits for the window: %q", file)
 	}
-	window.held.Unlock()
+	<-window.reached
+	time.Sleep(writePause) // from here on, long enough to tell about
+	release()
 	j.window.settle(20 * time.Second)
 	j.file.settle(20 * time.Second)
 	shown := window.shown.String()
@@ -83,20 +107,30 @@ func TestAPausedWindowHoldsNoCallUp(t *testing.T) {
 func TestAPauseIsWaitedForOnce(t *testing.T) {
 	patience(t, time.Millisecond, time.Hour)
 	window := &heldWriter{}
-	j := &Journal{Dir: t.TempDir(), Output: window}
+	j := newJournal(t, window)
 	window.held.Lock()
-	defer func() { window.held.Unlock(); j.window.settle(20 * time.Second) }()
+	defer window.held.Unlock()
 	j.Log("event", "first")
 	writePatience = time.Hour
 	within(t, "a second message", func() { j.window.put("second\n", false) })
 }
 
 func TestAFileThatTakesNothingHoldsNoCallUp(t *testing.T) {
+	usual := writePatience
 	patience(t, time.Millisecond, time.Hour)
-	j := &Journal{Dir: t.TempDir()}
+	j := newJournal(t, nil)
 	j.Log("info", "opened")
+	j.file.settle(20 * time.Second) // its writer changes now
 	held := make(chan struct{})
-	j.file.write = func(lines []byte) { <-held; j.appendFile(lines) }
+	release := sync.OnceFunc(func() { close(held) })
+	defer release()
+	// Once it takes text again, the file is slow, as on a busy computer: a
+	// message that does not wait for it is not there yet.
+	j.file.write = func(lines []byte) {
+		<-held
+		time.Sleep(50 * time.Millisecond)
+		j.appendFile(lines)
+	}
 	const calls = 5000
 	within(t, "the log", func() {
 		for i := range calls {
@@ -110,7 +144,7 @@ func TestAFileThatTakesNothingHoldsNoCallUp(t *testing.T) {
 	if kept > 2*writeBacklog {
 		t.Fatalf("%d bytes are kept for a file that takes nothing", kept)
 	}
-	close(held)
+	release()
 	j.file.settle(20 * time.Second)
 	file := logged(t, j)
 	written := strings.Count(file, " call ")
@@ -123,6 +157,7 @@ func TestAFileThatTakesNothingHoldsNoCallUp(t *testing.T) {
 	if !strings.Contains(file, "what went wrong") {
 		t.Fatal("the error is left out like any other line")
 	}
+	writePatience = usual
 	j.Log("info", "after")
 	if !strings.HasSuffix(logged(t, j), "after\n") {
 		t.Fatal("a file that takes text again is not written at once")
@@ -131,7 +166,7 @@ func TestAFileThatTakesNothingHoldsNoCallUp(t *testing.T) {
 
 // A file that takes its text gets every line, however many calls log at once.
 func TestNothingIsLeftOutOfAFileThatTakesItsText(t *testing.T) {
-	j := &Journal{Dir: t.TempDir()}
+	j := newJournal(t, nil)
 	const callers, lines = 64, 200
 	var all sync.WaitGroup
 	for caller := range callers {
@@ -156,7 +191,7 @@ func TestNothingIsLeftOutOfAFileThatTakesItsText(t *testing.T) {
 // The last lines say why the Agent stopped.
 func TestASlowFileGetsItsLastLines(t *testing.T) {
 	patience(t, time.Millisecond, time.Hour)
-	j := &Journal{Dir: t.TempDir()}
+	j := newJournal(t, nil)
 	j.Log("info", "opened")
 	j.file.settle(20 * time.Second)
 	j.file.write = func(lines []byte) { time.Sleep(200 * time.Millisecond); j.appendFile(lines) }
@@ -171,7 +206,7 @@ func TestASlowFileGetsItsLastLines(t *testing.T) {
 func TestAWriterThatStaysSlowIsExplainedOnce(t *testing.T) {
 	patience(t, time.Hour, 0) // every write is slow enough to tell about
 	window := &heldWriter{}
-	j := &Journal{Dir: t.TempDir(), Output: window}
+	j := newJournal(t, window)
 	within(t, "the log", func() { j.Log("info", "only this") })
 	if shown := window.shown.String(); strings.Count(shown, "took no text") != 1 {
 		t.Fatalf("the window shows %q", shown)
@@ -181,7 +216,7 @@ func TestAWriterThatStaysSlowIsExplainedOnce(t *testing.T) {
 // A pause nobody would notice leaves no line behind.
 func TestAnOrdinaryWriteIsNotExplained(t *testing.T) {
 	window := &heldWriter{}
-	j := &Journal{Dir: t.TempDir(), Output: window}
+	j := newJournal(t, window)
 	j.Log("info", "only this")
 	if shown := window.shown.String(); strings.Count(shown, "\n") != 1 || strings.Count(logged(t, j), "\n") != 1 {
 		t.Fatalf("more than the message was written: %q", shown)

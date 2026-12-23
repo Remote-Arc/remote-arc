@@ -124,6 +124,9 @@ the old black-gold and navy themes.
   pressed, return the promise from `onChange`: the switch then shows that it is
   saving, and goes back if it was not saved. Say why beside it
   (`docs/design/switch/README.md`).
+- A dialog is `Dialog` in `components/dialog.tsx`, in one of its three sizes. It
+  brings the focus, Escape, the phone's Back and the still page behind with it; do
+  not write another shell (`docs/design/dialog/README.md`).
 - Secondary text keeps 4.5:1 contrast on every surface it sits on, at every dark
   level. `apps/ui/scripts/dashboard-contrast-browser-test.mjs` checks the
   tokens; check any new pair yourself.
@@ -203,12 +206,17 @@ neighbouring page first.
 - **Buttons:** one button for the whole web product, chosen by the owner
   (22 December 2026): `Button`, `ButtonLink` and `IconButton` in
   `components/button.tsx`, drawn by `styles/components/button.css`. Flat, with
-  no gradient fill, shadow or glow. A button with words has fully round ends at every height. An icon alone, a
+  no gradient fill, shadow or glow. A button with words has fully round ends at every height where it
+  stands on the page, and small corners in a card or a dialog, which says so
+  with `raSmallCorners`. An icon alone, a
   segmented bar, a search field, a picker, the small tools in a table or a code
   block, and everything in Admin have small corners, about a quarter of the
   height (`--ra-control-radius-*`). The chat's send button is a circle.
-  - Four kinds: `primary` (one at most in a page, card or dialog), `secondary`,
-    `quiet` and `danger`. Three heights: `large` 46px for checkout and a
+  - Four kinds: `primary`, `secondary`, `quiet` and `danger`. A screen for one
+    thing at a time (sign-in, a second step, checkout, a dialog) has one
+    `primary` at most. Cards that each wait for an answer, as on Security, have
+    one each at most. Rows of a list and ordinary settings cards have none. A
+    button and a title say what the step does, without jargon such as "passkey". Three heights: `large` 46px for checkout and a
     page that is one decision, `medium` 36px for pages and dialogs, `small`
     28px inside rows and cards.
   - `upgrade` puts a thin up arrow after the text of a button that leads to a
@@ -225,10 +233,12 @@ neighbouring page first.
     is a dot and its word, with no fill behind them. A role (Owner), a plan
     (Pro) or a version is plain text. What cannot be pressed never gets a round
     frame or a fill: beside a round button it reads as one.
-  - Picking one of a few is not a button. `SegmentedControl` always has its bar,
-    also with many answers (`many`: they slide inside it on a phone). Choices
-    that come in groups are `OptionChip`: the chosen one is grey with a brighter
-    line, never the primary button's white.
+  - Picking one of a few is not a button. `SegmentedControl` is the one bar for
+    it, on the website, the Dashboard and in Admin. It always has its frame and
+    keeps one line: with more answers than may fit (`many`) they slide in it.
+    With `panel` it switches a whole part of the page and works as tabs. Choices
+    that come in groups, or of which none is needed, are `OptionChip`: the
+    chosen one is grey with a brighter line, never the primary button's white.
   - Pages not moved over yet still have the old ones. Do not copy those, and do
     not restyle the shared one: `pnpm button:check` fails.
 - **Results and notices:** how something ended is told with one set of shared

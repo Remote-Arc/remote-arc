@@ -101,7 +101,7 @@ func newUpdaterFor(a *Agent, platform string) *Updater {
 			return cfg.BackgroundEnabled != nil && *cfg.BackgroundEnabled && status.Enabled && status.Active
 		},
 		Busy:  func() string { return busySummary(a.Status()) },
-		Probe: probeVersion,
+		Probe: ProbeVersion,
 	}
 	if platform == "linux" {
 		u.Install = installService
@@ -114,7 +114,7 @@ func newUpdaterFor(a *Agent, platform string) *Updater {
 	}
 	u.Install = func(context.Context, string, string) error { return nil }
 	u.Restart = func(binary string) {
-		if err := startHandoff(u.Home, binary); err != nil {
+		if err := StartDetached(u.Home, binary, "--background", "--update-handoff"); err != nil {
 			a.log("error", "Could not start the updated Agent: "+err.Error())
 		}
 	}
@@ -292,7 +292,8 @@ func digest(b []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func probeVersion(ctx context.Context, binary string) (string, error) {
+// ProbeVersion runs binary --version.
+func ProbeVersion(ctx context.Context, binary string) (string, error) {
 	probe, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	out, err := exec.CommandContext(probe, binary, "--version").Output()
@@ -313,11 +314,12 @@ func (a *Agent) remoteUpdateReady() bool {
 	return !a.WakeOnly && a.BackgroundProcess && a.updater().Supported()
 }
 
-// startHandoff starts binary --background --update-handoff outside this Agent's
-// process tree, so retiring this Agent's service cannot stop it. The new binary
+// StartDetached starts binary outside this Agent's process tree, so retiring
+// this Agent's service cannot stop it. With --update-handoff the new binary
 // takes over, installs its background service and exits, leaving the service to
-// run it. Its output goes to logs/agent-update.log for diagnosis.
-func startHandoff(home, binary string) error {
+// run it; --go-back is the same the other way round (internal/cli/go_back.go).
+// Its output goes to logs/agent-update.log for diagnosis.
+func StartDetached(home, binary string, args ...string) error {
 	logs := filepath.Join(home, ".remotearc", "logs")
 	if err := os.MkdirAll(logs, 0o700); err != nil {
 		return err
@@ -327,7 +329,7 @@ func startHandoff(home, binary string) error {
 		return err
 	}
 	defer out.Close()
-	cmd := exec.Command(binary, "--background", "--update-handoff")
+	cmd := exec.Command(binary, args...)
 	cmd.Stdout = out
 	cmd.Stderr = out
 	detach(cmd)

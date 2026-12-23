@@ -4,6 +4,11 @@ All notable changes to Remote Arc are documented here.
 
 ## 0.9.9 - Unreleased
 
+### Agent: an update that cannot connect goes back by itself
+
+- When an update runs on your computer but cannot connect to Remote Arc although the network is fine, the version before it comes back by itself after about three minutes, with your pairing and settings. A computer that is offline, asleep or behind a sign-in page keeps the update and connects with it later.
+- On Windows, the Agent starts again by itself after an update when it is cut off. Before, that part could stay away until you signed in again.
+
 ### Agent: important files that your AI deletes can be put back
 
 - When your AI's command deletes documents, photos, videos or code, or anything in Desktop, Documents or Pictures, this computer now keeps those files for 7 days. Your AI can put them back when you ask. The files stay on your computer and are never uploaded.

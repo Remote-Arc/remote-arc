@@ -202,7 +202,7 @@ func atomicWrite(path string, b []byte, mode os.FileMode, durability string, ops
 	return ops.syncDirectory(filepath.Dir(path), durability)
 }
 func Reset() error {
-	for _, p := range []string{filepath.Join(Dir(), "config.json"), filepath.Join(Home(), ".remote-link", "config.json")} {
+	for _, p := range []string{filepath.Join(Dir(), "config.json"), beforeUpdatePath(), filepath.Join(Home(), ".remote-link", "config.json")} {
 		if e := os.Remove(p); e != nil && !errors.Is(e, os.ErrNotExist) {
 			return e
 		}

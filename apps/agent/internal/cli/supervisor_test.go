@@ -140,6 +140,40 @@ func TestSupervisorRecoversCrashedWorkersAndCanCancelBackoff(t *testing.T) {
 	}
 }
 
+// An upgrade on Windows ends the last supervisor by force, which leaves its
+// lease behind, and starts the next one within a second or two.
+func TestSupervisorTakesOverFromOneThatWasCutOff(t *testing.T) {
+	log := supervisorFixture(t)
+	t.Setenv("REMOTEARC_TEST_SUPERVISOR_CHILD", "crash")
+	lock := filepath.Join(config.Dir(), "agent", "supervisor.lock")
+	if err := os.MkdirAll(lock, 0700); err != nil {
+		t.Fatal(err)
+	}
+	left := time.Now().Add(-lease.Stale + time.Second)
+	if err := os.Chtimes(lock, left, left); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- supervise(ctx, "test", log) }()
+	deadline := time.After(20 * time.Second)
+	for {
+		if _, text := log.Read(nil); strings.Contains(text, "Go worker exited") {
+			break // It supervises: its worker has run.
+		}
+		select {
+		case err := <-done:
+			t.Fatalf("gave up beside a lease nobody holds: %v", err)
+		case <-deadline:
+			t.Fatal("never took over")
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+	cancel()
+	<-done
+}
+
 func TestSupervisorDoesNotStealOwnershipOrSpawnWithoutRecovery(t *testing.T) {
 	log := supervisorFixture(t)
 	dir := filepath.Join(config.Dir(), "agent")

@@ -24,6 +24,9 @@ var (
 	RemoteRequest = &Cause{"stop requested through Remote Arc (Dashboard stop, pause or update restart)"}
 	// LocalRequest is a POST /stop on the local control channel.
 	LocalRequest = &Cause{"stop requested by Remote Arc on this computer (remotelink --stop, an upgrade handoff or the recovery supervisor)"}
+	// WentBack is a release that could not connect and gives way to the one
+	// before it.
+	WentBack = &Cause{"this release could not connect, and the one before it takes over"}
 	// LeaseLost means another Remote Arc process took the execution lease.
 	LeaseLost = &Cause{"execution lease lost to another Remote Arc process"}
 )

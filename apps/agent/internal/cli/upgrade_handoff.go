@@ -39,6 +39,15 @@ func handOffOlderGoAgent(ctx context.Context, dir string, bg *service.Controller
 		verb = "Replacing"
 	}
 	log.Log("info", fmt.Sprintf("%s the running Agent v%s with v%s · pairing, permissions and recovery settings are kept.", verb, running, version))
+	if err := retireRunning(ctx, dir, bg, running, version); err != nil {
+		return err
+	}
+	log.Log("info", "The older Agent stopped and released execution · starting v"+version+".")
+	return nil
+}
+
+// retireRunning ends the running Agent and its service for this one, version.
+func retireRunning(ctx context.Context, dir string, bg *service.Controller, running, version string) error {
 	cfg, err := config.Load()
 	if err != nil {
 		return err
@@ -80,11 +89,7 @@ func handOffOlderGoAgent(ctx context.Context, dir string, bg *service.Controller
 	// and supervisor; the normal start below installs this release instead.
 	_ = bg.Disable(ctx)
 	bg.StopSupervision(ctx)
-	if err = restore(); err != nil {
-		return err
-	}
-	log.Log("info", "The older Agent stopped and released execution · starting v"+version+".")
-	return nil
+	return restore()
 }
 
 // installUpdatedService finishes a remote update. By now the older Agent has been

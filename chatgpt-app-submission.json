@@ -183,9 +183,9 @@
         "destructiveHint": false
       },
       "justifications": {
-        "read_only_justification": "Restores the previous local file state from a RemoteArc undo snapshot, so it mutates the filesystem and is not read-only.",
+        "read_only_justification": "Restores the previous local file state from a RemoteArc undo snapshot, or puts back files a command deleted, so it mutates the filesystem and is not read-only.",
         "open_world_justification": "Restoration is performed only on the user's paired computer using a local snapshot and does not target external internet services.",
-        "destructive_justification": "The operation is specifically a recovery action that restores a prior RemoteArc-created file state and refuses unsafe restoration when the file has changed again, so it is not classified as destructive."
+        "destructive_justification": "The operation is specifically a recovery action that restores a prior RemoteArc-created file state and refuses unsafe restoration when the file has changed again. Deleted files are put back without overwriting any file, so it is not classified as destructive."
       }
     },
     "shared_tab_click": {

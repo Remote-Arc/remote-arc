@@ -26,6 +26,7 @@ type peerSignal struct {
 	began int64
 	last  atomic.Int64
 	watch atomic.Pointer[rhythm]
+	spoke atomic.Bool // the Relay sent a message, and not only a pong
 }
 
 func newPeerSignal(now func() time.Time, watch rhythm) *peerSignal {

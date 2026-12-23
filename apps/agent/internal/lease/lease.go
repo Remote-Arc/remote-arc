@@ -101,6 +101,34 @@ func Acquire(dir, role string) (*Lease, error) {
 	}()
 	return l, nil
 }
+
+// AcquireWhenLeft is Acquire for a lease whose owner may have been cut off a
+// moment ago. Nobody renews such a lease, and it is over within Stale; this
+// waits for that. One that is renewed has a live owner, and is never taken:
+// this returns nil then, as Acquire does.
+func AcquireWhenLeft(ctx context.Context, dir, role string) (*Lease, error) {
+	deadline := time.Now().Add(Stale + Interval)
+	var renewed time.Time
+	for {
+		l, e := Acquire(dir, role)
+		if l != nil || e != nil {
+			return l, e
+		}
+		if s, e := os.Stat(filepath.Join(dir, role+".lock")); e == nil {
+			if renewed.IsZero() {
+				renewed = s.ModTime()
+			}
+			if !s.ModTime().Equal(renewed) || time.Now().After(deadline) {
+				return nil, nil
+			}
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(200 * time.Millisecond):
+		}
+	}
+}
 func (l *Lease) Lost() <-chan struct{} { return l.lost }
 func (l *Lease) Release() {
 	l.once.Do(func() {

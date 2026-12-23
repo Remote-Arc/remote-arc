@@ -1,6 +1,8 @@
 package lease
 
 import (
+	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -60,5 +62,62 @@ func TestNonemptyStaleDirectoryIsPreserved(t *testing.T) {
 	os.Chtimes(p, old, old)
 	if l, e := Acquire(dir, "execution"); l != nil || e != nil {
 		t.Fatal("removed a nonempty lock")
+	}
+}
+
+func TestAcquireWhenLeftWaitsOutAnOwnerThatIsGone(t *testing.T) {
+	dir := t.TempDir()
+	lock := filepath.Join(dir, "supervisor.lock")
+	if err := os.Mkdir(lock, 0700); err != nil {
+		t.Fatal(err)
+	}
+	left := time.Now().Add(-Stale + 700*time.Millisecond)
+	if err := os.Chtimes(lock, left, left); err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	owned, err := AcquireWhenLeft(context.Background(), dir, "supervisor")
+	if err != nil || owned == nil {
+		t.Fatal(owned, err)
+	}
+	defer owned.Release()
+	if waited := time.Since(start); waited < 500*time.Millisecond {
+		t.Fatalf("took a lease that still stood after %v", waited)
+	}
+}
+
+func TestAcquireWhenLeftNeverTakesALiveOwnersLease(t *testing.T) {
+	dir := t.TempDir()
+	owner, err := Acquire(dir, "supervisor")
+	if err != nil || owner == nil {
+		t.Fatal(owner, err)
+	}
+	defer owner.Release()
+	start := time.Now()
+	second, err := AcquireWhenLeft(context.Background(), dir, "supervisor")
+	if err != nil || second != nil {
+		t.Fatal(second, err)
+	}
+	if waited := time.Since(start); waited > Stale {
+		t.Fatalf("noticed the live owner only after %v", waited)
+	}
+	select {
+	case <-owner.Lost():
+		t.Fatal("the live owner lost its lease")
+	default:
+	}
+}
+
+func TestAcquireWhenLeftEndsWhenAskedTo(t *testing.T) {
+	dir := t.TempDir()
+	owner, err := Acquire(dir, "supervisor")
+	if err != nil || owner == nil {
+		t.Fatal(owner, err)
+	}
+	defer owner.Release()
+	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	defer cancel()
+	if second, err := AcquireWhenLeft(ctx, dir, "supervisor"); second != nil || !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatal(second, err)
 	}
 }

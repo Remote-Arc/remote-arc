@@ -251,10 +251,10 @@ func TestProbeVersionRunsTheDownloadedBinary(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("RA_FAKE_AGENT_VERSION", "1.3.0")
-	if got, err := probeVersion(context.Background(), self); err != nil || got != "1.3.0" {
+	if got, err := ProbeVersion(context.Background(), self); err != nil || got != "1.3.0" {
 		t.Fatalf("probe got %q, %v", got, err)
 	}
-	if _, err := probeVersion(context.Background(), filepath.Join(t.TempDir(), "missing")); err == nil {
+	if _, err := ProbeVersion(context.Background(), filepath.Join(t.TempDir(), "missing")); err == nil {
 		t.Fatal("a missing binary cannot pass the probe")
 	}
 }
@@ -389,7 +389,7 @@ func TestDesktopUpdaterStartsTheNewAgentDetachedForAnUpdateHandoff(t *testing.T)
 			t.Fatal("the new Agent's output goes to logs/agent-update.log")
 		})
 	}
-	if err := startHandoff(t.TempDir(), filepath.Join(t.TempDir(), "missing")); err == nil {
+	if err := StartDetached(t.TempDir(), filepath.Join(t.TempDir(), "missing")); err == nil {
 		t.Fatal("a missing binary cannot be started")
 	}
 }

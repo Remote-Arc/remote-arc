@@ -38,7 +38,8 @@ func TestUpgradeFailureAndCancellationRestoreRecoveryWithoutTakingOwnership(t *t
 		defer cancel()
 		done := make(chan error, 1)
 		go func() { done <- handOffOlderGoAgent(ctx, dir, bg, log, "0.6.4", "0.6.5") }()
-		deadline := time.After(3 * time.Second)
+		// Each of these reads and writes files, which a busy computer does slowly.
+		deadline := time.After(launchSettleTimeout)
 		for {
 			old.mu.Lock()
 			stops := old.stops
@@ -47,10 +48,10 @@ func TestUpgradeFailureAndCancellationRestoreRecoveryWithoutTakingOwnership(t *t
 				break
 			}
 			select {
+			case err := <-done:
+				t.Fatal("the handoff ended before the old owner was asked to drain: ", err)
 			case <-deadline:
-				cancel()
-				<-done
-				t.Fatal("old owner was not asked to drain")
+				t.Fatalf("old owner was not asked to drain within %s", launchSettleTimeout)
 			case <-time.After(10 * time.Millisecond):
 			}
 		}
@@ -60,8 +61,8 @@ func TestUpgradeFailureAndCancellationRestoreRecoveryWithoutTakingOwnership(t *t
 			if !errors.Is(err, context.Canceled) {
 				t.Fatal(err)
 			}
-		case <-time.After(time.Second):
-			t.Fatal("handoff ignored cancellation")
+		case <-time.After(launchSettleTimeout):
+			t.Fatalf("handoff ignored cancellation for %s", launchSettleTimeout)
 		}
 		cfg, err := config.Load()
 		if err != nil || !*cfg.BackgroundEnabled || !lease.Active(dir, "execution") {
@@ -112,7 +113,7 @@ func TestOwnedStartupControlMetadataFailureReleasesLease(t *testing.T) {
 	if err = os.Mkdir(filepath.Join(dir, "control.json"), 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err = runOwned(context.Background(), Options{Foreground: true}, cfg, "test", owned, bg, log, nil, io.Discard, nil, os.Stdin, nil); err == nil {
+	if err = runOwned(context.Background(), Options{Foreground: true}, cfg, "test", owned, bg, log, nil, io.Discard, nil, os.Stdin, nil, goingBack{}); err == nil {
 		t.Fatal("runtime started without durable authenticated control endpoint")
 	}
 	if lease.Active(dir, "execution") {

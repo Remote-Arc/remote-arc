@@ -12,13 +12,14 @@ import (
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/macapp"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/release"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/trial"
 )
 
 // pruneAgentReleases removes only recognized, superseded Go Agent release
 // directories. It never follows links, removes unfamiliar contents, or touches
-// the active/future version. The newest older stable release is kept as the
-// rollback copy, so going back one release needs no download. This is
-// intentionally not a general disk cleaner.
+// the active/future version. The newest older stable release that has worked here
+// is kept as the rollback copy, so going back one release needs no download
+// (cli/go_back.go). This is intentionally not a general disk cleaner.
 func pruneAgentReleases(home, current string) (int, error) {
 	if !filepath.IsAbs(home) || !release.Older("0.0.0", current) {
 		return 0, nil
@@ -58,11 +59,16 @@ func pruneAgentReleases(home, current string) (int, error) {
 			candidates = append(candidates, candidate{kind, filepath.Join(root, entry.Name()), version})
 		}
 	}
+	// An installed release comes before one that was only downloaded.
 	rollback := ""
-	for _, c := range candidates {
-		stable := !strings.Contains(c.version, "-")
-		if stable && (rollback == "" || release.Older(rollback, c.version)) {
-			rollback = c.version
+	for _, kind := range []string{"bin", "downloads"} {
+		for _, c := range candidates {
+			if c.kind != kind || strings.Contains(c.version, "-") || trial.Unproven(filepath.Join(home, ".remotearc", "agent"), c.version) {
+				continue
+			}
+			if rollback == "" || kind == "bin" && release.Older(rollback, c.version) {
+				rollback = c.version
+			}
 		}
 	}
 	removed := 0
@@ -144,8 +150,9 @@ func pruneOneAgentRelease(dir, kind, version string) (bool, error) {
 	return true, nil
 }
 
-// Run after the replacement service has actually connected and confirmed it
-// owns the current release. A failed installation leaves old binaries intact.
+// Run after the Relay has answered the replacement service, which confirms that
+// it owns the current release: until then the one before it may have to return.
+// A failed installation leaves old binaries intact.
 func (a *Agent) scheduleReleasePrune() {
 	if !a.BackgroundProcess || a.WakeOnly || a.Background == nil ||
 		!safeAgentReleaseVersion.MatchString(a.Version) {

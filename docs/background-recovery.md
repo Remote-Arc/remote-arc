@@ -83,6 +83,59 @@ computer goes offline when the terminal closes. It is turned off in Devices.
    `--all` for every account. Live Desktop's side of this is in
    `docs/live-computer.md` ("The login window after a restart").
 
+## An update that cannot connect goes back
+
+A release is on trial on a computer until the Relay has answered it there once
+(`apps/agent/internal/trial`, recorded in `~/.remotearc/agent/release-trials.json`).
+Until then the background worker makes a check at most once a minute, after a
+connection that failed for a reason that may be the release's own: refused with
+a 4xx answer (a revoked pairing is something else), a handshake that failed, or
+no answer at all. The check asks `GET /health` over the same network. When the
+service is there, the check counts; after three such checks the release before
+returns. These do not count:
+
+- the computer is offline, or a hotel's or company's page answers;
+- the service answers 429 or 5xx, or closes the connection to restart;
+- it answers 402: the account has more computers than its plan allows;
+- time asleep: checks are counted, never minutes.
+
+A worker that ends as soon as it starts never gets to a check. Its fifth such
+start in a row makes one before anything else. When the release before cannot
+return, the worker then carries on as usual.
+
+The way back (`apps/agent/internal/cli/go_back.go`) needs no download: the
+newest older release that has worked here is still in
+`~/.remotearc/agent/bin` (`update_prune.go` keeps it), and its program must first
+say its version. The new release does all of it, because an old one cannot know
+how: on Linux it points the systemd unit at the old program and exits; on macOS
+and Windows it starts itself detached with `--go-back`, which ends the worker
+and its service, waits on Windows until the supervisor's lease is free, and
+installs the old release's service. When that fails, the new release's service
+and configuration are put back.
+
+`config.json` is kept as the old release left it (`config-before-update.json`,
+readable by the user alone) from the new release's first start until it has
+connected, and returns with the old release. Only a pause, the mode or the
+computer's name changed since then stay as they are now.
+
+It happens once. The release that gave way is not started again by the desktop
+app or a plain `npx remotearc`; `--force-update` or a new update from the
+Dashboard tries it again. The older Agent names it in its hello
+(`updateWentBack`). A foreground Agent never goes back by itself.
+
+A company network may let web pages through and stop the Agent's connection. The
+new release gives way there too, and the one before it cannot connect either. So
+that one is measured by the same three checks until it has connected
+(`trial/return.go`): when it fails them, the new release is cleared, is not named
+in the hello, and may be installed again once the older one has connected. A
+release that only started and ended is never cleared: no network explains that. An
+Agent older than 0.9.9 does neither: it names no release.
+
+`TestARealUpdateThatCannotConnectGoesBack` runs the real programs, from the
+published 0.9.1, against launchd, systemd and the Windows login entry in public
+CI, with three minutes offline first. `pnpm ci:local` runs it on Linux with a
+stand-in for systemd.
+
 This does not provide power-on, wake-from-sleep, persistence of in-memory process
 handles across an Agent crash, or restoration after logout without OS support.
 Existing durable task recovery remains responsible for task-level continuation.

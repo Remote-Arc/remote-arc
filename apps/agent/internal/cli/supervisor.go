@@ -20,7 +20,9 @@ func supervise(parent context.Context, version string, log *journal.Journal) err
 		return nil
 	}
 	dir := filepath.Join(config.Dir(), "agent")
-	owned, e := lease.Acquire(dir, "supervisor")
+	// On Windows an upgrade ends the last supervisor by force and starts this one
+	// at once, while that one's lease still stands (upgrade_handoff.go).
+	owned, e := lease.AcquireWhenLeft(parent, dir, "supervisor")
 	if e != nil || owned == nil {
 		return e
 	}

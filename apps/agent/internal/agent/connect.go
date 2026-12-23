@@ -1,0 +1,118 @@
+package agent
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"net/url"
+	"strconv"
+	"time"
+
+	"github.com/gorilla/websocket"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/trial"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
+)
+
+// connect makes one connection to the Relay and keeps it until it ends. It
+// returns how long to wait before the next one, and an error only when there
+// must be none.
+func (a *Agent) connect(ctx context.Context, cfg config.Config) (time.Duration, error) {
+	origin, e := Origin(cfg.Origin)
+	if e != nil {
+		return 0, e
+	}
+	u, _ := url.Parse(origin)
+	if u.Scheme == "https" {
+		u.Scheme = "wss"
+	} else {
+		u.Scheme = "ws"
+	}
+	u.Path = "/agent"
+	dialer := websocket.Dialer{HandshakeTimeout: 15 * time.Second, Proxy: http.ProxyFromEnvironment}
+	conn, resp, e := dialer.DialContext(ctx, u.String(), http.Header{"Authorization": []string{"Bearer " + cfg.DeviceToken}})
+	if e != nil {
+		if resp != nil && resp.Body != nil {
+			resp.Body.Close()
+		}
+		if resp != nil && (resp.StatusCode == 401 || resp.StatusCode == 403) {
+			return 0, ErrRevoked
+		}
+		wait := a.path.wait()
+		a.log("warn", "Relay unavailable; reconnecting in "+strconv.Itoa(int(wait/time.Second))+"s.")
+		if trial.Refused(resp) {
+			a.couldNotConnect(ctx, origin)
+		}
+		return wait, nil
+	}
+	started, peer := time.Now(), newPeerSignal(a.wallNow, a.path.rhythm())
+	e = a.session(ctx, conn, peer)
+	conn.Close()
+	a.path.ended(connectionEnd{reason: endReason(e), lasted: time.Since(started), answered: peer.answered()})
+	wait := a.path.wait()
+	if errors.Is(e, ErrRevoked) {
+		return 0, e
+	}
+	if ctx.Err() == nil {
+		if errors.Is(e, errConnectionSignalGap) {
+			a.log("warn", "Connection signal expired after suspension or a network gap; reconnecting without replaying queued calls.")
+		} else {
+			a.log("warn", "Relay disconnected; reconnecting.")
+		}
+		if !peer.spoke.Load() && !serviceTrouble(e) {
+			a.couldNotConnect(ctx, origin)
+		}
+	}
+	return wait, nil
+}
+
+// serviceTrouble says whether a connection ended for a reason of the service's
+// own, a restart or an error there, or of this computer's: it slept.
+func serviceTrouble(e error) bool {
+	return errors.Is(e, errConnectionSignalGap) ||
+		websocket.IsCloseError(e, websocket.CloseGoingAway, websocket.CloseInternalServerErr, websocket.CloseServiceRestart, websocket.CloseTryAgainLater)
+}
+
+// firstWord notes the first message of a connection: the Relay answers each
+// hello, so this release works on this computer. Its trial is over, and what
+// was kept in case of going back is not needed.
+func (a *Agent) firstWord(peer *peerSignal) {
+	if peer.spoke.Swap(true) {
+		return
+	}
+	if e := errors.Join(a.Trial.Connected(), a.Returned.Connected(), config.ForgetBeforeUpdate()); e != nil {
+		a.log("warn", "Could not note that this release has connected: "+e.Error())
+	}
+	a.scheduleReleasePrune()
+}
+
+// trialNow is the clock of the checks; tests let a minute pass between two.
+var trialNow = time.Now
+
+// couldNotConnect is called when a connection failed for a reason that may be
+// this release's own. When it has failed its trial, the one before it returns.
+func (a *Agent) couldNotConnect(ctx context.Context, origin string) {
+	reachable := func() bool { return a.Client.Healthy(ctx, origin) }
+	e := a.Returned.Failed(trialNow(), reachable)
+	failed := false
+	if a.GoBack != nil && e == nil {
+		failed, e = a.Trial.Failed(trialNow(), reachable)
+	}
+	if e != nil {
+		a.log("warn", "Could not note that this release did not connect: "+e.Error())
+	}
+	if failed {
+		a.GoBack()
+	}
+}
+
+// Healthy asks the Relay's own health page, which needs no pairing, whether the
+// network and the service are there.
+func (c *Client) Healthy(ctx context.Context, origin string) bool {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	var health struct {
+		OK bool `json:"ok"`
+	}
+	_, e := c.Request(ctx, origin, "", http.MethodGet, "/health", nil, &health)
+	return e == nil && health.OK
+}

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/trial"
 )
 
 func testReleaseFile(t *testing.T, home, directory, version, name string) string {
@@ -56,6 +57,46 @@ func TestPruneAgentReleasesKeepsOnlyRecognizedOlderReleases(t *testing.T) {
 	}
 	if n, err := pruneAgentReleases(home, "0.7.0"); n != 0 || err != nil {
 		t.Fatalf("cleanup must be idempotent: %d %v", n, err)
+	}
+}
+
+// 0.9.8 worked, 0.9.9 was taken back, 0.9.10 connects. What 0.9.11 may have to
+// return to is there; until 0.9.10 connected, that was 0.9.8.
+func TestPruneAgentReleasesKeepsNoReleaseThatNeverWorked(t *testing.T) {
+	home := t.TempDir()
+	worked := testReleaseFile(t, home, "bin", "go-0.9.8", "remotelink")
+	tookBack := testReleaseFile(t, home, "bin", "go-0.9.9", "remotelink")
+	only := testReleaseFile(t, home, "downloads", "0.9.9", "remotelink-v0.9.9-linux-amd64")
+	testReleaseFile(t, home, "bin", "go-0.9.10", "remotelink")
+	bad, err := trial.Begin(filepath.Join(home, ".remotearc", "agent"), "0.9.9", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := bad.GoneBack(time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := pruneAgentReleases(home, "0.9.10"); n != 2 || err != nil {
+		t.Fatal(n, err)
+	}
+	if _, err := os.Lstat(worked); err != nil {
+		t.Fatal("the release that worked is gone")
+	}
+	for _, path := range []string{tookBack, only} {
+		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+			t.Fatal("still here:", path)
+		}
+	}
+}
+
+func TestPruneAgentReleasesPrefersAnInstalledReleaseToADownload(t *testing.T) {
+	home := t.TempDir()
+	installed := testReleaseFile(t, home, "bin", "go-0.9.7", "remotelink")
+	testReleaseFile(t, home, "downloads", "0.9.8", "remotelink-v0.9.8-linux-amd64")
+	if n, err := pruneAgentReleases(home, "0.9.9"); n != 1 || err != nil {
+		t.Fatal(n, err)
+	}
+	if _, err := os.Lstat(installed); err != nil {
+		t.Fatal("the only release that can be started again is gone")
 	}
 }
 

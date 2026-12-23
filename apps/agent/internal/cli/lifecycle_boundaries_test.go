@@ -177,7 +177,7 @@ func TestOwnedRuntimeOptionsPersistAndReleaseExecution(t *testing.T) {
 			}
 			ctx, cancel := context.WithCancel(context.Background())
 			cancel()
-			_ = runOwned(ctx, options, cfg, "test", owned, bg, log, nil, io.Discard, nil, os.Stdin, nil)
+			_ = runOwned(ctx, options, cfg, "test", owned, bg, log, nil, io.Discard, nil, os.Stdin, nil, goingBack{})
 			got, err := config.Load()
 			if err != nil {
 				t.Fatal(err)

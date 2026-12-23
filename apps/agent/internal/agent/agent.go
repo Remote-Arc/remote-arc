@@ -6,12 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"net/http"
-	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
 	"runtime"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -26,6 +24,7 @@ import (
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/power"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/stopreason"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/trial"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/workspace"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
@@ -71,6 +70,12 @@ type Agent struct {
 	releasePrune       sync.Once    // one cleanup attempt after the first healthy service connection
 	// Updater replaces the default remote-update parts; tests set it.
 	Updater *Updater
+	// Trial is over (nil) once this release has connected on this computer.
+	// GoBack returns to the release before it; nil when there is none to return to.
+	// Returned is set (not nil) while this release is the one that came back.
+	Trial    *trial.Trial
+	GoBack   func()
+	Returned *trial.Return
 }
 
 func New(cfg config.Config, version string, background bool, log *journal.Journal) *Agent {
@@ -179,6 +184,9 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 	}
 	if a.path.last != nil {
 		device["previousConnection"] = a.path.last.report()
+	}
+	if version := trial.GaveWay(filepath.Join(config.Dir(), "agent"), a.Version); version != "" {
+		device["updateWentBack"] = version // a newer release that could not connect here
 	}
 	if reason := a.desktopUnavailable(); reason != "" {
 		device["desktopUnavailable"] = reason // Wayland, WSL, ...: the Dashboard says why
@@ -390,46 +398,9 @@ func (a *Agent) Run(ctx context.Context) error {
 		if !a.identityValid() {
 			return ErrRevoked
 		}
-		cfg := a.cfg()
-		origin, e := Origin(cfg.Origin)
+		wait, e := a.connect(ctx, a.cfg())
 		if e != nil {
 			return e
-		}
-		u, _ := url.Parse(origin)
-		if u.Scheme == "https" {
-			u.Scheme = "wss"
-		} else {
-			u.Scheme = "ws"
-		}
-		u.Path = "/agent"
-		dialer := websocket.Dialer{HandshakeTimeout: 15 * time.Second, Proxy: http.ProxyFromEnvironment}
-		var wait time.Duration
-		conn, resp, e := dialer.DialContext(ctx, u.String(), http.Header{"Authorization": []string{"Bearer " + cfg.DeviceToken}})
-		if e != nil {
-			if resp != nil && resp.Body != nil {
-				resp.Body.Close()
-			}
-			if resp != nil && (resp.StatusCode == 401 || resp.StatusCode == 403) {
-				return ErrRevoked
-			}
-			wait = a.path.wait()
-			a.log("warn", "Relay unavailable; reconnecting in "+strconv.Itoa(int(wait/time.Second))+"s.")
-		} else {
-			started, peer := time.Now(), newPeerSignal(a.wallNow, a.path.rhythm())
-			e = a.session(ctx, conn, peer)
-			conn.Close()
-			a.path.ended(connectionEnd{reason: endReason(e), lasted: time.Since(started), answered: peer.answered()})
-			wait = a.path.wait()
-			if errors.Is(e, ErrRevoked) {
-				return e
-			}
-			if ctx.Err() == nil {
-				if errors.Is(e, errConnectionSignalGap) {
-					a.log("warn", "Connection signal expired after suspension or a network gap; reconnecting without replaying queued calls.")
-				} else {
-					a.log("warn", "Relay disconnected; reconnecting.")
-				}
-			}
 		}
 		if pause(ctx, wait) != nil {
 			break
@@ -471,7 +442,6 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peer
 	a.mu.Unlock()
 	defer func() { a.mu.Lock(); a.connected = false; a.mu.Unlock() }()
 	a.log("success", fmt.Sprintf("Connected · Go agent %s · session %d", a.Version, sequence))
-	a.scheduleReleasePrune()
 	conn.SetReadLimit(32 << 20)
 	alive := keepAlive(ctx, conn, peer, &a.path, func() { cancel(); conn.Close() })
 	conn.SetReadDeadline(peer.deadline())
@@ -585,6 +555,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peer
 		if e := peer.heard(); e != nil {
 			return e
 		}
+		a.firstWord(peer)
 		conn.SetReadDeadline(peer.deadline())
 		var ack browserrunner.Attention
 		if json.Unmarshal(data, &ack) == nil && ack.Type == "runner_attention_ack" {

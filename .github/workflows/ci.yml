@@ -256,6 +256,39 @@ jobs:
           path: work/benchmarks/*.json
           retention-days: 7
 
+  # Real programs and each system's own service (launchd, systemd, the Windows
+  # login entry): a published Agent is updated to one that has no network at
+  # first, which must not count against it, and that the service then turns away.
+  # It has to go back to the published one by itself. It is skipped as go-device
+  # is, and for the same reason.
+  update-goes-back:
+    if: >-
+      ${{ !startsWith(github.ref, 'refs/heads/sync/') ||
+      !contains(github.event.head_commit.message, fromJSON('"\nAgent-Tests: not needed"')) }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      REMOTEARC_TEST_GO_BACK: system
+      REMOTEARC_TEST_OLD_AGENT: "0.9.1"
+      REMOTEARC_TEST_OFFLINE: 3m
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: apps/agent/go.mod
+          cache-dependency-path: |
+            apps/agent/go.sum
+            packages/execution-core/go.sum
+      # A hosted runner's account has no systemd of its own until it may linger.
+      - name: Start this account's systemd
+        if: runner.os == 'Linux'
+        run: sudo loginctl enable-linger "$USER" && echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+      - run: go -C apps/agent test ./internal/cli -run TestARealUpdateThatCannotConnectGoesBack -count=1 -v -timeout 15m
+
   # A sync/pr-<number> branch mirrors a private pull request. Report this run's
   # result to the private commit it came from (the Source-Commit line) as the
   # `public-ci` status, so the private pull request shows the client tests.
@@ -277,6 +310,7 @@ jobs:
         go-coverage,
         go-distribution,
         go-device,
+        update-goes-back,
       ]
     if: ${{ !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/heads/sync/') && vars.REPORT_APP_ID != '' }}
     runs-on: ubuntu-latest
@@ -317,6 +351,6 @@ jobs:
           node scripts/report-public-status.mjs --context public-ci
           --passed "$PASSED"
           --failed "Client tests failed in the public repository"
-      - name: Say why go-device was skipped
+      - name: Say why the Agent's tests were skipped
         if: ${{ always() && needs.go-device.result == 'skipped' }}
-        run: echo "**go-device was not needed.** This pull request changes nothing that the Agent is built from or tested with. The same tests run on master." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "**go-device and update-goes-back were not needed.** This pull request changes nothing that the Agent is built from or tested with. The same tests run on master." >> "$GITHUB_STEP_SUMMARY"

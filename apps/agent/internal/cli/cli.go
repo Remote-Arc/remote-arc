@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -23,6 +24,7 @@ import (
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/stopreason"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/takeover"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/trial"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/vault"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
@@ -59,7 +61,9 @@ type Options struct {
 	// UpdateHandoff is set only by a remote update (update_agent on macOS and
 	// Windows): take over from the older Agent, install this release's background
 	// service and exit, so the service runs the new release. Not in --help.
-	UpdateHandoff        bool
+	UpdateHandoff bool
+	// GoBack is set only by a release that takes itself back (go_back.go).
+	GoBack               bool
 	Origin, MCPWorkspace string
 	MCPWorkspaceID       string
 }
@@ -91,6 +95,8 @@ func Parse(args []string) (Options, error) {
 			o.ForceUpdate = true
 		case "--update-handoff":
 			o.UpdateHandoff = true
+		case "--go-back":
+			o.GoBack = true
 		case "--logs":
 			o.Logs = true
 		case "--mcp":
@@ -132,6 +138,9 @@ func Parse(args []string) (Options, error) {
 	}
 	if o.UpdateHandoff && (!o.Background || o.ForceUpdate || o.Safe || o.Developer || o.Reset || o.Status || o.Stop || o.Logs || o.MCP || o.Agent || o.Supervise) {
 		return o, errors.New("--update-handoff is used by remote updates and only with --background.")
+	}
+	if o.GoBack && !slices.Equal(args, []string{"--background", "--go-back"}) {
+		return o, errors.New("--go-back is used by an update that takes itself back, and only with --background.")
 	}
 	if o.MCPWorkspaceID != "" && o.MCPWorkspace == "" {
 		return o, errors.New("--mcp-workspace-id requires --mcp-workspace.")
@@ -222,40 +231,12 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 		return json.NewEncoder(output).Encode(map[string]any{"agent": active, "recovery": bg.Status(ctx)})
 	}
 	if o.Stop || o.Reset {
-		if lease.Active(dir, "execution") {
-			status, err := control.Request(ctx, dir, "GET", "/status")
-			if err != nil || status["engine"] != "go" {
-				return errNoAnswer
-			}
-		}
-		if c, err := config.Load(); err == nil {
-			off := false
-			c.BackgroundEnabled = &off
-			c.ExecutionPaused = false
-			if err = config.Save(c); err != nil {
-				return err
-			}
-		}
-		_ = bg.Disable(ctx)
-		if lease.Active(dir, "execution") {
-			if _, err := control.Request(ctx, dir, "POST", "/stop"); err != nil {
-				return err
-			}
-		}
-		deadline := time.Now().Add(15 * time.Second)
-		for lease.Active(dir, "execution") {
-			if time.Now().After(deadline) {
-				return errors.New("Go agent is still draining operations; pairing has been preserved.")
-			}
-			if e = wait(ctx, 100*time.Millisecond); e != nil {
-				return e
-			}
-		}
-		bg.StopSupervision(ctx)
-		if o.Reset {
-			return config.Reset()
-		}
-		return nil
+		return stop(ctx, dir, bg, o.Reset)
+	}
+	back := goingBack{dir: dir, bg: bg, log: log, version: version}
+	if o.GoBack {
+		back.trial = tryOut(dir, bg, log, version, false)
+		return back.finish(ctx)
 	}
 	// Refuse a foreign execution owner before mutating pairing, mode or recovery.
 	if !o.Agent && !o.Supervise && lease.Active(dir, "execution") {
@@ -274,7 +255,11 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 			// A plain launch (or --background) of a newer release replaces
 			// an older, idle Go Agent instead of only following its log.
 			// Busy, unknown or same/newer Agents need --force-update or an
-			// explicit yes in the terminal.
+			// explicit yes in the terminal. So does a release that went back here.
+			if !o.ForceUpdate && !o.UpdateHandoff && trial.WentBack(dir, version) {
+				return errors.New(wentBackMessage(running, version))
+			}
+			tryOut(dir, bg, log, version, true)
 			if e := replaceRunningAgent(ctx, o, dir, bg, log, status, running, version, input, out); e != nil {
 				return e
 			}
@@ -298,12 +283,22 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 			}
 		}
 	}
+	if o.Agent || !o.Supervise && !lease.Active(dir, "execution") {
+		back.trial = tryOut(dir, bg, log, version, !o.Agent)
+	}
 	if o.UpdateHandoff {
 		return installUpdatedService(ctx, dir, bg, log, version)
 	}
 	defer outliveOutput(log)()
 	if o.Supervise {
 		return supervise(ctx, version, log)
+	}
+	if o.Agent && enabled() && back.inService() {
+		if back.endsAtOnce(ctx) {
+			return stopreason.WentBack
+		}
+		lasted := time.AfterFunc(trial.Alive, func() { _ = back.trial.Lasted() })
+		defer lasted.Stop()
 	}
 	if !o.Agent {
 		stopClientSetup := startClientIntegrations(ctx, version, log.Log)
@@ -442,7 +437,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 		if owned == nil {
 			return ctx.Err()
 		}
-		err = runOwned(ctx, o, cfg, version, owned, bg, log, client, out, ask, input, signalApproval)
+		err = runOwned(ctx, o, cfg, version, owned, bg, log, client, out, ask, input, signalApproval, back)
 		stopApprovals()
 		if errors.Is(err, agent.ErrRevoked) {
 			_ = bg.Disable(ctx)
@@ -468,7 +463,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 	}
 	return ctx.Err()
 }
-func runOwned(parent context.Context, o Options, cfg config.Config, version string, owned *lease.Lease, bg *service.Controller, log *journal.Journal, client *agent.Client, out io.Writer, ask agent.Ask, input *os.File, approvalPending func()) error {
+func runOwned(parent context.Context, o Options, cfg config.Config, version string, owned *lease.Lease, bg *service.Controller, log *journal.Journal, client *agent.Client, out io.Writer, ask agent.Ask, input *os.File, approvalPending func(), back goingBack) error {
 	defer owned.Release()
 	// A supervisor may have spawned this worker while the old foreground
 	// owner held the lease. Re-read the durable pause state *after* takeover.
@@ -520,6 +515,10 @@ func runOwned(parent context.Context, o Options, cfg config.Config, version stri
 	}
 	a.Stop = func() { cancelCause(stopreason.RemoteRequest) }
 	a.Client = client
+	a.Trial, a.Returned = back.trial, trial.Returned(back.dir, version)
+	if o.Agent && back.inService() {
+		a.GoBack = func() { back.start(ctx, func() { cancelCause(stopreason.WentBack) }) }
+	}
 	a.ApprovalPending = approvalPending
 	if cfg.BackgroundEnabled == nil {
 		log.Log("info", "Background connection is not configured yet · finish setup in Dashboard → Devices.")

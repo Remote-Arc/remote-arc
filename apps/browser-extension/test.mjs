@@ -907,12 +907,11 @@ assert.equal(
     site: "https://dash.cloudflare.com",
   });
   const sealed = await seal(prepared.public_key, other, "value");
+  // The first character becomes a different one, so this is never the real text.
+  const tampered = (sealed.ciphertext[0] === "A" ? "B" : "A") + sealed.ciphertext.slice(1);
+  assert.notEqual(tampered, sealed.ciphertext);
   await assert.rejects(
-    run("secret_deliver", {
-      handle: other,
-      ...sealed,
-      ciphertext: sealed.ciphertext.slice(0, -2) + "AA",
-    }),
+    run("secret_deliver", { handle: other, ...sealed, ciphertext: tampered }),
     /SECRET_UNREADABLE/,
   );
   await assert.rejects(

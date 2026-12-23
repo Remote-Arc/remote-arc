@@ -5,6 +5,7 @@
 
 mod agent;
 mod ai;
+mod background;
 mod downloads;
 mod indicator;
 mod install;
@@ -101,6 +102,12 @@ fn agent_bundled() -> bool {
 #[tauri::command]
 fn agent_launch(setup: tauri::State<'_, setup::AgentSetup>) -> Result<(), String> {
     setup.launch()
+}
+
+/// Windows: starts the Agent's supervisor again if it should run and does not.
+#[tauri::command]
+async fn agent_restore_background() -> Result<bool, String> {
+    off_ui_thread(|| background::restore(&agent::home()?)).await
 }
 
 /// The pairing code the bundled Agent is waiting on, for the app to approve.
@@ -282,6 +289,7 @@ pub fn run() {
             agent_bundled,
             agent_launch,
             agent_pairing,
+            agent_restore_background,
             app_bundle_path,
             move_to_applications,
             quit

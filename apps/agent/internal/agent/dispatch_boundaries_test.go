@@ -193,6 +193,11 @@ func TestRelayControlMessagesAndConcurrencyLimitDoNotBypassDispatch(t *testing.T
 	case <-time.After(15 * time.Second):
 		t.Fatal("disconnect did not drain workers")
 	}
+	// The connection waits a few seconds for its calls, not for all of them: they
+	// save the settings one after another, which a slow disk makes take longer.
+	for end := time.Now().Add(time.Minute); background.calls.Load() < 32 && time.Now().Before(end); {
+		time.Sleep(10 * time.Millisecond)
+	}
 	if background.calls.Load() != 32 {
 		t.Fatalf("accepted calls were lost or rejected call executed: %d", background.calls.Load())
 	}

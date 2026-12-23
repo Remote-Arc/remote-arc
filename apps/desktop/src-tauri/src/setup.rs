@@ -72,6 +72,19 @@ fn agent_in(dir: &Path) -> Option<PathBuf> {
     path.is_file().then_some(path)
 }
 
+/// The Agent is a console program: without this, Windows opens a console window
+/// for it beside the app.
+pub fn without_window(command: &mut Command) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    #[cfg(not(windows))]
+    let _ = command;
+}
+
 /// Deletes the Agents that updates of the Windows app set aside while they ran
 /// (windows/hooks.nsh). Windows refuses for one that still runs, and the app
 /// tries again when it next opens.
@@ -123,14 +136,7 @@ impl AgentSetup {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
-        // The Agent is a console program: without this, Windows opens a
-        // console window for it beside the app.
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-            command.creation_flags(CREATE_NO_WINDOW);
-        }
+        without_window(&mut command);
         let mut started = command.spawn().map_err(|e| e.to_string())?;
         let stdout = started.stdout.take().ok_or("NO_OUTPUT")?;
         let pairing = Arc::clone(&self.pairing);

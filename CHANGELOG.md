@@ -38,6 +38,18 @@ All notable changes to Remote Arc are documented here.
 - When your AI asks you to approve something or to give it a password or key, the row has a grey mark instead of a red cross, because nothing failed. Real failures are still red.
 - Below each row it says only who acted, such as the AI's name. It no longer repeats "You" under something you did, or names the tool.
 
+### Desktop app: the Agent's log on This computer
+
+- This computer now shows the Agent's own log, in the colours of its command-line window: each call your AI makes on this computer, how long it took and what went wrong. Expand shows it over the whole window, and Copy puts the lines on the clipboard. The log is read on this computer only and never sent anywhere. On Windows and on a Mac.
+
+### Desktop app: it says which system it is for
+
+- Under the RemoteArc name at the top of the sidebar, the app now says Windows or Mac.
+
+### Desktop app: where to find Live Desktop and Agent Orchestration
+
+- This computer now says that Live Desktop, Agent Orchestration and the rest are in the Dashboard on the web, with a link that opens it.
+
 ## 0.9.8 - 2026-12-23
 
 ### Desktop app: closing it no longer takes your computer offline

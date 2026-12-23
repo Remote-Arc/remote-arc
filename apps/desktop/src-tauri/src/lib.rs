@@ -12,6 +12,7 @@ mod install;
 mod setup;
 mod tokens;
 
+use remote_arc_agent_log as agent_log;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{TrayIcon, TrayIconBuilder};
 use tauri::Manager;
@@ -32,6 +33,23 @@ async fn off_ui_thread<T: Send + 'static>(
 #[tauri::command]
 async fn agent_status() -> Result<Option<serde_json::Value>, String> {
     off_ui_thread(|| agent::status(&agent::home()?)).await
+}
+
+/// The Agent's log on this computer since `cursor` (agent-log/src/lib.rs). It is read
+/// here and shown in the window only, never sent anywhere.
+#[tauri::command]
+async fn agent_log(
+    cursor: Option<u64>,
+    stamp: Option<String>,
+) -> Result<agent_log::LogRead, String> {
+    off_ui_thread(move || {
+        agent_log::read(
+            &agent_log::log_path(&agent::home()?),
+            cursor,
+            stamp.as_deref(),
+        )
+    })
+    .await
 }
 
 #[tauri::command]
@@ -279,6 +297,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             agent_status,
+            agent_log,
             agent_stop,
             platform,
             token_load,

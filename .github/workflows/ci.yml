@@ -159,7 +159,15 @@ jobs:
           path: work/go-device/*
           retention-days: 3
 
+  # A pull request that changes nothing these tests read skips them: they would
+  # hold one of the few Macs for about 17 minutes on every push. The export says
+  # so in the commit's last line, from the pull request's own list of files
+  # (scripts/ci-scope.mjs in the private repository). Anything else runs them:
+  # `master`, a run by hand and a commit without that line.
   go-device:
+    if: >-
+      ${{ !startsWith(github.ref, 'refs/heads/sync/') ||
+      !contains(github.event.head_commit.message, fromJSON('"\nAgent-Tests: not needed"')) }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -184,9 +192,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # The desktop app's sign-in store on each system: on a Mac, an item it
       # cannot read without a password prompt counts as signed out and is
-      # never written over (apps/desktop/src-tauri/token-vault).
-      - name: Desktop sign-in store
-        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml -p remote-arc-token-vault
+      # never written over (apps/desktop/src-tauri/token-vault). And its view
+      # of the Agent's log, which must never stop the Agent renaming the file
+      # on Windows (apps/desktop/src-tauri/agent-log).
+      - name: Desktop sign-in store and Agent log
+        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml -p remote-arc-token-vault -p remote-arc-agent-log
       # Hosted images can carry different Chrome majors or update Chrome during
       # a test. Use one immutable stable browser for native window acceptance.
       - name: Install pinned Chrome for native macOS acceptance
@@ -298,7 +308,15 @@ jobs:
           RUN_TOKEN: ${{ github.token }}
           PRIVATE_REPOSITORY: ${{ secrets.PRIVATE_REPOSITORY }}
           TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # A skipped job has no reason of its own, so the status gives it.
+          PASSED: >-
+            ${{ needs.go-device.result == 'skipped'
+            && 'Client tests passed. The Agent did not change, so its tests on 3 systems were not needed'
+            || 'Client tests passed in the public repository' }}
         run: >-
           node scripts/report-public-status.mjs --context public-ci
-          --passed "Client tests passed in the public repository"
+          --passed "$PASSED"
           --failed "Client tests failed in the public repository"
+      - name: Say why go-device was skipped
+        if: ${{ always() && needs.go-device.result == 'skipped' }}
+        run: echo "**go-device was not needed.** This pull request changes nothing that the Agent is built from or tested with. The same tests run on master." >> "$GITHUB_STEP_SUMMARY"

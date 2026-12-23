@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "token-vault"]
+members = [".", "token-vault", "agent-log"]
 
 [package]
 name = "remote-arc-desktop"
@@ -28,6 +28,8 @@ tauri-plugin-notification = "=2.8.1"
 tauri-plugin-single-instance = { version = "=2.5.4", features = ["deep-link"] }
 # Sign-in tokens, in the macOS Keychain or Windows Credential Manager.
 remote-arc-token-vault = { path = "token-vault" }
+# The Agent's log, for the This computer page.
+remote-arc-agent-log = { path = "agent-log" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

@@ -191,6 +191,11 @@ func TestScreenStreamShowsWhatChanges(t *testing.T) {
 
 	moveWindow(t, conn, win, 600, 400)
 	moved := nextFrame(t, stream)
+	// The X server reports a move in two parts, where the window is and where it was. A
+	// frame can come between them, and the next one has both.
+	if pixel(moved, 150, 120) != pixel(before, 150, 120) {
+		moved = nextFrame(t, stream)
+	}
 	if got := pixel(moved, 150, 120); got != pixel(before, 150, 120) {
 		t.Fatalf("where the window was the screen is back to %v, got %v", pixel(before, 150, 120), got)
 	}

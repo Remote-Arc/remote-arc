@@ -50,6 +50,10 @@ All notable changes to Remote Arc are documented here.
 - When your AI asks you to approve something or to give it a password or key, the row has a grey mark instead of a red cross, because nothing failed. Real failures are still red.
 - Below each row it says only who acted, such as the AI's name. It no longer repeats "You" under something you did, or names the tool.
 
+### Desktop app: your AIs go by the names you gave them
+
+- When you named an AI's connection, such as "Work Claude", its requests, their notifications and the Activity page now use that name, so you can tell two connections of the same app apart. An AI you did not name keeps the app's own name.
+
 ### Desktop app: a teammate's results appear by themselves in Arc's chat
 
 - When Arc hands work to a teammate, their results now appear in the open chat as soon as they finish. Before, you had to open the chat again to see them. What is left of your Credits is brought up to date then too.

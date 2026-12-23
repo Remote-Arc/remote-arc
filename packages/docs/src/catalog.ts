@@ -9,6 +9,7 @@ import { skillsSections } from "./guides/skills.js";
 import { arcSections } from "./guides/arc.js";
 import { usageAndCostsSections } from "./guides/usage-and-costs.js";
 import { missionAndValuesSections } from "./guides/mission-and-values.js";
+import { claudeDirectoryTopic } from "./guides/claude-directory.js";
 import { platformDocTopics } from "./platform-docs.js";
 import { REFERENCE_TOPICS } from "./reference-docs.js";
 export type DocCopy = { en: string; zh: string };
@@ -349,6 +350,14 @@ export const DOC_TOPICS: DocTopic[] = [
   ),
   ...REFERENCE_TOPICS,
 ];
-export const DOC_PATHS = DOC_TOPICS.map((topic) => "/docs/" + topic.slug);
+/**
+ * Pages that open at their address and are named nowhere: in no menu, search,
+ * "Next guide", sitemap or search engine. Move one to DOC_TOPICS to list it.
+ * claude-directory waits until Claude's connector directory lists RemoteArc.
+ */
+export const UNLISTED_DOC_TOPICS: DocTopic[] = [claudeDirectoryTopic];
+const EVERY_TOPIC = [...DOC_TOPICS, ...UNLISTED_DOC_TOPICS];
+/** Every page that opens. */
+export const DOC_PATHS = EVERY_TOPIC.map((topic) => "/docs/" + topic.slug);
 export const docTopic = (path: string) =>
-  DOC_TOPICS.find((topic) => "/docs/" + topic.slug === path);
+  EVERY_TOPIC.find((topic) => "/docs/" + topic.slug === path);

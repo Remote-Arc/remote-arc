@@ -5,15 +5,14 @@ import (
 	"errors"
 	"net"
 	"net/http"
-	"net/http/httptest"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/gorilla/websocket"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
-	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 )
 
 // slowBackground answers after wait, as a Windows computer or a Linux without a
@@ -31,19 +30,6 @@ func (b *slowBackground) Status(context.Context) service.Status {
 	defer b.asking.Add(-1)
 	time.Sleep(b.wait)
 	return service.Status{Supported: true, Enabled: true, Active: true, Service: "test"}
-}
-
-// clockSpeed makes a minute of a connection's life pass in 1.2 seconds.
-const clockSpeed = 50
-
-func fastConnectionClock(t *testing.T) {
-	usual, closer, steady, second, hello, wait := usualRhythm, closeRhythm, steadyAfter, aSecond, helloEvery, computerStateWait
-	usualRhythm = rhythm{usual.ping / clockSpeed, usual.silence / clockSpeed}
-	closeRhythm = rhythm{closer.ping / clockSpeed, closer.silence / clockSpeed}
-	steadyAfter, aSecond, helloEvery, computerStateWait = steady/clockSpeed, second/clockSpeed, hello/clockSpeed, wait/clockSpeed
-	t.Cleanup(func() {
-		usualRhythm, closeRhythm, steadyAfter, aSecond, helloEvery, computerStateWait = usual, closer, steady, second, hello, wait
-	})
 }
 
 // fakeRelay records the hellos of each connection. talk runs for each of them,
@@ -98,62 +84,37 @@ func (r *fakeRelay) ServeHTTP(w http.ResponseWriter, request *http.Request) {
 	}
 }
 
-func runAgainst(t *testing.T, relay *fakeRelay, background Background, duration time.Duration, until func() bool) {
-	t.Helper()
-	t.Setenv("REMOTEARC_HOME", t.TempDir())
-	server := httptest.NewServer(relay)
-	defer server.Close()
-	cfg := config.Config{DeviceID: "steady", DeviceToken: "private-token", Origin: server.URL, Mode: "managed"}
-	if err := config.Save(cfg); err != nil {
-		t.Fatal(err)
-	}
-	a := New(cfg, "test", false, nil)
-	a.Background = background
-	a.capacity = &capacityProbe{last: time.Now().Add(time.Hour)}
-	ctx, cancel := context.WithTimeout(context.Background(), duration)
-	defer cancel()
-	done := make(chan error, 1)
-	go func() { done <- a.Run(ctx) }()
-	for ctx.Err() == nil && (until == nil || !until()) {
-		time.Sleep(20 * time.Millisecond)
-	}
-	cancel()
-	select {
-	case <-done:
-	case <-time.After(5 * time.Second):
-		t.Fatal("agent did not stop")
-	}
-}
-
 // A computer whose system commands take a minute used to lose its connection
 // every two: the ping waited behind the report. It stays connected, asks its
 // system one question at a time, and reports what it knows with its age.
 func TestASlowComputerStaysConnected(t *testing.T) {
-	fastConnectionClock(t)
-	relay := &fakeRelay{}
-	background := &slowBackground{wait: time.Minute / clockSpeed}
-	runAgainst(t, relay, background, 5*usualRhythm.silence, nil)
-	connections := relay.devices()
-	if len(connections) != 1 {
-		t.Fatalf("%d connections, want the first one kept", len(connections))
-	}
-	hellos := connections[0]
-	if len(hellos) < 8 {
-		t.Errorf("%d hellos in %s, want one every %s", len(hellos), 5*usualRhythm.silence, helloEvery)
-	}
-	if _, known := hellos[0]["supervisorActive"]; known {
-		t.Error("the first hello claims a state nobody had learned yet")
-	}
-	if hellos[0]["supervisorChecking"] != true {
-		t.Error("the first hello does not say that the state is still being learned")
-	}
-	last := hellos[len(hellos)-1]
-	if last["supervisorActive"] != true || last["supervisorAgeSeconds"] == nil || last["supervisorChecking"] != false {
-		t.Errorf("last hello: supervisorActive=%v, age=%v", last["supervisorActive"], last["supervisorAgeSeconds"])
-	}
-	if worst := background.worst.Load(); worst != 1 {
-		t.Errorf("%d collections ran at once", worst)
-	}
+	synctest.Test(t, func(t *testing.T) {
+		relay, background := &fakeRelay{}, &slowBackground{wait: time.Minute}
+		began := time.Now()
+		live(t, relay, background, func() bool { return time.Since(began) > 5*usualRhythm.silence })
+		time.Sleep(background.wait) // its last question is still open
+		connections := relay.devices()
+		if len(connections) != 1 {
+			t.Fatalf("%d connections, want the first one kept", len(connections))
+		}
+		hellos := connections[0]
+		if len(hellos) < 8 {
+			t.Errorf("%d hellos in %s, want one every %s", len(hellos), 5*usualRhythm.silence, helloEvery)
+		}
+		if _, known := hellos[0]["supervisorActive"]; known {
+			t.Error("the first hello claims a state nobody had learned yet")
+		}
+		if hellos[0]["supervisorChecking"] != true {
+			t.Error("the first hello does not say that the state is still being learned")
+		}
+		last := hellos[len(hellos)-1]
+		if last["supervisorActive"] != true || last["supervisorAgeSeconds"] == nil || last["supervisorChecking"] != false {
+			t.Errorf("last hello: supervisorActive=%v, age=%v", last["supervisorActive"], last["supervisorAgeSeconds"])
+		}
+		if worst := background.worst.Load(); worst != 1 {
+			t.Errorf("%d collections ran at once", worst)
+		}
+	})
 }
 
 func TestTheNextConnectionReportsHowTheLastOneEnded(t *testing.T) {
@@ -172,21 +133,18 @@ func TestTheNextConnectionReportsHowTheLastOneEnded(t *testing.T) {
 		{"nothing comes back", "no_answer", true, nil},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			fastConnectionClock(t)
-			relay := &fakeRelay{talk: c.talk, silent: c.silent}
-			second := func() bool { all := relay.devices(); return len(all) > 1 && len(all[1]) > 0 }
-			runAgainst(t, relay, fakeBackground{}, 15*time.Second, second)
-			if !second() {
-				t.Fatal("no second connection")
-			}
-			connections := relay.devices()
-			if previous := connections[0][0]["previousConnection"]; previous != nil {
-				t.Errorf("the first connection reports an earlier one: %v", previous)
-			}
-			previous, _ := connections[1][0]["previousConnection"].(map[string]any)
-			if previous["reason"] != c.want {
-				t.Errorf("reason = %v, want %s", previous["reason"], c.want)
-			}
+			synctest.Test(t, func(t *testing.T) {
+				relay := &fakeRelay{talk: c.talk, silent: c.silent}
+				live(t, relay, fakeBackground{}, func() bool { all := relay.devices(); return len(all) > 1 && len(all[1]) > 0 })
+				connections := relay.devices()
+				if previous := connections[0][0]["previousConnection"]; previous != nil {
+					t.Errorf("the first connection reports an earlier one: %v", previous)
+				}
+				previous, _ := connections[1][0]["previousConnection"].(map[string]any)
+				if previous["reason"] != c.want {
+					t.Errorf("reason = %v, want %s", previous["reason"], c.want)
+				}
+			})
 		})
 	}
 }

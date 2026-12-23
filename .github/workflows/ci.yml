@@ -160,7 +160,7 @@ jobs:
           retention-days: 3
 
   # A pull request that changes nothing these tests read skips them: they would
-  # hold one of the few Macs for about 17 minutes on every push. The export says
+  # hold one of the few Macs for about 25 minutes on every push. The export says
   # so in the commit's last line, from the pull request's own list of files
   # (scripts/ci-scope.mjs in the private repository). Anything else runs them:
   # `master`, a run by hand and a commit without that line.
@@ -168,7 +168,8 @@ jobs:
     if: >-
       ${{ !startsWith(github.ref, 'refs/heads/sync/') ||
       !contains(github.event.head_commit.message, fromJSON('"\nAgent-Tests: not needed"')) }}
-    timeout-minutes: 20
+    # The Mac took 19 minutes before it also ran the way back.
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -189,6 +190,16 @@ jobs:
           cache-dependency-path: |
             apps/agent/go.sum
             packages/execution-core/go.sum
+      # The update-goes-back job for the Mac. Two jobs needed two Macs at once, and
+      # the second one was cancelled while it waited. It comes first, while
+      # nothing else has run: it refuses a computer that has an Agent's folder.
+      - name: An update that cannot connect goes back
+        if: runner.os == 'macOS'
+        env:
+          REMOTEARC_TEST_GO_BACK: system
+          REMOTEARC_TEST_OLD_AGENT: "0.9.1"
+          REMOTEARC_TEST_OFFLINE: 3m
+        run: go -C apps/agent test ./internal/cli -run TestARealUpdateThatCannotConnectGoesBack -count=1 -v -timeout 15m
       - run: pnpm install --frozen-lockfile
       # The desktop app's sign-in store on each system: on a Mac, an item it
       # cannot read without a password prompt counts as signed out and is
@@ -259,8 +270,8 @@ jobs:
   # Real programs and each system's own service (launchd, systemd, the Windows
   # login entry): a published Agent is updated to one that has no network at
   # first, which must not count against it, and that the service then turns away.
-  # It has to go back to the published one by itself. It is skipped as go-device
-  # is, and for the same reason.
+  # It has to go back to the published one by itself. On the Mac it is the first
+  # test of go-device. It is skipped as go-device is, and for the same reason.
   update-goes-back:
     if: >-
       ${{ !startsWith(github.ref, 'refs/heads/sync/') ||
@@ -269,7 +280,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     env:
       REMOTEARC_TEST_GO_BACK: system

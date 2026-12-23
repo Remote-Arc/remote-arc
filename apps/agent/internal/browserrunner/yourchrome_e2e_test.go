@@ -237,10 +237,11 @@ func TestYourChromeNotEnabledOpensTheSwitch(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("uses a shell script  browser")
 	}
-	h := &harness{t: t, m: New(), ctx: context.Background()}
-	t.Cleanup(h.m.Close)
+	// First, so that Close, which saves the task, still finds this home.
 	t.Setenv("REMOTEARC_HOME", t.TempDir())
 	t.Setenv("REMOTEARC_YOUR_CHROME_DIR", t.TempDir())
+	h := &harness{t: t, m: New(), ctx: context.Background()}
+	t.Cleanup(h.m.Close)
 	opened := filepath.Join(t.TempDir(), "opened")
 	fake := filepath.Join(t.TempDir(), "chrome")
 	if e := os.WriteFile(fake, []byte("#!/bin/sh\necho \"$@\" > "+opened+"\n"), 0700); e != nil {
@@ -266,9 +267,9 @@ func TestYourChromeNotEnabledOpensTheSwitch(t *testing.T) {
 }
 
 func TestYourChromeInputValidation(t *testing.T) {
+	t.Setenv("REMOTEARC_HOME", t.TempDir())
 	h := &harness{t: t, m: New(), ctx: context.Background()}
 	t.Cleanup(h.m.Close)
-	t.Setenv("REMOTEARC_HOME", t.TempDir())
 	h.fail("browser_runner_start", map[string]any{"task_id": "t2", "browser": "your_chrome", "profile": "riley", "allowed_origins": []any{"https://jobs.example.test"}}, "leave profile out")
 	h.fail("browser_runner_start", map[string]any{"task_id": "t3", "browser": "your_chrome", "headless": true, "allowed_origins": []any{"https://jobs.example.test"}}, "always visible")
 	h.fail("browser_runner_start", map[string]any{"task_id": "t4", "browser": "firefox", "allowed_origins": []any{"https://jobs.example.test"}}, `browser must be`)

@@ -68,6 +68,7 @@ type Agent struct {
 	wallClock          func() time.Time
 	stuckCalls         atomic.Int32 // answered as unfinished and still going on (device_calls.go)
 	releasePrune       sync.Once    // one cleanup attempt after the first healthy service connection
+	dial               dialFunc     // nil is over the network (connect.go)
 	// Updater replaces the default remote-update parts; tests set it.
 	Updater *Updater
 	// Trial is over (nil) once this release has connected on this computer.
@@ -111,18 +112,6 @@ func (a *Agent) wallNow() time.Time {
 var runnerBypass = regexp.MustCompile(`(?i)(playwright|puppeteer|selenium|chromedriver|webdriver)`)
 
 func (a *Agent) cfg() config.Config { a.mu.Lock(); defer a.mu.Unlock(); return a.Config }
-func (a *Agent) identityValid() bool {
-	saved, e := a.Load()
-	cfg := a.cfg()
-	valid := e == nil && saved.DeviceID == cfg.DeviceID && saved.DeviceToken == cfg.DeviceToken
-	if valid {
-		a.mu.Lock()
-		a.Config.BackgroundEnabled = saved.BackgroundEnabled
-		a.Config.Extra = saved.Extra
-		a.mu.Unlock()
-	}
-	return valid
-}
 
 func (a *Agent) hello(ctx context.Context) map[string]any { return a.helloWith(a.computer(ctx)) }
 func (a *Agent) helloWith(computer computerSample) map[string]any {

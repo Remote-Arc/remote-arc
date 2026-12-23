@@ -242,7 +242,7 @@ func TestAFolderInWhichSomethingIsDeleted(t *testing.T) {
 	h := newHome(t)
 	h.put("w/a.md", "w/b.md", "w/c.md", "a longer name.md")
 	h.store.limit.Files = 3
-	b, err := h.store.Keep(h.paths("a longer name.md"), h.paths("w"), everything)
+	b, err := h.store.Keep(h.paths("a longer name.md"), h.paths("w"), everything, noEnd)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -261,7 +261,7 @@ func TestAFolderInWhichSomethingIsDeleted(t *testing.T) {
 	// Only what is not kept is deleted: that is not a delete of nothing.
 	h.store.limit.Files = 1
 	h.put("w/a.md", "w/b.md", "w/c.md")
-	b, _ = h.store.Keep(nil, h.paths("w"), everything)
+	b, _ = h.store.Keep(nil, h.paths("w"), everything, noEnd)
 	os.Remove(b.Missed[0].Path)
 	item = b.Settle()
 	equal(t, "kept", item.Files, 0)
@@ -275,7 +275,7 @@ func TestALargeFolderDoesNotHoldUpACommand(t *testing.T) {
 	h := newHome(t)
 	h.put("w/a.md", "x.md")
 	maxWandering = -time.Second
-	b, err := h.store.Keep(h.paths("x.md"), h.paths("w"), everything)
+	b, err := h.store.Keep(h.paths("x.md"), h.paths("w"), everything, noEnd)
 	if err != nil || b.Unseen || len(b.Missed) != 0 {
 		t.Fatalf("%+v %v", b, err)
 	}
@@ -283,7 +283,7 @@ func TestALargeFolderDoesNotHoldUpACommand(t *testing.T) {
 	equal(t, "what surely goes is kept all the same", b.Settle().Files, 1)
 
 	// There may be time to see a file and none left to keep it.
-	b, _ = h.store.Keep(nil, h.paths("w/a.md"), everything)
+	b, _ = h.store.Keep(nil, h.paths("w/a.md"), everything, noEnd)
 	if len(b.Missed) != 1 || b.Missed[0] != (Missed{h.path("w/a.md"), 6, NoRoom, true}) {
 		t.Fatalf("missed: %+v", b.Missed)
 	}

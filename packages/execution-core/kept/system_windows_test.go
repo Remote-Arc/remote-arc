@@ -25,3 +25,12 @@ func TestAListSomebodyHasForThemselves(t *testing.T) {
 	equal(t, "listed later", len(h.store.List()), 1)
 	equal(t, "back", h.restore(item.ID).Files, 1)
 }
+
+// Two disks have no folder in common.
+func TestTheFoldersToDeleteOneAtATimeOnTwoDisks(t *testing.T) {
+	for _, order := range [][]file{{{Path: `C:\a\x.md`}, {Path: `D:\b\y.md`}}, {{Path: `D:\b\y.md`}, {Path: `C:\a\x.md`}}} {
+		if got := largest(order); got != nil {
+			t.Errorf("%v: %v", order, got)
+		}
+	}
+}

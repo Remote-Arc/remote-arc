@@ -136,7 +136,7 @@ func TestACommandThatDeletesNothingSaysNothing(t *testing.T) {
 		}
 	}
 	// It may also fail to delete what it names.
-	deletes, err := d.core.keepDeletes("rm "+filepath.ToSlash(d.path("w/a.md")), "", d.policy)
+	deletes, err := d.core.keepDeletes(context.Background(), "rm "+filepath.ToSlash(d.path("w/a.md")), "", d.policy)
 	if err != nil || deletes == nil {
 		t.Fatalf("%v %v", deletes, err)
 	}

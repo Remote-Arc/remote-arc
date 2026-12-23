@@ -68,7 +68,7 @@ func TestCommandsDeleteAtTheSameTime(t *testing.T) {
 	for i := range commands {
 		done.Go(func() {
 			folder := h.path("w/" + string(rune('a'+i)))
-			b, err := stores[i%2].Keep([]string{folder}, nil, everything)
+			b, err := stores[i%2].Keep([]string{folder}, nil, everything, noEnd)
 			if err != nil {
 				t.Error(err)
 				return

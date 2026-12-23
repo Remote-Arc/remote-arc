@@ -12,6 +12,9 @@ import (
 
 // A virus scanner or a backup reads the store at any time. Windows then keeps
 // the file it has open where it is.
+// noEnd: Keep may take as long as it takes.
+var noEnd time.Time
+
 func TestAnotherProgramHasAFileOfTheStoreOpen(t *testing.T) {
 	h := newHome(t)
 	h.put("a.md", "b.md", "c.md")
@@ -121,7 +124,7 @@ func TestADiskTooFullForTheList(t *testing.T) {
 	}
 	equal(t, "at home", h.files(), []string{"a.md", "b.md"})
 
-	if b, err := h.store.Keep(h.paths("a.md"), nil, everything); err == nil {
+	if b, err := h.store.Keep(h.paths("a.md"), nil, everything, noEnd); err == nil {
 		t.Fatalf("kept without a list: %+v", b)
 	}
 	h.nothingLeft()

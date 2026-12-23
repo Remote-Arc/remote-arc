@@ -89,7 +89,7 @@ func TestDeletesWithNothingToKeepAreOnlyCounted(t *testing.T) {
 	if info, _ := os.Stat(h.store.nothingFile()); info.Size() > 1 {
 		t.Fatalf("the count grows without end: %d bytes", info.Size())
 	}
-	if b, err := h.store.Keep(h.paths("w/none"), nil, everything); b != nil || err != nil {
+	if b, err := h.store.Keep(h.paths("w/none"), nil, everything, noEnd); b != nil || err != nil {
 		t.Fatalf("nothing there: %v %v", b, err)
 	}
 }
@@ -98,7 +98,7 @@ func TestTheAgentsOwnFolderIsNotKept(t *testing.T) {
 	h := newHome(t)
 	h.put(".remotearc/config.json", "a.md")
 	for _, name := range []string{".remotearc", ".remotearc/config.json", "."} {
-		if b, err := h.store.Keep(h.paths(name), nil, everything); b != nil || err != nil {
+		if b, err := h.store.Keep(h.paths(name), nil, everything, noEnd); b != nil || err != nil {
 			t.Fatalf("%s: %v %v", name, b, err)
 		}
 	}
@@ -119,7 +119,7 @@ func TestTheAgentsOwnFolderIsNotKept(t *testing.T) {
 func TestAStoreThatCannotBeWritten(t *testing.T) {
 	h := newHome(t)
 	h.put("a.md", ".remotearc")
-	if b, err := h.store.Keep(h.paths("a.md"), nil, everything); b != nil || err == nil {
+	if b, err := h.store.Keep(h.paths("a.md"), nil, everything, noEnd); b != nil || err == nil {
 		t.Fatalf("kept in a file: %v %v", b, err)
 	}
 	h.store.noteNothing()

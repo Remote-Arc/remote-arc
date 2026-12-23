@@ -64,9 +64,9 @@ type settledDelete struct {
 const toldFor = 10 * time.Minute
 
 // keepDeletes keeps the important files that the command is about to delete. An
-// error means that some cannot be kept: the command does not run, unless the AI
-// asks for the same one again.
-func (c *Core) keepDeletes(command, cwd string, p protocol.Policy) (*commandDeletes, error) {
+// error means that some cannot be kept, or not in time: the command does not run.
+// Those that never can be kept are deleted when the AI asks for the same again.
+func (c *Core) keepDeletes(ctx context.Context, command, cwd string, p protocol.Policy) (*commandDeletes, error) {
 	if p.KeepDeleted == nil || !p.KeepDeleted.Enabled {
 		return nil, nil
 	}
@@ -75,7 +75,11 @@ func (c *Core) keepDeletes(command, cwd string, p protocol.Policy) (*commandDele
 		return nil, nil
 	}
 	rules := kept.Rules{Documents: p.KeepDeleted.Documents, Media: p.KeepDeleted.Media, Code: p.KeepDeleted.Code, Folders: p.KeepDeleted.Folders}
-	batch, err := kept.Open().Keep(sure, maybe, rules)
+	batch, err := kept.Open().Keep(sure, maybe, rules, keepBy(ctx))
+	if slow := (*kept.SlowError)(nil); errors.As(err, &slow) {
+		c.deletes.letGo(batch)
+		return nil, needsMoreTime(slow)
+	}
 	if batch == nil {
 		if err == nil {
 			return nil, nil
@@ -87,6 +91,59 @@ func (c *Core) keepDeletes(command, cwd string, p protocol.Policy) (*commandDele
 		return nil, errors.New("IMPORTANT_FILES_NOT_KEPT: nothing was deleted yet. " + warning + " If the user wants them deleted for good, run the same command again.")
 	}
 	return &commandDeletes{core: c, batch: batch}, nil
+}
+
+// keepBy is when everything has to be kept: halfway through the call's time, as
+// deleting many files takes about as long as keeping them. Without an end, the call
+// could be over before the command starts. It then deletes nothing, while the AI
+// hears that the result is unknown, tries again, and it ends the same way.
+func keepBy(ctx context.Context) time.Time {
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		return time.Time{}
+	}
+	return deadline.Add(-time.Until(deadline) / 2)
+}
+
+// letGo takes back what was kept so far of a command that does not run. Many files
+// take a while, and the AI need not wait for all of it.
+func (d *deletesHeld) letGo(batch *kept.Batch) {
+	gone := make(chan struct{})
+	d.tidying.Go(func() { defer close(gone); batch.Cancel() })
+	select {
+	case <-gone:
+	case <-time.After(letGoWait):
+	}
+}
+
+const letGoWait = 2 * time.Second
+
+// needsMoreTime tells an AI which time limit is enough. The Relay waits this much
+// longer than it, and never less than 45 seconds (devices/call-timeout.ts there), for
+// a command in the background too.
+func needsMoreTime(slow *kept.SlowError) error {
+	const most, longer, step = 120 * time.Second, 5 * time.Second, 10 * time.Second
+	what := "the files this command deletes"
+	if slow.Files > 0 {
+		what = files(slow.Files, "important file") + " that this command deletes"
+	}
+	advice := "That takes longer than one call may, so delete a smaller part at a time."
+	if len(slow.Largest) > 0 {
+		parts := []string{}
+		for _, part := range slow.Largest {
+			parts = append(parts, fmt.Sprintf("%s (%s)", part.Path, files(part.Files, "file")))
+		}
+		advice = "That takes longer than one call may, so delete one folder at a time. The largest are " + strings.Join(parts, ", ") + "."
+	}
+	if slow.Needs <= (most+longer)/2 {
+		// Twice, for keepBy, and half as long again: no disk is always as fast.
+		limit := (3*slow.Needs - longer + step - 1).Truncate(step)
+		if slow.Needs == 0 {
+			limit = most
+		}
+		advice = fmt.Sprintf("Run the same command again with timeout_ms %d. In the background it has no more time than now.", min(max(limit, step), most).Milliseconds())
+	}
+	return fmt.Errorf("UNDO_NEEDS_MORE_TIME: nothing was deleted. This computer first keeps %s, so that they can be put back, and there was not enough time for that. %s", what, advice)
 }
 
 // tellFirst reports whether the AI has yet to be told about this command.

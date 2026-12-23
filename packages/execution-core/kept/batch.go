@@ -2,9 +2,12 @@ package kept
 
 import (
 	"errors"
+	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -23,14 +26,37 @@ type Batch struct {
 	item     Item
 	contents contents
 	until    time.Time
+	// by is when it all has to be done; zero when it may take as long as it takes.
+	by time.Time
+}
+
+// SlowError: there was no time to keep all of it. Files is how many there are to
+// keep, and Needs about how long that takes; each is 0 when it was not known yet.
+// Largest are the folders among them with the most files, to delete one at a time.
+type SlowError struct {
+	Files   int
+	Needs   time.Duration
+	Largest []Part
+}
+
+// Part is a folder, and how many of the files are in it.
+type Part struct {
+	Path  string
+	Files int
+}
+
+func (e *SlowError) Error() string {
+	return fmt.Sprintf("no time to keep %d deleted files, which takes about %s", e.Files, e.Needs)
 }
 
 // Keep gives every important file among the targets a second name in the store.
 // maybe are folders in which the command deletes something, without saying what.
 // It returns nil when none of them exists. An error means nothing can be kept on
-// this computer now; the command itself is not affected.
-func (s *Store) Keep(targets, maybe []string, rules Rules) (*Batch, error) {
-	w := walker{rules: rules, around: lookAround(rules), seen: map[string]bool{}, folders: map[string]folder{}}
+// this computer now; the command itself is not affected. With a SlowError, which
+// is the one that comes with a batch, it was not done by the time in by.
+func (s *Store) Keep(targets, maybe []string, rules Rules, by time.Time) (*Batch, error) {
+	began := clock()
+	w := walker{by: by, rules: rules, around: lookAround(rules), seen: map[string]bool{}, folders: map[string]folder{}}
 	item := Item{ID: s.newID(), Created: s.now().UTC()}
 	item.Expires = item.Created.Add(s.limit.Age)
 	look := func(paths []string) {
@@ -42,13 +68,16 @@ func (s *Store) Keep(targets, maybe []string, rules Rules) (*Batch, error) {
 	}
 	look(targets)
 	if len(maybe) > 0 {
-		w.until = time.Now().Add(maxWandering)
+		w.until = clock().Add(maxWandering)
 		look(maybe)
 	}
 	if len(item.Targets) == 0 {
 		return nil, nil
 	}
-	b := &Batch{store: s, item: item, Unseen: w.unseen, until: w.until, release: func() {}}
+	b := &Batch{store: s, item: item, Unseen: w.unseen, until: w.until, by: by, release: func() {}}
+	if late(by) {
+		return b, &SlowError{}
+	}
 	b.contents.Files, b.Missed = fit(w.files, s.limit)
 	sort.Slice(b.Missed, func(i, j int) bool { return b.Missed[i].Bytes > b.Missed[j].Bytes })
 	if len(b.contents.Files) == 0 {
@@ -80,20 +109,69 @@ func (s *Store) Keep(targets, maybe []string, rules Rules) (*Batch, error) {
 	}
 	// The list is written first. A stop from here on leaves nothing that the
 	// next start cannot sort out: every original is still where it was.
-	b.link(false)
-	if err := s.save(b.item, b.contents); err != nil {
-		b.Cancel()
-		return nil, err
+	linking, all := clock(), len(b.contents.Files)
+	done := b.link(false)
+	if done == all {
+		if err := s.save(b.item, b.contents); err != nil {
+			b.Cancel()
+			return nil, err
+		}
+		done += b.link(true)
 	}
-	b.link(true)
+	if done < 2*all {
+		slow := &SlowError{Files: all, Largest: largest(b.contents.Files)}
+		if done > 0 {
+			each := float64(clock().Sub(linking)) / float64(done)
+			slow.Needs = linking.Sub(began) + time.Duration(each*float64(2*all))
+		}
+		return b, slow
+	}
 	sort.Slice(b.Missed, func(i, j int) bool { return b.Missed[i].Bytes > b.Missed[j].Bytes })
 	return b, nil
 }
 
+// largest are up to four folders that hold the most of the files, side by side in the
+// folder that holds them all. There are none when the files lie in that one itself,
+// or no folder holds them all.
+func largest(files []file) []Part {
+	common := filepath.Dir(files[0].Path)
+	for _, f := range files {
+		for !within(f.Path, common) {
+			above := filepath.Dir(common)
+			if above == common {
+				return nil // on two disks of a Windows computer
+			}
+			common = above
+		}
+	}
+	count := map[string]int{}
+	for _, f := range files {
+		below, err := filepath.Rel(common, f.Path)
+		if name, _, inside := strings.Cut(below, string(filepath.Separator)); err == nil && inside {
+			count[filepath.Join(common, name)]++
+		}
+	}
+	parts := []Part{}
+	for path, n := range count {
+		parts = append(parts, Part{Path: path, Files: n})
+	}
+	sort.Slice(parts, func(i, j int) bool {
+		if parts[i].Files != parts[j].Files {
+			return parts[i].Files > parts[j].Files
+		}
+		return parts[i].Path < parts[j].Path
+	})
+	return parts[:min(len(parts), 4)]
+}
+
 // link gives the files their second names; before that, it notes how many
-// names each has, to tell a moved file from a deleted one later.
-func (b *Batch) link(now bool) {
+// names each has, to tell a moved file from a deleted one later. It returns with
+// how many files it got through by the time in by.
+func (b *Batch) link(now bool) int {
 	for i := range b.contents.Files {
+		if late(b.by) {
+			return i
+		}
 		f := &b.contents.Files[i]
 		if f.Link != "" {
 			continue
@@ -106,6 +184,7 @@ func (b *Batch) link(now bool) {
 			b.Missed = append(b.Missed, Missed{Path: f.Path, Bytes: f.Bytes, Reason: Refused, Maybe: f.maybe})
 		}
 	}
+	return len(b.contents.Files)
 }
 
 // Cancel is for a command that does not run after all.

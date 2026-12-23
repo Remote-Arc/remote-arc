@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"errors"
+	"net"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -12,6 +13,25 @@ import (
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/trial"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 )
+
+// dialFunc makes the connection to the Relay. Tests connect in memory, where a
+// clock of their own can run.
+type dialFunc func(ctx context.Context, network, address string) (net.Conn, error)
+
+// identityValid reports whether this computer is still paired as it was when the
+// Agent started, and takes over what else was saved since then.
+func (a *Agent) identityValid() bool {
+	saved, e := a.Load()
+	cfg := a.cfg()
+	valid := e == nil && saved.DeviceID == cfg.DeviceID && saved.DeviceToken == cfg.DeviceToken
+	if valid {
+		a.mu.Lock()
+		a.Config.BackgroundEnabled = saved.BackgroundEnabled
+		a.Config.Extra = saved.Extra
+		a.mu.Unlock()
+	}
+	return valid
+}
 
 // connect makes one connection to the Relay and keeps it until it ends. It
 // returns how long to wait before the next one, and an error only when there
@@ -28,7 +48,7 @@ func (a *Agent) connect(ctx context.Context, cfg config.Config) (time.Duration, 
 		u.Scheme = "ws"
 	}
 	u.Path = "/agent"
-	dialer := websocket.Dialer{HandshakeTimeout: 15 * time.Second, Proxy: http.ProxyFromEnvironment}
+	dialer := websocket.Dialer{HandshakeTimeout: 15 * time.Second, Proxy: http.ProxyFromEnvironment, NetDialContext: a.dial}
 	conn, resp, e := dialer.DialContext(ctx, u.String(), http.Header{"Authorization": []string{"Bearer " + cfg.DeviceToken}})
 	if e != nil {
 		if resp != nil && resp.Body != nil {

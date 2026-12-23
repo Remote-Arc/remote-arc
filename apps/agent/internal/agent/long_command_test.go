@@ -52,7 +52,9 @@ func (r *callingRelay) command(t *testing.T, id string) (command commandAnswer) 
 // the Relay waits relayAllows longer.
 func runToItsLimit(t *testing.T, relay *callingRelay, relayAllows time.Duration) commandAnswer {
 	t.Helper()
-	const limit = time.Second
+	// The Relay's time runs from before the start, so this is also about how long a
+	// slow computer may take to start it and still have time to report on its stop.
+	const limit = 5 * time.Second
 	began := time.Now()
 	relay.send(t, map[string]any{"type": "call", "id": "long", "tool": "start_process",
 		"arguments":  map[string]any{"command": leavesAHelper(), "timeout_ms": limit.Milliseconds()},

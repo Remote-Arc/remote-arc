@@ -319,7 +319,7 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 				return protocol.Result{}, errors.New("Invalid managed process duration.")
 			}
 		}
-		deletes, err := c.keepDeletes(command, cwd, p)
+		deletes, err := c.keepDeletes(ctx, command, cwd, p)
 		if err != nil {
 			return protocol.Result{}, err
 		}

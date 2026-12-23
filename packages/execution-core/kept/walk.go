@@ -64,7 +64,9 @@ var maxWandering = 1500 * time.Millisecond
 
 type walker struct {
 	// until is set while such folders are looked through.
-	until   time.Time
+	until time.Time
+	// by is when all of it has to be done (Batch).
+	by      time.Time
 	rules   Rules
 	around  surroundings
 	looked  int
@@ -86,7 +88,10 @@ func (w *walker) leave(why Reason) {
 	w.at.NotKept[why]++
 }
 
-func late(until time.Time) bool { return !until.IsZero() && time.Now().After(until) }
+// clock tells whether the time for something is over. Tests set it.
+var clock = time.Now
+
+func late(until time.Time) bool { return !until.IsZero() && clock().After(until) }
 
 // target looks through one path the command deletes.
 func (w *walker) target(path string) (Target, bool) {
@@ -126,6 +131,9 @@ func (w *walker) dir(path string, info fs.FileInfo, in place) {
 	before := len(w.files)
 	entries, _ := os.ReadDir(path)
 	for _, entry := range entries {
+		if late(w.by) {
+			return
+		}
 		if w.looked >= maxLooked || late(w.until) {
 			w.at.More, w.unseen = true, w.unseen || w.until.IsZero()
 			break

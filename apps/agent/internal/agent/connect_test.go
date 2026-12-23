@@ -39,6 +39,19 @@ func answering(status int) http.HandlerFunc {
 
 func healthy(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(`{"ok":true}`)) }
 
+// clockSpeed makes a minute of a connection's life pass in 1.2 seconds.
+const clockSpeed = 50
+
+func fastConnectionClock(t *testing.T) {
+	usual, closer, steady, second, hello, wait := usualRhythm, closeRhythm, steadyAfter, aSecond, helloEvery, computerStateWait
+	usualRhythm = rhythm{usual.ping / clockSpeed, usual.silence / clockSpeed}
+	closeRhythm = rhythm{closer.ping / clockSpeed, closer.silence / clockSpeed}
+	steadyAfter, aSecond, helloEvery, computerStateWait = steady/clockSpeed, second/clockSpeed, hello/clockSpeed, wait/clockSpeed
+	t.Cleanup(func() {
+		usualRhythm, closeRhythm, steadyAfter, aSecond, helloEvery, computerStateWait = usual, closer, steady, second, hello, wait
+	})
+}
+
 // onTrial runs a release on trial against a service, a minute per look at the
 // clock, until it wants to go back or has tried to connect attempts times.
 func onTrial(t *testing.T, relay, health http.HandlerFunc, attempts int32, prepare ...func(*Agent)) (wentBack bool, err error) {

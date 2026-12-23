@@ -13,6 +13,7 @@ All notable changes to Remote Arc are documented here.
 
 - When your AI's command deletes documents, photos, videos or code, or anything in Desktop, Documents or Pictures, this computer now keeps those files for 7 days. Your AI can put them back when you ask. The files stay on your computer and are never uploaded.
 - When an important file cannot be kept, because it is too large or on another disk, the Agent deletes nothing at first and tells your AI which file it is. A routine that runs by itself is not stopped.
+- When there are so many files that keeping them would take longer than your AI's command may, nothing is deleted, and your AI is told how much time to allow.
 - What a program can make again, such as build output and downloaded packages, is not kept. At most 5 GB are kept, and less on a nearly full disk.
 - With `--safe`, nothing can be put back or removed from the Dashboard either.
 

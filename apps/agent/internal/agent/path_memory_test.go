@@ -1,17 +1,14 @@
 package agent
 
 import (
-	"context"
-	"math"
 	"net/http"
-	"net/http/httptest"
 	"slices"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 )
 
 // dyingPath is a way to the Relay that works for a while after each connection
@@ -23,8 +20,10 @@ type dyingPath struct {
 	// onlyPings leaves every hello but the first unanswered, so nothing but the
 	// pings keeps a connection: a slow computer's hellos can be far apart.
 	onlyPings bool
-	mu        sync.Mutex
-	seen      []pathConnection
+	// late is how long the answer to a ping takes, by the connection's age.
+	late func(age time.Duration) time.Duration
+	mu   sync.Mutex
+	seen []pathConnection
 }
 
 type pathConnection struct {
@@ -56,7 +55,14 @@ func (p *dyingPath) ServeHTTP(w http.ResponseWriter, request *http.Request) {
 		if dead() {
 			return nil
 		}
-		return conn.WriteControl(websocket.PongMessage, []byte(data), time.Now().Add(time.Second))
+		answer := func() error {
+			return conn.WriteControl(websocket.PongMessage, []byte(data), time.Now().Add(time.Second))
+		}
+		if p.late == nil {
+			return answer()
+		}
+		time.AfterFunc(p.late(time.Since(from)), func() { _ = answer() })
+		return nil
 	})
 	for {
 		var frame map[string]any
@@ -94,34 +100,8 @@ func (p *dyingPath) connections() []pathConnection {
 func (p *dyingPath) lasts(age time.Duration) func() bool {
 	return func() bool {
 		seen := p.connections()
-		return len(seen) > 2 || len(seen) == 2 && time.Since(seen[1].began) > age/clockSpeed
+		return len(seen) > 2 || len(seen) == 2 && time.Since(seen[1].began) > age
 	}
-}
-
-func runOver(t *testing.T, path *dyingPath, until func() bool) {
-	t.Helper()
-	t.Setenv("REMOTEARC_HOME", t.TempDir())
-	server := httptest.NewServer(path)
-	defer server.Close()
-	cfg := config.Config{DeviceID: "restless", DeviceToken: "private-token", Origin: server.URL, Mode: "managed"}
-	if err := config.Save(cfg); err != nil {
-		t.Fatal(err)
-	}
-	a := New(cfg, "test", false, nil)
-	a.Background = fakeBackground{}
-	a.capacity = &capacityProbe{last: time.Now().Add(time.Hour)}
-	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
-	defer cancel()
-	done := make(chan error, 1)
-	go func() { done <- a.Run(ctx) }()
-	for ctx.Err() == nil && !until() {
-		time.Sleep(5 * time.Millisecond)
-	}
-	if ctx.Err() != nil {
-		t.Error("the scenario did not finish")
-	}
-	cancel()
-	<-done
 }
 
 // A path that dies a minute into every connection. The first one is still
@@ -129,111 +109,94 @@ func runOver(t *testing.T, path *dyingPath, until func() bool) {
 // show the close one. The computer is reachable for clearly more of the time,
 // and does not reconnect half as often again.
 func TestAPathThatKeepsDyingIsNoticedSooner(t *testing.T) {
-	fastConnectionClock(t)
-	// Only the first report of each connection: how long one takes to write
-	// depends on the computer, and one that is under way holds up the reconnect.
-	helloEvery = time.Hour
-	// The answer at 60 seconds still arrives, and the next one, at 70, does not.
-	// Halfway between them, so that neither is decided by a slow computer.
-	const works = 65 * time.Second
-	// From a connection's first report to the next connection. The first Agent
-	// shows the later rounds, each one its first, and the middle ones count.
-	var first, later []float64
-	cut := 0
-	for len(first) < 5 || len(later) < 7 {
-		path := &dyingPath{works: func(int) time.Duration { return works / clockSpeed }}
-		connections := 2 + max(0, 7-len(later))
-		runOver(t, path, func() bool { return len(path.connections()) >= connections })
+	synctest.Test(t, func(t *testing.T) {
+		// The answer at 60 seconds still arrives, and the next one, at 70, does not.
+		const works, rounds = 65 * time.Second, 8
+		path := &dyingPath{onlyPings: true, works: func(int) time.Duration { return works }}
+		live(t, path, fakeBackground{}, func() bool { return len(path.connections()) > rounds })
 		seen := path.connections()
-		for n := range len(seen) - 1 {
-			// The Agent gave up while the path still worked: the computer stood still
-			// for 0.6 seconds, 30 on this clock. That says nothing about the path, so
-			// another round takes its place. An Agent that does it by itself fails.
-			lasted := seen[n+1].began.Sub(seen[n].reported)
-			if seen[n].reported.IsZero() || lasted < works/clockSpeed {
-				if cut++; cut > 8 {
-					t.Fatalf("given up %d times while the path worked", cut)
-				}
-				continue
-			}
+		for n := range rounds {
+			want := 91 * time.Second
 			if n == 0 {
-				first = append(first, lasted.Seconds()*clockSpeed)
-			} else {
-				later = append(later, lasted.Seconds()*clockSpeed)
+				want = 136 * time.Second
 			}
-			if next := seen[n+1]; !next.reported.IsZero() && next.previous["reason"] != "no_answer" {
-				t.Errorf("connection %d: reason %v", n+1, next.previous["reason"])
+			next := seen[n+1]
+			if cycle := next.began.Sub(seen[n].began); cycle.Round(time.Second) != want {
+				t.Errorf("connection %d: %s until the next one, want %s", n, cycle, want)
+			}
+			if !next.reported.IsZero() && next.previous["reason"] != "no_answer" {
+				t.Errorf("connection %d ended with %v, want no_answer", n, next.previous["reason"])
 			}
 		}
-		if t.Failed() {
-			return
+	})
+}
+
+// afterOneSilence is a path whose first connection is silent, so that the next
+// one is watched closely. That one works.
+func afterOneSilence(onlyPings bool) *dyingPath {
+	return &dyingPath{onlyPings: onlyPings, works: func(connection int) time.Duration {
+		if connection == 0 {
+			return 0
 		}
-	}
-	middle := func(rounds []float64) float64 {
-		slices.Sort(rounds)
-		return rounds[len(rounds)/2]
-	}
-	before, after := middle(first), middle(later)
-	perHour := func(cycle float64) float64 { return 3600 / cycle }
-	online := func(cycle float64) float64 { return 100 * works.Seconds() / cycle }
-	t.Logf("before: a cycle of %.0f s, %.1f reconnects an hour, reachable %.0f%% of the time", before, perHour(before), online(before))
-	t.Logf("after:  a cycle of %.0f s, %.1f reconnects an hour, reachable %.0f%% of the time", after, perHour(after), online(after))
-	t.Logf("rounds: %.0f, then %.0f; %d left out", first, later, cut)
-	if math.Abs(before-136) > 8 || math.Abs(after-91) > 8 {
-		t.Errorf("cycles of %.0f and %.0f s, want about 136 and 91", before, after)
-	}
-	if growth := perHour(after) / perHour(before); growth > 1.55 {
-		t.Errorf("%.2f times the reconnects", growth)
-	}
+		return 24 * time.Hour
+	}}
+}
+
+func holdsAfter(t *testing.T, held time.Duration) {
+	t.Helper()
+	usual := steadyAfter
+	steadyAfter = held
+	t.Cleanup(func() { steadyAfter = usual })
 }
 
 // One connection that holds is enough to go back to the usual rhythm, within
 // that same connection.
 func TestAConnectionThatHoldsBringsBackTheUsualRhythm(t *testing.T) {
-	fastConnectionClock(t)
-	steadyAfter = 95 * time.Second / clockSpeed // between two pings
-	path := &dyingPath{works: func(connection int) time.Duration {
-		if connection == 0 {
-			return 0
+	synctest.Test(t, func(t *testing.T) {
+		holdsAfter(t, 95*time.Second) // between two pings
+		path := afterOneSilence(false)
+		live(t, path, fakeBackground{}, path.lasts(300*time.Second))
+		seen := path.connections()
+		if len(seen) != 2 {
+			t.Fatalf("%d connections, want the second one kept", len(seen))
 		}
-		return time.Hour
-	}}
-	runOver(t, path, path.lasts(300*time.Second))
-	seen := path.connections()
-	if len(seen) != 2 {
-		t.Fatalf("%d connections, want the second one kept", len(seen))
-	}
-	var closely, usually int
-	for _, at := range seen[1].pings {
-		if at.Sub(seen[1].reported) < steadyAfter {
-			closely++
-		} else {
-			usually++
+		var closely, usually int
+		for _, at := range seen[1].pings {
+			if at.Sub(seen[1].reported) < steadyAfter {
+				closely++
+			} else {
+				usually++
+			}
 		}
-	}
-	if closely < 8 || closely > 10 {
-		t.Errorf("%d pings in the first 95 s, want one every 10", closely)
-	}
-	if usually < 12 || usually > 15 { // the close rhythm would send 21
-		t.Errorf("%d pings in the next 205 s, want one at once and then every 15", usually)
-	}
+		if closely != 9 || usually != 14 {
+			t.Errorf("%d pings in the first 95 s and %d in the next 205 s, want 9, one every 10 s, and 14, one at once and then every 15 s", closely, usually)
+		}
+	})
 }
 
-// The usual rhythm returns between two pings, when the time allowed for the next
-// answer is still the short one. Nothing but pings is answered here, so the
-// connection holds only if that moment asks for an answer at once.
+// The usual rhythm returns between two pings, up to ten seconds after the last
+// answer. The time allowed for the next one is still the short one, 30 seconds.
+// The next ping is 15 seconds away, so if its answer then takes a while, that time
+// runs out. The connection holds because that moment asks for an answer at once.
+// Nothing but pings is answered here.
 func TestTheReturnToTheUsualRhythmKeepsTheConnection(t *testing.T) {
-	fastConnectionClock(t)
-	steadyAfter = 98 * time.Second / clockSpeed
-	path := &dyingPath{onlyPings: true, works: func(connection int) time.Duration {
-		if connection == 0 {
-			return 0
-		}
-		return time.Hour
-	}}
-	runOver(t, path, path.lasts(300*time.Second))
-	if seen := path.connections(); len(seen) != 2 {
-		t.Errorf("%d connections, want the second one kept: it ended with %v", len(seen), seen[len(seen)-1].previous)
+	for after := 90 * time.Second; after <= 90*time.Second+closeRhythm.ping; after += time.Second {
+		t.Run(after.String(), func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				holdsAfter(t, after)
+				path := afterOneSilence(true)
+				path.late = func(age time.Duration) time.Duration {
+					if age < after {
+						return 0
+					}
+					return 12 * time.Second
+				}
+				live(t, path, fakeBackground{}, path.lasts(300*time.Second))
+				if seen := path.connections(); len(seen) != 2 {
+					t.Errorf("the second connection was not kept: it ended after %s with %v", seen[2].began.Sub(seen[1].began), seen[2].previous)
+				}
+			})
+		})
 	}
 }
 

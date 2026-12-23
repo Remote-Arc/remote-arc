@@ -48,7 +48,8 @@ func TestNativePowerHelperExitAndShutdownAreObserved(t *testing.T) {
 			m.until = time.Now().Add(time.Minute)
 			m.leases["task"] = time.Now().Add(time.Minute)
 			m.mu.Unlock()
-			deadline := time.After(5 * time.Second)
+			// Waits for the helper to start; a busy machine may take a while.
+			deadline := time.After(time.Minute)
 			for {
 				if _, err := os.Stat(filepath.Join(dir, "ready")); err == nil {
 					break

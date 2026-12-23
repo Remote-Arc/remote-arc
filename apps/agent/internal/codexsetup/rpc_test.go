@@ -220,6 +220,15 @@ func fixtureRPC(t *testing.T, replies map[string][]map[string]any) (*rpcClient, 
 
 func fixtureRPCProfile(t *testing.T, profile string, replies map[string][]map[string]any) *rpcClient {
 	t.Helper()
+	rpc, _ := fixtureRPCContext(t, profile, replies)
+	return rpc
+}
+
+// fixtureRPCContext also returns the context the fake codex runs under. Its
+// deadline only stops a broken test: a busy machine may start the fake slowly,
+// and every call returns as soon as the fake answers.
+func fixtureRPCContext(t *testing.T, profile string, replies map[string][]map[string]any) (*rpcClient, context.Context) {
+	t.Helper()
 	b, err := json.Marshal(replies)
 	if err != nil {
 		t.Fatal(err)
@@ -232,14 +241,14 @@ func fixtureRPCProfile(t *testing.T, profile string, replies map[string][]map[st
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	t.Cleanup(cancel)
 	rpc, err := startRPC(ctx, binary, profile)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(rpc.close)
-	return rpc
+	return rpc, ctx
 }
 
 func ok(value any) map[string]any { return map[string]any{"result": value} }
@@ -262,9 +271,14 @@ func TestRPCRejectsProviderPromptsMalformedOversizeAndEOF(t *testing.T) {
 	for mode, code := range map[string]string{"provider_request": "PROVIDER_ACTION_REQUIRED", "invalid": "CLIENT_PROTOCOL_INVALID", "oversize": "CLIENT_DISCONNECTED", "disconnect": "CLIENT_DISCONNECTED"} {
 		t.Run(mode, func(t *testing.T) {
 			t.Setenv("REMOTEARC_CODEX_TEST_MODE", mode)
-			rpc, _ := fixtureRPC(t, nil)
+			rpc, ctx := fixtureRPCContext(t, t.TempDir(), nil)
 			var result json.RawMessage
 			err := rpc.call("fixture/read", map[string]any{}, &result)
+			// A deadline that kills the fake also gives CLIENT_DISCONNECTED, so
+			// the call must have ended because of the fake's own reply or exit.
+			if ctx.Err() != nil {
+				t.Fatalf("%s: the fixture's deadline ended the call, not the fake: %v", mode, err)
+			}
 			expectCode(t, err, code)
 			if strings.Contains(err.Error(), "PRIVATE_VENDOR_DIAGNOSTIC") {
 				t.Fatal("private diagnostic exposed")

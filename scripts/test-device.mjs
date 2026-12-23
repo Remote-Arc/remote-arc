@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { runTogether } from "./task-manifest.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 // Distribution tests start the ordinary Agent entry point, whose optional
 // integrations must never register into the developer's real client profiles.
@@ -58,19 +59,38 @@ if (coreFormat.error || coreFormat.status !== 0 || coreFormat.stdout.trim()) {
   throw coreFormat.error ?? new Error("Go core files need gofmt: " + coreFormat.stdout);
 }
 run("go", ["vet", "./..."], { cwd: coreDirectory });
-run("go", ["test", "-race", "-count=1", "./..."], {
-  cwd: coreDirectory,
-  env: { ...process.env, CGO_ENABLED: "1" },
-});
 run("go", ["vet", "./..."], { cwd: directory });
-run("go", ["test", "-race", "-count=1", "./..."], {
-  cwd: directory,
-  env: {
-    ...process.env,
-    CGO_ENABLED: "1",
-    ...(process.env.REMOTEARC_TEST_CC ? { CC: process.env.REMOTEARC_TEST_CC } : {}),
+// The Core's and the Agent's race tests mostly wait (on timers, processes and
+// browsers), so they run at the same time: the job takes as long as the Agent's.
+// The Agent's, the longer, prints as it goes, so a job stopped at its time limit
+// still shows how far it got; the Core's is printed whole when it ends, so the
+// two never mix. Both run to the end and both failures are told.
+await runTogether([
+  {
+    name: "Go Core tests",
+    command: "go",
+    quiet: true,
+    args: ["test", "-race", "-count=1", "./..."],
+    options: { cwd: coreDirectory, env: { ...process.env, CGO_ENABLED: "1" } },
   },
-});
+  {
+    name: "Go Agent tests",
+    command: "go",
+    quiet: false,
+    // -timeout limits how long each package's tests take in all, not any one
+    // test's wait. Go's default of 10 minutes is too close for browserrunner,
+    // which took 574 seconds on macOS; the job's own 20-minute limit stays.
+    args: ["test", "-race", "-count=1", "-timeout=15m", "./..."],
+    options: {
+      cwd: directory,
+      env: {
+        ...process.env,
+        CGO_ENABLED: "1",
+        ...(process.env.REMOTEARC_TEST_CC ? { CC: process.env.REMOTEARC_TEST_CC } : {}),
+      },
+    },
+  },
+]);
 const require = createRequire(path.join(root, "packages/cli/package.json"));
 run(process.execPath, [
   require.resolve("tsx/cli"),

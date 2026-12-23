@@ -124,14 +124,16 @@ def ordinary_start(binary, env, fixture, should_skip=False, launcher=None):
                              "get_file_info", "list_processes", "list_undo_actions",
                              "background_agent_status", "set_background_agent", "set_task_keep_awake",
                              "goal_workspace", "agent_execution_log", "set_device_runtime"}
-            # Safe mode gained two read-only tools after the oldest public
-            # candidate: list_agent_sessions (metadata) and then send_file,
-            # which only reads a file to copy it to the owner's other computer
-            # (the native CLI test counts the same 15). Accept exactly those
+            # Safe mode gained three read-only tools after the oldest public
+            # candidate: list_agent_sessions (metadata), then send_file, which
+            # only reads a file to copy it to the owner's other computer, then
+            # list_deleted_files, without the requests that put back or empty
+            # (the native CLI test counts the same 16). Accept exactly those
             # generations; writes/process execution stay absent.
             actual_safe = set(hello["tools"])
             assert actual_safe in (expected_safe, expected_safe | {"list_agent_sessions"},
-                                   expected_safe | {"list_agent_sessions", "send_file"}), sorted(actual_safe)
+                                   expected_safe | {"list_agent_sessions", "send_file"},
+                                   expected_safe | {"list_agent_sessions", "send_file", "list_deleted_files"}), sorted(actual_safe)
             assert len(actual_safe) == len(hello["tools"]), "duplicate advertised tools"
             kind, _, reply = relay.messages.get(timeout=5)
             assert kind == "read" and not reply.get("error") and "synthetic-file-ok" in json.dumps(reply)

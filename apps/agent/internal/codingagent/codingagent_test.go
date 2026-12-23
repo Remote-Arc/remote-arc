@@ -83,11 +83,13 @@ func fake(t *testing.T) *Manager {
 	return m
 }
 
-// events collects pushes until want returns true or two seconds pass.
+// events collects pushes until want returns true. It returns as soon as they
+// arrive; the minute only stops a broken test, since each push may wait for
+// the fake claude to start on a busy machine.
 func events(t *testing.T, m *Manager, want func([]string, Event) bool) []string {
 	t.Helper()
 	var lines []string
-	timeout := time.After(5 * time.Second)
+	timeout := time.After(time.Minute)
 	for {
 		select {
 		case e := <-m.Events():

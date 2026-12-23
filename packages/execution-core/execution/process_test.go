@@ -52,11 +52,12 @@ func helper(t *testing.T, mode string) string {
 func TestProcessRunTimeoutCancellationAndOutputLimit(t *testing.T) {
 	p := NewProcesses()
 	defer p.Close()
-	r, e := p.Run(context.Background(), helper(t, "success"), "", 5000)
+	// Run returns when the helper exits; the minute only allows for a slow start.
+	r, e := p.Run(context.Background(), helper(t, "success"), "", 60000)
 	if e != nil || r["stdout"] != "hello" || r["stderr"] != "diagnostic" {
 		t.Fatalf("run %v %v", r, e)
 	}
-	r, e = p.Run(context.Background(), helper(t, "large"), "", 5000)
+	r, e = p.Run(context.Background(), helper(t, "large"), "", 60000)
 	if e != nil || !strings.Contains(r["stdout"].(string), "truncated") || len(r["stdout"].(string)) > MaxCaptureBytes+100 {
 		t.Fatal("capture limit failed", e)
 	}

@@ -60,6 +60,7 @@ func fakeClaude() {
 	switch args[1] {
 	case "list":
 		if mode == "list-timeout" {
+			_ = os.WriteFile(os.Getenv("REMOTEARC_CLAUDE_TEST_LIST_STARTED"), nil, 0600)
 			time.Sleep(time.Minute)
 		}
 		fmt.Print(os.Getenv("REMOTEARC_CLAUDE_TEST_LIST"))
@@ -291,6 +292,7 @@ func TestDriftConflictInvalidMissingUnsupportedAndTimeout(t *testing.T) {
 	for _, scenario := range []string{"drift", "name-conflict", "invalid", "missing", "old", "cloud-unknown", "timeout", "blocked", "disconnected"} {
 		t.Run(scenario, func(t *testing.T) {
 			req, file, _ := fixture(t)
+			listStarted := filepath.Join(t.TempDir(), "list-started")
 			switch scenario {
 			case "drift":
 				requireResult(t, req, "installed")
@@ -308,16 +310,33 @@ func TestDriftConflictInvalidMissingUnsupportedAndTimeout(t *testing.T) {
 				t.Setenv("REMOTEARC_CLAUDE_TEST_LIST", "claude.ai my custom device: ✓ Connected")
 			case "timeout":
 				t.Setenv("REMOTEARC_CLAUDE_TEST_MODE", "list-timeout")
+				t.Setenv("REMOTEARC_CLAUDE_TEST_LIST_STARTED", listStarted)
 			case "blocked":
 				writeFixture(t, filepath.Join(filepath.Dir(file), "settings.json"), `{"allowedMcpServers":[]}`)
 			}
 			before, _ := os.ReadFile(file)
-			limit := 5 * time.Second
-			if scenario == "timeout" {
-				limit = 500 * time.Millisecond
-			}
-			ctx, cancel := context.WithTimeout(context.Background(), limit)
+			// Each scenario starts the fake claude several times and Run caps
+			// itself at 25 seconds, so a busy machine must not turn a slow start
+			// into a different failure. Only "timeout" tests a hung step: its
+			// half second starts once "mcp list" is running, so the earlier
+			// steps do not count against it.
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 			defer cancel()
+			if scenario == "timeout" {
+				go func() {
+					for ctx.Err() == nil {
+						if _, err := os.Stat(listStarted); err == nil {
+							select {
+							case <-time.After(500 * time.Millisecond):
+								cancel()
+							case <-ctx.Done():
+							}
+							return
+						}
+						time.Sleep(10 * time.Millisecond)
+					}
+				}()
+			}
 			r, e := Run(ctx, req)
 			if e == nil || r.Status != "setup_skipped" || r.ToolsVerified {
 				t.Fatal(r, e)

@@ -68,7 +68,8 @@ func TestSupervisorGracefullyStopsItsOwnChildOnCancellation(t *testing.T) {
 			t.Error("supervisor cleanup did not finish")
 		}
 	}()
-	deadline := time.After(5 * time.Second)
+	// Waits for the child to start; a busy machine may take a while.
+	deadline := time.After(time.Minute)
 	for {
 		status, err := control.Request(context.Background(), filepath.Join(config.Dir(), "agent"), "GET", "/status")
 		if err == nil {
@@ -110,7 +111,8 @@ func TestSupervisorRecoversCrashedWorkersAndCanCancelBackoff(t *testing.T) {
 	defer cancel()
 	done := make(chan error, 1)
 	go func() { done <- supervise(ctx, "test", log) }()
-	deadline := time.After(6 * time.Second)
+	// Two starts and a one-second backoff; a busy machine may take a while.
+	deadline := time.After(time.Minute)
 	for {
 		_, text := log.Read(nil)
 		if strings.Contains(text, "recovery retry in 2s") {

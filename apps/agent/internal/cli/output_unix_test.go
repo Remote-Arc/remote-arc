@@ -8,12 +8,14 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/journal"
 )
 
 // A broken output is an error to the Agent and no longer its end. The commands
 // it runs keep the default, so `yes | head -1` still stops.
 func TestOutliveOutput(t *testing.T) {
-	stop := outliveOutput()
+	stop := outliveOutput(&journal.Journal{Dir: t.TempDir()})
 	defer stop()
 	read, write, err := os.Pipe()
 	if err != nil {

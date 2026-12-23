@@ -2,10 +2,13 @@ package cli
 
 import (
 	"io"
+	"log"
 	"os"
 	"os/signal"
 	"sync"
 	"syscall"
+
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/journal"
 )
 
 // synchronizedWriter is the Agent's output: one line at a time, whoever writes.
@@ -31,8 +34,19 @@ func (s *synchronizedWriter) Write(b []byte) (int, error) {
 // goes on. Windows has no such signal. Commands the Agent starts still get the
 // signal's default: only a signal ignored outright is inherited, and this one
 // is received.
-func outliveOutput() (stop func()) {
+//
+// What Go's log package prints, which is what starting a browser task does,
+// waits for nobody either: Windows holds writes to a console window while text
+// is selected in it (journal.Unblocked). events is the Agent's own log, which
+// gets a moment to finish at the end.
+func outliveOutput(events *journal.Journal) (stop func()) {
 	broken := make(chan os.Signal, 1)
 	signal.Notify(broken, syscall.SIGPIPE)
-	return func() { signal.Stop(broken) }
+	usual := log.Writer()
+	log.SetOutput(journal.Unblocked(usual))
+	return func() {
+		events.Settle()
+		signal.Stop(broken)
+		log.SetOutput(usual)
+	}
 }

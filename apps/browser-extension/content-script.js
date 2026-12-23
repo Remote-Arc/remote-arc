@@ -8,13 +8,10 @@
       .trim()
       .slice(0, max);
 
-  const visible = (element) => {
-    const style = getComputedStyle(element);
-    const rect = element.getBoundingClientRect();
-    return (
-      style.visibility !== "hidden" && style.display !== "none" && rect.width > 0 && rect.height > 0
-    );
-  };
+  // Injected before this one: page-click.js, page-keys.js and page-files.js.
+  const { visible, aim, run: click } = globalThis.__remoteArcClick;
+  const keys = () => globalThis.__remoteArcKeys;
+  const files = () => globalThis.__remoteArcFiles;
 
   // The text a person would read for a control: its own label first, then
   // what it shows. Every lookup is guarded so unusual pages cannot break a
@@ -130,11 +127,11 @@
 
   const canFill = (element) => !isSensitiveField(element) && fillable(element);
 
-  // Keys and files have their own page scripts (page-keys.js, page-files.js).
-  const keys = () => globalThis.__remoteArcKeys;
-  const files = () => globalThis.__remoteArcFiles;
   // A page may hide its file field behind its own button; it is still the field.
   const usable = (element) => visible(element) || files().isFile(element);
+
+  // A control of the page: an HTML element, or a link drawn in a chart or icon.
+  const isControl = (element) => element instanceof HTMLElement || element instanceof SVGAElement;
 
   let snapshotSequence = 0;
   let activeSnapshotId = null;
@@ -221,7 +218,7 @@
     "treeitem",
   ];
   const CONTROLS =
-    "a[href],button,input,textarea,select,summary,[contenteditable]:not([contenteditable='false']),[tabindex]:not([tabindex='-1']),[onclick]," +
+    "a[href],svg a,button,input,textarea,select,summary,[contenteditable]:not([contenteditable='false']),[tabindex]:not([tabindex='-1']),[onclick]," +
     CONTROL_ROLES.map((role) => "[role='" + role + "']").join(",");
 
   // Controls a page made clickable with a script handler alone: a div or span
@@ -277,7 +274,7 @@
     let scanned = 0;
     for (const element of document.querySelectorAll(CONTROLS)) {
       if (++scanned > MAX_SCANNED) break;
-      if (!(element instanceof HTMLElement) || !usable(element)) continue;
+      if (!isControl(element) || !usable(element)) continue;
       if (element instanceof HTMLInputElement && (element.type || "").toLowerCase() === "hidden")
         continue;
       candidates.push({ element, region: regionOf(element), order: candidates.length });
@@ -325,11 +322,12 @@
     };
   }
 
+  // A link in a drawing has only the address as it was written.
   function links() {
-    return Array.from(document.querySelectorAll("a[href]"))
-      .filter((el) => el instanceof HTMLElement && visible(el))
+    return Array.from(document.querySelectorAll("a[href],svg a"))
+      .filter((el) => isControl(el) && visible(el))
       .slice(0, 300)
-      .map((el) => ({ text: accessibleName(el), href: el.href }));
+      .map((el) => ({ text: accessibleName(el), href: el.href.baseVal ?? el.href }));
   }
 
   function table(index = 0) {
@@ -351,7 +349,7 @@
       throw new Error("Snapshot is stale. Call browser_read_page again before interacting.");
     }
     const element = snapshotElements.get(String(ref || ""));
-    if (!(element instanceof HTMLElement) || !element.isConnected) {
+    if (!isControl(element) || !element.isConnected) {
       throw new Error("Element ref is stale. Call browser_read_page again.");
     }
     if (!usable(element)) {
@@ -449,31 +447,32 @@
     };
   }
 
-  function prepareClick(snapshotId, ref) {
+  // The element, if a person could click it (page-click.js says why not).
+  function clickTarget(snapshotId, ref) {
     const element = resolveElement(snapshotId, ref);
     if (element instanceof HTMLInputElement && (element.type || "").toLowerCase() === "file") {
       throw new Error(
         "Remote Arc does not open local file pickers. Use action=upload with this ref and a file from a computer.",
       );
     }
+    aim(element);
+    return element;
+  }
 
+  // Answers first, because the click may take the page away.
+  function clickElement({ snapshot_id, ref }, sendResponse) {
+    const element = clickTarget(snapshot_id, ref);
     activeSnapshotId = null;
     snapshotElements.clear();
-
-    return {
-      result: {
-        ok: true,
-        action: "click",
-        ref,
-        role: roleFor(element),
-        name: accessibleName(element),
-        url: location.href,
-      },
-      run: () => {
-        element.focus();
-        element.click();
-      },
-    };
+    sendResponse({
+      ok: true,
+      action: "click",
+      ref,
+      role: roleFor(element),
+      name: accessibleName(element),
+      url: location.href,
+    });
+    setTimeout(() => click(element), 0);
   }
 
   // ---- shared_tab_act -------------------------------------------------
@@ -571,7 +570,7 @@
       control.hasAttribute("aria-haspopup") ||
       control.hasAttribute("aria-pressed");
     const mayNavigate = navLink || formButton || enter || (!toggles && STEP_WORDS.test(label));
-    if (control.tagName === "A" && control.href && !form && !toggles) {
+    if (/^a$/i.test(control.tagName) && control.href && !form && !toggles) {
       return { kind: "", may_navigate: mayNavigate, target, label };
     }
     if (toggles && !enter) return { kind: "", may_navigate: false, target, label };
@@ -752,10 +751,11 @@
         sendResponse({ url: location.href, ...table(Number(args.table_index || 0)) });
       else if (message.tool === "browser_fill") {
         sendResponse(fillElement(args.snapshot_id, args.ref, args.value));
-      } else if (message.tool === "browser_click") {
-        const prepared = prepareClick(args.snapshot_id, args.ref);
-        sendResponse(prepared.result);
-        setTimeout(prepared.run, 0);
+      } else if (
+        message.tool === "browser_click" ||
+        (message.tool === "ra_act" && args.action === "click")
+      ) {
+        clickElement(args, sendResponse);
       } else if (message.tool === "ra_back") {
         if (history.length < 2) throw new Error("There is no earlier page in this tab.");
         sendResponse({ ok: true });
@@ -775,17 +775,14 @@
           ...(text === undefined ? {} : { has_text: text }),
         });
       } else if (message.tool === "ra_effect") {
+        // A final click is recorded as sent after this, so it has to be possible.
         const element = args.ref
-          ? resolveElement(args.snapshot_id, args.ref)
+          ? (args.key ? resolveElement : clickTarget)(args.snapshot_id, args.ref)
           : document.activeElement || document.body;
         sendResponse(effectOf(element, args.key === "Enter"));
       } else if (message.tool === "ra_act") {
         const action = String(args.action || "");
-        if (action === "click") {
-          const prepared = prepareClick(args.snapshot_id, args.ref);
-          sendResponse(prepared.result);
-          setTimeout(prepared.run, 0);
-        } else if (action === "press") {
+        if (action === "press") {
           if (!keys().known(String(args.key || "")))
             throw new Error("Unsupported key: " + args.key);
           const element = args.ref ? resolveElement(args.snapshot_id, args.ref) : null;

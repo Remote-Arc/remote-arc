@@ -114,7 +114,7 @@ The dispatcher is a shared server boundary, not an always-on scheduler employee.
 
 ## Billing, configuration and operating limits
 
-Hosted model use reserves and settles Credits and rated cost. Unknown outcomes retain reservations instead of being counted as free. Plans and prices are versioned records. Secrets are kept in protected server-side configuration, never in source.
+Hosted model use reserves and settles Credits and rated cost. Unknown outcomes hold their reservation until the run has ended, then return it to the person. Plans and prices are versioned records. Secrets are kept in protected server-side configuration, never in source.
 
 Hosted model use is also bounded by user Credits, per-model limits, concurrency and task limits. Refunds do not erase model cost already incurred.
 

@@ -308,25 +308,6 @@ func writeText(target, content, mode string) (map[string]any, error) {
 	}
 	return map[string]any{"path": target, "mode": mode, "bytes": len(content), "file_size": s.Size(), "atomic": mode != "append"}, nil
 }
-func editBlock(target, old, new string, expected int) (map[string]any, error) {
-	if old == "" {
-		return nil, errors.New("old_string cannot be empty.")
-	}
-	b, e := os.ReadFile(target)
-	if e != nil {
-		return nil, e
-	}
-	current := string(b)
-	count := strings.Count(current, old)
-	if count != expected {
-		return nil, fmt.Errorf("Expected %d replacement(s) in %s, found %d. No changes were written.", expected, target, count)
-	}
-	next := strings.ReplaceAll(current, old, new)
-	if e = replaceText(target, []byte(next), false); e != nil {
-		return nil, e
-	}
-	return map[string]any{"path": target, "replacements": count, "bytes_before": len(current), "bytes_after": len(next), "atomic": true}, nil
-}
 func browse(target string, p protocol.Policy) (map[string]any, error) {
 	s, e := os.Stat(target)
 	if e != nil {

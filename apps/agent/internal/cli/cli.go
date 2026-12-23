@@ -301,7 +301,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 	if o.UpdateHandoff {
 		return installUpdatedService(ctx, dir, bg, log, version)
 	}
-	defer outliveOutput()()
+	defer outliveOutput(log)()
 	if o.Supervise {
 		return supervise(ctx, version, log)
 	}

@@ -476,6 +476,29 @@ try {
     /SUBMIT_EFFECT_REQUIRED/,
   );
   assert.equal(orders.length, 0);
+  // Behind a cookie banner the order is not sent, and its key stays unused.
+  const shopPage = context.pages().find((p) => p.url() === BASE + "/shop");
+  await shopPage.evaluate(() => {
+    const banner = document.createElement("div");
+    banner.id = "cookies";
+    banner.style.cssText = "position:fixed;inset:0;background:#fff;z-index:9";
+    banner.innerHTML = "We use cookies <button>Accept all</button>";
+    document.body.append(banner);
+  });
+  await fails(
+    "browser_act",
+    {
+      tab_id: tab,
+      action: "click",
+      snapshot_id: snap.snapshotId,
+      ref: ref(snap, "button", "place order"),
+      effect: "submit",
+      idempotency_key: "order-1",
+    },
+    /^Element is covered\. Nothing was clicked\. .*"We use cookies Accept all"/,
+  );
+  assert.equal(orders.length, 0);
+  await shopPage.evaluate(() => document.getElementById("cookies").remove());
   let out = await ok("browser_act", {
     tab_id: tab,
     action: "click",

@@ -4,19 +4,38 @@ All notable changes to Remote Arc are documented here.
 
 ## 0.9.8 - Unreleased
 
+### Agent: your AI can edit files with Windows line endings
+
+- An AI could not change more than one line of a file with Windows (CRLF) line endings: the edit found nothing and wrote nothing. Edits now work on such files, and the lines your AI adds get the file's own line endings, so a file no longer ends up with two kinds.
+- When an edit does not match, the AI is told at which line its text stops matching, or that only spaces or tabs differ, so it can try again correctly.
+
 ### Desktop app: closing it no longer takes your computer offline
 
 - On a Mac or Linux computer where the Agent could not be set up to run in the background, it stopped a while after you quit the desktop app, in the middle of what your AI was doing. It now goes on working.
 - When the Agent the app starts closes again at once, the app starts it again after a few seconds. Before, it stayed on Connecting for two minutes and then said that setup did not finish.
 - When you start the Agent right after it closed unexpectedly, it now says to wait 15 seconds and try again. Before, it spoke of a retired TypeScript agent.
 
+### Agent: a wrong path is put right in one try
+
+- When your AI asks for a file or folder that isn't there, the Agent now also tells it the nearest folder that is, and up to five names in it that look like the one it asked for. It names only what the computer's rules let your AI see.
+- On Windows, when OneDrive has moved your Desktop or Documents, the Agent tells your AI where they are now.
+
 ### Agent: browser tasks start on a busy computer
 
 - On a busy computer, a browser task could fail to start because the browser was slow to answer the Agent. The Agent now keeps asking, for up to half a minute, before it gives up. If a window that you should see still does not come on screen, the task goes on, and your AI is told that you can't see it yet.
 
+### Desktop app: it says when this computer does not answer
+
+- When RemoteArc on this computer is connected but does not answer, the Activity page now says so after a few seconds and offers Try again. Before, the running processes and the undo history were just missing.
+- The app then waits half a minute before it asks again by itself, instead of asking at once. A computer that answers is still asked as often as before.
+
 ### Agent: a button that changed is read again before it is pressed
 
 - In a browser task, a page can turn one button into another in the same place, such as "Continue" into "Pay $50.00". The Agent now notices that the button says something else than when the AI read the page, presses nothing and has the AI read the page again. Countdowns and counts, such as "Resend in 12s" or "Cart (3)", don't stop it.
+
+### Agent: large results arrive on a slow connection
+
+- When your AI reads a large file from a computer whose upload is slow, the computer no longer drops its connection on the way.
 
 ### Agent: links in charts and icons work in browser tasks
 
@@ -26,6 +45,11 @@ All notable changes to Remote Arc are documented here.
 ### Agent: your AI knows when a Mac may be waiting for you
 
 - When a command on a Mac reaches its time limit without printing anything, your AI is now told that a macOS permission window may be waiting on the screen, so it can ask you to look. Before, it only saw that the command timed out.
+
+### Agent: a call always gets an answer
+
+- On Windows, clicking in the Agent's window can select text, which stops the window until you press Esc. The Agent then answered no AI at all, though the computer looked online. It now goes on working, and the window catches up afterwards. The same goes for a log file that cannot be written for a while.
+- When something on the computer does not finish in time, your AI is now told whether it was started and may still finish, or was never started and can be sent again. It no longer waits for nothing, and calls that hang don't use up the room for others or keep the computer from connecting again.
 
 ## 0.9.7 - 2026-12-22
 

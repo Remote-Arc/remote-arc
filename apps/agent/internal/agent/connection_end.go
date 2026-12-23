@@ -151,7 +151,9 @@ func pingUntilLost(ctx context.Context, conn *websocket.Conn, peer *peerSignal, 
 
 // sendPing reports whether the connection can still be written to.
 func sendPing(conn *websocket.Conn) bool {
-	err := conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(5*time.Second))
+	// A ping that starts and cannot end breaks the connection, so it gets as
+	// long as the large message it goes out between.
+	err := conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(writeStall))
 	var network net.Error
 	// A timeout here only means a large frame is still being written.
 	return err == nil || errors.As(err, &network) && network.Timeout()

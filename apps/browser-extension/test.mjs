@@ -23,14 +23,14 @@ class HTMLElement {
   focus() {
     this.focused = true;
   }
-  click() {
-    this.clickCount += 1;
-  }
   dispatchEvent(event) {
     this.events.push(event.type);
+    if (event.type === "click") this.clickCount += 1;
     return true;
   }
 }
+
+class SVGAElement {}
 
 class HTMLInputElement extends HTMLElement {
   constructor(attrs = {}) {
@@ -90,7 +90,7 @@ const document = {
   body: { innerText: "Example page" },
   querySelectorAll(selector) {
     if (selector === "h1,h2,h3") return [];
-    if (selector === "a[href]") return [];
+    if (selector === "a[href],svg a") return [];
     if (selector === "table") return [];
     return [textInput, passwordInput, button];
   },
@@ -118,7 +118,17 @@ const context = vm.createContext({
   HTMLInputElement,
   HTMLTextAreaElement,
   HTMLSelectElement,
+  SVGAElement,
   Event,
+  // The page is not laid out here, so a click goes straight to its element;
+  // where it lands on a real page is in click-test.mjs.
+  Element: HTMLElement,
+  MouseEvent: Event,
+  PointerEvent: Event,
+  innerWidth: 0,
+  innerHeight: 0,
+  screenLeft: 0,
+  screenTop: 0,
   setTimeout,
   clearTimeout,
   Date,
@@ -133,10 +143,12 @@ const context = vm.createContext({
 });
 
 // The page scripts the AI acts through, in the order the worker injects them (PAGE_SCRIPTS).
-const pageScripts = ["page-keys.js", "page-files.js", "content-script.js"].map((file) => ({
-  file,
-  source: fs.readFileSync(new URL("./" + file, import.meta.url), "utf8"),
-}));
+const pageScripts = ["page-click.js", "page-keys.js", "page-files.js", "content-script.js"].map(
+  (file) => ({
+    file,
+    source: fs.readFileSync(new URL("./" + file, import.meta.url), "utf8"),
+  }),
+);
 const loadPageScripts = (into) => {
   for (const { file, source } of pageScripts) vm.runInContext(source, into, { filename: file });
 };
@@ -239,7 +251,15 @@ assert.match(staleClick.error, /Snapshot is stale/);
         "HTMLInputElement",
         "HTMLTextAreaElement",
         "HTMLSelectElement",
+        "SVGAElement",
         "Event",
+        "Element",
+        "MouseEvent",
+        "PointerEvent",
+        "innerWidth",
+        "innerHeight",
+        "screenLeft",
+        "screenTop",
         "setTimeout",
         "clearTimeout",
         "Date",

@@ -207,7 +207,7 @@
   },
   {
     "name": "edit_block",
-    "description": "Apply an exact text replacement with conflict-safe Local Undo.",
+    "description": "Apply an exact text replacement with conflict-safe Local Undo. old_string may use LF where the file has CRLF, as read_file shows it; new_string is written with the file's own line endings.",
     "inputSchema": {
       "type": "object",
       "properties": {

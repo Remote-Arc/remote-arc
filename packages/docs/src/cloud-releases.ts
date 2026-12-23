@@ -61,6 +61,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Credits 用完后给 Arc 发消息，不再误说试用已结束，而是说明用完了什么、怎么继续，并保留你写的消息。",
       },
       {
+        en: "When a change in Settings does not go through, it now says why in plain words, next to what you changed.",
+        zh: "设置里的更改没有成功时，现在会在旁边用一句话说明原因。",
+      },
+      {
         en: "Checkout now opens on the plan you picked and lists what it includes. You are charged today and every model in Arc opens. From a free trial button you choose the trial, on Auto, or paying today; each says what is charged and when.",
         zh: "结账页现在直接打开你选的套餐，列出它包含什么；今天付款，马上使用 Arc 的全部模型。从“免费试用”按钮进来时，可以选择先试用（使用 Auto）或直接开通。两种方式都写明什么时候扣多少钱。",
       },
@@ -185,6 +189,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "Arc 对话一点发送，消息立刻出现、输入框立刻清空，没发出去的会放回输入框。回复时平稳跟随不跳动，往上翻看时停在原处，翻到顶部会接着加载更早的消息，手机上也一样。",
       },
       {
+        en: "When Arc waits for you to allow a step, the card you answer now always appears by itself. Sometimes it only showed after you reloaded the page.",
+        zh: "Arc 等你批准某一步时，要你回答的卡片现在总会自己出来。以前有时要刷新页面才会显示。",
+      },
+      {
         en: "A computer's access level now has the same name and description in the Dashboard, the phone app and the desktop app, and says when the terminal or other skills are on beyond it, so it never looks read-only when it isn't.",
         zh: "电脑的访问级别在 Dashboard、手机 App 和桌面 App 里用同样的名称和说明，并会注明另外开着的终端或其他技能，不会在其实能改文件时看起来像只读。",
       },
@@ -229,16 +237,24 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "英文界面里，电脑的权限级别改成直接说明能做什么：Read only、Edit files 和 Full access，取代 Safe、Developer 和 Full。每一级能做的事不变，中文名称也不变。",
       },
       {
-        en: "When an alert says a computer was added and it wasn't you, Remove now removes that computer on the spot, once you confirm, instead of opening your list of devices. It disconnects, and your AI can no longer use it.",
-        zh: "收到“新电脑已加入你的账户”的提醒、但不是你加的，点“移除”并确认后，现在会当场移除那台电脑，不再只是打开设备列表。它会断开连接，AI 不能再使用它。",
+        en: "When an alert says a computer was added and it wasn't you, Remove now removes that computer on the spot, once you confirm. Removing a computer anywhere else also clears its alert and the approvals it was waiting for.",
+        zh: "收到“新电脑已加入你的账户”的提醒、但不是你加的，点“移除”并确认后，现在会当场移除那台电脑。在别处移除电脑时，它的提醒和还在等你批准的请求也会一起消失。",
       },
       {
         en: "The Devices page shows how many of your plan's computers are in use and the state of each. Press anywhere on a device to open its settings in their own window. Reconnect is gone: a computer that is on and online comes back by itself.",
         zh: "“设备”页会显示套餐里的电脑用了几台，以及每台现在的状态。点卡片的任意位置，就能在单独的窗口里打开这台设备的设置。“重新连接”按钮已去掉：电脑开机并联网后，通常会自己连回来。",
       },
       {
+        en: "When a connected computer does not answer, the Dashboard and the phone app say so after a few seconds and offer Try again, for its processes, log, undo history and folders. Before, you waited most of a minute first.",
+        zh: "电脑连着却没有回应时，控制台和手机 App 现在几秒后就会说明，并给出“再试一次”；查看进程、日志、撤销历史和选择文件夹都是这样。以前要先等将近一分钟。",
+      },
+      {
         en: "When a computer's connection drops while your AI is using it, your AI now usually hears about it sooner. It is told that the step may have been done already and to check before repeating it.",
         zh: "AI 正在使用一台电脑时，如果连接断了，AI 现在通常能更快知道，并会被告知这一步可能已经完成，要先检查再决定是否重做。",
+      },
+      {
+        en: "You can invite someone to your team again after their invitation has expired.",
+        zh: "团队邀请过期后，可以再次邀请同一个人。",
       },
       { en: "Security improvements.", zh: "安全性改进。" },
     ],

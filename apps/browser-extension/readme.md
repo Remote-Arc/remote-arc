@@ -143,8 +143,10 @@ browser.
   test sites and a stand-in Relay (orders sent once, a comment in a rich text
   box, a multi-page form, Enter to search, waiting, a site that is not
   allowed, pause and Stop all access). Set `REMOTEARC_E2E_CHROME` to use a
-  specific browser. It then runs `popup-test.mjs`: the popup, the approval
-  page and the page bar, and `timeline-test.mjs`: the side panel, the ball and
+  specific browser. It then runs `click-test.mjs`: pages clicked once by a
+  real mouse and once by the extension, with the same result, and what the
+  extension refuses to click; `popup-test.mjs`: the popup, the approval page
+  and the page bar; and `timeline-test.mjs`: the side panel, the ball and
   their settings, with Chrome's APIs stood in for.
 
 ## Load locally

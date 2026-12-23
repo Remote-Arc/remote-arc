@@ -66,7 +66,8 @@ type Agent struct {
 	state              computerState
 	path               pathMemory // what earlier connections say about the way to the Relay
 	wallClock          func() time.Time
-	releasePrune       sync.Once // one cleanup attempt after the first healthy service connection
+	stuckCalls         atomic.Int32 // answered as unfinished and still going on (device_calls.go)
+	releasePrune       sync.Once    // one cleanup attempt after the first healthy service connection
 	// Updater replaces the default remote-update parts; tests set it.
 	Updater *Updater
 }
@@ -225,27 +226,39 @@ func (a *Agent) heartbeat(ctx context.Context) error {
 	return e
 }
 func (a *Agent) dispatch(ctx context.Context, call protocol.Call, awake *power.Manager) (any, error) {
-	// remaining is how long the Relay still waits for this call; 0 means no deadline.
-	var remaining time.Duration
+	remaining, err := a.admit(call)
+	if err != nil {
+		return nil, err
+	}
+	return a.perform(ctx, call, awake, remaining)
+}
+
+// admit refuses a call that must not start. remaining is how long the Relay
+// still waits for this call; 0 means no deadline.
+func (a *Agent) admit(call protocol.Call) (remaining time.Duration, err error) {
 	if call.ExpiresAt != "" {
 		deadline, err := time.Parse(time.RFC3339Nano, call.ExpiresAt)
 		if err != nil || !a.wallNow().Before(deadline) {
-			return nil, errors.New("DEVICE_CALL_EXPIRED: the Relay deadline passed before dispatch; no operation was started")
+			return 0, errCallExpired
 		}
 		remaining = deadline.Sub(a.wallNow())
 	}
 	if !a.identityValid() {
-		return nil, ErrRevoked
-	}
-	args := call.Arguments
-	if args == nil {
-		args = map[string]any{}
+		return 0, ErrRevoked
 	}
 	// The native wake channel never exposes an execution core. A pause arriving
 	// mid-flight immediately closes the gate for new tool dispatch.
 	if (a.WakeOnly || a.cfg().ExecutionPaused) &&
 		call.Tool != "set_device_runtime" && call.Tool != "set_background_agent" && call.Tool != "background_agent_status" {
-		return nil, errors.New("Device is paused. Resume it from Dashboard before using computer tools.")
+		return 0, errors.New("Device is paused. Resume it from Dashboard before using computer tools.")
+	}
+	return remaining, nil
+}
+
+func (a *Agent) perform(ctx context.Context, call protocol.Call, awake *power.Manager, remaining time.Duration) (any, error) {
+	args := call.Arguments
+	if args == nil {
+		args = map[string]any{}
 	}
 	switch call.Tool {
 	case "set_device_runtime":
@@ -459,13 +472,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peer
 	defer cancel()
 	awake := power.New()
 	defer awake.Close()
-	var write sync.Mutex
-	send := func(v any) error {
-		write.Lock()
-		defer write.Unlock()
-		conn.SetWriteDeadline(time.Now().Add(15 * time.Second))
-		return conn.WriteJSON(v)
-	}
+	send := (&relayWriter{conn: conn}).send
 	// How far this computer's clock is ahead of the Relay's, in milliseconds,
 	// from the Relay's latest clock message on this connection.
 	var relayOffset atomic.Int64
@@ -501,10 +508,10 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peer
 		videoSignals = a.Browser.VideoSignals()
 	}
 	a.forwardDesktop(ctx, send, cancel)
-	var workers sync.WaitGroup
-	slots := make(chan struct{}, 32)
 	finished := make(chan struct{})
 	revoked := make(chan struct{}, 1)
+	reply, replied := aside(ctx, send, cancel)
+	calls := &deviceCalls{agent: a, ctx: ctx, cancel: cancel, send: send, reply: reply, revoked: revoked, awake: awake, places: make(chan struct{}, maxCalls)}
 	go func() {
 		defer close(finished)
 		presence := time.NewTicker(helloEvery)
@@ -574,7 +581,8 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peer
 		a.stopDesktop()
 		<-finished
 		<-alive
-		workers.Wait()
+		<-replied
+		calls.workers.Wait()
 	}()
 	for {
 		_, data, e := conn.ReadMessage()
@@ -613,9 +621,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peer
 		}
 		if control.Type == "probe" {
 			if len(control.ID) > 0 && len(control.ID) <= 64 {
-				if err := send(map[string]string{"type": "probe_ack", "id": control.ID}); err != nil {
-					return err
-				}
+				reply(map[string]string{"type": "probe_ack", "id": control.ID})
 			}
 			continue
 		}
@@ -647,46 +653,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peer
 		if relayClockKnown.Load() {
 			call.ExpiresAt = localDeadline(call.ExpiresAt, relayOffset.Load())
 		}
-		select {
-		case slots <- struct{}{}:
-		default:
-			_ = send(map[string]any{"type": "result", "id": call.ID, "error": "Too many concurrent device calls."})
-			continue
-		}
-		workers.Add(1)
-		go func(call protocol.Call) {
-			defer workers.Done()
-			releaseSlot := sync.OnceFunc(func() { <-slots })
-			defer releaseSlot()
-			started := time.Now()
-			a.log("event", "tool.call "+call.Tool+" · "+call.ID)
-			result, err := a.dispatch(ctx, call, awake)
-			response := map[string]any{"type": "result", "id": call.ID}
-			if err != nil {
-				response["error"] = err.Error()
-				a.log("error", fmt.Sprintf("tool.error %s · %s · %dms · %s", call.Tool, call.ID, time.Since(started).Milliseconds(), failureClass(err)))
-			} else {
-				response["result"] = result
-				a.log("success", fmt.Sprintf("tool.done %s · %s · %dms", call.Tool, call.ID, time.Since(started).Milliseconds()))
-			}
-			// A completed call must free capacity BEFORE its result allows the
-			// client to submit the next full batch. Otherwise back-to-back batches
-			// of 32 calls can spuriously hit the 32-worker admission limit.
-			releaseSlot()
-			if send(response) != nil {
-				cancel()
-			}
-			if (call.Tool == "set_background_agent" || call.Tool == "set_device_runtime" || setsUp(call.Tool, call.Arguments)) && err == nil {
-				_ = send(a.hello(ctx))
-				if errors.Is(a.heartbeat(ctx), ErrRevoked) {
-					select {
-					case revoked <- struct{}{}:
-					default:
-					}
-					cancel()
-				}
-			}
-		}(call)
+		calls.accept(call)
 	}
 }
 
@@ -708,6 +675,8 @@ func failureClass(e error) string {
 		return "blocked by device policy"
 	case strings.Contains(s, "FILE_CHANGED") || strings.Contains(s, "changed again") || strings.Contains(s, "checkpoint changed"):
 		return "concurrent change detected"
+	case errors.Is(e, errCallUnfinished):
+		return "not finished when its answer was due; still going on"
 	case errors.Is(e, context.Canceled):
 		return "cancelled"
 	case errors.Is(e, context.DeadlineExceeded):

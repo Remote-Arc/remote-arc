@@ -118,8 +118,12 @@ the old black-gold and navy themes.
   `styles/components/tokens.css`. Colour sits on the mark, never on a tinted
   area or a title. Say the state in words as well; colour alone is never the
   message.
-- The one switch (`raSwitch`, `RaSwitch` on the phone) is the only blue fill a
-  control gets: `#1683b1` on light, `#38bdf8` on dark.
+- The one switch (`Switch` in `components/switch.tsx`, `RaSwitch` on the phone) is
+  the only blue fill a control gets: `#1683b1` on light, `#38bdf8` on dark. Never
+  write its markup or restyle it in a page. When a change is saved as it is
+  pressed, return the promise from `onChange`: the switch then shows that it is
+  saving, and goes back if it was not saved. Say why beside it
+  (`docs/design/switch/README.md`).
 - Secondary text keeps 4.5:1 contrast on every surface it sits on, at every dark
   level. `apps/ui/scripts/dashboard-contrast-browser-test.mjs` checks the
   tokens; check any new pair yourself.

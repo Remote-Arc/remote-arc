@@ -138,10 +138,11 @@ func (c *Core) ListTools() []Definition {
 func (c *Core) Close() { c.stopTransfers(); c.Processes.Close() }
 
 // Call runs one tool. An os file error leaves with a fixed code in front of
-// its message, so the Relay does not have to read platform-specific text.
+// its message, so the Relay does not have to read platform-specific text, and
+// a missing path with a hint for finding the right one (path_hints.go).
 func (c *Core) Call(ctx context.Context, name string, args map[string]any, p protocol.Policy) (protocol.Result, error) {
 	result, err := c.call(ctx, name, args, p)
-	return result, fileErrorCode(err)
+	return result, c.withPathHint(name, args, p, fileErrorCode(err))
 }
 func (c *Core) call(ctx context.Context, name string, args map[string]any, p protocol.Policy) (protocol.Result, error) {
 	p = protocol.Normalize(p)

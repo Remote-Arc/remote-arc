@@ -63,11 +63,11 @@ const INTERACT_TOOLS = ["browser_click", "browser_fill", "browser_open_tab", "br
 const SECRET_TOOLS = ["secret_prepare", "secret_deliver"];
 const TOOLS = [...READ_TOOLS, ...INTERACT_TOOLS, ...SECRET_TOOLS];
 const VERSION = chrome.runtime.getManifest().version;
-// The bar that shows the AI at work, and the ball on the edge of the page, go
-// into the page with the page script.
+// What goes into a page: the bar and the ball, and the scripts the AI acts through.
 const PAGE_SCRIPTS = [
   "page-indicator.js",
   "page-ball.js",
+  "page-click.js",
   "page-keys.js",
   "page-files.js",
   "content-script.js",

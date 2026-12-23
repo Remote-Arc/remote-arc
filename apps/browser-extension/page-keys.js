@@ -6,13 +6,7 @@
 (() => {
   if (globalThis.__remoteArcKeys) return;
 
-  const visible = (element) => {
-    const style = getComputedStyle(element);
-    const rect = element.getBoundingClientRect();
-    return (
-      style.visibility !== "hidden" && style.display !== "none" && rect.width > 0 && rect.height > 0
-    );
-  };
+  const { visible } = globalThis.__remoteArcClick; // page-click.js, injected before
 
   const KEYS = {
     Enter: { key: "Enter", code: "Enter", keyCode: 13 },

@@ -70,10 +70,20 @@ The Chrome Companion reports its own capabilities, such as
 with 0.4.6 it also reports `device_probe_v1`. As with the Go Agent, the Relay
 sends a probe only when the client advertises this capability.
 
-The Relay also probes when a computer connects again while calls still wait on
-an earlier connection. If that connection does not answer within two seconds,
-those calls end with `DEVICE_CONNECTION_LOST`: their result is unknown. Calls to
-a client without `device_probe_v1` keep waiting until their own deadline.
+When a computer connects again while calls still wait on an earlier connection,
+those calls end with `DEVICE_CONNECTION_LOST`, their result unknown, in two
+cases:
+
+- The same Agent made both connections: the same process id and host name, and a
+  higher connection count (`same-agent.ts`). It had ended the earlier one, so the
+  calls end at once. Every Go Agent reports the three. This was checked with the
+  published Linux programs of each stable release from 0.6.0 to 0.9.1. The
+  TypeScript Agents before them do not count their connections.
+- The Relay probes the earlier connection, and it does not answer within two
+  seconds.
+
+Any other calls keep waiting until their own deadline: another Agent of the same
+computer without `device_probe_v1`, or one that leaves out one of the three.
 
 ## Tools
 

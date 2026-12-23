@@ -4,7 +4,6 @@ import (
 	"context"
 	"os/exec"
 	"runtime"
-	"sync"
 	"testing"
 	"time"
 
@@ -22,16 +21,13 @@ func removeAndStay(name string) string {
 // A command can pass its time limit and not have ended when the AI is answered. What
 // it deleted is known once it has.
 func TestACommandThatDoesNotStopInTimeSaysLaterWhatItDeleted(t *testing.T) {
+	release := holdStop(t)
+	defer release()
 	d := newDesk(t)
 	d.put("w/plan.md")
-	usual, held, stopped := stopTree, make(chan struct{}), make(chan struct{})
-	release := sync.OnceFunc(func() { close(held) })
-	stopTree = func(cmd *exec.Cmd) { defer close(stopped); <-held; usual(cmd) }
-	t.Cleanup(func() { release(); <-stopped; stopTree = usual })
-
-	ctx, cancel := context.WithTimeout(context.Background(), 2*StopReplyMargin+500*time.Millisecond)
-	defer cancel()
-	r, err := d.core.Call(ctx, "start_process", map[string]any{"command": removeAndStay("plan.md"), "cwd": d.path("w"), "timeout_ms": 100.0}, d.policy)
+	// The file is gone by the time the limit starts, however long that took.
+	call := callOnceUp(t, 2*StopReplyMargin+time.Second, func(*exec.Cmd) bool { return len(d.there("w/plan.md")) == 0 })
+	r, err := d.core.Call(call, "start_process", map[string]any{"command": removeAndStay("plan.md"), "cwd": d.path("w"), "timeout_ms": 100.0}, d.policy)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,11 +35,6 @@ func TestACommandThatDoesNotStopInTimeSaysLaterWhatItDeleted(t *testing.T) {
 	id, _ := result["process_id"].(string)
 	if id == "" || result["deleted_files"] != nil {
 		t.Fatalf("while it still runs: %v", result)
-	}
-	for end := time.Now().Add(10 * time.Second); len(d.there("w/plan.md")) > 0; time.Sleep(10 * time.Millisecond) {
-		if time.Now().After(end) {
-			t.Fatal("the command never deleted the file")
-		}
 	}
 	release()
 	later := said(t, d.must("process_status", map[string]any{"process_id": id, "wait_ms": 20000.0}))
@@ -58,13 +49,15 @@ func TestACommandThatDoesNotStopInTimeSaysLaterWhatItDeleted(t *testing.T) {
 func TestWhatACommandDeletedWhileTheAgentEndedIsKept(t *testing.T) {
 	d := newDesk(t)
 	d.put("w/plan.md")
-	usual, started, held := startCommand, make(chan struct{}), make(chan struct{})
+	usual, started := startCommand, make(chan struct{})
+	hold, release := holdUp(t, "the start of a command")
+	defer release()
 	startCommand = func(cmd *exec.Cmd) error {
 		err := usual(cmd)
-		for end := time.Now().Add(10 * time.Second); len(d.there("w/plan.md")) > 0 && time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+		for end := time.Now().Add(heldTooLong); len(d.there("w/plan.md")) > 0 && time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
 		}
 		close(started)
-		<-held
+		hold()
 		return err
 	}
 	t.Cleanup(func() { startCommand = usual })
@@ -73,19 +66,15 @@ func TestWhatACommandDeletedWhileTheAgentEndedIsKept(t *testing.T) {
 		_, err := d.core.Call(context.Background(), "start_process", map[string]any{"command": removeAndStay("plan.md"), "cwd": d.path("w")}, d.policy)
 		answered <- err
 	}()
-	<-started
+	await(t, "the start of the command", started)
 	ended := make(chan struct{})
 	go func() { defer close(ended); d.core.Close() }()
-	for closed := false; !closed; time.Sleep(time.Millisecond) {
-		d.core.Processes.mu.Lock()
-		closed = d.core.Processes.closed
-		d.core.Processes.mu.Unlock()
-	}
-	close(held)
-	if err := <-answered; err != errCoreClosed {
+	awaitClosing(t, d.core.Processes)
+	release()
+	if err := await(t, "the answer", answered); err != errCoreClosed {
 		t.Fatalf("the command was answered with %v", err)
 	}
-	<-ended
+	await(t, "the end of the core", ended)
 	if len(d.there("w/plan.md")) != 0 {
 		t.Fatal("the file is still there")
 	}

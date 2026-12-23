@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"strings"
-	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -24,24 +23,6 @@ func inTime(t *testing.T, what string, work func()) {
 	}
 }
 
-// holdNextLaunch keeps the next command in the system call that starts it, as
-// Windows does while antivirus looks at a program. reached closes once it is
-// there, and release lets it go.
-func holdNextLaunch(t *testing.T) (reached <-chan struct{}, release func()) {
-	t.Helper()
-	usual, at, held := startCommand, make(chan struct{}), make(chan struct{})
-	var taken atomic.Bool
-	startCommand = func(cmd *exec.Cmd) error {
-		if taken.CompareAndSwap(false, true) {
-			close(at)
-			<-held
-		}
-		return usual(cmd)
-	}
-	t.Cleanup(func() { startCommand = usual })
-	return at, sync.OnceFunc(func() { close(held) })
-}
-
 // A command the system does not let start held the lock of every other: no
 // command could start, no status could be read, and the Agent's report on
 // itself, which counts them, stopped too.
@@ -56,7 +37,7 @@ func TestACommandThatCannotStartHoldsUpNoOther(t *testing.T) {
 	defer release()
 	held := make(chan error, 1)
 	go func() { _, e := p.Background("echo held", "", 60); held <- e }()
-	<-reached
+	await(t, "the held start", reached)
 	inTime(t, "another command", func() {
 		if r, e := p.Run(context.Background(), helper(t, "success"), "", 5000); e != nil || r["stdout"] != "hello" {
 			t.Errorf("another command: %v %v", r, e)
@@ -73,7 +54,7 @@ func TestACommandThatCannotStartHoldsUpNoOther(t *testing.T) {
 		}
 	})
 	release()
-	if e := <-held; e != nil {
+	if e := await(t, "the held command", held); e != nil {
 		t.Fatal("the held command never started", e)
 	}
 	if n := p.BackgroundCount(); n > 2 {
@@ -94,12 +75,12 @@ func TestACommandThatIsStartingHoldsItsPlace(t *testing.T) {
 		_, e := p.BackgroundWithin(context.Background(), command, "", 60, "", 1)
 		first <- e
 	}()
-	<-reached
+	await(t, "the held start", reached)
 	if _, e := p.BackgroundWithin(context.Background(), command, "", 60, "", 1); e == nil || !strings.HasPrefix(e.Error(), "BACKGROUND_TASK_LIMIT:") {
 		t.Fatalf("a second command under an allowance of one: %v", e)
 	}
 	release()
-	if e := <-first; e != nil {
+	if e := await(t, "the first command", first); e != nil {
 		t.Fatal(e)
 	}
 	if n := p.BackgroundCount(); n != 1 {
@@ -112,22 +93,22 @@ func TestACommandThatIsStartingHoldsItsPlace(t *testing.T) {
 func TestARecordThatCannotBeWrittenHoldsUpNoOther(t *testing.T) {
 	p := NewWithProcessHistory("managed", t.TempDir(), "device").Processes
 	defer p.Close()
-	usual, reached, held := writeHistoryFile, make(chan struct{}), make(chan struct{})
+	usual, reached := writeHistoryFile, make(chan struct{})
 	t.Cleanup(func() { writeHistoryFile = usual })
-	release := sync.OnceFunc(func() { close(held) })
+	hold, release := holdUp(t, "the write of the record")
 	defer release()
 	var taken atomic.Bool
 	writeHistoryFile = func(path string, data []byte, mode os.FileMode, durability string) error {
 		if taken.CompareAndSwap(false, true) {
 			close(reached)
-			<-held
+			hold()
 		}
 		return usual(path, data, mode, durability)
 	}
 	started := make(chan error, 1)
 	command := helper(t, "wait")
 	go func() { _, e := p.Background(command, "", 60); started <- e }()
-	<-reached
+	await(t, "the held write", reached)
 	inTime(t, "another command", func() {
 		if r, e := p.Run(context.Background(), helper(t, "success"), "", 5000); e != nil || r["stdout"] != "hello" {
 			t.Errorf("another command: %v %v", r, e)
@@ -139,7 +120,7 @@ func TestARecordThatCannotBeWrittenHoldsUpNoOther(t *testing.T) {
 		}
 	})
 	release()
-	if e := <-started; e != nil {
+	if e := await(t, "the command", started); e != nil {
 		t.Fatal(e)
 	}
 }
@@ -180,17 +161,13 @@ func TestACommandStartingWhileTheCoreClosesIsStopped(t *testing.T) {
 	command := helper(t, "wait")
 	started := make(chan error, 1)
 	go func() { _, e := p.Background(command, "", 60); started <- e }()
-	<-reached
+	await(t, "the held start", reached)
 	closed := make(chan struct{})
 	go func() { defer close(closed); p.Close() }()
-	for refused := false; !refused; { // until Close has begun
-		p.mu.Lock()
-		refused = p.closed
-		p.mu.Unlock()
-	}
+	awaitClosing(t, p)
 	release()
-	<-closed
-	if e := <-started; !errors.Is(e, errCoreClosed) {
+	await(t, "Close", closed)
+	if e := await(t, "the command", started); !errors.Is(e, errCoreClosed) {
 		t.Fatalf("a command that started while the core closed: %v", e)
 	}
 	p.mu.Lock()
@@ -204,15 +181,6 @@ func TestACommandStartingWhileTheCoreClosesIsStopped(t *testing.T) {
 	}
 }
 
-// holdStop keeps the one command a test stops from stopping.
-func holdStop(t *testing.T) (release func()) {
-	t.Helper()
-	usual, held, stopped := stopTree, make(chan struct{}), make(chan struct{})
-	stopTree = func(cmd *exec.Cmd) { defer close(stopped); <-held; usual(cmd) }
-	t.Cleanup(func() { <-stopped; stopTree = usual })
-	return sync.OnceFunc(func() { close(held) })
-}
-
 // The Relay waits 5 seconds longer than the time limit. A stop that takes
 // longer used to cost the AI the answer and everything the command had printed.
 func TestACommandThatDoesNotStopIsReportedInTime(t *testing.T) {
@@ -220,12 +188,13 @@ func TestACommandThatDoesNotStopIsReportedInTime(t *testing.T) {
 	defer p.Close()
 	release := holdStop(t)
 	defer release()
-	const limit = 3 * time.Second
-	deadline := time.Now().Add(limit + 5*time.Second)
-	ctx, cancel := context.WithDeadline(context.Background(), deadline)
-	defer cancel()
-	result, e := p.Run(ctx, helper(t, "wait"), "", int(limit.Milliseconds()))
-	if e != nil || time.Until(deadline) <= 0 {
+	// It has printed by the time its limit starts, however long that took.
+	const limit = 100 * time.Millisecond
+	call := callOnceUp(t, limit+5*time.Second, func(cmd *exec.Cmd) bool {
+		return strings.Contains(cmd.Stdout.(*cappedBuffer).Text(), "ready")
+	})
+	result, e := p.Run(call, helper(t, "wait"), "", int(limit.Milliseconds()))
+	if deadline, _ := call.Deadline(); e != nil || time.Until(deadline) <= 0 {
 		t.Fatalf("answered %s after the deadline: %v", -time.Until(deadline), e)
 	}
 	if result["timed_out"] != true || result["status"] != "running" || result["exit_code"] != (*int)(nil) || result["note"] == nil {

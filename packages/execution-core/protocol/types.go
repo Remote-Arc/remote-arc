@@ -53,6 +53,10 @@ type Policy struct {
 	// Dashboard, to unlock this computer's screen. The Relay sets it only on
 	// that route; no AI's call carries it.
 	OwnerUnlock bool `json:"ownerUnlock,omitempty"`
+	// ApprovedCwd is the one folder the owner allowed a single start_process
+	// call to run in, outside the trusted folders. The Relay sends it with
+	// that call only; start_process runs nowhere else (execution/core.go).
+	ApprovedCwd string `json:"approvedCwd,omitempty"`
 }
 
 func Normalize(p Policy) Policy {
@@ -75,6 +79,9 @@ func Normalize(p Policy) Policy {
 	p.SensitiveAllowPaths = clean(p.SensitiveAllowPaths)
 	if strings.TrimSpace(p.TaskWorkspaceRoot) == "" {
 		p.TaskWorkspaceRoot = ""
+	}
+	if strings.TrimSpace(p.ApprovedCwd) == "" {
+		p.ApprovedCwd = ""
 	}
 	return p
 }

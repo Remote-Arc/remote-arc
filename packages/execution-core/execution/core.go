@@ -286,6 +286,13 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		if cwd != "" {
 			enforced, enforceErr = policy.Enforce(cwd, p, true)
 		}
+		// A folder the owner allowed for this one call: the cwd must resolve
+		// to exactly it, before the guard judges the command there.
+		if p.ApprovedCwd != "" {
+			if err = approvedCwd(cwd, enforced, enforceErr, p.ApprovedCwd); err != nil {
+				return protocol.Result{}, err
+			}
+		}
 		guardDirs := []string{""}
 		if cwd != "" {
 			home, _ := os.UserHomeDir()

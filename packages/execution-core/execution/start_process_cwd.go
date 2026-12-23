@@ -1,6 +1,7 @@
 package execution
 
 import (
+	"errors"
 	"path/filepath"
 
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/policy"
@@ -69,4 +70,22 @@ func underHome(path, home, realHome string) string {
 		rest = append([]string{filepath.Base(dir)}, rest...)
 		dir = parent
 	}
+}
+
+// approvedCwd lets a start_process call that the owner allowed outside the
+// trusted folders go on only when its cwd, resolved now, is the folder they
+// allowed. A folder that resolves elsewhere since is refused as outside the
+// trusted folders, so the owner is asked about where it leads now. The guard
+// still judges the command afterwards, in that folder.
+func approvedCwd(cwd, enforced string, enforceErr error, approved string) error {
+	if cwd == "" {
+		return errors.New("Blocked by Remote Arc Trusted Write Locations: an approved command needs the cwd it was approved for.")
+	}
+	if enforceErr != nil {
+		return enforceErr
+	}
+	if !policy.Same(enforced, approved) {
+		return errors.New("Blocked by Remote Arc Trusted Write Locations: the cwd no longer resolves to the folder the owner allowed.")
+	}
+	return nil
 }

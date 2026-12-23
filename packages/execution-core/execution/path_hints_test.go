@@ -17,8 +17,9 @@ import (
 )
 
 func init() {
-	// The product waits 300 ms; a busy test machine may need longer.
-	callHintBudget = 10 * time.Second
+	// The product waits 300 ms; a busy test machine may need far longer. The
+	// tests of the limit itself set their own.
+	callHintBudget = 30 * time.Second
 }
 
 // tempDir is t.TempDir as the policy resolves it: on macOS /var is a link to
@@ -54,11 +55,26 @@ func touch(t *testing.T, paths ...string) {
 // callError runs one tool and returns its error text.
 func callError(t *testing.T, tool string, args map[string]any, p protocol.Policy) error {
 	t.Helper()
+	waitForHintSlot(t)
 	_, err := (&Core{Mode: "full", Processes: NewProcesses()}).Call(context.Background(), tool, args, p)
 	if err == nil {
 		t.Fatalf("%s %v: expected an error", tool, args)
 	}
 	return err
+}
+
+// waitForHintSlot waits until the last hint has given back hintSlot, by
+// taking the slot and handing it straight back. A hint hands over its words
+// before it lets go of the slot, so on a busy machine a call made straight
+// after another could find the slot still taken and go without a hint.
+func waitForHintSlot(t *testing.T) {
+	t.Helper()
+	select {
+	case hintSlot <- struct{}{}:
+		<-hintSlot
+	case <-time.After(30 * time.Second):
+		t.Fatal("an earlier hint still holds the slot")
+	}
 }
 
 func TestMissingPathNamesNearestFolderAndLookAlikes(t *testing.T) {
@@ -235,10 +251,10 @@ func TestCwdHintStaysInsideWriteLocation(t *testing.T) {
 	}
 }
 
-func testHinter(p protocol.Policy) hinter {
-	h := newHinter(p, runtime.GOOS)
-	h.budget = time.Second
-	return h
+func testHinter(t *testing.T, p protocol.Policy) hinter {
+	t.Helper()
+	waitForHintSlot(t)
+	return newHinter(p, runtime.GOOS)
 }
 
 func missingError(path string) error {
@@ -250,7 +266,7 @@ func missingError(path string) error {
 func TestSlowFolderGivesNoHintInTime(t *testing.T) {
 	dir := tempDir(t)
 	target := filepath.Join(dir, "a.txt")
-	h := testHinter(protocol.Policy{})
+	h := testHinter(t, protocol.Policy{})
 	h.budget = 50 * time.Millisecond
 	release := make(chan struct{})
 	h.stat = func(string) (fs.FileInfo, error) { <-release; return nil, fs.ErrNotExist }
@@ -264,7 +280,7 @@ func TestSlowFolderGivesNoHintInTime(t *testing.T) {
 		t.Fatalf("a late hint was used: %q", err.Error())
 	}
 	// While that one is stuck, others go without a hint and do not wait.
-	h2 := testHinter(protocol.Policy{})
+	h2 := newHinter(protocol.Policy{}, runtime.GOOS)
 	start = time.Now()
 	err = core.hintPath("read_file", map[string]any{"path": target}, protocol.Policy{}, missingError(target), h2)
 	if time.Since(start) > 20*time.Millisecond || strings.Contains(err.Error(), "\n\n") {
@@ -305,7 +321,7 @@ func TestTooManyHiddenLookAlikesGiveNoNames(t *testing.T) {
 	}
 	touch(t, filepath.Join(dir, "secret-plain"))
 	target := filepath.Join(dir, "secret")
-	h := testHinter(protocol.Policy{})
+	h := testHinter(t, protocol.Policy{})
 	h.enforce = func(path string, p protocol.Policy, w bool) (string, error) {
 		if strings.HasPrefix(filepath.Base(path), "secret") && filepath.Base(path) != "secret-plain" && path != target {
 			return "", errors.New("Blocked")
@@ -328,14 +344,14 @@ func TestHintOnlyForTheNamedPathAndCoded(t *testing.T) {
 		"permission":     fileErrorCode(&fs.PathError{Op: "open", Path: target, Err: fs.ErrPermission}),
 		"plain sentence": errors.New("Path is not a directory: " + target),
 	} {
-		got := core.hintPath("read_file", map[string]any{"path": target}, protocol.Policy{}, err, testHinter(protocol.Policy{}))
+		got := core.hintPath("read_file", map[string]any{"path": target}, protocol.Policy{}, err, testHinter(t, protocol.Policy{}))
 		if got != err {
 			t.Errorf("%s: changed to %q", name, got.Error())
 		}
 	}
 	// A tool without a path argument.
 	err := missingError(target)
-	if got := core.hintPath("write_file", map[string]any{"path": target}, protocol.Policy{}, err, testHinter(protocol.Policy{})); got != err {
+	if got := core.hintPath("write_file", map[string]any{"path": target}, protocol.Policy{}, err, testHinter(t, protocol.Policy{})); got != err {
 		t.Errorf("write_file got a hint: %q", got.Error())
 	}
 	if core.withPathHint("read_file", nil, protocol.Policy{}, nil) != nil {
@@ -350,7 +366,7 @@ func TestFileWhereAFolderShouldBe(t *testing.T) {
 	target := filepath.Join(file, "a.txt")
 	// Windows reports this as a missing path; elsewhere it is "not a
 	// directory" and never reaches the hint, so stand in for Windows here.
-	h := testHinter(protocol.Policy{})
+	h := testHinter(t, protocol.Policy{})
 	h.enforce = func(path string, p protocol.Policy, w bool) (string, error) {
 		if path == target {
 			return target, nil
@@ -377,7 +393,7 @@ func TestMovedHomeFolderIsSuggested(t *testing.T) {
 		{"moved", protocol.Policy{}, "Windows keeps Desktop at " + cloud + ", so this may be " + filepath.Join(cloud, "plan.md") + "."},
 		{"moved somewhere protected", protocol.Policy{SensitivePaths: []string{filepath.Join(home, "OneDrive")}}, ""},
 	} {
-		h := testHinter(tc.policy)
+		h := testHinter(t, tc.policy)
 		h.knownFolder = func(name string) string {
 			if name == "Desktop" {
 				return cloud
@@ -451,7 +467,7 @@ func TestHintThroughALink(t *testing.T) {
 	}
 
 	cloud := filepath.Join(real, "OneDrive", "Desktop")
-	h := testHinter(protocol.Policy{})
+	h := testHinter(t, protocol.Policy{})
 	h.knownFolder = func(name string) string {
 		if name == "Desktop" {
 			return cloud

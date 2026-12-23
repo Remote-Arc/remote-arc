@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -40,11 +41,23 @@ const (
 	propValueValue          = 30045
 	vtBSTR                  = 8
 	clsctxInprocServer      = 1
+
+	uiaErrTimeout = 0x80131505 // UIA_E_TIMEOUT
+
+	// IUIAutomation2
+	uiaGetConnectionTimeout  = 60
+	uiaPutConnectionTimeout  = 61
+	uiaGetTransactionTimeout = 62
+	uiaPutTransactionTimeout = 63
 )
 
 var (
 	clsidCUIAutomation = syscall.GUID{Data1: 0xff48dba4, Data2: 0x60ef, Data3: 0x4201, Data4: [8]byte{0xaa, 0x87, 0x54, 0x10, 0x3e, 0xef, 0x59, 0x4e}}
-	iidIUIAutomation   = syscall.GUID{Data1: 0x30cbe57d, Data2: 0xd9d0, Data3: 0x452a, Data4: [8]byte{0xab, 0x13, 0x7a, 0xc5, 0xac, 0x48, 0x25, 0xee}}
+	// CUIAutomation8 is the object since Windows 8. It also offers
+	// IUIAutomation2, which limits how long it waits for a window's program.
+	clsidCUIAutomation8 = syscall.GUID{Data1: 0xe22ad333, Data2: 0xb25f, Data3: 0x460c, Data4: [8]byte{0x83, 0xd0, 0x05, 0x81, 0x10, 0x73, 0x95, 0xc9}}
+	iidIUIAutomation2   = syscall.GUID{Data1: 0x34723aff, Data2: 0x0c9d, Data3: 0x49d0, Data4: [8]byte{0x98, 0x96, 0x7a, 0xb5, 0x2d, 0xf8, 0xcd, 0x8a}}
+	iidIUIAutomation    = syscall.GUID{Data1: 0x30cbe57d, Data2: 0xd9d0, Data3: 0x452a, Data4: [8]byte{0xab, 0x13, 0x7a, 0xc5, 0xac, 0x48, 0x25, 0xee}}
 )
 
 var roleNames = map[int32]string{
@@ -76,6 +89,9 @@ func comCall(object uintptr, index int, args ...uintptr) error {
 	table := *(*uintptr)(at(object))
 	method := *(*uintptr)(at(table + uintptr(index)*unsafe.Sizeof(uintptr(0))))
 	hr, _, _ := syscall.SyscallN(method, append([]uintptr{object}, args...)...)
+	if uint32(hr) == uiaErrTimeout {
+		return errNoAnswer
+	}
 	if int32(hr) < 0 {
 		return fmt.Errorf("UI Automation call %d failed: 0x%08x", index, uint32(hr))
 	}
@@ -100,19 +116,41 @@ func bstr(value uintptr) string {
 
 type uiAutomation struct{ object uintptr }
 
-// elements runs on the worker thread.
+// Windows itself waits 2 seconds for a program to answer at all, as here, and
+// 20 for each answer about its controls. Nobody waits longer than readLimit,
+// so the thread is free for the next window soon after that.
+const (
+	connectionTimeout  = 2 * time.Second
+	transactionTimeout = readLimit
+)
+
+func newUIAutomation() uintptr {
+	create := func(class, face *syscall.GUID) uintptr {
+		object := new(uintptr)
+		if hr, _, _ := procCoCreateInstance.Call(uintptr(unsafe.Pointer(class)), 0, clsctxInprocServer, uintptr(unsafe.Pointer(face)), uintptr(unsafe.Pointer(object))); int32(hr) < 0 {
+			return 0
+		}
+		return *object
+	}
+	if object := create(&clsidCUIAutomation8, &iidIUIAutomation2); object != 0 {
+		// Without them the read still ends at readLimit for whoever asked.
+		comCall(object, uiaPutConnectionTimeout, uintptr(connectionTimeout.Milliseconds()))
+		comCall(object, uiaPutTransactionTimeout, uintptr(transactionTimeout.Milliseconds()))
+		return object
+	}
+	return create(&clsidCUIAutomation, &iidIUIAutomation)
+}
+
+// elements runs on the thread that only reads windows.
 func (u *uiAutomation) elements(hwnd uintptr, limit int) ([]Element, bool, error) {
 	if u.object == 0 {
-		object := new(uintptr)
-		hr, _, _ := procCoCreateInstance.Call(uintptr(unsafe.Pointer(&clsidCUIAutomation)), 0, clsctxInprocServer, uintptr(unsafe.Pointer(&iidIUIAutomation)), uintptr(unsafe.Pointer(object)))
-		if int32(hr) < 0 || *object == 0 {
+		if u.object = newUIAutomation(); u.object == 0 {
 			return nil, false, errors.New("UI Automation is not available")
 		}
-		u.object = *object
 	}
 	root := new(uintptr)
 	if err := comCall(u.object, uiaElementFromHandle, hwnd, uintptr(unsafe.Pointer(root))); err != nil || *root == 0 {
-		return nil, false, errors.New("could not read the window's controls")
+		return nil, false, unreadable(err)
 	}
 	defer release(*root)
 	condition := new(uintptr)
@@ -132,7 +170,7 @@ func (u *uiAutomation) elements(hwnd uintptr, limit int) ([]Element, bool, error
 	}
 	found := new(uintptr)
 	if err := comCall(*root, elemFindAllBuildCache, treeScopeDescendants, *condition, *request, uintptr(unsafe.Pointer(found))); err != nil || *found == 0 {
-		return nil, false, errors.New("could not read the window's controls")
+		return nil, false, unreadable(err)
 	}
 	defer release(*found)
 	count := new(int32)
@@ -156,6 +194,13 @@ func (u *uiAutomation) elements(hwnd uintptr, limit int) ([]Element, bool, error
 		out = append(out, e)
 	}
 	return out, false, nil
+}
+
+func unreadable(err error) error {
+	if err == errNoAnswer {
+		return err
+	}
+	return errors.New("could not read the window's controls")
 }
 
 func readElement(element uintptr) (Element, bool) {

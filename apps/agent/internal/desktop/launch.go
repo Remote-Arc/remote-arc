@@ -206,7 +206,7 @@ func (m *Manager) openLocked(ctx context.Context, args map[string]any, last bool
 			// It opened behind another window, as Windows does for a program
 			// that is not in front itself: bring it forward.
 			if windows, err := m.p.Windows(); err == nil {
-				if mine := appWindows(windows, front); len(mine) > 0 && m.p.Focus(mine[0]) == nil {
+				if mine := appWindows(windows, front); len(mine) > 0 && m.aiTurn() == nil && m.p.Focus(mine[0]) == nil {
 					w, met = m.waitFront(ctx, front, "", time.Second)
 				}
 			}

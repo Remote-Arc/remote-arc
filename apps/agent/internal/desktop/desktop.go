@@ -249,7 +249,7 @@ func (m *Manager) snapshotLocked(args map[string]any) (any, error) {
 	if foreground.Handle != 0 && !protected(foreground.App) && limit > 0 {
 		elements, truncated, err := m.p.Elements(foreground, limit)
 		if err != nil {
-			result["elements_error"] = err.Error()
+			result["elements_error"] = err.Error() + ". Only its controls are missing: the rest of this snapshot is valid."
 		}
 		snap.elements = visibleElements(elements, display)
 		if truncated {

@@ -447,7 +447,7 @@ func (m *Manager) focusLocked(snap *snapshot, args map[string]any) (map[string]a
 	if protected(w.App) {
 		return nil, appBlockedError(w.App, "brings forward")
 	}
-	if err := m.aiPausedErr(); err != nil {
+	if err := m.aiTurn(); err != nil {
 		return nil, err
 	}
 	if err := m.p.Focus(w); err != nil {

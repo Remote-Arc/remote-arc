@@ -28,6 +28,7 @@ All notable changes to Remote Arc are documented here.
 - When the connection was lost while the computer was slow to take your mouse or keyboard input from Live Desktop, the computer stayed offline until it had taken it. It now reconnects at once, and lets go of the keys and buttons you held as soon as it can.
 - Pause AI in Live Desktop and in the desktop app's menu now counts at once. Before, an app or a window that your AI was just opening or closing could still open or close after you pressed it.
 - On Windows and Linux, when you dragged something from Live Desktop while the mouse at the computer moved, the mouse button could stay pressed after you let go. It now comes up.
+- On Windows, an app that stopped responding could hold up the picture and your mouse and keyboard in Live Desktop while your AI looked at that app or brought it to the front. They now go on.
 
 ### Agent: a lost connection comes back sooner
 

@@ -17,9 +17,18 @@ import (
 )
 
 type windowsPlatform struct {
-	w   worker
-	uia uiAutomation
+	w worker // the screen, the owner's input and the AI's
+	// What another program's window has to answer never runs on w (ask.go).
+	reader, front   worker
+	reading, moving atomic.Bool
+	uia             uiAutomation // on reader
 }
+
+const (
+	readLimit    = 10 * time.Second // to read what a window shows
+	frontLimit   = 2 * time.Second  // to bring a window forward,
+	restoreLimit = time.Second      // of which to open a minimized one
+)
 
 func newPlatform() platform { return &windowsPlatform{} }
 
@@ -206,14 +215,15 @@ func processName(pid uint32) string {
 }
 
 func (p *windowsPlatform) Elements(w Window, limit int) ([]Element, bool, error) {
-	var elements []Element
-	var truncated bool
-	err := p.w.do(func() error {
-		var err error
-		elements, truncated, err = p.uia.elements(w.Handle, limit)
-		return err
+	type controls struct {
+		elements  []Element
+		truncated bool
+	}
+	got, err := ask(&p.reading, p.reader.do, readLimit, func(func() bool) (got controls, err error) {
+		got.elements, got.truncated, err = p.uia.elements(w.Handle, limit)
+		return got, err
 	})
-	return elements, truncated, err
+	return got.elements, got.truncated, err
 }
 
 func (p *windowsPlatform) WindowAt(x, y int) (Window, error) {
@@ -243,19 +253,25 @@ func (p *windowsPlatform) Cursor() (int, int, error) {
 // Locked is true unless the normal desktop receives input from a signed-in
 // person. UAC prompts and Ctrl+Alt+Del run on other desktops; the Windows 10
 // and 11 lock screen (LockApp) runs on the normal one, in front of everything.
-func (p *windowsPlatform) Locked() bool {
-	desktop, _, _ := procOpenInputDesktop.Call(0, 0, desktopReadObjects)
+func (p *windowsPlatform) Locked() bool { return noDesktop() != "" }
+
+// noDesktop says why nothing on the screen can be seen or used, or "".
+func noDesktop() string {
+	desktop, _, err := procOpenInputDesktop.Call(0, 0, desktopReadObjects)
 	if desktop == 0 {
-		return true
+		return fmt.Sprintf("the input desktop cannot be opened (%v)", err)
 	}
 	defer procCloseDesktop.Call(desktop)
 	var name [128]uint16
 	var needed uint32
 	ok, _, _ := procGetUserObjectInformationW.Call(desktop, uoiName, uintptr(unsafe.Pointer(&name[0])), unsafe.Sizeof(name), uintptr(unsafe.Pointer(&needed)))
-	if ok == 0 || syscall.UTF16ToString(name[:]) != "Default" {
-		return true
+	if called := syscall.UTF16ToString(name[:]); ok == 0 || called != "Default" {
+		return fmt.Sprintf("the input desktop is %q, not Default", called)
 	}
-	return lockScreenApps[processName(windowPID(rootOf(foregroundWindow())))]
+	if front := processName(windowPID(rootOf(foregroundWindow()))); lockScreenApps[front] {
+		return fmt.Sprintf("the lock screen (%s) is in front", front)
+	}
+	return ""
 }
 
 var lockScreenApps = map[string]bool{"lockapp.exe": true, "logonui.exe": true}
@@ -428,15 +444,34 @@ func normalize(value, origin, size int) int {
 }
 
 func (p *windowsPlatform) Focus(w Window) error {
-	return p.w.do(func() error {
-		if iconic, _, _ := procIsIconic.Call(w.Handle); iconic != 0 {
-			procShowWindow.Call(w.Handle, swRestore)
-		}
-		procSetForegroundWindow.Call(w.Handle)
-		time.Sleep(150 * time.Millisecond)
-		if rootOf(foregroundWindow()) != w.Handle {
-			return errors.New("Windows kept another window in front. Click the window's title bar instead")
-		}
-		return nil
+	_, err := ask(&p.moving, p.front.do, frontLimit, func(late func() bool) (struct{}, error) {
+		return struct{}{}, bringForward(w.Handle, late)
 	})
+	return err
+}
+
+// bringForward opens a minimized window first. The window's own program does
+// that, so it is asked without waiting for it (ShowWindowAsync).
+func bringForward(hwnd uintptr, late func() bool) error {
+	minimized := func() bool {
+		iconic, _, _ := procIsIconic.Call(hwnd)
+		return iconic != 0
+	}
+	if minimized() {
+		procShowWindowAsync.Call(hwnd, swRestore)
+		for end := time.Now().Add(restoreLimit); minimized(); time.Sleep(10 * time.Millisecond) {
+			if time.Now().After(end) {
+				return errNoAnswer
+			}
+		}
+	}
+	if late() {
+		return errNoAnswer
+	}
+	procSetForegroundWindow.Call(hwnd)
+	time.Sleep(150 * time.Millisecond)
+	if rootOf(foregroundWindow()) != hwnd {
+		return errors.New("Windows kept another window in front. Click the window's title bar instead")
+	}
+	return nil
 }

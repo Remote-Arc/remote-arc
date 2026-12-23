@@ -186,6 +186,68 @@ func TestAnAIClickWaitsForATextTheOwnerJustBegan(t *testing.T) {
 	}
 }
 
+// typingAtFocus lets the owner begin a text while the AI's action begins, or
+// while the app it opens starts, and tells when a window comes forward.
+type typingAtFocus struct {
+	*launchPlatform
+	atLock, atLaunch, atFocus func()
+}
+
+func (p *typingAtFocus) Locked() bool { p.atLock(); return false }
+
+func (p *typingAtFocus) Launch(app App) error {
+	p.atLaunch()
+	return p.launchPlatform.Launch(app)
+}
+
+func (p *typingAtFocus) Focus(w Window) error {
+	p.atFocus()
+	return p.launchPlatform.Focus(w)
+}
+
+// Another window in front would take the rest of the text.
+func TestNoWindowComesForwardInTheMiddleOfTheOwnersText(t *testing.T) {
+	for name, action := range map[string]map[string]any{
+		"a window from a snapshot":           {"snapshot_id": "d1", "action": "focus_window", "ref": "w1"},
+		"an app that opened behind a window": {"action": "open", "target": "Photos"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m, l := launchFixture(t)
+			l.windows = append(l.windows, Window{Handle: 9, Title: "Library", App: "Photos", PID: 9, Bounds: Rect{0, 0, 900, 600}})
+			l.slow = true
+			snap(t, m, map[string]any{})
+			held, release := holdSend(t, l.fakePlatform, 2)
+			var begun atomic.Bool
+			begin := func() {
+				if begun.CompareAndSwap(false, true) { // sending the text asks for the lock too
+					m.QueueInput("s1", 1, map[string]any{"kind": "text", "text": "owner"}, false)
+					<-held
+				}
+			}
+			atFront := make(chan string, 1)
+			p := &typingAtFocus{launchPlatform: l, atLock: begin, atLaunch: func() {}, atFocus: func() { atFront <- typed(sentSteps(l.fakePlatform)) }}
+			if action["action"] == "open" {
+				p.atLock, p.atLaunch = p.atLaunch, p.atLock
+			}
+			m.p = p
+			acting := later(func() error { _, err := act(m, action); return err })
+			<-held
+			select {
+			case text := <-atFront:
+				t.Fatalf("the window came forward after %q", text)
+			case <-time.After(openWait + 100*time.Millisecond):
+			}
+			release()
+			if text := <-atFront; text != "owner" {
+				t.Fatalf("the window came forward after %q", text)
+			}
+			if err := <-acting; err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
 // refusesKey is a computer that does not take the release of one key, as after
 // a change of the keyboard layout.
 type refusesKey struct {

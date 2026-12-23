@@ -28,7 +28,7 @@ var (
 	procGetWindowLongPtrW            = user32.NewProc("GetWindowLongPtrW")
 	procGetForegroundWindow          = user32.NewProc("GetForegroundWindow")
 	procSetForegroundWindow          = user32.NewProc("SetForegroundWindow")
-	procShowWindow                   = user32.NewProc("ShowWindow")
+	procShowWindowAsync              = user32.NewProc("ShowWindowAsync")
 	procGetAncestor                  = user32.NewProc("GetAncestor")
 	procWindowFromPoint              = user32.NewProc("WindowFromPoint")
 	procGetCursorPos                 = user32.NewProc("GetCursorPos")

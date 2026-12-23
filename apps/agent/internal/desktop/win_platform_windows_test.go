@@ -3,6 +3,7 @@
 package desktop
 
 import (
+	"fmt"
 	"os"
 	"runtime"
 	"sync/atomic"
@@ -72,6 +73,26 @@ func windowText(hwnd uintptr) string {
 	return syscall.UTF16ToString(text[:n])
 }
 
+// needsDesktop skips a test nobody asked for. Whoever set the variable wants it
+// run, so without a desktop to run on it fails and says why: a skipped test
+// looks like one that passed.
+func needsDesktop(t *testing.T) {
+	t.Helper()
+	if os.Getenv("REMOTEARC_DESKTOP_WINDOW_TEST") != "1" {
+		t.Skip("shows a window and takes the foreground; runs alone with REMOTEARC_DESKTOP_WINDOW_TEST=1")
+	}
+	if why := noDesktop(); why != "" {
+		notice(t, "did not run: "+why)
+		t.Fatalf("no desktop to test on: %s", why)
+	}
+}
+
+// notice shows a line beside the result of a GitHub Actions run, where the log
+// itself needs a sign-in. It counts only at the start of a line.
+func notice(t *testing.T, text string) {
+	fmt.Printf("\n::notice title=%s::%s\n", t.Name(), text)
+}
+
 // The real-window test takes the foreground and sends input, so it must not
 // share the screen with other tests that need focus (the browser runner's
 // window tests run in parallel in `go test ./...`). CI runs it alone in its own
@@ -79,15 +100,11 @@ func windowText(hwnd uintptr) string {
 //
 //	REMOTEARC_DESKTOP_WINDOW_TEST=1 go test ./internal/desktop -run TestWindowsDesktopAgainstARealWindow
 func TestWindowsDesktopAgainstARealWindow(t *testing.T) {
-	if os.Getenv("REMOTEARC_DESKTOP_WINDOW_TEST") != "1" {
-		t.Skip("takes the foreground; runs alone with REMOTEARC_DESKTOP_WINDOW_TEST=1")
-	}
+	needsDesktop(t)
+	begun := time.Now()
 	p := &windowsPlatform{}
 	if err := p.Ready(); err != nil {
 		t.Fatal(err)
-	}
-	if p.Locked() {
-		t.Skip("this session has no interactive desktop (locked, or a service session)")
 	}
 	if err := p.Start(); err != nil {
 		t.Fatal(err)
@@ -114,10 +131,12 @@ func TestWindowsDesktopAgainstARealWindow(t *testing.T) {
 		t.Fatalf("the fixture window is listed: %+v", windows)
 	}
 
+	asked := time.Now()
 	elements, _, err := p.Elements(Window{Handle: window}, 50)
 	if err != nil {
 		t.Fatal(err)
 	}
+	read := time.Since(asked)
 	var found *Element
 	for i := range elements {
 		if elements[i].Role == "button" && elements[i].Name == "Remote Arc test button" {
@@ -183,6 +202,7 @@ func TestWindowsDesktopAgainstARealWindow(t *testing.T) {
 		t.Fatalf("the hooks saw %d injected events of the %d the Agent sent", seen, sentEvents)
 	}
 	procSetWindowText.Call(edit, uintptr(unsafe.Pointer(utf16Ptr(""))))
+	notice(t, fmt.Sprintf("ran to its end in %v: %d controls read in %v, a click and a typed text arrived", time.Since(begun).Round(time.Millisecond), len(elements), read.Round(time.Millisecond)))
 }
 
 func TestWindowsHookSortsInjectedInputFromThePersons(t *testing.T) {

@@ -12,9 +12,11 @@ import (
 	"unsafe"
 )
 
-// worker runs every capture, accessibility and input call on one OS thread
-// that is per-monitor DPI aware and in the COM multithreaded apartment, so
-// coordinates are physical pixels everywhere.
+// worker runs calls one at a time on one OS thread that is per-monitor DPI
+// aware and in the COM multithreaded apartment, so coordinates are physical
+// pixels everywhere. Every capture and input call shares one; reading a
+// window's controls and bringing one forward each have their own, because
+// they wait for the window's program.
 type worker struct {
 	once sync.Once
 	jobs chan func()

@@ -28,8 +28,8 @@ export const missionAndValuesSections: DocSection[] = [
           zh: "刻意让人留在决策环里：哪怕让 AI 包办一切会更快，要紧的步骤也会在发生之前先交给你决定。",
         },
         {
-          en: "Trust you can check: you can watch the AI work, what it did is recorded, and the code that runs on your computer is public.",
-          zh: "信任要看得见：AI 的工作实时可见，做过的事有记录，运行在你电脑上的代码是公开的。",
+          en: "Trust you can check: you can watch the AI work, what it did is recorded, and the source code of our Agent is public.",
+          zh: "信任要看得见：AI 的工作实时可见，做过的事有记录，RemoteArc Agent 的源码是公开的。",
         },
       ],
     },

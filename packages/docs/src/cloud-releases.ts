@@ -49,6 +49,14 @@ export const CLOUD_RELEASES: CloudRelease[] = [
     },
     changes: [
       {
+        en: "In the Dashboard, Arc's answers on Auto and the Claude models now appear as they are written, so you can start reading sooner.",
+        zh: "在控制台里用 Auto 或 Claude 模型时，Arc 的回答现在边写边显示，不用等全部写完才看到。",
+      },
+      {
+        en: "Claude Opus 5.6 and Claude Sonnet 5.6 are now in Arc's model menu. Opus 5.5 and Sonnet 5.5 stay, and your chats keep the model you chose for them.",
+        zh: "Arc 的模型菜单新增 Claude Opus 5.6 和 Claude Sonnet 5.6。Opus 5.5 和 Sonnet 5.5 仍然可以选，已有的对话继续用你选的模型。",
+      },
+      {
         en: "Pause all AI now stops everything: AI apps, routines, coding agents and their commands. It lists them first, then shows each computer; an offline one stops when it connects. Pausing one routine also stops the command it is running.",
         zh: "“暂停所有 AI”现在会停下全部工作：AI 应用、例程、编程 Agent 和它们留在后台的命令。按之前先列出会停什么，之后逐台显示结果；离线的电脑一连上就会停下。只暂停一个例程时，它正在运行的命令现在也会停下。",
       },
@@ -67,6 +75,10 @@ export const CLOUD_RELEASES: CloudRelease[] = [
       {
         en: "Checkout now opens on the plan you picked and lists what it includes. You are charged today and every model in Arc opens. From a free trial button you choose the trial, on Auto, or paying today; each says what is charged and when.",
         zh: "结账页现在直接打开你选的套餐，列出它包含什么；今天付款，马上使用 Arc 的全部模型。从“免费试用”按钮进来时，可以选择先试用（使用 Auto）或直接开通。两种方式都写明什么时候扣多少钱。",
+      },
+      {
+        en: "The pricing page is easier to take in: Free, Pro and Max fit on one screen, with the price and the button first and one short line for each thing you get.",
+        zh: "定价页更好读了：Free、Pro 和 Max 一屏就能看完，价格和按钮在最前面，每项内容只写一行。",
       },
       {
         en: "If the payment form is slow or can't open, checkout now says why and what to do. An expired form is replaced by itself, and an order that may be paid shows its status. A payment method's form in Settings can now be reloaded.",
@@ -245,8 +257,12 @@ export const CLOUD_RELEASES: CloudRelease[] = [
         zh: "“设备”页会显示套餐里的电脑用了几台，以及每台现在的状态。点卡片的任意位置，就能在单独的窗口里打开这台设备的设置。“重新连接”按钮已去掉：电脑开机并联网后，通常会自己连回来。",
       },
       {
-        en: "When a connected computer does not answer, the Dashboard and the phone app say so after a few seconds and offer Try again, for its processes, log, undo history and folders. Before, you waited most of a minute first.",
-        zh: "电脑连着却没有回应时，控制台和手机 App 现在几秒后就会说明，并给出“再试一次”；查看进程、日志、撤销历史和选择文件夹都是这样。以前要先等将近一分钟。",
+        en: 'In a computer\'s settings, what a "?" explains is no longer cut off at the edge, and the settings no longer slide sideways.',
+        zh: "在电脑的设置里，“?”的说明不再被边缘切掉，内容也不会再左右滑动。",
+      },
+      {
+        en: "When a connected computer does not answer, the Dashboard says so after a few seconds and offers Try again, for its processes, log, undo history and folders. Before, you waited most of a minute first.",
+        zh: "电脑连着却没有回应时，控制台现在几秒后就会说明，并给出“再试一次”；查看进程、日志、撤销历史和选择文件夹都是这样。以前要先等将近一分钟。",
       },
       {
         en: "When a computer's connection drops while your AI is using it, your AI now usually hears about it sooner. It is told that the step may have been done already and to check before repeating it.",

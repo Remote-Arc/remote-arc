@@ -270,6 +270,10 @@ neighbouring page first.
   `:focus-visible`, never bare `:focus`.
 - **Switches:** only the one switch, with a readable name and its effect
   written next to it (`docs/dashboard-design.md`).
+- **Choosing and numbers:** `Checkbox` and `Radio` (`components/choice.tsx`,
+  `docs/design/choices/README.md`), `NumberField` and `Slider`
+  (`docs/design/numbers/README.md`). Never the browser's own look, and never an
+  `<input>` of these kinds in a page.
 - **Counts on menu items:** what waits behind an item shows as a small count
   floating on its icon's top-right corner (`styles/dashboard/nav-count.css`),
   the same in the open sidebar, the collapsed one and the phone's bottom bar.

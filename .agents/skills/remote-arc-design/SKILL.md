@@ -118,8 +118,13 @@ the old black-gold and navy themes.
   `styles/components/tokens.css`. Colour sits on the mark, never on a tinted
   area or a title. Say the state in words as well; colour alone is never the
   message.
+- Blue says that something is chosen, open or pointed at, and everything else stays
+  quiet (the owner, 23 December 2026): the `--ra-accent-*` variables in
+  `styles/components/tokens.css`, for words and icons, an edge, a solid block and
+  what is written on it, and the ground of a row. No page writes these colours
+  itself, and the main button stays white or near-black.
 - The one switch (`Switch` in `components/switch.tsx`, `RaSwitch` on the phone) is
-  the only blue fill a control gets: `#1683b1` on light, `#38bdf8` on dark. Never
+  blue when it is on: `#1683b1` on light, `#38bdf8` on dark. Never
   write its markup or restyle it in a page. When a change is saved as it is
   pressed, return the promise from `onChange`: the switch then shows that it is
   saving, and goes back if it was not saved. Say why beside it

@@ -171,7 +171,8 @@ the old black-gold and navy themes.
   in the wordmark; `index.html` preloads it.
 - **Phone and desktop apps:** the system font. Do not load Rack there.
 - **Monospace** (`ui-monospace`, Menlo) only for real code, commands, paths,
-  IDs and tool output.
+  IDs and tool output, marked up as `code` or `pre`. On the website
+  `tests/site/routes.spec.ts` finds any other word set in it.
 - **Scale:** follow `references/tokens.md`. Product page titles are 30px/600
   with tight tracking. Body and inputs are 16px. Secondary text is 14px, tags
   12-13px. In the product, keep weights between 400 and 600.
@@ -180,7 +181,9 @@ the old black-gold and navy themes.
   the closing call to action), the section title (each section's `h2`) and the
   home page's larger centred section headline, which stays as big as the hero.
   Add a new heading to the matching list instead of sizing it yourself, and do
-  not shrink the home headlines to the section title.
+  not shrink the home headlines to the section title. A page's first line stands
+  `--site-page-top` under the navigation, from the same file, so that nothing
+  jumps from page to page (`docs/design/website/README.md`).
 - **Website section headlines** go through `SectionTitle`: a headline of two
   sentences shows the second in muted grey (`.sectionTitleRest`), as on Linear.
   This white-and-grey pair is the site's chosen look. Keep it, and do not swap
@@ -235,7 +238,8 @@ neighbouring page first.
   6px on a small one, on the page, in a card and in a dialog, with words or with
   only an icon. A field, a dropdown and a filter beside it have 6px, the list
   that opens 8px and a row in it 5px (`--ra-control-radius-*`). The public
-  website keeps round ends and a hairline (`website-controls.css`).
+  website's are rounder, in step with their height, and its quieter one keeps a
+  hairline (`website-controls.css`, `docs/design/website/README.md`).
   - Six kinds: `primary`; `secondary`, a quiet grey ground; `quiet`, no ground;
     `danger`, the same grey with red words, which asks first; `destroy`, solid
     red, only for the last press in the dialog that asks; and `go`, words and a

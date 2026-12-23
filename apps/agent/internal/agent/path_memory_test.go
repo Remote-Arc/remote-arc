@@ -16,11 +16,12 @@ import (
 
 // dyingPath is a way to the Relay that works for a while after each connection
 // is made and then delivers nothing more, as some proxies and security programs
-// do. works says for how long, by connection.
+// do. works says for how long, by connection, from the Agent's first report on:
+// it pings from then, and a slow computer needs a while to write that report.
 type dyingPath struct {
 	works func(connection int) time.Duration
-	// onlyPings leaves hellos unanswered, so nothing but the pings keeps a
-	// connection: a slow computer's hellos can be far apart.
+	// onlyPings leaves every hello but the first unanswered, so nothing but the
+	// pings keeps a connection: a slow computer's hellos can be far apart.
 	onlyPings bool
 	mu        sync.Mutex
 	seen      []pathConnection
@@ -28,6 +29,7 @@ type dyingPath struct {
 
 type pathConnection struct {
 	began    time.Time
+	reported time.Time      // when its first report arrived
 	previous map[string]any // what it reported about the connection before it
 	pings    []time.Time
 }
@@ -43,10 +45,10 @@ func (p *dyingPath) ServeHTTP(w http.ResponseWriter, request *http.Request) {
 	}
 	defer conn.Close()
 	p.mu.Lock()
-	n, began := len(p.seen), time.Now()
-	p.seen = append(p.seen, pathConnection{began: began})
+	n, from := len(p.seen), time.Now()
+	p.seen = append(p.seen, pathConnection{began: from})
 	p.mu.Unlock()
-	dead := func() bool { return time.Since(began) > p.works(n) }
+	dead := func() bool { return time.Since(from) >= p.works(n) }
 	conn.SetPingHandler(func(data string) error {
 		p.mu.Lock()
 		p.seen[n].pings = append(p.seen[n].pings, time.Now())
@@ -65,9 +67,14 @@ func (p *dyingPath) ServeHTTP(w http.ResponseWriter, request *http.Request) {
 			continue
 		}
 		p.mu.Lock()
+		first := p.seen[n].reported.IsZero()
+		if first {
+			from = time.Now()
+			p.seen[n].reported = from
+		}
 		p.seen[n].previous, _ = frame["device"].(map[string]any)["previousConnection"].(map[string]any)
 		p.mu.Unlock()
-		if !dead() && !p.onlyPings {
+		if !dead() && (first || !p.onlyPings) {
 			conn.WriteJSON(map[string]any{"type": "clock", "now": time.Now().UnixMilli()})
 		}
 	}
@@ -123,23 +130,34 @@ func runOver(t *testing.T, path *dyingPath, until func() bool) {
 // and does not reconnect half as often again.
 func TestAPathThatKeepsDyingIsNoticedSooner(t *testing.T) {
 	fastConnectionClock(t)
-	const works = 62 * time.Second // the answer at 60 seconds still arrives
+	// Only the first report of each connection: how long one takes to write
+	// depends on the computer, and one that is under way holds up the reconnect.
+	helloEvery = time.Hour
+	// The answer at 60 seconds still arrives, and the next one, at 70, does not.
+	// Halfway between them, so that neither is decided by a slow computer.
+	const works = 65 * time.Second
 	watch := func(connections int) []pathConnection {
 		path := &dyingPath{works: func(int) time.Duration { return works / clockSpeed }}
 		runOver(t, path, func() bool { return len(path.connections()) >= connections })
 		return path.connections()
 	}
+	// From a connection's first report to the next connection, on average.
 	cycle := func(seen []pathConnection, from, to int) float64 {
-		return seen[to].began.Sub(seen[from].began).Seconds() * clockSpeed / float64(to-from)
+		var total time.Duration
+		for n := from; n < to; n++ {
+			total += seen[n+1].began.Sub(seen[n].reported)
+		}
+		return total.Seconds() * clockSpeed / float64(to-from)
 	}
 	seen := watch(8)
 	before, after := cycle(seen, 0, 1), cycle(seen, 1, 7)
 	// Only the first cycle of an Agent shows what came before, and on this clock
-	// a tenth of a second is five. A slow computer makes it longer, so the
-	// shortest of three Agents counts, each new to the path.
-	for range 2 {
-		before = min(before, cycle(watch(2), 0, 1))
-	}
+	// a tenth of a second is five. A slow computer can make one longer, or
+	// shorter when it loses an answer, so the middle one of three Agents counts,
+	// each new to the path.
+	firsts := []float64{before, cycle(watch(2), 0, 1), cycle(watch(2), 0, 1)}
+	slices.Sort(firsts)
+	before = firsts[1]
 	perHour := func(cycle float64) float64 { return 3600 / cycle }
 	online := func(cycle float64) float64 { return 100 * works.Seconds() / cycle }
 	t.Logf("before: a cycle of %.0f s, %.1f reconnects an hour, reachable %.0f%% of the time", before, perHour(before), online(before))
@@ -176,7 +194,7 @@ func TestAConnectionThatHoldsBringsBackTheUsualRhythm(t *testing.T) {
 	}
 	var closely, usually int
 	for _, at := range seen[1].pings {
-		if at.Sub(seen[1].began) < steadyAfter {
+		if at.Sub(seen[1].reported) < steadyAfter {
 			closely++
 		} else {
 			usually++

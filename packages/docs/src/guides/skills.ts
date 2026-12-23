@@ -17,19 +17,29 @@ export const skillsSections: DocSection[] = [
   {
     heading: { en: "Use a Skill in Arc", zh: "在 Arc 中使用技能" },
     text: {
-      en: "The Skills library includes workflows for a real website preview, a saved source-based report, reading inbox excerpts, creating and reading back a GitHub issue, and checking a deployment.",
-      zh: "技能库包含以下工作流：生成真实的网站预览、保存基于源文件的报告、读取邮件摘录、创建并回读 GitHub Issue、核对部署状态。",
+      en: "Arc knows the Skills you have installed and picks one up by itself when your request fits. The Skills RemoteArc wrote come installed; those from GitHub are in the library until you install them.",
+      zh: "Arc 知道你装了哪些技能，你的要求用得上时，它会自己拿来用。RemoteArc 自己写的技能默认已经装好；来自 GitHub 的在技能库里，装上才会用。",
     },
+    paragraphs: [
+      {
+        en: "Arc also has workflows of its own that are always ready: a real website preview, a saved source-based report, reading inbox excerpts, creating and reading back a GitHub issue, and checking a deployment.",
+        zh: "Arc 还自带一些随时可用的工作流：生成真实的网站预览、保存基于源文件的报告、读取邮件摘录、创建并回读 GitHub Issue、核对部署状态。",
+      },
+    ],
     list: {
       ordered: true,
       items: [
         {
-          en: "Connect the Apps or computer the workflow needs first.",
-          zh: "先连接这个工作流需要的应用或电脑。",
+          en: "Open Skills in Arc, choose Browse and install what you want. Open a card to read what the Skill needs and the instructions Arc follows. Remove takes it out again.",
+          zh: "在 Arc 里打开“技能”，进入“技能库”，安装你要的。点开卡片可以看它需要什么、Arc 会照着哪些步骤做。不想要了就移除。",
         },
         {
-          en: "Open a workflow from the library, or type @ in Chat. You can attach up to three Skills and five active App accounts to one message as badges.",
-          zh: "从技能库打开工作流，或在 Chat 中输入 @。一条消息最多可以附加三个技能和五个已连接的应用账号（以 badge 形式）。",
+          en: "Connect the Apps or computer the Skill needs.",
+          zh: "连接这个技能需要的应用或电脑。",
+        },
+        {
+          en: "To choose a Skill yourself, type @ in Chat. You can attach up to three Skills and five active App accounts to one message as badges. One that is not installed is used for that message only.",
+          zh: "想自己指定技能，就在 Chat 中输入 @。一条消息最多可以附加三个技能和五个已连接的应用账号（以 badge 形式）。没装的技能只在这条消息里用一次。",
         },
         {
           en: "Describe your goal. The references are saved separately from your text, and no internal prompt is pasted into the message.",
@@ -54,8 +64,8 @@ export const skillsSections: DocSection[] = [
   {
     heading: { en: "Skills through Connect", zh: "通过 Connect 使用技能" },
     text: {
-      en: "AI clients connected through MCP can search and read the same catalog with the find_skills and read_skill tools. The AI reads the relevant Skill, then finds the specific App or device action it needs.",
-      zh: "通过 MCP 连接的 AI 客户端，可以用 find_skills 和 read_skill 工具搜索和读取同一个技能目录。AI 先读取相关技能，再查找所需的具体应用或设备操作。",
+      en: "AI clients connected through MCP can search and read the same catalog with the find_skills and read_skill tools. The Skills you have installed come first, and the others are marked. The AI reads the relevant Skill, then finds the specific App or device action it needs.",
+      zh: "通过 MCP 连接的 AI 客户端，可以用 find_skills 和 read_skill 工具搜索和读取同一个技能目录。你装好的排在前面，没装的会标出来。AI 先读取相关技能，再查找所需的具体应用或设备操作。",
     },
     paragraphs: [
       {

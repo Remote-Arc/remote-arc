@@ -45,9 +45,9 @@ export function toolGroup(name: string): ToolGroup {
 }
 export const TOOL_COPY: Record<string, { zh: string; summary: string }> = {
   find_skills: {
-    zh: "按任务搜索内置、社区、工作流及个人导入的 Skill；搜索结果不代表执行器或模型已安装。",
+    zh: "按任务搜索内置、社区、工作流及个人导入的 Skill，你装好的排在前面；搜索结果不代表执行器或模型已安装。",
     summary:
-      "Find relevant instructions across the Skill library; execution tools and dependencies must be checked separately.",
+      "Find relevant instructions across the Skill library, the ones you installed first; execution tools and dependencies must be checked separately.",
   },
   read_skill: {
     zh: "读取指定 Skill 的完整说明与辅助资源；执行仍受设备权限和安装条件约束。",

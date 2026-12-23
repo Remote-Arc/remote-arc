@@ -130,8 +130,10 @@ the old black-gold and navy themes.
   (`docs/design/switch/README.md`).
 - A dropdown is `SelectField` in `components/select-field.tsx`, never a `<select>`:
   its list is ours, names are shown in full, and an answer that cannot be chosen
-  says why (`docs/design/dropdown/README.md`). What a control opens over the page
-  uses `FloatingPanel` or `useFloatingPanel`; do not write another one.
+  says why (`docs/design/dropdown/README.md`). A day is `DateField` and a time of
+  day `TimeField` (`docs/design/date-time/README.md`), never the browser's own.
+  What a control opens over the page uses `FloatingPanel` or `useFloatingPanel`;
+  do not write another one.
 - A dialog is `Dialog` in `components/dialog.tsx`, in one of its three sizes. It
   brings the focus, Escape, the phone's Back and the still page behind with it; do
   not write another shell (`docs/design/dialog/README.md`).

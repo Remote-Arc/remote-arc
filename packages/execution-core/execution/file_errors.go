@@ -28,7 +28,8 @@ func (e codedFileError) Unwrap() error { return e.err }
 func fileErrorCode(err error) error {
 	var pathErr *fs.PathError
 	var linkErr *os.LinkError
-	if err == nil || (!errors.As(err, &pathErr) && !errors.As(err, &linkErr)) {
+	var coded codedFileError
+	if err == nil || errors.As(err, &coded) || (!errors.As(err, &pathErr) && !errors.As(err, &linkErr)) {
 		return err
 	}
 	switch {

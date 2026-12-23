@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/homefolders"
 )
 
 // Folders a tool fills by itself, wherever they are.
@@ -101,55 +102,17 @@ func lookAround(rules Rules) surroundings {
 	return s
 }
 
-// wholeFolder is where a folder of Rules.Folders is. ~/Desktop, ~/Documents and
-// ~/Pictures can also lie in OneDrive or have a name in the user's language.
+// wholeFolder is where a folder of Rules.Folders is. One of the home, such as
+// ~/Desktop, is everywhere the computer may keep it.
 func wholeFolder(folder string) []string {
 	rest, inHome := strings.CutPrefix(filepath.ToSlash(folder), "~/")
 	if !inHome {
 		return []string{folder}
 	}
-	at := []string{filepath.Join(config.Home(), filepath.FromSlash(rest))}
-	switch rest {
-	case "Desktop", "Documents", "Pictures":
-	default:
-		return at
+	if places := homefolders.Places(rest); places != nil {
+		return places
 	}
-	for _, name := range []string{"OneDrive", "OneDriveConsumer", "OneDriveCommercial"} {
-		if drive := os.Getenv(name); drive != "" {
-			at = append(at, filepath.Join(drive, rest))
-		}
-	}
-	if own := xdgFolder(rest); own != "" {
-		at = append(at, own)
-	}
-	return at
-}
-
-// xdgFolder reads where a Linux desktop keeps the folder, such as ~/Bilder.
-func xdgFolder(name string) string {
-	base := os.Getenv("XDG_CONFIG_HOME")
-	if base == "" {
-		base = filepath.Join(config.Home(), ".config")
-	}
-	list, err := os.ReadFile(filepath.Join(base, "user-dirs.dirs"))
-	if err != nil {
-		return ""
-	}
-	key := "XDG_" + strings.ToUpper(name) + "_DIR="
-	for _, line := range strings.Split(string(list), "\n") {
-		value, ok := strings.CutPrefix(strings.TrimSpace(line), key)
-		if !ok {
-			continue
-		}
-		value = strings.Trim(value, `"`)
-		if rest, ok := strings.CutPrefix(value, "$HOME/"); ok && rest != "" {
-			return filepath.Join(config.Home(), rest)
-		}
-		if filepath.IsAbs(value) {
-			return value
-		}
-	}
-	return ""
+	return []string{filepath.Join(config.Home(), filepath.FromSlash(rest))}
 }
 
 // actual is the path without links in the folders above it. The last part is

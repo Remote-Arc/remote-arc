@@ -3,7 +3,6 @@ package kept
 import (
 	"os"
 	"path/filepath"
-	"runtime"
 	"testing"
 	"time"
 )
@@ -73,19 +72,22 @@ func TestAllOfAGitFolderIsCode(t *testing.T) {
 
 func TestDesktopFoldersAreFoundWhereTheyAre(t *testing.T) {
 	h := newHome(t)
-	h.put(".config/user-dirs.dirs", "Bilder/a.iso", "drive/Documents/b.iso", "Pictures/c.iso")
-	list := "# made by xdg-user-dirs\nXDG_PICTURES_DIR=\"$HOME/Bilder\"\nXDG_DESKTOP_DIR=\"" + filepath.ToSlash(h.path("x")) + "\"\nXDG_DOCUMENTS_DIR=\"$HOME/\"\n"
+	h.put(".config/user-dirs.dirs", "Bilder/a.iso", "drive/Documents/b.iso", "Pictures/c.iso", "x/d.iso", "Laden/e.iso", "drive/Pictures/f.iso", "Filme/g.iso")
+	list := "# made by xdg-user-dirs\nXDG_PICTURES_DIR=\"$HOME/Bilder\"\nXDG_DESKTOP_DIR=\"" + filepath.ToSlash(h.path("x")) + "\"\nXDG_DOCUMENTS_DIR=\"$HOME/\"\nXDG_DOWNLOAD_DIR=\"$HOME/Laden\"\n"
 	if err := os.WriteFile(h.path(".config/user-dirs.dirs"), []byte(list), 0644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("OneDrive", h.path("drive"))
-	for _, name := range []string{"Bilder/a.iso", "drive/Documents/b.iso", "Pictures/c.iso"} {
+	for _, name := range []string{"Bilder/a.iso", "drive/Documents/b.iso", "Pictures/c.iso", "x/d.iso", "drive/Pictures/f.iso"} {
 		equal(t, name, h.remove(name).Files, 1)
 	}
-	if runtime.GOOS != "windows" {
-		equal(t, "a full path", xdgFolder("Desktop"), h.path("x"))
-	}
-	equal(t, "no path", xdgFolder("Documents"), "")
+	// A folder the owner added is found the same way; any other stays unknown.
+	b := h.keep(Rules{Folders: []string{"~/Downloads", "~/Filme"}}, "Laden/e.iso", "Filme/g.iso")
+	equal(t, "folders the owner added", len(b.contents.Files), 2)
+	b.Cancel()
+	b = h.keep(everything, "Laden/e.iso", "Filme/g.iso")
+	equal(t, "folders nobody added", len(b.contents.Files), 0)
+	b.Cancel()
 }
 
 func TestImportantFilesThatDoNotFitAreNamed(t *testing.T) {

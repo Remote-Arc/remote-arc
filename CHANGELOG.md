@@ -16,6 +16,11 @@ All notable changes to Remote Arc are documented here.
 - What a program can make again, such as build output and downloaded packages, is not kept. At most 5 GB are kept, and less on a nearly full disk.
 - With `--safe`, nothing can be put back or removed from the Dashboard either.
 
+### Agent: your files go to the Desktop you see
+
+- The Agent now looks for Desktop, Documents, Downloads, Pictures, Music and Videos where the computer really keeps them, for example in OneDrive or on another disk. On Linux it also finds them under a name in your language, such as Schreibtisch.
+- When your AI saves a file to one of these folders and the computer keeps it somewhere else, the Agent tells your AI the real place first. Before, a second Desktop folder could appear that you never look at, with your file in it.
+
 ### Agent: a busy screen no longer holds up your AI
 
 - When the desktop app checked on this computer while its screen was slow to respond, for example while you typed a long text into it from Live Desktop, everything your AI asked of the computer waited. It now goes on.

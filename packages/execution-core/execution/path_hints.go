@@ -81,14 +81,14 @@ func (e pathHintError) Unwrap() error { return e.err }
 // hinter reaches the file system and the policy through functions, so tests
 // can make a folder slow or another platform's known folders appear.
 type hinter struct {
-	policy      protocol.Policy
-	goos        string
-	home        string
-	enforce     func(string, protocol.Policy, bool) (string, error)
-	stat        func(string) (fs.FileInfo, error)
-	readDir     func(string, int) ([]fs.DirEntry, error)
-	knownFolder func(string) string
-	budget      time.Duration
+	policy     protocol.Policy
+	goos       string
+	home       string
+	enforce    func(string, protocol.Policy, bool) (string, error)
+	stat       func(string) (fs.FileInfo, error)
+	readDir    func(string, int) ([]fs.DirEntry, error)
+	homeFolder func(string) string
+	budget     time.Duration
 }
 
 // callHintBudget is hintBudget; only tests lengthen it, so a busy test machine
@@ -96,7 +96,7 @@ type hinter struct {
 var callHintBudget = hintBudget
 
 func newHinter(p protocol.Policy, goos string) hinter {
-	return hinter{policy: p, goos: goos, home: config.Home(), enforce: policy.Enforce, stat: os.Stat, readDir: readDirUpTo, knownFolder: knownFolder, budget: callHintBudget}
+	return hinter{policy: p, goos: goos, home: config.Home(), enforce: policy.Enforce, stat: os.Stat, readDir: readDirUpTo, homeFolder: homeFolder, budget: callHintBudget}
 }
 
 func readDirUpTo(dir string, n int) ([]fs.DirEntry, error) {
@@ -157,24 +157,10 @@ func (h hinter) within(work func() string) string {
 	default:
 		return ""
 	}
-	done := make(chan string, 1)
-	go func() {
+	return inBudget(h.budget, func() string {
 		defer func() { <-hintSlot }()
-		defer func() {
-			if recover() != nil {
-				done <- ""
-			}
-		}()
-		done <- work()
-	}()
-	timer := time.NewTimer(h.budget)
-	defer timer.Stop()
-	select {
-	case s := <-done:
-		return s
-	case <-timer.C:
-		return ""
-	}
+		return work()
+	})
 }
 
 func (h hinter) hint(raw string, workspace bool, err error) string {
@@ -186,7 +172,9 @@ func (h hinter) hint(raw string, workspace bool, err error) string {
 	if e != nil || !errors.As(err, &pathErr) || !policy.Same(pathErr.Path, target) {
 		return strings.Join(lines, "\n")
 	}
-	lines = append(lines, h.moved(target)...)
+	if m, ok := h.moved(target); ok && h.mayName(m) {
+		lines = append(lines, h.suggestion(m))
+	}
 	switch dir, child, kind := h.nearest(target); kind {
 	case "file":
 		lines = append(lines, dir+" is a file, not a folder.")
@@ -362,41 +350,6 @@ func abs(n int) int {
 		return -n
 	}
 	return n
-}
-
-// knownFolderNames are the folders in a Windows home that OneDrive or a
-// redirection may move.
-var knownFolderNames = []string{"Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos"}
-
-// moved says where Windows keeps a home folder the path names, when that is
-// somewhere else, such as OneDrive. It only suggests: the old folder may still
-// be there too.
-func (h hinter) moved(target string) []string {
-	// target is resolved, so a home folder that is a link is resolved too.
-	rel, ok := relInside(h.home, target)
-	if !ok {
-		if real, e := policy.Canonical(h.home); e == nil {
-			rel, ok = relInside(real, target)
-		}
-	}
-	if !ok {
-		return nil
-	}
-	first, rest, _ := strings.Cut(rel, string(filepath.Separator))
-	for _, name := range knownFolderNames {
-		if !strings.EqualFold(first, name) {
-			continue
-		}
-		real := h.knownFolder(name)
-		if real == "" || policy.Same(real, filepath.Join(h.home, first)) {
-			return nil
-		}
-		if _, e := h.enforce(real, h.policy, false); e != nil {
-			return nil
-		}
-		return []string{"Windows keeps " + name + " at " + real + ", so this may be " + filepath.Join(real, rest) + "."}
-	}
-	return nil
 }
 
 func relInside(base, path string) (string, bool) {

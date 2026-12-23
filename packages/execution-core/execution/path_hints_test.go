@@ -19,7 +19,7 @@ import (
 func init() {
 	// The product waits 300 ms; a busy test machine may need far longer. The
 	// tests of the limit itself set their own.
-	callHintBudget = 30 * time.Second
+	callHintBudget, homeFolderBudget = 30*time.Second, 30*time.Second
 }
 
 // tempDir is t.TempDir as the policy resolves it: on macOS /var is a link to
@@ -390,18 +390,18 @@ func TestMovedHomeFolderIsSuggested(t *testing.T) {
 		policy protocol.Policy
 		want   string
 	}{
-		{"moved", protocol.Policy{}, "Windows keeps Desktop at " + cloud + ", so this may be " + filepath.Join(cloud, "plan.md") + "."},
+		{"moved", protocol.Policy{}, keeper() + " keeps Desktop at " + cloud + ", so this may be " + filepath.Join(cloud, "plan.md") + "."},
 		{"moved somewhere protected", protocol.Policy{SensitivePaths: []string{filepath.Join(home, "OneDrive")}}, ""},
 	} {
 		h := testHinter(t, tc.policy)
-		h.knownFolder = func(name string) string {
+		h.homeFolder = func(name string) string {
 			if name == "Desktop" {
 				return cloud
 			}
 			return ""
 		}
 		got := (&Core{Mode: "full"}).hintPath("read_file", map[string]any{"path": target}, tc.policy, missingError(target), h).Error()
-		if tc.want != "" && !strings.Contains(got, tc.want) || tc.want == "" && strings.Contains(got, "Windows keeps") {
+		if tc.want != "" && !strings.Contains(got, tc.want) || tc.want == "" && strings.Contains(got, "keeps Desktop") {
 			t.Errorf("%s: %q", tc.name, got)
 		}
 	}
@@ -468,7 +468,7 @@ func TestHintThroughALink(t *testing.T) {
 
 	cloud := filepath.Join(real, "OneDrive", "Desktop")
 	h := testHinter(t, protocol.Policy{})
-	h.knownFolder = func(name string) string {
+	h.homeFolder = func(name string) string {
 		if name == "Desktop" {
 			return cloud
 		}
@@ -476,7 +476,7 @@ func TestHintThroughALink(t *testing.T) {
 	}
 	target := filepath.Join(real, "Desktop", "plan.md") // as the policy resolves it
 	got := (&Core{Mode: "full"}).hintPath("read_file", map[string]any{"path": filepath.Join(link, "Desktop", "plan.md")}, protocol.Policy{}, missingError(target), h).Error()
-	if !strings.Contains(got, "Windows keeps Desktop at "+cloud+", so this may be "+filepath.Join(cloud, "plan.md")+".") {
+	if !strings.Contains(got, keeper()+" keeps Desktop at "+cloud+", so this may be "+filepath.Join(cloud, "plan.md")+".") {
 		t.Fatalf("home is a link: %q", got)
 	}
 }

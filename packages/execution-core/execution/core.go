@@ -194,11 +194,11 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		}
 		result, e = c.sendFile(source, args)
 	case "receive_file":
-		target, err := rawPath("path", true)
+		target, note, err := writePath(args, p)
 		if err != nil {
 			return protocol.Result{}, err
 		}
-		result, e = c.receiveFile(target, args, p)
+		result, e = c.receiveFile(target, note, args, p)
 	case "list_processes":
 		result, e = listProcesses(protocol.OptionalString(args, "filter"), protocol.Number(args, "limit", 200), protocol.Bool(args, "details"))
 	case "list_undo_actions", "undo_change", "undo_last_change":
@@ -377,11 +377,12 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 			return protocol.Result{}, err
 		}
 		defer release()
-		key := "path"
+		var target, note string
 		if name == "edit_block" {
-			key = "file_path"
+			target, err = rawPath("file_path", true)
+		} else {
+			target, note, err = writePath(args, p)
 		}
-		target, err := rawPath(key, true)
 		if err != nil {
 			return protocol.Result{}, err
 		}
@@ -431,6 +432,9 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		data["undo_storage"] = nil
 		if available {
 			data["undo_storage"] = "local-device-only"
+		}
+		if note != "" {
+			data["note"] = note
 		}
 		result = data
 	default:

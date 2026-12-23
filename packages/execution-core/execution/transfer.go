@@ -135,8 +135,8 @@ func parseTransferArgs(args map[string]any) (transferArgs, error) {
 }
 
 // receiveFile checks the destination now and fetches the file in the background.
-// target has already passed policy.Enforce for a write.
-func (c *Core) receiveFile(target string, args map[string]any, p protocol.Policy) (map[string]any, error) {
+// target and note come from writePath.
+func (c *Core) receiveFile(target, note string, args map[string]any, p protocol.Policy) (map[string]any, error) {
 	t, e := parseTransferArgs(args)
 	if e != nil {
 		return nil, e
@@ -145,7 +145,11 @@ func (c *Core) receiveFile(target string, args map[string]any, p protocol.Policy
 		return nil, e
 	}
 	started := c.startSaved(savedTransfer{Kind: "receive", ID: t.id, Path: target, Size: t.size, SHA256: t.sha256, Overwrite: t.overwrite, Policy: writePolicy(p)})
-	return map[string]any{"transfer_id": t.id, "path": target, "accepted": true, "already_running": !started}, nil
+	result := map[string]any{"transfer_id": t.id, "path": target, "accepted": true, "already_running": !started}
+	if note != "" {
+		result["note"] = note
+	}
+	return result, nil
 }
 
 func checkDestination(target string, overwrite bool) error {

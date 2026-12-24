@@ -17,10 +17,15 @@ import (
 func pagesServer(t *testing.T) (base string, sent *atomic.Int32) {
 	t.Helper()
 	sent = &atomic.Int32{}
+	// Each page notes when it last changed, and the longest time in which it did
+	// nothing at all, not even its own clock.
+	const diary = `<script>(()=>{const at=()=>performance.now();let last=at();window.diary={changed:0,still:0,until:0};
+new MutationObserver(()=>{diary.changed=at()}).observe(document,{subtree:true,childList:true,characterData:true});
+setInterval(()=>{const now=at();if(now-last>diary.still)Object.assign(diary,{still:now-last,until:now});last=now},50)})()</script>`
 	page := func(title, body string) http.HandlerFunc {
 		return func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			fmt.Fprintf(w, "<!doctype html><html><head><title>%s</title></head><body><h1>%s</h1>%s</body></html>", title, title, body)
+			fmt.Fprintf(w, "<!doctype html><html><head><title>%s</title>%s</head><body><h1>%s</h1>%s</body></html>", title, diary, title, body)
 		}
 	}
 	answer := func(after time.Duration, kind, text string) http.HandlerFunc {
@@ -153,18 +158,20 @@ func (p *pagesTask) run(script string) string {
 	return string(out)
 }
 
-// lastNews is how long ago the page last had something it asked for, by its own
-// clock, and in words when it asked for each thing and had it. A page can be late
-// by itself: on one of GitHub's Macs an answer took seconds longer than the site
-// did. It must not be mistaken for a step that ends late. A page that polls has
-// something new all the time, and no step waits for that.
+// lastNews is how long ago the page last had something it asked for, changed or
+// came back from standing still, by its own clock, and all of its times in words.
+// A page can be late by itself: on one of GitHub's Macs an answer took seconds
+// longer than the site did, and a page did nothing at all for seconds. It must
+// not be mistaken for a step that ends late. A page that polls has something new
+// all the time, and no step waits for that.
 func (p *pagesTask) lastNews() (ago time.Duration, times string) {
 	p.t.Helper()
 	p.s.mu.Lock()
 	defer p.s.mu.Unlock()
-	out, e := p.s.evaluateMain(p.ctx, `(()=>{const now=performance.now(),had=[...performance.getEntriesByType('navigation').map(e=>['the page',e.requestStart,e.loadEventEnd||now]),
+	out, e := p.s.evaluateMain(p.ctx, `(()=>{const now=performance.now(),d=window.diary||{changed:0,still:0,until:0},had=[...performance.getEntriesByType('navigation').map(e=>['the page',e.requestStart,e.loadEventEnd||now]),
 ...performance.getEntriesByType('resource').map(e=>[new URL(e.name).pathname,e.startTime,e.responseEnd])];
-return {ago:Math.round(now-Math.max(...had.filter(h=>h[0]!='/api/poll').map(h=>h[2]))),times:had.map(h=>h[0]+' '+Math.round(h[1])+' to '+Math.round(h[2])).join(', ')+', now '+Math.round(now)}})()`)
+const last=Math.max(d.changed,d.still>500?d.until:0,...had.filter(h=>h[0]!='/api/poll').map(h=>h[2]));
+return {ago:Math.round(now-last),times:had.map(h=>h[0]+' '+Math.round(h[1])+' to '+Math.round(h[2])).join(', ')+', last changed '+Math.round(d.changed)+', did nothing for '+Math.round(d.still)+' until '+Math.round(d.until)+', now '+Math.round(now)}})()`)
 	if e != nil {
 		p.t.Fatal(e)
 	}
@@ -208,28 +215,36 @@ func TestE2EStepsEndWhenThePageIsStill(t *testing.T) {
 		{"submit, then a new page", "/form", "button", "send form", "submit", "Reference 1234", true},
 		{"submit answered in place", "/answered", "button", "send form", "submit", "Received", true},
 	} {
-		out, took := p.click(c.from, c.role, c.control, c.effect)
-		early := p.leftEarly()
-		since, times := p.lastNews()
-		text := fmt.Sprint(p.snapshot()["text"])
-		t.Logf("%-26s %5d ms, state %v", c.name, took.Milliseconds(), out["session_state"])
-		if out["session_state"] != StateActive || !strings.Contains(text, c.shows) {
-			t.Errorf("%s: state %v, page %q", c.name, out["session_state"], text)
-		}
-		if early != c.early {
-			// So soon after the page's last answer, the step had to wait for it.
-			if c.early && since < newPageQuietFor+lookEvery {
-				t.Logf("%s: the page itself was late, in ms: %s", c.name, times)
-			} else {
-				t.Errorf("%s: left early %v after %v; the page's times in ms: %s", c.name, early, took, times)
+		// A computer that stands still can end one step late. A step that waits
+		// for nothing is late each time, so it is done three times before it counts.
+		for try, again := 1, true; again; try++ {
+			again = false
+			out, took := p.click(c.from, c.role, c.control, c.effect)
+			early := p.leftEarly()
+			since, times := p.lastNews()
+			text := fmt.Sprint(p.snapshot()["text"])
+			t.Logf("%-26s %5d ms, state %v", c.name, took.Milliseconds(), out["session_state"])
+			if out["session_state"] != StateActive || !strings.Contains(text, c.shows) {
+				t.Errorf("%s: state %v, page %q", c.name, out["session_state"], text)
 			}
-		}
-		// The most a step waited before: settling, then 3.5 s.
-		if limit := settleNav.navWindow + lookFor + 2*time.Second; !raceBuild && took > limit {
-			t.Errorf("%s took %v", c.name, took)
-		}
-		if c.effect == "submit" {
-			p.confirm(c.shows)
+			if early != c.early {
+				// So soon after the page's last answer, the step had to wait for it.
+				if c.early && since < newPageQuietFor+lookEvery {
+					t.Logf("%s: the page itself was late, in ms: %s", c.name, times)
+				} else if c.early && try < 3 {
+					again = true
+					t.Logf("%s: once more, it ended late after %v; the page's times in ms: %s", c.name, took, times)
+				} else {
+					t.Errorf("%s: left early %v after %v; the page's times in ms: %s", c.name, early, took, times)
+				}
+			}
+			// The most a step waited before: settling, then 3.5 s.
+			if limit := settleNav.navWindow + lookFor + 2*time.Second; !raceBuild && took > limit {
+				t.Errorf("%s took %v", c.name, took)
+			}
+			if c.effect == "submit" {
+				p.confirm(c.shows)
+			}
 		}
 	}
 }

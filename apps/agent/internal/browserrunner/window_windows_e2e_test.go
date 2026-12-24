@@ -3,12 +3,17 @@
 package browserrunner
 
 import (
+	"fmt"
 	"os"
+	"path/filepath"
 	"runtime"
+	"strings"
 	"syscall"
 	"testing"
 	"time"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 var getForegroundWindow = syscall.NewLazyDLL("user32.dll").NewProc("GetForegroundWindow")
@@ -18,8 +23,71 @@ func foreground() uintptr {
 	return h
 }
 
+type runningProcess struct {
+	name   string
+	parent uint32
+}
+
+func processes(t *testing.T) map[uint32]runningProcess {
+	t.Helper()
+	snapshot, err := windows.CreateToolhelp32Snapshot(windows.TH32CS_SNAPPROCESS, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer windows.CloseHandle(snapshot)
+	all := map[uint32]runningProcess{}
+	var entry windows.ProcessEntry32
+	entry.Size = uint32(unsafe.Sizeof(entry))
+	for err = windows.Process32First(snapshot, &entry); err == nil; err = windows.Process32Next(snapshot, &entry) {
+		all[entry.ProcessID] = runningProcess{windows.UTF16ToString(entry.ExeFile[:]), entry.ParentProcessID}
+	}
+	return all
+}
+
+// owner names the program a window belongs to and the one that started it.
+func owner(t *testing.T, hwnd uintptr) string {
+	t.Helper()
+	var pid uint32
+	winWindowPID.Call(hwnd, uintptr(unsafe.Pointer(&pid)))
+	all := processes(t)
+	name := func(pid uint32) string {
+		if process, ok := all[pid]; ok {
+			return process.name
+		}
+		return "a process that has ended"
+	}
+	return fmt.Sprintf("%s (%d), started by %s (%d)", name(pid), pid, name(all[pid].parent), all[pid].parent)
+}
+
+// noOtherBrowser waits until the browsers of earlier tests are gone: one that
+// is still closing can take the focus or leave it to another window. A person's
+// own browser stays open, so after half a minute the test goes on and says so.
+func noOtherBrowser(t *testing.T) {
+	t.Helper()
+	browser, err := FindBrowser()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for until := time.Now().Add(30 * time.Second); ; time.Sleep(200 * time.Millisecond) {
+		left := 0
+		for _, process := range processes(t) {
+			if strings.EqualFold(process.name, filepath.Base(browser)) {
+				left++
+			}
+		}
+		if left == 0 {
+			return
+		}
+		if time.Now().After(until) {
+			t.Logf("%d processes of %s still run", left, filepath.Base(browser))
+			return
+		}
+	}
+}
+
 func TestE2EWindowsCoveredHandoffDoesNotTakeFocus(t *testing.T) {
 	requireHandoffWindow(t)
+	noOtherBrowser(t)
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	h, _, base, _ := newHarness(t)
@@ -82,10 +150,8 @@ func TestE2EWindowsCoveredHandoffDoesNotTakeFocus(t *testing.T) {
 		}
 		assertHandoffVisible(t, s, h.ctx)
 		if after := foreground(); after != before {
-			// Another process here means that something else opened a window.
-			var pid uint32
-			winWindowPID.Call(after, uintptr(unsafe.Pointer(&pid)))
-			t.Fatalf("raising stole keyboard focus: %#x -> %#x of process %d; the task's window is %#x of process %d", before, after, pid, target.hwnd, target.pid)
+			// Another program here means that something else opened a window.
+			t.Fatalf("raising stole keyboard focus: %#x -> %#x of %s; the task's window is %#x of process %d", before, after, owner(t, after), target.hwnd, target.pid)
 		}
 		if i == 0 {
 			winPosition.Call(cover, ^uintptr(0), 0, 0, 0, 0, 0x0013)
@@ -127,7 +193,7 @@ func TestE2EWindowsTaskDoesNotTakeFocus(t *testing.T) {
 	h.call("browser_runner_act", map[string]any{"session_id": "quiet-win", "snapshot_id": snap["snapshot_id"], "ref": ref(t, snap, "textbox", "full name"), "action": "fill", "value": "Sam Example"})
 	time.Sleep(time.Second)
 	if after := foreground(); after != before {
-		t.Fatalf("starting a task moved the focus: foreground window %#x -> %#x", before, after)
+		t.Fatalf("starting a task moved the focus: foreground window %#x -> %#x of %s", before, after, owner(t, after))
 	}
 	s, _ := h.m.get("quiet-win")
 	s.mu.Lock()

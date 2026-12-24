@@ -34,6 +34,11 @@ All notable changes to Remote Arc are documented here.
 
 - The Agent now checks its connection every 15 seconds instead of 30. On Windows it notices sooner that the connection is gone, and connects again.
 
+### Agent: a slow connection stays while a large file goes out
+
+- When your AI reads a large file from a computer with a slow internet connection, the computer no longer goes offline halfway through. Other things your AI asks of it meanwhile still arrive.
+- When a result is too large to arrive in time, your AI is told that the work is done and to ask for a smaller part. Before, it only heard that the computer did not answer, and could do the same again.
+
 ### Agent: one slow command no longer holds up the others
 
 - While a computer took long to start one command, for example because antivirus was looking at the program, no other command could start or report back. They now go on.
@@ -48,6 +53,10 @@ All notable changes to Remote Arc are documented here.
 
 - When your AI rewrites a file whose lines all end the Windows way (CRLF), or adds to it, the file now keeps those line endings. Before, a rewrite changed every line to the other kind (LF), so Git could show the whole file as changed after a one-line edit, and an addition left both kinds in the file.
 - Scripts that start with `#!` are still written exactly as your AI sends them, because they don't start on a Mac or on Linux with Windows line endings.
+
+### Agent: Windows paths written other ways
+
+- On Windows, the Agent now reads paths the way Git Bash (/c/Users/…) and WSL (/mnt/c/…) write them, folders such as %APPDATA% and PowerShell's $env:APPDATA, and a path in quotes. Before, your AI was told the file was not there.
 
 ### Desktop app: Activity says what happened
 

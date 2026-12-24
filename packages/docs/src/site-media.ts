@@ -71,10 +71,10 @@ export const PROMO_FILMS: SiteVideo[] = [
 ];
 
 /**
- * Two short story films, shown side by side on /demo. Their rooms, chairs and dominoes are
- * computer generated, the hands on the phone, the hammock and the sunset are licensed stock
- * footage, every screen is simulated and the voice in "The Chair" is synthetic. One edition
- * per language, with the subtitles in the picture.
+ * Two short story films, shown side by side on /demo. "The Last Domino" is computer generated
+ * throughout. So are the room and the chair in "The Chair", where the hands on the phone, the
+ * hammock and the sunset are licensed stock footage and the voice is synthetic. Every screen
+ * is simulated. One edition per language, with the subtitles in the picture.
  */
 export const CHAIR_FILMS: SiteVideo[] = [
   {
@@ -126,25 +126,11 @@ export const LAST_DOMINO_FILMS: SiteVideo[] = [
   },
 ];
 
-/** Archived ChatGPT session retained for existing direct media links. */
-export const PLUGIN_DEMO: SiteVideo = {
-  id: "chatgpt-plugin-demo",
-  language: "en",
-  video: "remote-arc-plugin-demo-4afac5a39e12.mp4",
-  sha256: "4afac5a39e12f205ef83970050d199fa08f8cae582eb967fb629f452104b2c84",
-  poster: "remote-arc-plugin-demo-poster-d4db1fa3b7b6.webp",
-  posterSha256: "d4db1fa3b7b6df88e10da59dd1064f708d6baabd969f2c97adf7b7923d3d1cff",
-  width: 1920,
-  height: 1200,
-  duration: 481.1,
-};
-
 export const SITE_VIDEOS: SiteVideo[] = [
   ...PROMO_FILMS,
   ...CHAIR_FILMS,
   ...LAST_DOMINO_FILMS,
   ...PRODUCT_FILMS,
-  PLUGIN_DEMO,
 ];
 
 export const productFilm = (language: string) =>
@@ -190,7 +176,7 @@ export const ORCHESTRATION_FILM: YouTubeFilm = {
   id: "orchestration-film",
   youtubeId: "ltoBWMI-lJc",
   title: "Claude Code, Codex and Gemini CLI, side by side | Remote Arc Agent Orchestration",
-  poster: "/films/orchestration.webp",
+  poster: "/films/coding-agents.webp",
   duration: 53.7,
 };
 

@@ -215,10 +215,10 @@ func TestStartProcessRefusalOrder(t *testing.T) {
 
 func TestGuardCwdsJudgesEachSpellingOnce(t *testing.T) {
 	dir := t.TempDir()
-	if got := guardCwds(dir, dir, true, ""); len(got) != 1 || got[0] != dir {
+	if got := guardCwds(dir, dir, dir, true, ""); len(got) != 1 || got[0] != dir {
 		t.Fatalf("one folder, one spelling: %q", got)
 	}
-	if got := guardCwds(dir, "", false, dir); len(got) != 1 {
+	if got := guardCwds(dir, dir, "", false, dir); len(got) != 1 {
 		t.Fatalf("an unresolved cwd is judged as written: %q", got)
 	}
 }

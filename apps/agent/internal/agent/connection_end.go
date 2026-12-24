@@ -69,30 +69,69 @@ func (p *peerSignal) heard() error {
 	return nil
 }
 
+// pongs is what the connection does with the answer to a ping.
+func pongs(conn *websocket.Conn, peer *peerSignal, pace *linePace) func(string) error {
+	return func(text string) error {
+		if err := peer.heard(); err != nil {
+			return err
+		}
+		pace.answered(text)
+		return conn.SetReadDeadline(peer.deadline())
+	}
+}
+
+// traffic counts what goes over a connection, whatever it is.
+type traffic struct {
+	net.Conn
+	sent, received atomic.Int64
+}
+
+func (t *traffic) Read(b []byte) (int, error) {
+	n, err := t.Conn.Read(b)
+	t.received.Add(int64(n))
+	return n, err
+}
+
+func (t *traffic) Write(b []byte) (int, error) {
+	n, err := t.Conn.Write(b)
+	t.sent.Add(int64(n))
+	return n, err
+}
+
 // connectionEnd is how a connection to the Relay ended. The next one reports
 // it, because the Relay often cannot tell: a restart there leaves no trace.
 type connectionEnd struct {
 	reason   string
 	lasted   time.Duration
 	answered time.Duration // from its start until the Relay was last heard from
+	// Bytes, never what they were. unfinished is the size of a large message
+	// that was on its way, else 0.
+	sent, received, unfinished int64
 }
 
 // report is the hello's previousConnection. answeredSeconds is in steps of ten:
 // the same step for many computers means something on the way, such as a proxy,
-// that ends connections at a fixed age.
+// that ends connections at a fixed age. The amounts show a line that dies after
+// so much, or under one large message.
 func (e *connectionEnd) report() map[string]any {
-	return map[string]any{"reason": e.reason, "seconds": int(e.lasted.Seconds()), "answeredSeconds": int(e.answered.Seconds()) / 10 * 10}
+	return map[string]any{
+		"reason": e.reason, "seconds": int(e.lasted.Seconds()), "answeredSeconds": int(e.answered.Seconds()) / 10 * 10,
+		"sentKB": e.sent / 1024, "receivedKB": e.received / 1024, "unfinishedKB": e.unfinished / 1024,
+	}
 }
 
 // endReason is the WebSocket close code when one came or the connection broke
 // off (1006), "no_answer" when nothing came from the Relay for too long,
-// "clock_gap" after sleep, and "network" for the rest. Never an address.
+// "clock_gap" after sleep, "write_stalled" when the way to the Relay took
+// nothing any more, and "network" for the rest. Never an address.
 func endReason(err error) string {
 	var closed *websocket.CloseError
 	var network net.Error
 	switch {
 	case errors.Is(err, errConnectionSignalGap):
 		return "clock_gap"
+	case errors.Is(err, errWriteStalled):
+		return "write_stalled"
 	case errors.As(err, &closed):
 		return strconv.Itoa(closed.Code)
 	case errors.Is(err, errNoAnswer), errors.As(err, &network) && network.Timeout():

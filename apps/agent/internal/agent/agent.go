@@ -15,7 +15,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/gorilla/websocket"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/browserrunner"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/codingagent"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktop"
@@ -406,7 +405,7 @@ func (a *Agent) Run(ctx context.Context) error {
 // session runs one connection. peer must be new: a suspension during the hello
 // write must not become the initial baseline after resume, otherwise the first
 // buffered call can look fresh.
-func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peerSignal) error {
+func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerSignal) error {
 	a.mu.Lock()
 	a.connectionSequence++
 	a.connectedAt = time.Now().UTC().Format(time.RFC3339Nano)
@@ -416,7 +415,8 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peer
 	defer cancel()
 	awake := power.New()
 	defer awake.Close()
-	send := (&relayWriter{conn: conn}).send
+	conn, send := writer.conn, writer.send
+	writer.ctx = ctx
 	// How far this computer's clock is ahead of the Relay's, in milliseconds,
 	// from the Relay's latest clock message on this connection.
 	var relayOffset atomic.Int64
@@ -434,12 +434,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peer
 	conn.SetReadLimit(32 << 20)
 	alive := keepAlive(ctx, conn, peer, &a.path, func() { cancel(); conn.Close() })
 	conn.SetReadDeadline(peer.deadline())
-	conn.SetPongHandler(func(string) error {
-		if err := peer.heard(); err != nil {
-			return err
-		}
-		return conn.SetReadDeadline(peer.deadline())
-	})
+	conn.SetPongHandler(pongs(conn, peer, writer.pace))
 	var sessionEvents <-chan codingagent.Event
 	if a.Sessions != nil {
 		sessionEvents = a.Sessions.Events()
@@ -454,7 +449,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peer
 	finished := make(chan struct{})
 	revoked := make(chan struct{}, 1)
 	reply, replied := aside(ctx, send, cancel)
-	calls := &deviceCalls{agent: a, ctx: ctx, cancel: cancel, send: send, reply: reply, revoked: revoked, awake: awake, places: make(chan struct{}, maxCalls)}
+	calls := &deviceCalls{agent: a, ctx: ctx, cancel: cancel, send: send, sendResult: writer.sendResult, reply: reply, revoked: revoked, awake: awake, places: make(chan struct{}, maxCalls)}
 	go func() {
 		defer close(finished)
 		presence := time.NewTicker(helloEvery)
@@ -539,7 +534,7 @@ func (a *Agent) session(parent context.Context, conn *websocket.Conn, peer *peer
 			if lost := peer.lost(); lost != nil {
 				return lost
 			}
-			return e
+			return writer.why(e)
 		}
 		if e := peer.heard(); e != nil {
 			return e

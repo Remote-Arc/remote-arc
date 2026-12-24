@@ -43,15 +43,17 @@ var (
 // it is answered in time, gives its place back and does not keep the connection
 // from being made again.
 type deviceCalls struct {
-	agent   *Agent
-	ctx     context.Context // the connection's
-	cancel  func()          // ends the connection
-	send    func(any) error
-	reply   func(any) // sends without waiting, for accept
-	revoked chan<- struct{}
-	awake   *power.Manager
-	places  chan struct{}
-	workers sync.WaitGroup
+	agent  *Agent
+	ctx    context.Context // the connection's
+	cancel func()          // ends the connection
+	send   func(any) error
+	// sendResult is relayWriter's.
+	sendResult func(id string, response map[string]any, deadline time.Time) error
+	reply      func(any) // sends without waiting, for accept
+	revoked    chan<- struct{}
+	awake      *power.Manager
+	places     chan struct{}
+	workers    sync.WaitGroup
 }
 
 type callOutcome struct {
@@ -93,7 +95,14 @@ func (d *deviceCalls) answer(call protocol.Call) {
 	// to submit the next full batch. Otherwise back-to-back batches of 32 calls
 	// can spuriously hit the admission limit.
 	<-d.places
-	if d.send(response) != nil {
+	var deadline time.Time
+	if left, ok := a.callLeft(call); ok {
+		deadline = time.Now().Add(left)
+	}
+	switch err := d.sendResult(call.ID, response, deadline); {
+	case errors.Is(err, errGivenUp):
+		a.log("warn", fmt.Sprintf("tool.result %s · %s · too large for the connection; the AI was told", call.Tool, call.ID))
+	case err != nil:
 		d.cancel()
 	}
 	// After the answer, which must not wait for the log.
@@ -171,10 +180,16 @@ func (d *deviceCalls) run(call protocol.Call) callOutcome {
 // callWait is how long a call may take before it is answered as it stands, and
 // false when the Relay set no deadline or one that dispatch refuses.
 func (a *Agent) callWait(call protocol.Call) (time.Duration, bool) {
+	left, ok := a.callLeft(call)
+	return max(left-callReplyMargin, left/2), ok && left > 0
+}
+
+// callLeft is how long the Relay still waits for a call, and false when it set
+// no deadline.
+func (a *Agent) callLeft(call protocol.Call) (time.Duration, bool) {
 	deadline, err := time.Parse(time.RFC3339Nano, call.ExpiresAt)
 	if err != nil {
 		return 0, false
 	}
-	left := deadline.Sub(a.wallNow())
-	return max(left-callReplyMargin, left/2), left > 0
+	return deadline.Sub(a.wallNow()), true
 }

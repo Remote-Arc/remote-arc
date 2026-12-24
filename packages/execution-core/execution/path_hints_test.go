@@ -55,26 +55,11 @@ func touch(t *testing.T, paths ...string) {
 // callError runs one tool and returns its error text.
 func callError(t *testing.T, tool string, args map[string]any, p protocol.Policy) error {
 	t.Helper()
-	waitForHintSlot(t)
 	_, err := (&Core{Mode: "full", Processes: NewProcesses()}).Call(context.Background(), tool, args, p)
 	if err == nil {
 		t.Fatalf("%s %v: expected an error", tool, args)
 	}
 	return err
-}
-
-// waitForHintSlot waits until the last hint has given back hintSlot, by
-// taking the slot and handing it straight back. A hint hands over its words
-// before it lets go of the slot, so on a busy machine a call made straight
-// after another could find the slot still taken and go without a hint.
-func waitForHintSlot(t *testing.T) {
-	t.Helper()
-	select {
-	case hintSlot <- struct{}{}:
-		<-hintSlot
-	case <-time.After(30 * time.Second):
-		t.Fatal("an earlier hint still holds the slot")
-	}
 }
 
 func TestMissingPathNamesNearestFolderAndLookAlikes(t *testing.T) {
@@ -253,7 +238,6 @@ func TestCwdHintStaysInsideWriteLocation(t *testing.T) {
 
 func testHinter(t *testing.T, p protocol.Policy) hinter {
 	t.Helper()
-	waitForHintSlot(t)
 	return newHinter(p, runtime.GOOS)
 }
 
@@ -413,11 +397,7 @@ func TestNotesOnHowThePathIsSpelled(t *testing.T) {
 		{"darwin", `C:\Users\ada`, "This computer runs macOS, so Windows paths and variables do not apply; use a / path."},
 		{"linux", `%APPDATA%/x`, "This computer runs Linux"},
 		{"linux", `/home/ada/a.txt`, ""},
-		{"windows", `%APPDATA%\x`, "Variables such as %APPDATA% or $env:APPDATA are not read in a path here"},
-		{"windows", `$env:LOCALAPPDATA\x`, "Variables such as %APPDATA%"},
-		{"windows", `/c/Users/ada`, "write Git Bash's /c/… or WSL's /mnt/c/… as a drive path: C:\\…."},
-		{"windows", `/mnt/d/data`, "as a drive path: D:\\…."},
-		{"windows", `"C:\Users\ada"`, "The path is wrapped in quotes; send it without them."},
+		{"windows", `%NOPE%\x`, "Only APPDATA, LOCALAPPDATA"},
 		{"windows", `/home/ada`, "This computer runs Windows, where a path starting with / begins at the current drive's root"},
 		{"windows", `C:\Users\ada`, ""},
 	} {
@@ -478,5 +458,23 @@ func TestHintThroughALink(t *testing.T) {
 	got := (&Core{Mode: "full"}).hintPath("read_file", map[string]any{"path": filepath.Join(link, "Desktop", "plan.md")}, protocol.Policy{}, missingError(target), h).Error()
 	if !strings.Contains(got, keeper()+" keeps Desktop at "+cloud+", so this may be "+filepath.Join(cloud, "plan.md")+".") {
 		t.Fatalf("home is a link: %q", got)
+	}
+}
+
+// A hint gives the slot back before it hands over its words, so the next call
+// straight after always finds it free.
+func TestBackToBackHintsEachGetTheSlot(t *testing.T) {
+	h := newHinter(protocol.Policy{}, runtime.GOOS)
+	for i := range 20000 {
+		if got := h.within(func() string { return "hint" }); got != "hint" {
+			t.Fatalf("call %d went without a hint", i)
+		}
+	}
+	// A hint that panics gives none, and still frees the slot.
+	if got := h.within(func() string { panic("boom") }); got != "" {
+		t.Fatalf("a panic gave %q", got)
+	}
+	if got := h.within(func() string { return "next" }); got != "next" {
+		t.Fatalf("after a panic: %q", got)
 	}
 }

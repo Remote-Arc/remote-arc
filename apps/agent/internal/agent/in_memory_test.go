@@ -45,8 +45,8 @@ func (n *memoryNetwork) dial(ctx context.Context, _, _ string) (net.Conn, error)
 // takes an hour of that time; one that never ends fails instead of waiting.
 //
 // It is the Agent of a paused computer, which connects as every other does and
-// starts nothing that outlives the test.
-func live(t *testing.T, relay http.Handler, background Background, over func() bool) {
+// starts nothing that outlives the test. change can put another line under it.
+func live(t *testing.T, relay http.Handler, background Background, over func() bool, change ...func(*Agent)) {
 	t.Helper()
 	t.Setenv("REMOTEARC_HOME", t.TempDir())
 	cfg := config.Config{DeviceID: "steady", DeviceToken: "private-token", Origin: "http://relay.invalid", Mode: "managed"}
@@ -63,6 +63,9 @@ func live(t *testing.T, relay http.Handler, background Background, over func() b
 	a.dial = network.dial
 	a.Background = background
 	a.capacity = &capacityProbe{last: time.Now().Add(24 * time.Hour)}
+	for _, set := range change {
+		set(a)
+	}
 	ctx, cancel := context.WithTimeout(t.Context(), time.Hour)
 	defer cancel()
 	done := make(chan error, 1)

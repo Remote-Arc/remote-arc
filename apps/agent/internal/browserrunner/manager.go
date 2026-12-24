@@ -13,13 +13,11 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/yaohuangguan/remote-arc/packages/execution-core/policy"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
 )
 
@@ -1007,20 +1005,9 @@ func (m *Manager) upload(ctx context.Context, s *session, args map[string]any, p
 	if raw == "" {
 		return nil, errors.New("path is required.")
 	}
-	target, e := policy.Enforce(raw, p, true)
+	original, e := uploadFile(raw, p)
 	if e != nil {
 		return nil, e
-	}
-	// Enforce resolves links. Upload the caller's own path so the site receives
-	// the file name it was given, after proving it is the same file.
-	original, e := filepath.Abs(policy.Expand(raw))
-	if e != nil {
-		return nil, e
-	}
-	if a, e1 := os.Stat(original); e1 == nil {
-		if b, e2 := os.Stat(target); e2 != nil || !os.SameFile(a, b) {
-			return nil, errors.New("Upload path could not be verified against the Trusted Location.")
-		}
 	}
 	ref := protocol.OptionalString(args, "ref")
 	frameID, _ := s.refFrame(ref)

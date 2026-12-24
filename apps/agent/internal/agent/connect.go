@@ -18,6 +18,21 @@ import (
 // clock of their own can run.
 type dialFunc func(ctx context.Context, network, address string) (net.Conn, error)
 
+// over connects with dial and counts from then on.
+func (t *traffic) over(dial dialFunc) dialFunc {
+	if dial == nil {
+		dial = (&net.Dialer{}).DialContext
+	}
+	return func(ctx context.Context, network, address string) (net.Conn, error) {
+		conn, err := dial(ctx, network, address)
+		if err != nil {
+			return nil, err
+		}
+		t.Conn = conn
+		return t, nil
+	}
+}
+
 // identityValid reports whether this computer is still paired as it was when the
 // Agent started, and takes over what else was saved since then.
 func (a *Agent) identityValid() bool {
@@ -48,7 +63,8 @@ func (a *Agent) connect(ctx context.Context, cfg config.Config) (time.Duration, 
 		u.Scheme = "ws"
 	}
 	u.Path = "/agent"
-	dialer := websocket.Dialer{HandshakeTimeout: 15 * time.Second, Proxy: http.ProxyFromEnvironment, NetDialContext: a.dial}
+	line := &traffic{}
+	dialer := websocket.Dialer{HandshakeTimeout: 15 * time.Second, Proxy: http.ProxyFromEnvironment, NetDialContext: line.over(a.dial)}
 	conn, resp, e := dialer.DialContext(ctx, u.String(), http.Header{"Authorization": []string{"Bearer " + cfg.DeviceToken}})
 	if e != nil {
 		if resp != nil && resp.Body != nil {
@@ -64,10 +80,11 @@ func (a *Agent) connect(ctx context.Context, cfg config.Config) (time.Duration, 
 		}
 		return wait, nil
 	}
-	started, peer := time.Now(), newPeerSignal(a.wallNow, a.path.rhythm())
-	e = a.session(ctx, conn, peer)
+	started, peer, writer := time.Now(), newPeerSignal(a.wallNow, a.path.rhythm()), newRelayWriter(conn)
+	e = a.session(ctx, writer, peer)
 	conn.Close()
-	a.path.ended(connectionEnd{reason: endReason(e), lasted: time.Since(started), answered: peer.answered()})
+	a.path.ended(connectionEnd{reason: endReason(e), lasted: time.Since(started), answered: peer.answered(),
+		sent: line.sent.Load(), received: line.received.Load(), unfinished: writer.pace.unfinished()})
 	wait := a.path.wait()
 	if errors.Is(e, ErrRevoked) {
 		return 0, e

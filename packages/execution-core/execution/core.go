@@ -281,10 +281,10 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		// folder (guardCwds) and the shell starts in it. Refusals keep their
 		// order: the guard, then a missing cwd, then the policy.
 		cwd := protocol.OptionalString(args, "cwd")
-		var enforced string
+		var written, enforced string
 		var enforceErr error
 		if cwd != "" {
-			enforced, enforceErr = policy.Enforce(cwd, p, true)
+			written, enforced, enforceErr = policy.EnforceWritten(cwd, p, true)
 		}
 		// A folder the owner allowed for this one call: the cwd must resolve
 		// to exactly it, before the guard judges the command there.
@@ -296,7 +296,7 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		guardDirs := []string{""}
 		if cwd != "" {
 			home, _ := os.UserHomeDir()
-			guardDirs = guardCwds(cwd, enforced, enforceErr == nil, home)
+			guardDirs = guardCwds(cwd, written, enforced, enforceErr == nil, home)
 		}
 		for _, dir := range guardDirs {
 			if err = AssertCommandAllowedFor(command, dir, p); err != nil {

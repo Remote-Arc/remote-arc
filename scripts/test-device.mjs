@@ -4,7 +4,13 @@ import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { runTogether } from "./task-manifest.mjs";
+import {
+  goTestFiles,
+  planGoTestParts,
+  runGoTestParts,
+  runTogether,
+  startCommand,
+} from "./task-manifest.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 // Distribution tests start the ordinary Agent entry point, whose optional
 // integrations must never register into the developer's real client profiles.
@@ -64,7 +70,83 @@ run("go", ["vet", "./..."], { cwd: directory });
 // browsers), so they run at the same time: the job takes as long as the Agent's.
 // The Agent's, the longer, prints as it goes, so a job stopped at its time limit
 // still shows how far it got; the Core's is printed whole when it ends, so the
-// two never mix. Both run to the end and both failures are told.
+// two never mix. All run to the end and every failure is told.
+//
+// browserrunner's tests take most of the Agent's time, nearly all of it waiting
+// on a browser, and they run one after another in one process. Its test binary
+// is built once and run as one process per test file, four at a time
+// (planGoTestParts and runGoTestParts in task-manifest.mjs). Every test the
+// binary lists runs once, and each part's output must show it, or the job fails.
+const agentEnv = {
+  ...process.env,
+  CGO_ENABLED: "1",
+  ...(process.env.REMOTEARC_TEST_CC ? { CC: process.env.REMOTEARC_TEST_CC } : {}),
+};
+const browserRunner = "./internal/browserrunner";
+const listed = spawnSync("go", ["list", "./..."], {
+  cwd: directory,
+  encoding: "utf8",
+  windowsHide: true,
+});
+if (listed.error || listed.status !== 0)
+  throw listed.error ?? new Error("go list failed: " + listed.stderr);
+const browserRunnerPackage = spawnSync("go", ["list", browserRunner], {
+  cwd: directory,
+  encoding: "utf8",
+  windowsHide: true,
+}).stdout.trim();
+const agentPackages = listed.stdout
+  .split(/\r?\n/)
+  .filter((name) => name && name !== browserRunnerPackage);
+if (!browserRunnerPackage || agentPackages.length === listed.stdout.trim().split(/\r?\n/).length)
+  throw new Error("browserrunner is not among the Agent's packages: " + browserRunnerPackage);
+const browserRunnerDirectory = path.join(directory, "internal/browserrunner");
+const browserRunnerBinary = path.join(
+  clientProfiles,
+  process.platform === "win32" ? "browserrunner.test.exe" : "browserrunner.test",
+);
+function startBrowserRunnerParts() {
+  let current = null;
+  let stopped = false;
+  // Build and list without blocking: the other runs' output is read meanwhile.
+  const step = async (command, args, cwd) => {
+    current = startCommand({
+      command,
+      args,
+      quiet: "kept",
+      options: { cwd, env: agentEnv },
+    });
+    const { status, error, output } = await current.ended;
+    if (error || status !== 0)
+      throw error ?? new Error(command + " " + args.join(" ") + ":\n" + output);
+    return output.toString("utf8");
+  };
+  const ended = (async () => {
+    await step("go", ["test", "-race", "-c", "-o", browserRunnerBinary, browserRunner], directory);
+    const tests = (await step(browserRunnerBinary, ["-test.list", ".*"], browserRunnerDirectory))
+      .split(/\r?\n/)
+      .filter((name) => /^(Test|Fuzz|Example)/.test(name));
+    const parts = planGoTestParts(goTestFiles(browserRunnerDirectory), tests);
+    if (stopped) return { status: 1 };
+    current = runGoTestParts({
+      name: "browserrunner",
+      command: browserRunnerBinary,
+      // The same limit as the Agent's other packages, for each part.
+      args: ["-test.timeout=15m"],
+      parts,
+      workers: 4,
+      options: { cwd: browserRunnerDirectory, env: agentEnv },
+    });
+    return current.ended;
+  })().catch((error) => ({ error }));
+  return {
+    ended,
+    stop: () => {
+      stopped = true;
+      current?.stop();
+    },
+  };
+}
 await runTogether([
   {
     name: "Go Core tests",
@@ -78,18 +160,11 @@ await runTogether([
     command: "go",
     quiet: false,
     // -timeout limits how long each package's tests take in all, not any one
-    // test's wait. Go's default of 10 minutes is too close for browserrunner,
-    // which took 574 seconds on macOS; the job's own 20-minute limit stays.
-    args: ["test", "-race", "-count=1", "-timeout=15m", "./..."],
-    options: {
-      cwd: directory,
-      env: {
-        ...process.env,
-        CGO_ENABLED: "1",
-        ...(process.env.REMOTEARC_TEST_CC ? { CC: process.env.REMOTEARC_TEST_CC } : {}),
-      },
-    },
+    // test's wait. Go's default of 10 minutes is close for the larger ones.
+    args: ["test", "-race", "-count=1", "-timeout=15m", ...agentPackages],
+    options: { cwd: directory, env: agentEnv },
   },
+  { name: "Go browserrunner tests", start: startBrowserRunnerParts },
 ]);
 const require = createRequire(path.join(root, "packages/cli/package.json"));
 run(process.execPath, [

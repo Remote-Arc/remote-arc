@@ -4,7 +4,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"regexp"
 	"runtime"
 	"strings"
 	"unicode"
@@ -13,25 +12,12 @@ import (
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
 )
 
+// Expand turns the ways people and AI spell a path into the one this computer
+// opens: ~, $HOME and %USERPROFILE% everywhere, and on Windows a quoted path,
+// %APPDATA%-style and $env: folders and Git Bash or WSL drive paths
+// (expandFor). The policy checks what it returns.
 func Expand(value string) string {
-	s := strings.TrimSpace(value)
-	home := config.Home()
-	if s == "~" {
-		return home
-	}
-	if strings.HasPrefix(s, "~/") || strings.HasPrefix(s, "~\\") {
-		return filepath.Join(home, s[2:])
-	}
-	s = regexp.MustCompile(`\$HOME\b`).ReplaceAllStringFunc(s, func(string) string { return home })
-	for {
-		lower := strings.ToLower(s)
-		i := strings.Index(lower, "%userprofile%")
-		if i < 0 {
-			break
-		}
-		s = s[:i] + home + s[i+13:]
-	}
-	return s
+	return expandFor(value, config.Home(), runtime.GOOS, os.Getenv, driveRootHas)
 }
 
 // Canonical names a place: links and junctions are resolved and, on Windows,
@@ -76,6 +62,11 @@ func resolve(value string) (string, error) {
 	if e != nil {
 		return "", e
 	}
+	return resolveAbs(p)
+}
+
+// resolveAbs is resolve for a path already expanded and made absolute.
+func resolveAbs(p string) (string, error) {
 	cursor := p
 	missing := []string{}
 	for {
@@ -244,9 +235,33 @@ func Enforce(value string, p protocol.Policy, workspace bool) (string, error) {
 	return enforce(value, p, workspace, runtime.GOOS, os.Getenv)
 }
 
+// EnforceWritten is Enforce for a caller that also judges the path as it was
+// written, such as start_process's delete guard. The path is expanded once:
+// written is that spelling, made absolute, and target is what the policy
+// checked from it, so the two cannot name different places. written is
+// returned when the policy refuses, too; it is "" only when value cannot be
+// made absolute.
+func EnforceWritten(value string, p protocol.Policy, workspace bool) (written, target string, err error) {
+	written, err = filepath.Abs(Expand(value))
+	if err != nil {
+		return "", "", err
+	}
+	target, err = enforceAbs(written, p, workspace, runtime.GOOS, os.Getenv)
+	return written, target, err
+}
+
 // enforce is Enforce with the platform's rules named, so tests can check
 // another platform's protected roots and letter-case matching.
 func enforce(value string, p protocol.Policy, workspace bool, goos string, getenv func(string) string) (string, error) {
+	abs, e := filepath.Abs(Expand(value))
+	if e != nil {
+		return "", e
+	}
+	return enforceAbs(abs, p, workspace, goos, getenv)
+}
+
+// enforceAbs is enforce for a path already expanded and made absolute.
+func enforceAbs(abs string, p protocol.Policy, workspace bool, goos string, getenv func(string) string) (string, error) {
 	clean := func(roots []string) []string {
 		out := []string{}
 		for _, root := range roots {
@@ -259,7 +274,7 @@ func enforce(value string, p protocol.Policy, workspace bool, goos string, geten
 	p.WorkspaceRoots = clean(p.WorkspaceRoots)
 	// Resolved once: the path that is checked is the one that is opened, but
 	// for its letter case.
-	real, e := resolve(value)
+	real, e := resolveAbs(abs)
 	if e != nil {
 		return "", e
 	}

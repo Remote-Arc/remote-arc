@@ -364,37 +364,32 @@ var (
 	quoted          = regexp.MustCompile(`^(?:"[^"]*"|'[^']*')$`)
 	windowsSpelling = regexp.MustCompile(`(?i)^(?:[a-z]:[\\/]|\\\\|%[a-z0-9_()]+%|\$env:)`)
 	leftVariable    = regexp.MustCompile(`(?i)^(?:%[a-z0-9_()]+%|\$env:[a-z0-9_()]+)`)
-	unixDrive       = regexp.MustCompile(`(?i)^/(?:mnt/)?([a-z])(?:/|$)`)
 )
 
 // notes are about how the path is spelled, from the text the AI sent alone.
 func (h hinter) notes(raw string) []string {
 	s := strings.TrimSpace(raw)
-	out := []string{}
-	if quoted.MatchString(s) {
-		out = append(out, "The path is wrapped in quotes; send it without them.")
-		s = s[1 : len(s)-1]
-	}
 	if h.goos != "windows" {
 		system := map[string]string{"darwin": "macOS", "linux": "Linux"}[h.goos]
 		if system == "" {
 			system = h.goos
+		}
+		out := []string{}
+		if quoted.MatchString(s) {
+			out = append(out, "The path is wrapped in quotes; send it without them.")
+			s = s[1 : len(s)-1]
 		}
 		if windowsSpelling.MatchString(s) {
 			out = append(out, "This computer runs "+system+", so Windows paths and variables do not apply; use a / path.")
 		}
 		return out
 	}
-	// ~, $HOME and %USERPROFILE% are read (policy.Expand); other variables are not.
 	expanded := policy.Expand(s)
-	switch {
-	case leftVariable.MatchString(expanded):
-		out = append(out, "Variables such as %APPDATA% or $env:APPDATA are not read in a path here, only ~ and %USERPROFILE%; send the full path, such as C:\\Users\\….")
-	case unixDrive.MatchString(expanded):
-		m := unixDrive.FindStringSubmatch(expanded)
-		out = append(out, "On Windows, write Git Bash's /c/… or WSL's /mnt/c/… as a drive path: "+strings.ToUpper(m[1])+":\\….")
-	case strings.HasPrefix(expanded, "/") && !strings.HasPrefix(expanded, "//"):
-		out = append(out, "This computer runs Windows, where a path starting with / begins at the current drive's root; use a drive path such as C:\\Users.")
+	if leftVariable.MatchString(expanded) {
+		return []string{"Only " + strings.Join(policy.WindowsFolderVariables(), ", ") + " are read at the start of a path here, as %NAME% or $env:NAME."}
 	}
-	return out
+	if strings.HasPrefix(expanded, "/") && !strings.HasPrefix(expanded, "//") {
+		return []string{"This computer runs Windows, where a path starting with / begins at the current drive's root; use a drive path such as C:\\Users."}
+	}
+	return nil
 }

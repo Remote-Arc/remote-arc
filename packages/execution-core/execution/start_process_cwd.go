@@ -15,8 +15,9 @@ import (
 // policy resolved. So cwd is judged as written (expanded as the policy
 // expands it) and as resolved, and each of those that passes through the home
 // folder's real place is judged again under home as written. Each spelling is
-// judged once.
-func guardCwds(raw, resolved string, resolvedOK bool, home string) []string {
+// judged once. written is cwd as policy.EnforceWritten expanded it, in the same
+// step that resolved it, so the guard, the policy and the shell see one place.
+func guardCwds(raw, written, resolved string, resolvedOK bool, home string) []string {
 	out := []string{}
 	add := func(p string) {
 		if p == "" {
@@ -30,8 +31,8 @@ func guardCwds(raw, resolved string, resolvedOK bool, home string) []string {
 		out = append(out, p)
 	}
 	spellings := []string{}
-	if abs, err := filepath.Abs(policy.Expand(raw)); err == nil {
-		spellings = append(spellings, abs)
+	if written != "" {
+		spellings = append(spellings, written)
 	}
 	if resolvedOK {
 		spellings = append(spellings, resolved)

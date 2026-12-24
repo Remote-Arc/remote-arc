@@ -175,22 +175,6 @@ func TestALargeResultOnASlowUplinkArrives(t *testing.T) {
 	}
 }
 
-// Everything else waits behind a message, so it cannot take for ever.
-func TestAResultThatTakesTooLongIsGivenUp(t *testing.T) {
-	usual := writeLimit
-	writeLimit = time.Second
-	t.Cleanup(func() { writeLimit = usual })
-	connections, results := agentBehind(t, &uplink{speed: 1 << 20}, 16<<20)
-	<-connections
-	select {
-	case <-connections:
-	case <-results:
-		t.Fatal("a result may take longer than the limit")
-	case <-time.After(60 * time.Second):
-		t.Fatal("the Agent does not give the result up")
-	}
-}
-
 // A way that takes nothing at all is given up, as before.
 func TestAnUplinkThatStoppedIsGivenUp(t *testing.T) {
 	connections, _ := agentBehind(t, &uplink{speed: 64 << 20, stops: true}, 16<<20)

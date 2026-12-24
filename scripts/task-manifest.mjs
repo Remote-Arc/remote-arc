@@ -111,31 +111,39 @@ function stopTree(child) {
   }
 }
 
+/** Starts one command; held output (quiet) is printed whole when it ends. */
+export function startCommand({ command, args, quiet, options }) {
+  const child = spawn(command, args, {
+    windowsHide: true,
+    // Its own process group, so that stopping it stops the tests it started.
+    detached: process.platform !== "win32",
+    stdio: quiet ? ["ignore", "pipe", "pipe"] : ["ignore", "inherit", "inherit"],
+    ...options,
+  });
+  const held = [];
+  child.stdout?.on("data", (chunk) => held.push(chunk));
+  child.stderr?.on("data", (chunk) => held.push(chunk));
+  const ended = new Promise((resolve) => {
+    child.on("error", (error) => resolve({ error, output: Buffer.concat(held) }));
+    child.on("close", (status, signal) => {
+      const output = Buffer.concat(held);
+      if (quiet !== "kept" && output.length) writeAll(output);
+      resolve({ status, signal, output });
+    });
+  });
+  return { ended, stop: () => stopTree(child) };
+}
+
 /** Runs each command at once and fails, after all have ended, if any did. A
  * quiet one's output is held and printed whole when it ends; the others write
- * straight to this process's own output as they go. */
+ * straight to this process's own output as they go. A run may instead give
+ * start(), which returns { ended, stop } as startCommand does. */
 export async function runTogether(runs) {
-  const started = runs.map((each) => {
-    const child = spawn(each.command, each.args, {
-      windowsHide: true,
-      // Its own process group, so that stopping it stops the tests it started.
-      detached: process.platform !== "win32",
-      stdio: each.quiet ? ["ignore", "pipe", "pipe"] : ["ignore", "inherit", "inherit"],
-      ...each.options,
-    });
-    const held = [];
-    child.stdout?.on("data", (chunk) => held.push(chunk));
-    child.stderr?.on("data", (chunk) => held.push(chunk));
-    const ended = new Promise((resolve) => {
-      child.on("error", (error) => resolve({ error }));
-      child.on("close", (status, signal) => {
-        if (held.length) writeAll(Buffer.concat(held));
-        resolve({ status, signal });
-      });
-    });
-    return { ...each, child, ended };
-  });
-  const stopAll = () => started.forEach(({ child }) => stopTree(child));
+  const started = runs.map((each) => ({
+    ...each,
+    ...(each.start ? each.start() : startCommand(each)),
+  }));
+  const stopAll = () => started.forEach(({ stop }) => stop());
   // A cancelled job stops both, and so does this script ending any other way.
   const cancel = (signal) => {
     stopAll();
@@ -161,4 +169,114 @@ export async function runTogether(runs) {
         )
         .join("; "),
     );
+}
+
+/** The tests each _test.go file of one Go package defines, and whether any
+ * of them may show a browser window on screen. */
+export function goTestFiles(directory) {
+  return fs
+    .readdirSync(directory)
+    .filter((name) => name.endsWith("_test.go"))
+    .sort()
+    .map((file) => {
+      const source = fs.readFileSync(path.join(directory, file), "utf8");
+      const tests = [...source.matchAll(/^func ((?:Test|Fuzz|Example)\w*)\(/gm)].map((m) => m[1]);
+      const window = /"headless":\s*false|REMOTEARC_E2E_REQUIRE_WINDOW/.test(source);
+      return { file, tests, window, size: source.length };
+    });
+}
+
+/** Splits the tests the compiled binary lists (this system's build) into one
+ * part per file. Every listed test is in exactly one part, or this throws. */
+export function planGoTestParts(files, listed) {
+  const wanted = new Set(listed);
+  const parts = files
+    .map((each) => ({ ...each, tests: each.tests.filter((name) => wanted.has(name)) }))
+    .filter((each) => each.tests.length);
+  const planned = parts.flatMap((each) => each.tests);
+  const missing = listed.filter((name) => !planned.includes(name));
+  const twice = planned.filter((name, index) => planned.indexOf(name) !== index);
+  if (missing.length || twice.length || planned.length !== wanted.size)
+    throw new Error(
+      "Go test parts do not cover each test once: missing " +
+        (missing.join(", ") || "none") +
+        "; twice " +
+        (twice.join(", ") || "none"),
+    );
+  // Largest first, so the longest files do not start last.
+  return parts.sort((a, b) => b.size - a.size || a.file.localeCompare(b.file));
+}
+
+/** What went wrong in one part's go test -v output, or "" when each of its
+ * tests passed or was skipped exactly once and nothing else ran. */
+export function goTestPartProblem(output, tests, status) {
+  const ended = [...output.matchAll(/^--- (PASS|FAIL|SKIP): (\S+) \(/gm)];
+  const problems = [];
+  for (const name of tests) {
+    const lines = ended.filter((m) => m[2] === name);
+    if (lines.length !== 1) problems.push(`${name} ended ${lines.length} times`);
+    else if (lines[0][1] === "FAIL") problems.push(`${name} failed`);
+  }
+  const extra = ended.filter((m) => !tests.includes(m[2])).map((m) => m[2]);
+  if (extra.length) problems.push("ran tests outside the part: " + extra.join(", "));
+  if (status !== 0 && !problems.length) problems.push("exit " + status);
+  return problems.join("; ");
+}
+
+/** Runs a compiled Go test binary's parts in `workers` processes at a time.
+ * Parts that may show a window on screen all run in the first worker, one
+ * after another, so two never take the screen's focus from each other. Each
+ * part prints one line, or its whole output when it fails. */
+export function runGoTestParts({ name, command, args = [], parts, workers, options }) {
+  const windowed = parts.filter((each) => each.window);
+  const rest = parts.filter((each) => !each.window);
+  const running = new Set();
+  let stopped = false;
+  const problems = [];
+  const runPart = async (part) => {
+    const pattern = "^(" + part.tests.join("|") + ")$";
+    const started = Date.now();
+    const run = startCommand({
+      command,
+      args: [...args, "-test.run", pattern, "-test.count=1", "-test.v"],
+      quiet: "kept",
+      options,
+    });
+    running.add(run);
+    const { status, signal, error, output = Buffer.alloc(0) } = await run.ended;
+    running.delete(run);
+    const text = output.toString("utf8");
+    const problem = error
+      ? error.message
+      : signal
+        ? "stopped by " + signal
+        : goTestPartProblem(text, part.tests, status);
+    const seconds = ((Date.now() - started) / 1000).toFixed(1);
+    if (problem) {
+      writeAll(Buffer.from(text + `\nFAIL ${name}: ${part.file}: ${problem}\n`));
+      problems.push(part.file + ": " + problem);
+    } else
+      writeAll(
+        Buffer.from(`ok   ${name}: ${part.file} (${part.tests.length} tests) ${seconds}s\n`),
+      );
+  };
+  const worker = async (queues) => {
+    for (const queue of queues)
+      for (let part; !stopped && (part = queue.shift());) await runPart(part);
+  };
+  const lanes = Array.from({ length: workers }, (_, index) =>
+    worker(index === 0 ? [windowed, rest] : [rest]),
+  );
+  const ended = Promise.all(lanes).then(() =>
+    problems.length
+      ? { error: new Error(problems.length + " part(s) failed: " + problems.join(" | ")) }
+      : { status: 0 },
+  );
+  return {
+    ended,
+    stop: () => {
+      stopped = true;
+      running.forEach((run) => run.stop());
+    },
+  };
 }

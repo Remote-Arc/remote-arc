@@ -3,8 +3,12 @@ package agent
 import (
 	"context"
 	"encoding/json"
-	"sync"
+	"errors"
+	"fmt"
+	"net"
+	"sync/atomic"
 	"time"
+	"unicode/utf8"
 
 	"github.com/gorilla/websocket"
 )
@@ -15,7 +19,8 @@ var (
 	// connection is given up.
 	writeStall = 15 * time.Second
 	// writeLimit is how long one message may take altogether, because reports
-	// and other answers wait behind it.
+	// and other answers wait behind it. It must stay well below the 75 seconds
+	// after which the Relay doubts a computer it hears nothing from.
 	writeLimit = 60 * time.Second
 )
 
@@ -26,40 +31,166 @@ const (
 	maxReplies = 256
 )
 
+// errGivenUp: a message was cut short, because the line cannot take it in time.
+// The connection is well, and the Relay drops what is not a whole message.
+var errGivenUp = errors.New("the message is too large for this connection")
+
+// errWriteStalled: the way to the Relay took nothing for writeStall.
+var errWriteStalled = errors.New("the connection to the Relay takes nothing any more")
+
 // relayWriter sends one message at a time. A large result on a slow uplink
 // takes a while: as long as it moves, the connection is well. With 15 seconds
 // for the whole message, such a result ended the connection, was lost with
 // every other call, and did the same each time the AI asked again.
 type relayWriter struct {
-	mu   sync.Mutex
-	conn *websocket.Conn
+	turn    chan struct{} // taken while a message goes out
+	conn    *websocket.Conn
+	ctx     context.Context // the session's
+	pace    *linePace
+	stalled atomic.Bool
 }
 
+func newRelayWriter(conn *websocket.Conn) *relayWriter {
+	return &relayWriter{turn: make(chan struct{}, 1), conn: conn, ctx: context.Background(), pace: newLinePace()}
+}
+
+// wait returns once the messages before are out, or the session is over.
+func (w *relayWriter) wait() error {
+	select {
+	case w.turn <- struct{}{}:
+		return nil
+	case <-w.ctx.Done():
+		return w.ctx.Err()
+	}
+}
+
+// send sends a message. One that is given up is not missed: the next report
+// or picture says more.
 func (w *relayWriter) send(v any) error {
 	data, err := json.Marshal(v)
 	if err != nil {
 		return err
 	}
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	last := time.Now().Add(writeLimit)
-	message, err := w.conn.NextWriter(websocket.TextMessage)
+	if err := w.wait(); err != nil {
+		return err
+	}
+	defer func() { <-w.turn }()
+	if err := w.write(data, time.Now().Add(writeLimit)); !errors.Is(err, errGivenUp) {
+		return err
+	}
+	return nil
+}
+
+// sendResult sends the answer to a call, whose caller waits until deadline when
+// that is set. When the line cannot take it in time, a short answer says so, and
+// this returns errGivenUp.
+func (w *relayWriter) sendResult(id string, response map[string]any, deadline time.Time) error {
+	data, err := json.Marshal(response)
 	if err != nil {
 		return err
 	}
-	for len(data) > 0 {
-		step := data[:min(writeStep, len(data))]
-		data = data[len(step):]
-		until := time.Now().Add(writeStall)
-		if until.After(last) {
-			until = last
-		}
-		w.conn.SetWriteDeadline(until)
-		if _, err := message.Write(step); err != nil {
+	if err := w.wait(); err != nil {
+		return err
+	}
+	defer func() { <-w.turn }()
+	last := time.Now().Add(writeLimit)
+	if !deadline.IsZero() && deadline.Before(last) {
+		last = deadline
+	}
+	if len(data) > aheadBytes {
+		// The Relay sees a message once it is complete. A word before this one
+		// starts the time anew after which it takes the computer for gone.
+		if err := w.write([]byte(`{"type":"ping"}`), last); err != nil {
 			return err
 		}
 	}
-	return message.Close()
+	if err := w.write(data, last); !errors.Is(err, errGivenUp) {
+		return err
+	}
+	data, err = json.Marshal(map[string]any{"type": "result", "id": id, "error": resultTooLarge(len(data))})
+	if err != nil {
+		return err
+	}
+	if err := w.write(data, time.Now().Add(writeLimit)); err != nil {
+		return err
+	}
+	return errGivenUp
+}
+
+// The Relay knows it by its start (mcp-errors.ts).
+func resultTooLarge(size int) string {
+	return fmt.Sprintf("RESULT_TOO_LARGE_FOR_CONNECTION: The computer finished this operation, but its result (%.1f MB) is too large for the computer's slow connection to send in time. Do not repeat an operation that changes something. Ask for a smaller part, for example fewer lines of a file or a shorter output.", float64(size)/(1<<20))
+}
+
+// write sends one message, or gives it up when it would not arrive by last.
+// Call it when it is this one's turn.
+func (w *relayWriter) write(data []byte, last time.Time) error {
+	size := len(data)
+	w.pace.begins(size)
+	message, err := w.conn.NextWriter(websocket.TextMessage)
+	if err != nil {
+		return w.failed(err)
+	}
+	for first := true; len(data) > 0; first = false {
+		stall, err := w.pace.room(w.ctx, func() bool { return !first && w.pace.late(len(data), last) })
+		if errors.Is(err, errGivenUp) {
+			w.conn.SetWriteDeadline(time.Now().Add(writeStall))
+			if _, err := message.Write(restOfCharacter(data)); err != nil {
+				return w.failed(err)
+			}
+			if err := message.Close(); err != nil {
+				return w.failed(err)
+			}
+			w.pace.ends(size)
+		}
+		if err != nil {
+			return err
+		}
+		step, began := data[:min(writeStep, len(data))], time.Now()
+		data = data[len(step):]
+		until := began.Add(stall)
+		w.conn.SetWriteDeadline(until)
+		if _, err = message.Write(step); err == nil && len(data) == 0 {
+			err = message.Close()
+		}
+		if ask := w.pace.wrote(len(step), began, len(data) == 0); err == nil && ask != "" {
+			err = w.conn.WriteControl(websocket.PingMessage, []byte(ask), until)
+		}
+		if err != nil {
+			return w.failed(err)
+		}
+	}
+	w.pace.ends(size)
+	return nil
+}
+
+// restOfCharacter is what completes a character that data begins in the middle
+// of. A message must be valid text even when it is cut short.
+func restOfCharacter(data []byte) []byte {
+	n := 0
+	for n < len(data) && n < utf8.UTFMax && !utf8.RuneStart(data[n]) {
+		n++
+	}
+	return data[:n]
+}
+
+// why is what ended the session: a stall here closes the connection, and the
+// loop that reads from it only sees that it is closed.
+func (w *relayWriter) why(err error) error {
+	if w.stalled.Load() {
+		return errWriteStalled
+	}
+	return err
+}
+
+// failed notes why the connection can no longer be written to.
+func (w *relayWriter) failed(err error) error {
+	var network net.Error
+	if errors.As(err, &network) && network.Timeout() {
+		w.stalled.Store(true)
+		return errWriteStalled
+	}
+	return err
 }
 
 // aside returns what sends the short answers of the loop that reads from the

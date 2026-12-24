@@ -4,7 +4,7 @@ Status: Beta release candidate.
 
 ## Entry and user journey
 
-Open Tasks → AI teams, or /dashboard/agent/teams. The independent page has Conversations, Teams, Agents and Activity. Owned rooms have /dashboard/agent/teams?room=<id> links. A normal account session is required; model availability, current resource permissions and shared account Credits are checked independently.
+Open Tasks → AI teams, or /dashboard/agent/teams. The independent page has Conversations, Teams, Agents and Activity. Owned rooms have /dashboard/agent/teams?room=<id> links. A normal account session is required; model availability, current resource permissions and the account's shared Arc usage are checked independently.
 
 1. Add an agent with a name, role, configured model, avatar, instructions and scoped Apps/computers/skills. Saving creates no inference.
 2. Create a permanent Team, or start an ad hoc group with at least two agents. No Task or overnight mode is required.

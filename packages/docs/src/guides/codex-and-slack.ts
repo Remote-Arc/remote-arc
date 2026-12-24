@@ -111,10 +111,10 @@ export const slackSections: DocSection[] = [
     ],
   },
   {
-    heading: { en: "Credits and failed requests", zh: "Credits 与失败的请求" },
+    heading: { en: "Arc usage and failed requests", zh: "Arc 用量与失败的请求" },
     text: {
-      en: "Slack requests use your linked Arc account: its selected model, Credits and per-run limits. Slack is not a separate or unlimited allowance, and a Pro subscription does not remove per-run or provider limits.",
-      zh: "Slack 请求使用你关联的 Arc 账号：它选择的模型、Credits 和单次运行限制。Slack 不是额外的或无限的额度，Pro 订阅也不会取消单次运行或服务商限制。",
+      en: "Slack requests use your linked Arc account: its selected model, Arc usage and per-run limits. Slack does not come with usage of its own and is not unlimited, and a Pro subscription does not remove per-run or provider limits.",
+      zh: "Slack 请求使用你关联的 Arc 账号：它选择的模型、Arc 用量和单次运行限制。在 Slack 里用不会多出一份用量，也不是无限的；Pro 订阅也不会取消单次运行或服务商限制。",
     },
     paragraphs: [
       {

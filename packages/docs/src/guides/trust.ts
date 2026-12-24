@@ -19,8 +19,8 @@ export const trustSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "Opening the form does not run anything. A verified run still uses your current access and usage allowance.",
-        zh: "打开表单不会执行任何操作。核验运行仍使用你当前的访问权限和用量额度。",
+        en: "Opening the form does not run anything. A verified run still uses your current access and counts toward your Arc usage.",
+        zh: "打开表单不会执行任何操作。核验运行仍使用你当前的访问权限，并计入你的 Arc 用量。",
       },
     ],
   },
@@ -121,8 +121,8 @@ export const trustSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "Returning from Stripe only reads the saved payment status. It cannot grant Credits or start a second payment by itself.",
-        zh: "从 Stripe 返回只会读取已保存的支付状态，本身不会发放 Credits，也不会发起第二次付款。",
+        en: "Returning from Stripe only reads the saved payment status. It cannot add Arc usage or start a second payment by itself.",
+        zh: "从 Stripe 返回只会读取已保存的支付状态，本身不会增加 Arc 用量，也不会发起第二次付款。",
       },
     ],
   },

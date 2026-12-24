@@ -89,6 +89,11 @@ All notable changes to Remote Arc are documented here.
 - When numbers or an explanation are easier to see than to read, Arc puts a chart or a diagram in its answer by itself. Ask it for a picture and it draws one, which you can save to Downloads.
 - Under each message there is now a button to copy it, and under your own one to edit it and send it again.
 
+### Desktop app: Arc usage in percent
+
+- Arc now shows how much of your month you have used, and when it resets, instead of a number of Credits: beside Send, above the message box and in Settings. Extra usage you bought is shown on its own line.
+- The model menu shows about how much of your month one answer takes on each model, so you can see which ones cost more before you choose.
+
 ### Desktop app: requests answer to your click as on the Dashboard
 
 - When a request has just appeared or moved, its Allow button starts to work after a moment, as on the Dashboard. Deny works at once.

@@ -9,34 +9,34 @@ export const arcSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "With Arc you do not supply a model API key; RemoteArc runs the model and measures use in AI model credits. With Connect, your AI client does the reasoning and RemoteArc counts tool calls instead. Connect calls have their own allowance on Free and are unlimited on paid plans.",
-        zh: "使用 Arc 时，你不需要提供模型 API Key：模型由 RemoteArc 运行，用量以 AI 模型 Credits 计量。使用 Connect 时，推理由你的 AI 客户端完成，RemoteArc 计算的是工具调用次数。Free 的 Connect 调用有独立额度，付费套餐不限次数。",
+        en: "With Arc you do not supply a model API key; RemoteArc runs the model, and it counts toward your Arc usage. With Connect, your AI client does the reasoning and RemoteArc counts AI calls instead: each tool call your AI makes is one. Free includes a number of them each month, and paid plans have no monthly cap.",
+        zh: "使用 Arc 时，你不需要提供模型 API Key：模型由 RemoteArc 运行，计入你的 Arc 用量。使用 Connect 时，推理由你的 AI 客户端完成，RemoteArc 计算的是 AI 调用次数：你的 AI 每调用一次工具，算一次。Free 每月有固定次数，付费套餐不限次数。",
       },
     ],
   },
   {
-    heading: { en: "Models and Credits", zh: "模型与 Credits" },
+    heading: { en: "Models and Arc usage", zh: "模型与 Arc 用量" },
     text: {
-      en: "Auto chooses a model for each piece of work, so you can start without picking one. Pro and Max add further configured models; which ones are available, and their rates, are shown in Chat.",
-      zh: "Auto 会为每项工作选择模型，你不必先挑模型。Pro 和 Max 提供更多已配置的模型，可用范围和费率显示在 Chat 中。",
+      en: "Auto chooses a model for each piece of work, so you can start without picking one. Pro and Max add further configured models; Chat shows which ones you can use.",
+      zh: "Auto 会为每项工作选择模型，你不必先挑模型。Pro 和 Max 提供更多已配置的模型，在 Chat 里可以看到有哪些可用。",
     },
     list: {
       items: [
-        { en: "Longer conversations use more Credits.", zh: "对话越长，消耗的 Credits 越多。" },
+        { en: "Longer conversations use more.", zh: "对话越长，用得越多。" },
         {
-          en: "More agent steps in one run use more Credits.",
-          zh: "一次运行中执行步骤越多，消耗越多。",
+          en: "More steps in one run use more.",
+          zh: "一次运行的步骤越多，用得越多。",
         },
         {
-          en: "Higher-priced models use more Credits per step.",
-          zh: "价格更高的模型，每一步消耗更多。",
+          en: "Some models use it faster than others for the same step.",
+          zh: "不同模型用得快慢不同，同样一步，有的模型用得更多。",
         },
       ],
     },
     paragraphs: [
       {
-        en: "Before a larger task, check your remaining Credits and the per-run limits in Settings → Usage.",
-        zh: "开始较大的任务前，可以在设置 → 用量中查看剩余 Credits 和单次运行限制。",
+        en: "Before a larger task, open Settings → Usage to see the percentage you have used, the day it resets and the limits for each run.",
+        zh: "开始较大的任务前，可以在设置 → 用量中查看已经用了百分之几、哪天重置，以及单次运行限制。",
       },
     ],
   },
@@ -56,8 +56,8 @@ export const arcSections: DocSection[] = [
   {
     heading: { en: "Your 7-day trial", zh: "7 天试用" },
     text: {
-      en: "Start a 7-day trial of Pro or Max, monthly or yearly, from the pricing page or Settings → Billing. It includes trial Credits, shown at checkout, and saves a payment method there. When the trial ends it becomes the plan you chose and the card is charged, unless you cancel renewal in Settings → Billing first.",
-      zh: "在价格页或设置 → 套餐与账单中开始 Pro 或 Max（月付或年付）的 7 天试用。试用附带 Credits，数量以结账页显示为准；结账时需保存付款方式。试用结束后会转为所选套餐并扣费，除非你提前在设置 → 套餐与账单中取消续费。",
+      en: "Start a 7-day trial of Pro or Max, monthly or yearly, from the pricing page or Settings → Billing. It includes Arc usage for the trial, shown at checkout, and saves a payment method there. When the trial ends it becomes the plan you chose and the card is charged, unless you cancel renewal in Settings → Billing first.",
+      zh: "在价格页或设置 → 套餐与账单中开始 Pro 或 Max（月付或年付）的 7 天试用。试用自带一份 Arc 用量，结账页会写明；结账时需保存付款方式。试用结束后会转为所选套餐并扣费，除非你提前在设置 → 套餐与账单中取消续费。",
     },
     list: {
       items: [
@@ -70,8 +70,8 @@ export const arcSections: DocSection[] = [
           zh: "试用期间你拥有所选套餐的电脑、应用、例程和托管模型。每日、模型和单次运行上限仍然适用。",
         },
         {
-          en: "Trial Credits end with the trial. No reminder email is sent before the first charge, so cancel in time if you do not want to continue.",
-          zh: "试用 Credits 随试用结束而失效。首次扣费前不会发送提醒邮件，如不想继续请及时取消。",
+          en: "The trial's Arc usage is the same for Pro and Max, and ends with the trial. No reminder email is sent before the first charge, so cancel in time if you do not want to continue.",
+          zh: "试用的 Arc 用量，Pro 和 Max 一样多，随试用结束而失效。首次扣费前不会发送提醒邮件，如不想继续请及时取消。",
         },
         {
           en: "Connect keeps its own allowance throughout.",
@@ -81,32 +81,32 @@ export const arcSections: DocSection[] = [
     },
   },
   {
-    heading: { en: "Plans, billing and top-ups", zh: "套餐、账单与充值" },
+    heading: { en: "Plans, billing and extra usage", zh: "套餐、账单与额外用量" },
     text: {
-      en: "Settings → Billing shows your plan, payment method and invoices, where you can cancel renewal. Settings → Usage shows available and reserved Credits, Connect calls and model rates. Stripe processes the payments.",
-      zh: "设置 → 套餐与账单显示你的套餐、付款方式和账单记录，也可以在这里取消续费；设置 → 用量显示可用与预留的 Credits、Connect 调用和模型费率。付款由 Stripe 处理。",
+      en: "Settings → Billing shows your plan, payment method and invoices, where you can cancel renewal. Settings → Usage shows the percentage of your Arc usage you have used, the day it resets, any extra usage and your AI calls. Stripe processes the payments.",
+      zh: "设置 → 套餐与账单显示你的套餐、付款方式和账单记录，也可以在这里取消续费；设置 → 用量显示 Arc 用量已经用了百分之几、哪天重置、还有多少额外用量，以及 AI 调用次数。付款由 Stripe 处理。",
     },
     list: {
       items: [
         {
-          en: "Monthly plan Credits expire at the end of the paid period.",
-          zh: "套餐每月的 Credits 在已付账期结束时到期。",
+          en: "Pro and Max include Arc usage every month. Max includes 5 times as much as Pro. What you have not used does not carry over, also on a yearly plan.",
+          zh: "Pro 和 Max 每月都有一份 Arc 用量，Max 是 Pro 的 5 倍。没用完的不顺延，年付也一样。",
         },
         {
-          en: "Top-ups do not expire, but using them needs an active paid Arc subscription.",
-          zh: "充值的额度不设到期日，但使用时需要有效的 Arc 付费订阅。",
+          en: "You can buy extra usage for when the month's is used up. It does not expire, but using it needs an active paid plan.",
+          zh: "每月的用完了，可以买额外用量。它不过期，但要有付费套餐才能用。",
         },
         {
           en: "An upgrade takes effect at once, prorated. A downgrade, or a switch from yearly to monthly, takes effect at the end of the current period. Monthly and yearly plans both renew.",
           zh: "升级立即生效并按比例计费；降级或从年付改为月付在当期结束时生效。月付和年付套餐都会自动续费。",
         },
         {
-          en: "Credits are granted only after the payment is verified, not when the checkout page returns.",
-          zh: "支付经核验后才发放 Credits，结账页面跳回本身不会发放。",
+          en: "Usage is added only after the payment is verified, not when the checkout page returns.",
+          zh: "付款核验后用量才会到账，结账页面跳回本身不会发放。",
         },
         {
-          en: "A refund revokes the unused purchased allowance. There are no automatic overage charges.",
-          zh: "退款会撤销未使用的已购额度。不会自动收取超额费用。",
+          en: "When it all runs out, Arc stops. You are never charged automatically for going over. A refund takes back what is left of the usage it paid for.",
+          zh: "全部用完后，Arc 会停下来，不会自动收取超额费用。退款时，那笔付款带来的用量，没用完的部分会收回。",
         },
       ],
     },
@@ -123,8 +123,8 @@ export const arcSections: DocSection[] = [
         zh: "也可以在 Chat 里让 Arc 准备一个智能体。Arc 会展示可编辑的资料卡，你确认前不会创建；创建资料也不会自动开始工作。",
       },
       {
-        en: "Agent messages and the handoffs they are allowed to make stay visible to you. Teams share your account’s Credits and plan limits; they do not need a separate budget, a deadline or overnight tasks.",
-        zh: "智能体之间的消息和它们被允许的交接，你都能看到。团队共用账号的 Credits 和套餐限制，不需要单独的预算、截止时间或隔夜任务。",
+        en: "Agent messages and the handoffs they are allowed to make stay visible to you. Teams share your account’s Arc usage and plan limits; they do not need a separate budget, a deadline or overnight tasks.",
+        zh: "智能体之间的消息和它们被允许的交接，你都能看到。团队共用账号的 Arc 用量和套餐限制，不需要单独的预算、截止时间或隔夜任务。",
       },
     ],
   },

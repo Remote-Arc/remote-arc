@@ -10,8 +10,8 @@ export const usageAndCostsSections: DocSection[] = [
     list: {
       items: [
         {
-          en: "RemoteArc: your plan, AI model credits and Connect tool-call allowance.",
-          zh: "RemoteArc：你的套餐、AI 模型 Credits 和 Connect 工具调用额度。",
+          en: "RemoteArc: your plan, with its Arc usage and AI calls, and any extra usage you buy.",
+          zh: "RemoteArc：你的套餐（含 Arc 用量和 AI 调用），以及你另买的额外用量。",
         },
         {
           en: "Your AI client: for example a ChatGPT or Claude subscription, when you use Connect.",
@@ -32,8 +32,8 @@ export const usageAndCostsSections: DocSection[] = [
   },
   {
     heading: {
-      en: "AI model credits and the Connect allowance",
-      zh: "AI 模型 Credits 与 Connect 额度",
+      en: "Arc usage and AI calls",
+      zh: "Arc 用量与 AI 调用",
     },
     text: {
       en: "Arc and Connect are measured differently because the model runs in different places.",
@@ -42,23 +42,23 @@ export const usageAndCostsSections: DocSection[] = [
     list: {
       items: [
         {
-          en: "Arc Chat, Slack bot requests, hosted Tasks, Routines and AI teams use your AI model credits and per-run limits.",
-          zh: "Arc 聊天、Slack Bot 请求、托管 Task、例程和 AI 团队，使用 AI 模型 Credits 并受单次运行限制。",
+          en: "Arc Chat, Slack bot requests, hosted Tasks, Routines and AI teams all count toward your Arc usage, and each run has its own limits.",
+          zh: "Arc 聊天、Slack Bot 请求、托管 Task、例程和 AI 团队，都计入你的 Arc 用量，每次运行另有限制。",
         },
         {
-          en: "Connect counts tool calls. Your external AI client does the reasoning, under its own subscription.",
-          zh: "Connect 计算工具调用次数，推理由你的外部 AI 客户端在它自己的订阅下完成。",
+          en: "Connect counts AI calls: each tool call your AI makes is one. Your external AI client does the reasoning, under its own subscription.",
+          zh: "Connect 计算 AI 调用次数：你的 AI 每调用一次工具，算一次。推理由你的外部 AI 客户端在它自己的订阅下完成。",
         },
       ],
     },
     paragraphs: [
       {
-        en: "Free includes 10,000 Connect tool calls a month, and reads and changes (file edits, commands and App actions) count alike. From December 1, 2026, when the calls run out, every Free call pauses until the monthly reset and is refused with MONTHLY_LIMIT_REACHED; start the Pro trial or upgrade to keep going. Pro and Max have no monthly call cap.",
-        zh: "Free 每月包含 10,000 次 Connect 工具调用，读取和改动（编辑文件、执行命令和应用操作）同样计数。自 2026 年 12 月 1 日起，调用用完后 Free 的所有调用都会暂停，直到每月重置，并以 MONTHLY_LIMIT_REACHED 拒绝；想继续使用，可以开始 Pro 试用或升级。Pro 和 Max 没有每月调用上限。",
+        en: "Free includes 10,000 AI calls a month, and reads and changes (file edits, commands and App actions) count alike. From December 1, 2026, when the calls run out, every Free call pauses until the monthly reset and is refused with MONTHLY_LIMIT_REACHED; start the Pro trial or upgrade to keep going. Pro and Max have no monthly call cap.",
+        zh: "Free 每月包含 10,000 次 AI 调用，读取和改动（编辑文件、执行命令和应用操作）同样计数。自 2026 年 12 月 1 日起，调用用完后 Free 的所有调用都会暂停，直到每月重置，并以 MONTHLY_LIMIT_REACHED 拒绝；想继续使用，可以开始 Pro 试用或升级。Pro 和 Max 没有每月调用上限。",
       },
       {
-        en: "Trial and paid balances, pending reservations and model rates are in Settings → Usage. A paid plan does not remove per-run limits or prevent a third-party provider outage. If something fails, keep the Run ID and error code when you ask for help.",
-        zh: "试用和付费余额、待结算预留以及模型费率都在设置 → 用量中。付费套餐不会取消单次运行限制，也不能避免第三方服务故障。遇到失败时，向我们求助请附上 Run ID 和错误代码。",
+        en: "Settings → Usage shows the percentage of your Arc usage you have used and the day it resets. A paid plan does not remove per-run limits or prevent a third-party provider outage. If something fails, keep the Run ID and error code when you ask for help.",
+        zh: "在设置 → 用量里，可以看到 Arc 用量已经用了百分之几、哪天重置。付费套餐不会取消单次运行限制，也不能避免第三方服务故障。遇到失败时，向我们求助请附上 Run ID 和错误代码。",
       },
     ],
   },
@@ -115,8 +115,8 @@ export const usageAndCostsSections: DocSection[] = [
   {
     heading: { en: "Invite friends", zh: "邀请好友" },
     text: {
-      en: "Share your link from Settings → Invite friends. When a friend signs up through it, connects a computer and their AI uses it successfully once, you both get 5,000 extra Connect calls.",
-      zh: "在「设置 → 邀请好友」里分享你的链接。好友通过它注册、连上电脑，并让 AI 成功用它调用一次后，你们各得 5,000 次额外 Connect 调用。",
+      en: "Share your link from Settings → Invite friends. When a friend signs up through it, connects a computer and their AI uses it successfully once, you both get 5,000 extra AI calls.",
+      zh: "在「设置 → 邀请好友」里分享你的链接。好友通过它注册、连上电脑，并让 AI 成功用它调用一次后，你们各得 5,000 次额外 AI 调用。",
     },
     list: {
       items: [

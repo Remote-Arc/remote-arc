@@ -13,7 +13,7 @@ RemoteArc is infrastructure for agents to act on authorized cloud accounts and u
 | Execute             | Return structured decisions                                      | Dispatch App operations or device tools and retain acknowledgements                     |
 | Continuity          | Make fresh decisions when invoked                                | Persist conversations, steps, references, task schedules and outcomes                   |
 | Memory              | Use relevant supplied context                                    | Store, retrieve and delete bounded account-owned notes and work summaries               |
-| Cost                | Report model usage                                               | Reserve and settle funds/Credits; enforce run, account and operating limits             |
+| Cost                | Report model usage                                               | Reserve and settle Arc usage; enforce run, account and operating limits                 |
 
 OpenAI or Anthropic APIs supply reasoning. They do not independently connect a user's Gmail, operate the user's computer, persist Arc routines or manage Arc's account memory. Arc's runtime organizes those capabilities around model decisions. Model output remains fallible: a completed run is a terminal runtime state, **not a formal proof that the user goal is satisfied**. Answers must cite real observations or artifacts and distinguish partial work and blockers.
 
@@ -108,17 +108,17 @@ Slack is currently a user-authorized App tool connection, not a DM/mention conve
 
 These are separate product capabilities. The AI Teams development branch implements account-owned profiles, direct/team/ad hoc group conversations, explicit recipient badges, durable role queues and scoped handoffs; production rollout is pending. Employees have names, avatars, models, responsibilities and permission ceilings; they can talk directly with users and communicate in Team or authorized cross-Team rooms. A dedicated AI Teams page must expose configuration, conversations, related outcomes and complete traceable message/action/usage history. Tasks provides an entrance and shared outcomes, not a mandatory overnight mode or the whole product UI.
 
-Persistent execution concerns the outcome, aggregate Credits cap, checkpoints and acceptance across multiple bounded runs. A deadline is optional. Idle employees do not reason, and every coordinator/worker/verifier shares the root task budget and intersected authority. Today each occurrence still starts one bounded run. Continuation will reuse the existing automation, billing and planned-goal building blocks rather than a second execution engine. [Detailed product/runtime design](ai-teams-and-persistent-work.md).
+Persistent execution concerns the outcome, total Arc usage cap, checkpoints and acceptance across multiple bounded runs. A deadline is optional. Idle employees do not reason, and every coordinator/worker/verifier shares the root task budget and intersected authority. Today each occurrence still starts one bounded run. Continuation will reuse the existing automation, billing and planned-goal building blocks rather than a second execution engine. [Detailed product/runtime design](ai-teams-and-persistent-work.md).
 
 The dispatcher is a shared server boundary, not an always-on scheduler employee. Existing reasoning turns propose an owned teammate/team; deterministic checks bind the authentic user goal, frozen profile version, stable delivery identity and inherited/current permissions. Cross-Team handoffs need an explicit employee allowance. Actual child replies return once to the originating conversation without a second summarization-model call and do not certify a root outcome. Within a group, Auto starts one coordinator/member, explicit @ recipients override it, and Everyone is an intentional all-member selection. Room execution is currently serialized within account concurrency limits. [AI Teams feature map](feature-map/ai-teams.md).
 
 ## Billing, configuration and operating limits
 
-Hosted model use reserves and settles Credits and rated cost. Unknown outcomes hold their reservation until the run has ended, then return it to the person. Plans and prices are versioned records. Secrets are kept in protected server-side configuration, never in source.
+Hosted model use reserves and settles Arc usage and rated cost. Unknown outcomes hold their reservation until the run has ended, then return it to the person. Plans and prices are versioned records. Secrets are kept in protected server-side configuration, never in source.
 
-Hosted model use is also bounded by user Credits, per-model limits, concurrency and task limits. Refunds do not erase model cost already incurred.
+Hosted model use is also bounded by the user's Arc usage, per-model limits, concurrency and task limits. Refunds do not erase model cost already incurred.
 
-Stripe Checkout collects payment; verified webhook/payment state grants the subscription and allowance. A return URL alone cannot activate a plan. Portal manages billing details and subscription lifecycle. Feedback rewards follow versioned terms, and each grant of Connect calls is capped.
+Stripe Checkout collects payment; verified webhook/payment state grants the subscription and allowance. A return URL alone cannot activate a plan. Portal manages billing details and subscription lifecycle. Feedback rewards follow versioned terms, and each grant of AI calls is capped.
 
 ## Security, observability and acceptance
 

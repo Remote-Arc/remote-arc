@@ -118,7 +118,12 @@ test("tests run in one time zone on every machine, builds in the machine's own",
   const day = ["node", "-p", "'day ' + new Date('2026-12-28T12:00:00Z').getDate()"];
   try {
     fs.mkdirSync(path.join(scripts, "tasks"), { recursive: true });
-    for (const file of ["run-task.mjs", "task-manifest.mjs", "test-time-zone.mjs"])
+    for (const file of [
+      "run-task.mjs",
+      "task-manifest.mjs",
+      "task-together.mjs",
+      "test-time-zone.mjs",
+    ])
       fs.copyFileSync(path.join(import.meta.dirname, file), path.join(scripts, file));
     fs.writeFileSync(
       path.join(scripts, "tasks/sample.json"),

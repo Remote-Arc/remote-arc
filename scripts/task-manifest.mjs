@@ -23,7 +23,30 @@ export function loadTask(root, scope, name) {
   const relative = path.relative(root, cwd);
   if (relative.startsWith("..") || path.isAbsolute(relative))
     throw Error("Task cwd leaves repository");
-  return { cwd, commands };
+  const together = manifest.together?.[name];
+  return together
+    ? { cwd, commands, together: { alone: aloneCommands(commands, together, scope + " " + name) } }
+    : { cwd, commands };
+}
+
+/** Where a list may run several commands at a time (`together` in its manifest), the
+ * positions of those that must still run alone, each with the reason it gives. Each
+ * one names exactly one command of the list, so none is left out or run twice. */
+function aloneCommands(commands, together, task) {
+  const alone = together.alone ?? [];
+  if (!Array.isArray(alone)) throw Error(`Invalid together for ${task}`);
+  const at = alone.map(({ command, why } = {}) => {
+    if (typeof why !== "string" || why.trim().length < 10)
+      throw Error(`${task}: say why ${JSON.stringify(command)} runs alone`);
+    const found = commands.flatMap((each, index) =>
+      JSON.stringify(each) === JSON.stringify(command) ? [index] : [],
+    );
+    if (found.length !== 1)
+      throw Error(`${task}: ${JSON.stringify(command)} is in the list ${found.length} times`);
+    return found[0];
+  });
+  if (new Set(at).size !== at.length) throw Error(`${task}: a command is named alone twice`);
+  return at.sort((x, y) => x - y);
 }
 
 /** Executable + argument vectors preserve quoting on Windows and Unix. */
@@ -85,7 +108,7 @@ export function executeTask(
  * output is a pipe, process.stdout makes it non-blocking, and the commands still
  * running share it: a large write of theirs, such as go test printing a failed
  * package, then stops at what the pipe holds and the rest is lost. */
-function writeAll(buffer) {
+export function writeAll(buffer) {
   for (let offset = 0; offset < buffer.length;) {
     try {
       offset += fs.writeSync(1, buffer, offset);

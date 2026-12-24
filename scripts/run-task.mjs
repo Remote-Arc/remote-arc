@@ -2,7 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { executeTask, loadTask } from "./task-manifest.mjs";
+import { loadTask } from "./task-manifest.mjs";
+import { runTask } from "./task-together.mjs";
 import { runsTests, testEnvironment } from "./test-time-zone.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -27,7 +28,7 @@ if (!scope || scope === "--list") {
         ),
       );
     } else {
-      process.exitCode = executeTask(task, {
+      process.exitCode = await runTask(task, {
         extraArgs: forwarded[0] === "--" ? forwarded.slice(1) : forwarded,
         env: runsTests(name) ? testEnvironment() : process.env,
       });

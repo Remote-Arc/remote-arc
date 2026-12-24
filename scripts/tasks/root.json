@@ -27,7 +27,8 @@
     "test:wiring": [
       ["node", "scripts/test-wiring-check-test.mjs"],
       ["node", "scripts/test-wiring-check.mjs"],
-      ["node", "--test", "scripts/task-runner-test.mjs"]
+      ["node", "--test", "scripts/task-runner-test.mjs"],
+      ["node", "--test", "scripts/task-together-test.mjs"]
     ],
     "build:device": [
       ["pnpm", "build:cli"],

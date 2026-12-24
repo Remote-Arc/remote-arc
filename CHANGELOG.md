@@ -6,7 +6,7 @@ All notable changes to Remote Arc are documented here.
 
 ### Agent: allow a command outside your trusted folders
 
-- When your AI asks to run a command in a folder that is not one of this computer's trusted folders, you can read the whole command in Security on the Dashboard, then allow it once or trust that folder. Parts that look like secrets stay hidden there, and a command that can't be shown in full can only be denied.
+- When your AI asks to run a command in a folder that is not one of this computer's trusted folders, you can read the whole command in Security on the Dashboard, in the desktop app or on your phone, then allow it once or trust that folder. Parts that look like secrets stay hidden there, and a command that can't be shown in full can only be denied. In the desktop app, requests waiting for your approval and routines that need you now look as they do on the Dashboard and your phone, without the yellow edge.
 
 ### Agent: an update that cannot connect goes back by itself
 

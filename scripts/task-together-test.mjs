@@ -2,9 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-import { setTimeout } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { loadTask } from "./task-manifest.mjs";
 import { localTaskJobs, taskJobs } from "./task-together.mjs";
@@ -187,48 +186,3 @@ test("a failure among those alone stops the rest and gives its code", () =>
     assert.ok(!log().some(({ name }) => name === "second alone"));
     assert.match(output, /Did not pass:\n {2}\[2\/3\]/);
   }));
-
-test("with keepGoing the rest run after a failure, and the exit code still tells of it", () =>
-  folder((cwd, log) => {
-    const names = ["broken", "next", "last", "alone", "second alone"];
-    const task = {
-      cwd,
-      commands: names.map((name) => note(name, 0, name === "broken" ? 7 : 0)),
-      together: { alone: [3, 4], keepGoing: true },
-    };
-    const { code, output } = run(task, { jobs: 2 });
-    assert.equal(code, 7);
-    const ended = log().filter(({ event }) => event === "end");
-    assert.deepEqual(ended.map(({ name }) => name).sort(), [...names].sort());
-    assert.match(output, /Did not pass:\n {2}\[1\/5\]/);
-  }));
-
-test("a stopped list prints what those running had said, and stops them", async () => {
-  const cwd = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ra-task-together-")));
-  try {
-    const task = { cwd, commands: [note("held", 60_000)], together: { alone: [] } };
-    const child = spawn(
-      process.execPath,
-      [
-        "--input-type=module",
-        "-e",
-        `const { runTask } = await import(${JSON.stringify(together)});
-         process.exitCode = await runTask(...JSON.parse(process.argv[1]));`,
-        JSON.stringify([task, { jobs: 2 }]),
-      ],
-      { stdio: ["ignore", "pipe", "inherit"] },
-    );
-    let output = "";
-    child.stdout.on("data", (chunk) => (output += chunk));
-    const closed = new Promise((resolve) => child.on("close", resolve));
-    // Its first line is written just after it notes its start.
-    while (!fs.existsSync(path.join(cwd, "log.jsonl"))) await setTimeout(50);
-    await setTimeout(500);
-    child.kill("SIGTERM");
-    assert.equal(await closed, 143);
-    assert.match(output, /\[1\/1\] node -e.* \(stopped\)\noutput of held\n/);
-    assert.ok(!fs.readFileSync(path.join(cwd, "log.jsonl"), "utf8").includes('"end"'));
-  } finally {
-    fs.rmSync(cwd, { recursive: true, force: true });
-  }
-});

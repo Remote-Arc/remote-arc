@@ -193,15 +193,13 @@ jobs:
       # The update-goes-back job for the Mac. Two jobs needed two Macs at once, and
       # the second one was cancelled while it waited. It comes first, while
       # nothing else has run: it refuses a computer that has an Agent's folder.
-      - name: An update takes over once nothing runs, and goes back when it cannot connect
+      - name: An update that cannot connect goes back
         if: runner.os == 'macOS'
         env:
           REMOTEARC_TEST_GO_BACK: system
           REMOTEARC_TEST_OLD_AGENT: "0.9.1"
           REMOTEARC_TEST_OFFLINE: 3m
-          REMOTEARC_TEST_UPGRADE: system
-          REMOTEARC_TEST_UPGRADE_FROM: "0.9.6,0.9.8"
-        run: go -C apps/agent test ./internal/cli -run 'TestARealUpdateThatCannotConnectGoesBack|TestAnUpgradeFromAPublishedReleaseKeepsWhatRuns' -count=1 -v -timeout 20m
+        run: go -C apps/agent test ./internal/cli -run TestARealUpdateThatCannotConnectGoesBack -count=1 -v -timeout 15m
       - run: pnpm install --frozen-lockfile
       # The desktop app's sign-in store on each system: on a Mac, an item it
       # cannot read without a password prompt counts as signed out and is
@@ -272,16 +270,13 @@ jobs:
   # Real programs and each system's own service (launchd, systemd, the Windows
   # login entry): a published Agent is updated to one that has no network at
   # first, which must not count against it, and that the service then turns away.
-  # It has to go back to the published one by itself. And the LTS release and
-  # the last one are updated to this source: while a command runs it waits, then it
-  # takes over and stays, and by hand it goes back and up again. On the Mac these
-  # are the first tests of go-device. The job is skipped as go-device is, for the
-  # same reason.
+  # It has to go back to the published one by itself. On the Mac it is the first
+  # test of go-device. It is skipped as go-device is, and for the same reason.
   update-goes-back:
     if: >-
       ${{ !startsWith(github.ref, 'refs/heads/sync/') ||
       !contains(github.event.head_commit.message, fromJSON('"\nAgent-Tests: not needed"')) }}
-    timeout-minutes: 25
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -291,8 +286,6 @@ jobs:
       REMOTEARC_TEST_GO_BACK: system
       REMOTEARC_TEST_OLD_AGENT: "0.9.1"
       REMOTEARC_TEST_OFFLINE: 3m
-      REMOTEARC_TEST_UPGRADE: system
-      REMOTEARC_TEST_UPGRADE_FROM: "0.9.6,0.9.8"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -305,7 +298,7 @@ jobs:
       - name: Start this account's systemd
         if: runner.os == 'Linux'
         run: sudo loginctl enable-linger "$USER" && echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
-      - run: go -C apps/agent test ./internal/cli -run 'TestARealUpdateThatCannotConnectGoesBack|TestAnUpgradeFromAPublishedReleaseKeepsWhatRuns' -count=1 -v -timeout 20m
+      - run: go -C apps/agent test ./internal/cli -run TestARealUpdateThatCannotConnectGoesBack -count=1 -v -timeout 15m
 
   # A sync/pr-<number> branch mirrors a private pull request. Report this run's
   # result to the private commit it came from (the Source-Commit line) as the

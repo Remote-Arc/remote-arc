@@ -237,24 +237,3 @@ func TestE2EStartupRejoinsOneDelayedBrowser(t *testing.T) {
 		t.Fatal("original start_url was not reached", snap["url"])
 	}
 }
-
-// The other tests give their browser longer (openingTime), so a start that has
-// become too slow for the AI shows here, where every call has its usual limit.
-// A computer that stands still makes one start late; a slow start is late
-// each time.
-func TestE2EStartupAnswersInTime(t *testing.T) {
-	var late []error
-	for range 3 {
-		h, _, base, _ := newHarness(t)
-		args := map[string]any{"task_id": "in-time", "allowed_origins": []string{base}, "start_url": base + "/apply/1"}
-		out, err := h.m.Call(h.ctx, "browser_runner_start", args, h.policy)
-		for err == nil && out.(map[string]any)["state"] == "starting" && waitTick(h.ctx, time.Second) {
-			out, err = h.m.Call(h.ctx, "browser_runner_start", args, h.policy)
-		}
-		if err == nil {
-			return
-		}
-		late = append(late, err)
-	}
-	t.Fatalf("no start answered within %s: %v", CallBudget, late)
-}

@@ -153,7 +153,6 @@ type askingRelay struct {
 	calls     int
 	allowed   time.Duration // for each call, or no deadline
 	holdPongs bool          // something on the way answers pings only between messages
-	handover  bool          // the Relay can hand calls over
 	began     time.Time
 	dropped   atomic.Int32
 	garbled   atomic.Int32 // of these, not even text
@@ -213,11 +212,7 @@ func (r *askingRelay) ServeHTTP(w http.ResponseWriter, request *http.Request) {
 		r.arrivals = append(r.arrivals, arrival{connection, time.Since(r.began), len(data), message})
 		r.mu.Unlock()
 		if message["type"] == "hello" {
-			clock := map[string]any{"type": "clock", "now": time.Now().UnixMilli()}
-			if r.handover {
-				clock["handover"] = 1
-			}
-			conn.WriteJSON(clock)
+			conn.WriteJSON(map[string]any{"type": "clock", "now": time.Now().UnixMilli()})
 		}
 		if !first || connection > 1 {
 			continue
@@ -245,16 +240,9 @@ func (b wordyBackground) Status(context.Context) service.Status {
 // over runs an Agent on line for as long as it takes until done.
 func (r *askingRelay) over(t *testing.T, line *slowLine, size int, restless bool, done func() bool) {
 	t.Helper()
-	r.on(t, line, size, done, func(a *Agent) { a.path.restless = restless })
-}
-
-// on is over for an Agent that set prepares.
-func (r *askingRelay) on(t *testing.T, line *slowLine, size int, done func() bool, set func(*Agent)) {
-	t.Helper()
 	r.began = time.Now()
 	live(t, r, wordyBackground{words: strings.Repeat("x", size)}, done, func(a *Agent) {
-		a.dial = line.dial(a.dial)
-		set(a)
+		a.dial, a.path.restless = line.dial(a.dial), restless
 	})
 	synctest.Wait()
 }

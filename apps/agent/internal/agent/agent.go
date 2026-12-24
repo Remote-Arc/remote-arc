@@ -440,7 +440,7 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 	defer func() { a.mu.Lock(); a.connected = false; a.mu.Unlock() }()
 	a.log("success", fmt.Sprintf("Connected · Go agent %s · session %d", a.Version, sequence))
 	conn.SetReadLimit(32 << 20)
-	alive := keepAlive(ctx, writer, peer, &a.path, func() { cancel(); conn.Close() })
+	alive := keepAlive(ctx, conn, peer, &a.path, func() { cancel(); conn.Close() })
 	conn.SetReadDeadline(peer.deadline())
 	conn.SetPongHandler(pongs(conn, peer, writer.pace))
 	var sessionEvents <-chan codingagent.Event
@@ -592,7 +592,6 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 				relayOffset.Store(a.wallNow().UnixMilli() - control.Now)
 				relayClockKnown.Store(true)
 			}
-			peer.handsOver.Store(control.Handover == 1)
 			calls.clock(control.Handover == 1, control.Waiting)
 			continue
 		}

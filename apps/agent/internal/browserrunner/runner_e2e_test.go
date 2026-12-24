@@ -109,11 +109,6 @@ func demoMode() (bool, time.Duration) {
 	return true, time.Duration(ms) * time.Millisecond
 }
 
-// openingTime is how long a test lets a browser open. That is preparation: how
-// soon a real start answers is bounded by CallBudget, and a shared Windows
-// runner has stood still for nearly all of it.
-const openingTime = 2 * time.Minute
-
 func (h *harness) call(tool string, args map[string]any) map[string]any {
 	h.t.Helper()
 	if headed, pause := demoMode(); headed {
@@ -123,9 +118,6 @@ func (h *harness) call(tool string, args map[string]any) map[string]any {
 		defer time.Sleep(pause)
 	}
 	if tool == "browser_runner_start" {
-		usual := CallBudget
-		CallBudget = openingTime
-		defer func() { CallBudget = usual }()
 		if h.starts == nil {
 			h.starts = map[string]map[string]any{}
 		}

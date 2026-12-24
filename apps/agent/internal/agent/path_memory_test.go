@@ -22,10 +22,8 @@ type dyingPath struct {
 	onlyPings bool
 	// late is how long the answer to a ping takes, by the connection's age.
 	late func(age time.Duration) time.Duration
-	// handsOver says whether the Relay can hand calls over, by connection.
-	handsOver func(connection int) bool
-	mu        sync.Mutex
-	seen      []pathConnection
+	mu   sync.Mutex
+	seen []pathConnection
 }
 
 type pathConnection struct {
@@ -83,11 +81,7 @@ func (p *dyingPath) ServeHTTP(w http.ResponseWriter, request *http.Request) {
 		p.seen[n].previous, _ = frame["device"].(map[string]any)["previousConnection"].(map[string]any)
 		p.mu.Unlock()
 		if !dead() && (first || !p.onlyPings) {
-			clock := map[string]any{"type": "clock", "now": time.Now().UnixMilli()}
-			if p.handsOver != nil && p.handsOver(n) {
-				clock["handover"] = 1
-			}
-			conn.WriteJSON(clock)
+			conn.WriteJSON(map[string]any{"type": "clock", "now": time.Now().UnixMilli()})
 		}
 	}
 }

@@ -157,19 +157,6 @@ func publishedAgent(t *testing.T, version string) string {
 	return path
 }
 
-// agentToStartWith is the program that named asks for: a published release, a
-// path, or without either an older release of this source.
-func agentToStartWith(t *testing.T, named string) string {
-	t.Helper()
-	switch {
-	case named == "":
-		return buildAgent(t, "0.98.0")
-	case !strings.ContainsAny(named, `/\`):
-		return publishedAgent(t, named)
-	}
-	return named
-}
-
 func runAgent(t *testing.T, program string, args ...string) string {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
@@ -183,13 +170,11 @@ func runAgent(t *testing.T, program string, args ...string) string {
 	return string(out)
 }
 
-// onThisComputer prepares the test for the background service that the variable
-// asks for (above), and skips it without one.
-func onThisComputer(t *testing.T, variable string) {
-	t.Helper()
-	switch os.Getenv(variable) {
+func TestARealUpdateThatCannotConnectGoesBack(t *testing.T) {
+	how := os.Getenv("REMOTEARC_TEST_GO_BACK")
+	switch how {
 	case "":
-		t.Skip("takes minutes and installs a background service; see " + variable)
+		t.Skip("takes minutes and installs a background service; see REMOTEARC_TEST_GO_BACK")
 	case "stand-in":
 		t.Setenv("REMOTEARC_HOME", t.TempDir())
 		useStandIn(t)
@@ -197,25 +182,18 @@ func onThisComputer(t *testing.T, variable string) {
 		if _, err := os.Stat(config.Dir()); !os.IsNotExist(err) {
 			t.Fatalf("%s is there: this test is not for a computer that has an Agent", config.Dir())
 		}
-		// As if no Agent had been here, for the test after this one. Windows
-		// does not delete a program that has not quite ended.
-		t.Cleanup(func() {
-			for i := 0; i < 60 && os.RemoveAll(config.Dir()) != nil; i++ {
-				time.Sleep(500 * time.Millisecond)
-			}
-			for _, entry := range []string{".config/systemd/user/" + service.Unit, "Library/LaunchAgents/" + service.Label + ".plist"} {
-				_ = os.Remove(filepath.Join(config.Home(), entry))
-			}
-		})
+		t.Cleanup(func() { _ = os.RemoveAll(config.Dir()) })
 	default:
-		t.Fatal(variable + " is system or stand-in")
+		t.Fatal("REMOTEARC_TEST_GO_BACK is system or stand-in")
 	}
-}
-
-func TestARealUpdateThatCannotConnectGoesBack(t *testing.T) {
-	onThisComputer(t, "REMOTEARC_TEST_GO_BACK")
 	offlineFor, _ := time.ParseDuration(os.Getenv("REMOTEARC_TEST_OFFLINE"))
-	old := agentToStartWith(t, os.Getenv("REMOTEARC_TEST_OLD_AGENT"))
+	old := os.Getenv("REMOTEARC_TEST_OLD_AGENT")
+	switch {
+	case old == "":
+		old = buildAgent(t, "0.98.0")
+	case !strings.ContainsAny(old, `/\`):
+		old = publishedAgent(t, old)
+	}
 	oldVersion := strings.TrimSpace(runAgent(t, old, "--version"))
 	update := buildAgent(t, badRelease)
 

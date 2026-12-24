@@ -4,11 +4,6 @@ All notable changes to Remote Arc are documented here.
 
 ## 0.9.9 - Unreleased
 
-### Phone app: Arc without a computer
-
-- With no computer linked, Arc's empty page offers what it can do from the phone alone.
-- When Arc reads web pages for you, each site it visited is one line with how many pages it read, and the sites are under its answer to open. When it asks before opening a page, it names the whole address.
-
 ### Agent: allow a command outside your trusted folders
 
 - When your AI asks to run a command in a folder that is not one of this computer's trusted folders, you can read the whole command in Security on the Dashboard, in the desktop app or on your phone, then allow it once or trust that folder. Parts that look like secrets stay hidden there, and a command that can't be shown in full can only be denied. In the desktop app, requests waiting for your approval and routines that need you now look as they do on the Dashboard and your phone, without the yellow edge.
@@ -42,11 +37,6 @@ All notable changes to Remote Arc are documented here.
 ### Agent: a pause lasts until you resume
 
 - When you pause the AI in Live Desktop or from the desktop app's menu, it stays off your screen, mouse and keyboard until you resume it, also after this computer or the Agent restarts. Before, a restart resumed it.
-
-### Desktop and phone apps: tables in Arc's answers keep their numbers whole
-
-- A table in Arc's answer keeps each price, date, number and percentage on one line, and wraps only between words. A long web address breaks at its column's edge, and a table wider than the window scrolls sideways in its own box.
-- On the phone, a short value with a number, such as "3 seats", stays on one line too, and a soft shade at the table's edge shows when there is more of it to the side.
 
 ### Desktop app: its menu says what the pause stops
 

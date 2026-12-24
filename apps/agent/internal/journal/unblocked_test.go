@@ -165,10 +165,7 @@ func TestAFileThatTakesNothingHoldsNoCallUp(t *testing.T) {
 }
 
 // A file that takes its text gets every line, however many calls log at once.
-// The calls wait for it as long as it needs: on a busy computer one write can
-// take longer than the usual second, and lines are then left out on purpose.
 func TestNothingIsLeftOutOfAFileThatTakesItsText(t *testing.T) {
-	patience(t, time.Minute, time.Minute)
 	j := newJournal(t, nil)
 	const callers, lines = 64, 200
 	var all sync.WaitGroup

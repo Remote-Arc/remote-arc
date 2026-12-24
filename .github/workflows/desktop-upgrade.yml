@@ -1,0 +1,169 @@
+# Installs a published desktop app on a new Windows and a new Mac, and then
+# another release over it: with the real installers, while a command of the AI
+# runs. The command must go on, the Agent in the new app must take over once it
+# has ended, one entry may start it with the system, and there must be a way
+# back. Then the new app is opened as somebody opens it for the first time.
+#
+# Run it by hand before a release goes out: attach the installers to a draft
+# release and give its tag. Everything of remotearc.app is out of reach here:
+# the Agent talks to a stand-in on the same machine (upgrade_real_test.go).
+# When this file or that test changes, it tries itself on two published releases.
+name: Desktop upgrade
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "Tag of the release to start with, for example remotelink-v0.9.8"
+        required: true
+        type: string
+      to:
+        description: "Tag of the release to install over it; it may be a draft"
+        required: true
+        type: string
+  push:
+    branches: ["sync/**"]
+    paths:
+      - .github/workflows/desktop-upgrade.yml
+      - apps/agent/internal/cli/upgrade_real_test.go
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-upgrade-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  upgrade:
+    name: ${{ matrix.os }}
+    if: ${{ !github.event.repository.private }}
+    # Only who may write sees a draft.
+    permissions:
+      contents: write
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            installer: Remote-Arc-Setup-windows-x64.exe
+          - os: macos-latest
+            installer: Remote-Arc-macos-universal.dmg
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      INSTALLER: ${{ matrix.installer }}
+      FROM: ${{ inputs.from || 'remotelink-v0.9.6' }}
+      TO: ${{ inputs.to || 'remotelink-v0.9.8' }}
+      REMOTEARC_TEST_UPGRADE: system
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: apps/agent/go.mod
+          cache-dependency-path: |
+            apps/agent/go.sum
+            packages/execution-core/go.sum
+
+      - name: Download both installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for release in from to; do
+            tag="$FROM"; [[ "$release" == to ]] && tag="$TO"
+            gh release download "$tag" --pattern "$INSTALLER" --pattern "$INSTALLER.sha256" --dir "$release"
+            if command -v sha256sum >/dev/null; then sum="$(sha256sum "$release/$INSTALLER")"; else sum="$(shasum -a 256 "$release/$INSTALLER")"; fi
+            [[ "${sum%% *}" == "$(cut -d ' ' -f 1 "$release/$INSTALLER.sha256")" ]] || { echo "::error::$tag: the installer is not the one its checksum names"; exit 1; }
+            echo "$release: $tag, ${sum%% *}"
+          done
+
+      # From here on nothing reaches the real service, whatever the app asks for.
+      - name: Put the service out of reach
+        run: |
+          hosts=/etc/hosts; [[ "$RUNNER_OS" == Windows ]] && hosts=/c/Windows/System32/drivers/etc/hosts
+          for name in remotearc.app www.remotearc.app mcp.remotearc.app api.remotearc.app; do
+            printf '\n127.0.0.1 %s\n::1 %s\n' "$name" "$name"
+          done | if [[ "$RUNNER_OS" == Windows ]]; then cat >> "$hosts"; else sudo tee -a "$hosts" >/dev/null; fi
+          if curl --silent --max-time 10 --output /dev/null https://remotearc.app; then echo "::error::remotearc.app still answers"; exit 1; fi
+
+      - name: Install the first release
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            "./from/$INSTALLER" //S
+            app="$(cygpath -m "$LOCALAPPDATA")/Remote Arc"
+            agent="$app/remotelink.exe"
+            install="$(cygpath -m "$PWD/to/$INSTALLER")"$'\n/S'
+          else
+            app="$HOME/Applications/Remote Arc.app"
+            agent="$app/Contents/Library/Helpers/Remote Arc.app/Contents/MacOS/remotelink"
+            cat > "$RUNNER_TEMP/install.sh" <<'SCRIPT'
+          set -euo pipefail
+          volume="$(mktemp -d)"
+          hdiutil attach -quiet -nobrowse -readonly -mountpoint "$volume" "$1"
+          mkdir -p "$HOME/Applications"
+          rm -rf "$HOME/Applications/Remote Arc.app"
+          ditto "$volume/Remote Arc.app" "$HOME/Applications/Remote Arc.app"
+          hdiutil detach -quiet "$volume"
+          SCRIPT
+            bash "$RUNNER_TEMP/install.sh" "$PWD/from/$INSTALLER"
+            install="/bin/bash"$'\n'"$RUNNER_TEMP/install.sh"$'\n'"$PWD/to/$INSTALLER"
+            codesign -d -r- "$agent" 2>/dev/null > "$RUNNER_TEMP/signed-before"
+          fi
+          "$agent" --version
+          {
+            echo "APP=$app"
+            echo "REMOTEARC_TEST_UPGRADE_FROM=$agent"
+            echo "REMOTEARC_TEST_UPGRADE_TO=$agent"
+            printf 'REMOTEARC_TEST_INSTALL<<END\n%s\nEND\n' "$install"
+          } >> "$GITHUB_ENV"
+
+      - name: Install the second one over it while a command runs
+        run: go -C apps/agent test ./internal/cli -run TestAnUpgradeFromAPublishedReleaseKeepsWhatRuns -count=1 -v -timeout 12m
+
+      # macOS keeps what somebody allowed (Screen Recording, Accessibility) for
+      # as long as the program meets the same signing requirement.
+      - name: The Mac app is the same program to macOS
+        if: runner.os == 'macOS'
+        run: |
+          codesign --verify --deep --strict "$APP"
+          spctl --assess --type execute --verbose "$APP"
+          codesign -d -r- "$REMOTEARC_TEST_UPGRADE_TO" 2>/dev/null > "$RUNNER_TEMP/signed-after"
+          cat "$RUNNER_TEMP/signed-after"
+          test -s "$RUNNER_TEMP/signed-after"
+          diff "$RUNNER_TEMP/signed-before" "$RUNNER_TEMP/signed-after"
+
+      - name: Open the app for the first time
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            powershell -NoProfile -Command '
+              $app = Start-Process -PassThru "$env:APP/remote-arc-desktop.exe"
+              Start-Sleep 25
+              $app.Refresh()
+              if ($app.HasExited) { throw "The app ended with code $($app.ExitCode)" }
+              if ($app.MainWindowTitle -ne "Remote Arc") { throw "Its window is called: $($app.MainWindowTitle)" }
+              Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+              $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+              $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+              [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+              $picture.Save("$env:RUNNER_TEMP/first-start.png")'
+            ls "$APP"
+            if ls "$APP"/remotelink-old-*.exe 2>/dev/null; then echo "::error::The old Agent is still in the app's folder"; exit 1; fi
+          else
+            open "$APP"
+            sleep 25
+            pgrep -fl "Remote Arc.app/Contents/MacOS/remote-arc-desktop"
+            screencapture -x "$RUNNER_TEMP/first-start.png"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: first-start-${{ matrix.os }}
+          path: ${{ runner.temp }}/first-start.png
+          retention-days: 1
+          if-no-files-found: ignore

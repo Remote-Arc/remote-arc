@@ -13,6 +13,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
 )
 
 // A stand-in for systemd's user services, for computers that have none, such as
@@ -40,6 +42,11 @@ func standInPID(dir, name string) int {
 	if pid <= 0 || syscall.Kill(pid, 0) != nil {
 		return 0
 	}
+	// One that has ended and that nobody has asked about yet is still listed.
+	stat, _ := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))
+	if _, state, _ := strings.Cut(string(stat), ") "); strings.HasPrefix(state, "Z") {
+		return 0
+	}
 	return pid
 }
 
@@ -53,6 +60,10 @@ func standInSystemctl(dir string, args []string) int {
 			return 1
 		}
 		fmt.Println("enabled")
+	case strings.Contains(call, " list-unit-files "):
+		if _, err := os.Stat(enabled); err == nil {
+			fmt.Println(service.Unit, "enabled")
+		}
 	case strings.Contains(call, " show "):
 		fmt.Println(standInPID(dir, "worker"))
 	case strings.Contains(call, " enable "):
@@ -78,11 +89,13 @@ func standInSystemctl(dir string, args []string) int {
 	case strings.Contains(call, " disable "):
 		_ = os.Remove(enabled)
 	case strings.Contains(call, " stop "):
-		if pid := standInPID(dir, "systemd"); pid != 0 {
-			_ = syscall.Kill(pid, syscall.SIGTERM)
-		}
-		if pid := standInPID(dir, "worker"); pid != 0 {
-			_ = syscall.Kill(pid, syscall.SIGTERM)
+		for _, name := range []string{"systemd", "worker"} {
+			if pid := standInPID(dir, name); pid != 0 {
+				_ = syscall.Kill(pid, syscall.SIGTERM)
+			}
+			for i := 0; i < 250 && standInPID(dir, name) != 0; i++ { // systemctl waits, too
+				time.Sleep(20 * time.Millisecond)
+			}
 		}
 	}
 	return 0

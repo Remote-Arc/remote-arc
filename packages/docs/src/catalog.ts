@@ -10,6 +10,7 @@ import { arcSections } from "./guides/arc.js";
 import { usageAndCostsSections } from "./guides/usage-and-costs.js";
 import { missionAndValuesSections } from "./guides/mission-and-values.js";
 import { claudeDirectoryTopic } from "./guides/claude-directory.js";
+import { twoStepSignInTopic } from "./guides/two-step-sign-in.js";
 import { platformDocTopics } from "./platform-docs.js";
 import { REFERENCE_TOPICS } from "./reference-docs.js";
 export type DocCopy = { en: string; zh: string };
@@ -353,9 +354,10 @@ export const DOC_TOPICS: DocTopic[] = [
 /**
  * Pages that open at their address and are named nowhere: in no menu, search,
  * "Next guide", sitemap or search engine. Move one to DOC_TOPICS to list it.
- * claude-directory waits until Claude's connector directory lists RemoteArc.
+ * claude-directory waits until Claude's connector directory lists RemoteArc, and
+ * two-step-sign-in until everybody can add an authenticator app.
  */
-export const UNLISTED_DOC_TOPICS: DocTopic[] = [claudeDirectoryTopic];
+export const UNLISTED_DOC_TOPICS: DocTopic[] = [claudeDirectoryTopic, twoStepSignInTopic];
 const EVERY_TOPIC = [...DOC_TOPICS, ...UNLISTED_DOC_TOPICS];
 /** Every page that opens. */
 export const DOC_PATHS = EVERY_TOPIC.map((topic) => "/docs/" + topic.slug);

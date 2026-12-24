@@ -37,9 +37,9 @@ func pagesServer(t *testing.T) (base string, sent *atomic.Int32) {
 	// What a form's button does. show(kind) brings up the check. An address with
 	// "captcha" in it would count as one, so the pages call theirs a puzzle.
 	const form = `<form><label>Name <input name="name"></label><button type="button" id="b">Send form</button><button type="button" id="other" onclick="document.getElementById('s').textContent='Other done'">Other step</button></form><p id="s"></p><div id="c"></div>
-<script>const show=(kind)=>{document.getElementById('c').innerHTML={puzzle:'<iframe src="/captcha#frame=challenge" width="400" height="400"></iframe>',password:'<label>Password <input type="password"></label>',code:'<label>Code <input autocomplete="one-time-code"></label>'}[kind]};
+<script>const show=(kind)=>{top.shownAt=Date.now();document.getElementById('c').innerHTML={puzzle:'<iframe src="/captcha#frame=challenge" width="400" height="400"></iframe>',password:'<label>Password <input type="password"></label>',code:'<label>Code <input autocomplete="one-time-code"></label>'}[kind]};
 const q=new URLSearchParams(location.search),kind=q.get('check');
-document.getElementById('b').onclick=()=>{%s;if(kind)setTimeout(()=>show(kind),q.get('after')||1500)}</script>`
+document.getElementById('b').onclick=()=>{top.sentAt=Date.now();%s;if(kind)setTimeout(()=>show(kind),q.get('after')||1500)}</script>`
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/quick", answer(200*time.Millisecond, "text/plain", "Quick answer"))
 	mux.HandleFunc("/api/slow", answer(1800*time.Millisecond, "text/plain", "Slow answer"))
@@ -63,7 +63,7 @@ document.getElementById('code').onclick=()=>{history.pushState({},'','/view-3');
 	mux.HandleFunc("/captcha", answer(0, "text/plain", "Synthetic human verification"))
 	// The challenge's frame is on the page from the start, as the big vendors'
 	// are, and shows itself 1.5 s after a submit that was already answered.
-	mux.HandleFunc("/mounted", page("Mounted", `<form><label>Name <input name="name"></label><button type="button" onclick="fetch('/api/send',{method:'POST'}).then(()=>{document.getElementById('s').textContent='Received'});setTimeout(()=>{document.getElementById('c').style.display='block'},1500)">Send form</button></form><p id="s"></p>
+	mux.HandleFunc("/mounted", page("Mounted", `<form><label>Name <input name="name"></label><button type="button" onclick="top.sentAt=Date.now();fetch('/api/send',{method:'POST'}).then(()=>{document.getElementById('s').textContent='Received'});setTimeout(()=>{top.shownAt=Date.now();document.getElementById('c').style.display='block'},1500)">Send form</button></form><p id="s"></p>
 <iframe id="c" src="/captcha#frame=challenge" style="display:none;width:400px;height:400px"></iframe>`))
 	// Nothing on these pages says beforehand that a check may come up.
 	mux.HandleFunc("/silent", page("Silent", fmt.Sprintf(form, `document.getElementById('b').disabled=true`)))
@@ -293,9 +293,7 @@ func TestE2ELateCheckStopsTheSubmit(t *testing.T) {
 		{"/framed", "puzzle&after=2500", "captcha"},
 	} {
 		t.Run(strings.Trim(c.page+" "+c.check, "/ "), func(t *testing.T) {
-			p := newPagesTask(t)
-			out, took := p.click(c.page+"?check="+c.check, "button", "send form", "submit")
-			t.Logf("%d ms, state %v", took.Milliseconds(), out["session_state"])
+			p, out := submitUntilCheckIsInTime(t, c.page+"?check="+c.check)
 			if out["session_state"] != StateNeedsUser || out["next_action"] != "browser_runner_wait until=user_done" || effectStatus(out) != EffectUnverified {
 				t.Fatalf("the check was missed: %v", out)
 			}
@@ -303,6 +301,36 @@ func TestE2ELateCheckStopsTheSubmit(t *testing.T) {
 				t.Fatalf("notice %+v", events)
 			}
 		})
+	}
+}
+
+// submitUntilCheckIsInTime submits the form of a page. When the check is missed
+// although the page showed it well before the step ended, that is the answer.
+// When the step had nothing to see, because the page was late with its check
+// (by seconds, on one of GitHub's Macs), it is done again, three times at most.
+func submitUntilCheckIsInTime(t *testing.T, page string) (p *pagesTask, out map[string]any) {
+	t.Helper()
+	for try := 1; ; try++ {
+		p = newPagesTask(t)
+		var took time.Duration
+		out, took = p.click(page, "button", "send form", "submit")
+		ended := time.Now().UnixMilli()
+		t.Logf("%d ms, state %v", took.Milliseconds(), out["session_state"])
+		if out["session_state"] == StateNeedsUser {
+			return p, out
+		}
+		var seen struct{ Sent, Shown int64 }
+		if e := json.Unmarshal([]byte(p.run("({sent:top.sentAt||0,shown:top.shownAt||0})")), &seen); e != nil {
+			t.Fatal(e)
+		}
+		t.Logf("the step ended %d ms after the page saw the submit", ended-seen.Sent)
+		if seen.Shown > 0 {
+			t.Logf("the page showed its check %d ms after the submit", seen.Shown-seen.Sent)
+		}
+		inTime := seen.Shown > 0 && ended-seen.Shown > 2*lookEvery.Milliseconds()
+		if inTime || try == 3 {
+			return p, out
+		}
 	}
 }
 

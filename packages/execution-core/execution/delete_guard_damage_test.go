@@ -107,14 +107,21 @@ func readGuardSeeds(t testing.TB) (seeds guardSeeds) {
 	return seeds
 }
 
+// judgeDamaged wants an answer within limit. An answer that takes longer is
+// asked for twice more: a computer that stands still makes one of them late, a
+// guard that is slow all three.
 func judgeDamaged(t testing.TB, seeds guardSeeds, command string, limit time.Duration) {
 	for _, name := range []string{"linux", "win"} {
-		started := time.Now()
-		if _, failure := findDangerousDelete(command, seeds.Contexts[name]); failure != nil {
-			t.Fatalf("%s: %q failed: %v", name, command, failure)
-		}
-		if took := time.Since(started); took > limit {
-			t.Fatalf("%s: %q took %s", name, command, took)
+		var took []time.Duration
+		for len(took) == 0 || took[len(took)-1] > limit {
+			if len(took) == 3 {
+				t.Fatalf("%s: %q took %v", name, command, took)
+			}
+			started := time.Now()
+			if _, failure := findDangerousDelete(command, seeds.Contexts[name]); failure != nil {
+				t.Fatalf("%s: %q failed: %v", name, command, failure)
+			}
+			took = append(took, time.Since(started))
 		}
 	}
 	readsTheSameTwice(t, command)

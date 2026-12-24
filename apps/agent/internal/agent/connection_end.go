@@ -27,6 +27,13 @@ type peerSignal struct {
 	last  atomic.Int64
 	watch atomic.Pointer[rhythm]
 	spoke atomic.Bool // the Relay sent a message, and not only a pong
+	// For a path that keeps dying (dying_path.go).
+	handsOver atomic.Bool  // the Relay can hand calls over to the next connection
+	asked     atomic.Int64 // when the first ping since the last answer went out, else 0
+	woke      atomic.Int64 // when the computer last ran again after it had not
+	ended     atomic.Int64 // when the connection was over
+	gone      atomic.Bool  // it was given up as too quiet
+	ran       int64        // when keepAlive last looked
 }
 
 func newPeerSignal(now func() time.Time, watch rhythm) *peerSignal {
@@ -51,6 +58,9 @@ func (p *peerSignal) gap() time.Duration {
 // lost is errConnectionSignalGap when the clock jumped, as it does over a
 // sleep, errNoAnswer when the Relay has merely been silent too long, else nil.
 func (p *peerSignal) lost() error {
+	if p.gone.Load() {
+		return errNoAnswer
+	}
 	limit := p.watch.Load().silence
 	switch gap := p.gap(); {
 	case gap > limit+5*time.Second || gap < -5*time.Second:
@@ -66,6 +76,7 @@ func (p *peerSignal) heard() error {
 		return err
 	}
 	p.last.Store(p.now().UnixMilli())
+	p.asked.Store(0)
 	return nil
 }
 
@@ -104,6 +115,9 @@ type connectionEnd struct {
 	reason   string
 	lasted   time.Duration
 	answered time.Duration // from its start until the Relay was last heard from
+	// It died without a word, and the Relay could hand its calls over (dying_path.go).
+	silent, handsOver bool
+	inARow            int // with it, on a path that keeps dying, else 0
 	// Bytes, never what they were. unfinished is the size of a large message
 	// that was on its way, else 0.
 	sent, received, unfinished int64
@@ -112,12 +126,17 @@ type connectionEnd struct {
 // report is the hello's previousConnection. answeredSeconds is in steps of ten:
 // the same step for many computers means something on the way, such as a proxy,
 // that ends connections at a fixed age. The amounts show a line that dies after
-// so much, or under one large message.
+// so much, or under one large message. diedInARow is only there on a path that
+// keeps dying, so that many computers at once are seen.
 func (e *connectionEnd) report() map[string]any {
-	return map[string]any{
+	report := map[string]any{
 		"reason": e.reason, "seconds": int(e.lasted.Seconds()), "answeredSeconds": int(e.answered.Seconds()) / 10 * 10,
 		"sentKB": e.sent / 1024, "receivedKB": e.received / 1024, "unfinishedKB": e.unfinished / 1024,
 	}
+	if e.inARow > 0 {
+		report["diedInARow"] = e.inARow
+	}
+	return report
 }
 
 // endReason is the WebSocket close code when one came or the connection broke
@@ -145,36 +164,50 @@ func endReason(err error) string {
 // when a ping waited behind a slow report, the connection was given up although
 // both sides were well. A connection that holds brings back the usual rhythm.
 // The channel it returns closes once it has stopped.
-func keepAlive(ctx context.Context, conn *websocket.Conn, peer *peerSignal, path *pathMemory, end func()) <-chan struct{} {
+func keepAlive(ctx context.Context, writer *relayWriter, peer *peerSignal, path *pathMemory, end func()) <-chan struct{} {
 	stopped := make(chan struct{})
 	go func() {
 		defer close(stopped)
-		pingUntilLost(ctx, conn, peer, path, end)
+		defer peer.ends() // ctx ends first of all, and what follows can take seconds
+		pingUntilLost(ctx, writer, peer, path, end)
 	}()
 	return stopped
 }
 
-func pingUntilLost(ctx context.Context, conn *websocket.Conn, peer *peerSignal, path *pathMemory, end func()) {
+func pingUntilLost(ctx context.Context, writer *relayWriter, peer *peerSignal, path *pathMemory, end func()) {
 	ping := time.NewTicker(peer.watch.Load().ping)
 	defer ping.Stop()
 	steady := time.NewTimer(steadyAfter)
 	defer steady.Stop()
 	check := time.NewTicker(time.Second)
 	defer check.Stop()
-	for {
+	relax := func() {
+		watch := path.rhythm()
+		peer.watch.Store(&watch)
+		ping.Reset(watch.ping)
+	}
+	for lives := false; ; {
 		ask := false
 		select {
 		case <-ctx.Done():
 			return
 		case <-steady.C:
 			path.held()
-			watch := path.rhythm()
-			peer.watch.Store(&watch)
-			ping.Reset(watch.ping)
+			relax()
 			// The time allowed for the next answer was set in the rhythm before,
 			// and could run out before the next ping: ask now.
 			ask = true
 		case <-check.C:
+			peer.runs()
+			if !lives && peer.answered() >= diesWithin {
+				lives = true
+				if ask = path.lives(); ask {
+					relax()
+				}
+			}
+			if peer.tooQuiet(writer.pace.unfinished() > 0) {
+				peer.gone.Store(true)
+			}
 			if peer.lost() != nil {
 				end()
 				return
@@ -182,9 +215,14 @@ func pingUntilLost(ctx context.Context, conn *websocket.Conn, peer *peerSignal, 
 		case <-ping.C:
 			ask = true
 		}
-		if ask && !sendPing(conn) {
-			end()
-			return
+		if ask {
+			peer.runs()
+			peer.asks()
+			if !sendPing(writer.conn) {
+				end()
+				return
+			}
+			peer.ran = peer.now().UnixMilli() // it can take a while, and that is no sleep
 		}
 	}
 }

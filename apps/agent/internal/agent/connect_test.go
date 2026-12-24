@@ -44,8 +44,8 @@ const clockSpeed = 50
 
 func fastConnectionClock(t *testing.T) {
 	usual, closer, steady, second, hello, wait := usualRhythm, closeRhythm, steadyAfter, aSecond, helloEvery, computerStateWait
-	usualRhythm = rhythm{usual.ping / clockSpeed, usual.silence / clockSpeed}
-	closeRhythm = rhythm{closer.ping / clockSpeed, closer.silence / clockSpeed}
+	usualRhythm = rhythm{ping: usual.ping / clockSpeed, silence: usual.silence / clockSpeed}
+	closeRhythm = rhythm{ping: closer.ping / clockSpeed, silence: closer.silence / clockSpeed}
 	steadyAfter, aSecond, helloEvery, computerStateWait = steady/clockSpeed, second/clockSpeed, hello/clockSpeed, wait/clockSpeed
 	t.Cleanup(func() {
 		usualRhythm, closeRhythm, steadyAfter, aSecond, helloEvery, computerStateWait = usual, closer, steady, second, hello, wait

@@ -4,7 +4,8 @@ import "time"
 
 // rhythm is how closely a connection is watched: how often the Agent asks the
 // Relay for a sign of life, and how long it waits for one before it reconnects.
-type rhythm struct{ ping, silence time.Duration }
+// quiet is a shorter wait, on a path that keeps dying (dying_path.go), else 0.
+type rhythm struct{ ping, silence, quiet time.Duration }
 
 // A path that went silent is watched closely from then on, so the next silence
 // is noticed after 30 seconds instead of 75. Every other path keeps the usual
@@ -30,9 +31,17 @@ type pathMemory struct {
 	quick    int            // connections in a row that were silent almost from the start
 	backoff  time.Duration  // before the next attempt; each one doubles it
 	atLeast  time.Duration  // what the last connection asks for on top
+	dying    int            // connections in a row that worked and then died (dying_path.go)
+	pace     time.Duration  // the least wait before the next attempt, whatever it is for
 }
 
 func (p *pathMemory) rhythm() rhythm {
+	if p.dying >= dyingAfter+tiredAfter {
+		return tiredRhythm
+	}
+	if p.dying >= dyingAfter {
+		return dyingRhythm
+	}
 	if p.restless {
 		return closeRhythm
 	}
@@ -40,7 +49,7 @@ func (p *pathMemory) rhythm() rhythm {
 }
 
 // held is called when a connection has lasted steadyAfter.
-func (p *pathMemory) held() { p.restless, p.quick = false, 0 }
+func (p *pathMemory) held() { p.restless, p.quick, p.dying = false, 0, 0 }
 
 // ended learns from a connection that is over. Noticing a silence sooner must
 // not become reconnecting without end, so the shorter the path answered, the
@@ -51,11 +60,17 @@ func (p *pathMemory) ended(end connectionEnd) {
 	if end.lasted > 30*aSecond {
 		p.backoff = aSecond
 	}
+	if end.reason == "no_answer" {
+		p.restless = true
+	}
+	if p.died(end) {
+		end.inARow, p.quick, p.backoff = p.dying, 0, aSecond
+		return
+	}
 	if end.reason != "no_answer" {
 		p.quick = 0
 		return
 	}
-	p.restless = true
 	switch {
 	case end.answered < 30*aSecond:
 		p.quick = min(p.quick+1, 6)

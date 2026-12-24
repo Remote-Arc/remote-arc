@@ -181,6 +181,23 @@ the commands that a call is waiting for. That is the price of being back sooner
 on a path that keeps dying. It is tried again after ever longer waits
 (`TestWaitsBetweenConnections`).
 
+**A path that dies again and again is left after eight seconds**
+(`dying_path.go`, from 0.9.9). A VPN, a proxy or a security program can let every
+new connection work for some seconds and then drop everything without a word.
+After two such connections in a row, each of which had answers for a few seconds
+and died within two minutes, the Agent asks every 2 seconds and connects again
+after 8 without an answer. After ten more it asks every 4 seconds, waits for 12,
+and lets at least half a minute pass from one connection to the next: 120 an hour
+at most. A connection that lives for two minutes ends this.
+
+It needs a Relay that can hand calls over to the next connection
+(`CALL_HANDOVER_ENABLED`), because giving a connection up otherwise ends its
+calls. Switched off there, it ends here with the next word from the Relay. Time
+in which the computer slept is no silence, and a connection that is cut while
+all is well does not count. While a large result goes out, answers may take 30
+seconds, as they come late behind it on a slow line. `docs/scalability-operations.md`
+says how to see how many computers do this.
+
 ## Validation and delivery
 
 Use mocked OS commands to cover macOS repeat enable/bootstrap failure/PID

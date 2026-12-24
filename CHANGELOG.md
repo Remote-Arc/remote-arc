@@ -38,6 +38,10 @@ All notable changes to Remote Arc are documented here.
 
 - When you pause the AI in Live Desktop or from the desktop app's menu, it stays off your screen, mouse and keyboard until you resume it, also after this computer or the Agent restarts. Before, a restart resumed it.
 
+### Desktop app: tables in Arc's answers keep their numbers whole
+
+- A table in Arc's answer keeps each price, date, number and percentage on one line, and wraps only between words. A long web address breaks at its column's edge, and a table wider than the window scrolls sideways in its own box.
+
 ### Desktop app: its menu says what the pause stops
 
 - The menu beside the clock now says "Pause AI on this screen". It always stopped only the AI's use of the screen, mouse and keyboard, not its commands and file work.

@@ -103,8 +103,9 @@ func (a *Agent) connect(ctx context.Context, cfg config.Config) (time.Duration, 
 	e = a.session(ctx, writer, peer)
 	conn.Close()
 	a.path.ended(connectionEnd{reason: endReason(e), lasted: time.Since(started), answered: peer.answered(),
+		silent: peer.silent(), handsOver: peer.handsOver.Load(),
 		sent: line.sent.Load(), received: line.received.Load(), unfinished: writer.pace.unfinished()})
-	wait := a.calls.soon(a.path.wait(), a.wallNow())
+	wait := max(a.calls.soon(a.path.wait(), a.wallNow()), a.path.pace)
 	if errors.Is(e, ErrRevoked) {
 		return 0, e
 	}

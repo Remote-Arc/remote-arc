@@ -71,6 +71,7 @@ func (s *session) clearAttention() {
 	s.cp.AttentionID, s.cp.AttentionSince, s.cp.AttentionKind = "", "", ""
 	s.cp.AttentionReminded = false
 	s.cp.AttentionShown, s.cp.AttentionDismissed, s.cp.AttentionPresented = false, false, false
+	s.late.untold = false
 	if s.cp.State == StateNeedsUser {
 		s.cp.State, s.cp.NeedsUser = StateActive, ""
 	}
@@ -162,16 +163,19 @@ func (s *session) showAttention(ctx context.Context) {
 func (s *session) addAttentionResult(out map[string]any) {
 	out["session_state"] = s.cp.State
 	if s.cp.State == StateNeedsUser {
+		s.late.untold = false
 		out["needs_user"] = s.cp.NeedsUser
 		out["next_action"] = "browser_runner_wait until=user_done"
 	}
 }
 
 type blockerScan struct {
-	Blockers []any  `json:"blockers"`
-	Busy     bool   `json:"busy"`
-	HasFile  bool   `json:"has_file"`
-	Ready    string `json:"ready"`
+	Blockers []any `json:"blockers"`
+	// Captcha lists the CAPTCHA parts mounted on the page, hidden ones too.
+	Captcha []any  `json:"captcha"`
+	Busy    bool   `json:"busy"`
+	HasFile bool   `json:"has_file"`
+	Ready   string `json:"ready"`
 }
 
 // frameVisible checks the embedding element from its parent document. It does
@@ -244,27 +248,11 @@ func (s *session) scanBlockers(ctx context.Context) (blockerScan, bool) {
 			continue
 		}
 		scan.Blockers = append(scan.Blockers, child.Blockers...)
+		scan.Captcha = append(scan.Captcha, child.Captcha...)
 		scan.Busy, scan.HasFile = scan.Busy || child.Busy, scan.HasFile || child.HasFile
 	}
 
 	return scan, complete
-}
-
-// Give delayed challenges a chance to mount after submit/navigation. Do not
-// change refs, collect page text, or mark an empty/failed scan as user completion.
-func (s *session) scanAfterAction(ctx context.Context) {
-	scanCtx, cancel := context.WithTimeout(ctx, 3500*time.Millisecond)
-	defer cancel()
-	for scanCtx.Err() == nil {
-		s.serviceView(scanCtx)
-		if scan, _ := s.scanBlockers(scanCtx); len(scan.Blockers) > 0 {
-			s.updateAttention(scanCtx, scan.Blockers)
-			return
-		}
-		if !waitTick(scanCtx, 500*time.Millisecond) {
-			return
-		}
-	}
 }
 
 // Wait tools may be queued behind an action. Acquiring the session itself

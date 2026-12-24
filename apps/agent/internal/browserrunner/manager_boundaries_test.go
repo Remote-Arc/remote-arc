@@ -51,13 +51,18 @@ func TestActionValidationPrecedesInputAndSubmitFailuresAreDurable(t *testing.T) 
 	if err = os.Mkdir(checkpointPath(s.cp.SessionID), 0700); err != nil {
 		t.Fatal(err)
 	}
-	before := len(calls)
+	for len(calls) > 0 {
+		<-calls
+	}
 	_, err = s.m.act(context.Background(), s, map[string]any{"snapshot_id": "snapshot", "action": "press", "key": "Enter", "effect": "submit", "idempotency_key": "not-persisted"})
 	if err == nil || !strings.Contains(err.Error(), "before sending") {
 		t.Fatal("submit proceeded without durable ledger", err)
 	}
-	if len(calls) != before {
-		t.Fatal("browser contacted before submit ledger saved")
+	// Looking for a CAPTCHA or sign-in comes first; nothing else may.
+	for len(calls) > 0 {
+		if call := <-calls; call.Method != "Runtime.evaluate" || !strings.Contains(string(call.Params), `(\"scan_blockers\", `) {
+			t.Fatalf("browser contacted before submit ledger saved: %s", call.Method)
+		}
 	}
 }
 

@@ -73,9 +73,15 @@ func (s *session) domState(ctx context.Context, frameID string) (idle time.Durat
 	var q struct {
 		Idle    float64 `json:"idle"`
 		Changes int     `json:"changes"`
+		Content int     `json:"content"`
 	}
 	if json.Unmarshal(r.Result.Value, &q) != nil {
 		return 0, 0, false
+	}
+	if frameID == "" {
+		s.ev.Lock()
+		s.activity.content = q.Content
+		s.ev.Unlock()
 	}
 	return time.Duration(q.Idle) * time.Millisecond, q.Changes, true
 }

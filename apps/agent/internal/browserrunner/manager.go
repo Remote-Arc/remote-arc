@@ -248,6 +248,7 @@ func (m *Manager) Call(ctx context.Context, tool string, args map[string]any, p 
 	s.lastUsed = m.now()
 	s.auth = p.BrowserAuth
 	s.setCallAttentionMode(p.RunnerAttentionMode)
+	lookOut := s.late.until
 	if tool == "browser_runner_status" {
 		if s.pendingLaunch != nil && s.cp.State != StateClosed {
 			select {
@@ -303,24 +304,36 @@ func (m *Manager) Call(ctx context.Context, tool string, args map[string]any, p 
 		// page actions on snapshot refs, plus navigate, upload and wait.
 		switch protocol.OptionalString(args, "action") {
 		case "navigate":
+			if out = s.stopBeforeLeaving(ctx); out != nil {
+				break
+			}
+			mark := s.mark()
 			out, e = s.navigate(ctx, protocol.OptionalString(args, "url"))
 			if e == nil {
-				s.scanAfterAction(ctx)
+				s.scanAfterAction(ctx, afterStep{mark: mark})
 				s.cp.receipt(m.now(), Receipt{Tool: tool, Action: "navigate", URL: safeURL(fmt.Sprint(out["url"])), Outcome: "ok"})
 			}
 		case "upload":
-			out, e = m.upload(ctx, s, args, p)
+			if out = s.stopBeforeStep(ctx); out == nil {
+				out, e = m.upload(ctx, s, args, p)
+			}
 		case "wait":
 			out, e = m.wait(ctx, s, args)
 		case "fill_form":
-			out, e = m.fillForm(ctx, s, args)
+			if out = s.stopBeforeStep(ctx); out == nil {
+				out, e = m.fillForm(ctx, s, args)
+			}
 		case "fill_secret":
-			out, e = m.fillSecret(ctx, s, args)
+			if out = s.stopBeforeStep(ctx); out == nil {
+				out, e = m.fillSecret(ctx, s, args)
+			}
 		default:
 			out, e = m.act(ctx, s, args)
 		}
 	case "browser_runner_confirm":
-		out, e = m.resolve(ctx, s, args)
+		if out = s.stopBeforeStep(ctx); out == nil {
+			out, e = m.resolve(ctx, s, args)
+		}
 	default:
 		return nil, fmt.Errorf("Unknown browser_runner tool: %s", tool)
 	}
@@ -347,6 +360,10 @@ func (m *Manager) Call(ctx context.Context, tool string, args map[string]any, p 
 		} else {
 			out["snapshot_error"] = clip(se.Error(), 200) + " Call browser_runner_snapshot."
 		}
+	}
+	// The look-out after an earlier step had to wait for this call.
+	if callStarted.Before(lookOut) && s.late.until.Equal(lookOut) && tool != "browser_runner_snapshot" {
+		s.lookLate(ctx)
 	}
 	if ferr := s.flush(); ferr != nil && e == nil {
 		e = fmt.Errorf("browser_runner could not save its checkpoint: %w", ferr)
@@ -654,13 +671,9 @@ func (m *Manager) start(ctx context.Context, args map[string]any, p protocol.Pol
 }
 
 func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map[string]any, error) {
-	// A known submit key is answered from the checkpoint before anything
-	// else: retries after a navigation must never reach the page again.
-	if protocol.OptionalString(args, "effect") == "submit" {
-		key := protocol.OptionalString(args, "idempotency_key")
-		if prev := s.cp.effect(key); prev != nil && prev.Status != EffectNotDispatched && !s.stillUnsent(prev) {
-			return map[string]any{"replayed": true, "effect": *prev, "note": "This submit was already sent; it was not repeated."}, nil
-		}
+	// A known submit key is answered from the checkpoint before anything else.
+	if out := s.replayed(args); out != nil {
+		return out, nil
 	}
 	snap := protocol.OptionalString(args, "snapshot_id")
 	if e := s.checkSnapshot(snap); e != nil {
@@ -716,6 +729,9 @@ func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map
 		effect = "navigation"
 	}
 	req.Effect = effect
+	if out := s.stopBeforeStep(ctx); out != nil {
+		return out, nil
+	}
 	var eff *Effect
 	var before stepView
 	if effect == "submit" {
@@ -795,11 +811,10 @@ func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map
 		}
 	}
 	if dispatched && s.live() && (effect == "submit" || effect == "navigation" || navigated) {
-		s.scanAfterAction(ctx)
+		s.scanAfterAction(ctx, afterStep{mark: mark, sends: effect == "submit" || signIn, framed: frameID != "" && !navigated, key: protocol.OptionalString(args, "idempotency_key")})
 		tracePhase(ctx, "scan")
 		if s.cp.State == StateNeedsUser && eff != nil {
-			eff.Status, eff.NothingSent, eff.SettledBy, eff.Evidence = EffectUnverified, false, "", ""
-			delete(s.unsent, eff.Key)
+			s.unsettle(eff.Key)
 		}
 	}
 	rc := Receipt{Tool: "browser_runner_act", Action: req.Action, URL: safeURL(s.currentHref()), Outcome: "ok"}
@@ -1027,36 +1042,6 @@ func (m *Manager) upload(ctx context.Context, s *session, args map[string]any, p
 	}
 	s.cp.receipt(m.now(), rc)
 	return out, e
-}
-
-func (m *Manager) wait(ctx context.Context, s *session, args map[string]any) (map[string]any, error) {
-	ms, e := protocol.Integer(args, "timeout_ms", 10000, 250, 30000)
-	if e != nil {
-		return nil, e
-	}
-	text := protocol.OptionalString(args, "text")
-	urlPart := protocol.OptionalString(args, "url_contains")
-	if len(text) > 200 || len(urlPart) > 300 {
-		return nil, errors.New("text and url_contains are limited to 200 and 300 characters.")
-	}
-	deadline := m.now().Add(time.Duration(ms) * time.Millisecond)
-	for {
-		found, page := s.probeAll(ctx, text)
-		href := s.currentHref()
-		ok := (text == "" || found) && (urlPart == "" || strings.Contains(href, urlPart))
-		if text == "" && urlPart == "" {
-			ok = page != nil && page["ready"] == "complete"
-		}
-		if ok || !m.now().Before(deadline) || ctx.Err() != nil {
-			out := s.pageState(ctx)
-			out["matched"] = ok
-			if d := s.takeDialogs(); len(d) > 0 {
-				out["dialogs"] = d
-			}
-			return out, nil
-		}
-		time.Sleep(250 * time.Millisecond)
-	}
 }
 
 // resolve settles an unverified or unknown submit. "confirmed" must be backed

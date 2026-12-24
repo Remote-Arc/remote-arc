@@ -1,0 +1,376 @@
+package browserrunner
+
+import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+// pagesServer serves the kinds of page a step can lead to: plain ones, ones
+// that draw themselves after a request, ones that never stop asking or
+// changing, and forms after which a check comes up. It counts what was sent.
+func pagesServer(t *testing.T) (base string, sent *atomic.Int32) {
+	t.Helper()
+	sent = &atomic.Int32{}
+	page := func(title, body string) http.HandlerFunc {
+		return func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			fmt.Fprintf(w, "<!doctype html><html><head><title>%s</title></head><body><h1>%s</h1>%s</body></html>", title, title, body)
+		}
+	}
+	answer := func(after time.Duration, kind, text string) http.HandlerFunc {
+		return func(w http.ResponseWriter, _ *http.Request) {
+			time.Sleep(after)
+			w.Header().Set("Content-Type", kind)
+			fmt.Fprint(w, text)
+		}
+	}
+	const load = `<main id="m">Loading</main><script>fetch('%s').then(r=>r.text()).then(t=>{document.getElementById('m').textContent=t})</script>`
+	// Some pages ask for their data only a while after they have loaded.
+	const loadLater = `<main id="m">Loading</main><script>addEventListener('load',()=>setTimeout(()=>fetch('/api/quick').then(r=>r.text()).then(t=>{document.getElementById('m').textContent=t}),%d))</script>`
+	const poll = `<p id="n"></p><script>let n=0;const ask=()=>fetch('/api/poll').then(()=>{document.getElementById('n').textContent='Checked '+(++n)});setInterval(ask,%d);ask()</script>`
+	// What a form's button does. show(kind) brings up the check. An address with
+	// "captcha" in it would count as one, so the pages call theirs a puzzle.
+	const form = `<form><label>Name <input name="name"></label><button type="button" id="b">Send form</button><button type="button" id="other" onclick="document.getElementById('s').textContent='Other done'">Other step</button></form><p id="s"></p><div id="c"></div>
+<script>const show=(kind)=>{document.getElementById('c').innerHTML={puzzle:'<iframe src="/captcha#frame=challenge" width="400" height="400"></iframe>',password:'<label>Password <input type="password"></label>',code:'<label>Code <input autocomplete="one-time-code"></label>'}[kind]};
+const q=new URLSearchParams(location.search),kind=q.get('check');
+document.getElementById('b').onclick=()=>{%s;if(kind)setTimeout(()=>show(kind),q.get('after')||1500)}</script>`
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/quick", answer(200*time.Millisecond, "text/plain", "Quick answer"))
+	mux.HandleFunc("/api/slow", answer(1800*time.Millisecond, "text/plain", "Slow answer"))
+	mux.HandleFunc("/api/poll", answer(20*time.Millisecond, "text/plain", "ok"))
+	mux.HandleFunc("/api/send", func(w http.ResponseWriter, _ *http.Request) { sent.Add(1); fmt.Fprint(w, "ok") })
+	mux.HandleFunc("/view.js", answer(1500*time.Millisecond, "text/javascript", "document.getElementById('m').textContent='View drawn'"))
+	mux.HandleFunc("/start", page("Start", `<a href="/static">Static page</a> <a href="/slow">Slow page</a> <a href="/polling">Polling page</a> <a href="/counting">Counting page</a> <a href="/after-600">Soon page</a> <a href="/after-1500">Later page</a> <a href="/restless">Restless page</a>
+<button type="button" id="spa">Next view</button><button type="button" id="code">Code view</button><main id="m">First view</main>
+<script>document.getElementById('spa').onclick=()=>{history.pushState({},'','/view-2');fetch('/api/quick').then(r=>r.text()).then(t=>{document.getElementById('m').textContent=t})};
+document.getElementById('code').onclick=()=>{history.pushState({},'','/view-3');document.head.append(Object.assign(document.createElement('script'),{src:'/view.js'}))}</script>`))
+	mux.HandleFunc("/static", page("Static", "<p>Plain text</p>"))
+	mux.HandleFunc("/slow", page("Slow", fmt.Sprintf(load, "/api/slow")))
+	mux.HandleFunc("/after-600", page("Soon", fmt.Sprintf(loadLater, 600)))
+	mux.HandleFunc("/after-1500", page("Later", fmt.Sprintf(loadLater, 1500)))
+	mux.HandleFunc("/polling", page("Polling", "<p>Ready</p><script>setInterval(()=>fetch('/api/poll'),700);fetch('/api/poll')</script>"))
+	mux.HandleFunc("/counting", page("Counting", "<p>Ready</p>"+fmt.Sprintf(poll, 700)))
+	mux.HandleFunc("/restless", page("Restless", `<p>Ready</p><p id="n"></p><script>let n=0;setInterval(()=>{document.getElementById('n').textContent=++n},50)</script>`))
+	mux.HandleFunc("/form", page("Form", `<form method="post" action="/sent"><label>Name <input name="name"></label><button>Send form</button></form>`))
+	mux.HandleFunc("/sent", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/thanks", http.StatusSeeOther) })
+	mux.HandleFunc("/thanks", page("Thanks", "<p>Reference 1234</p>"))
+	mux.HandleFunc("/captcha", answer(0, "text/plain", "Synthetic human verification"))
+	// The challenge's frame is on the page from the start, as the big vendors'
+	// are, and shows itself 1.5 s after a submit that was already answered.
+	mux.HandleFunc("/mounted", page("Mounted", `<form><label>Name <input name="name"></label><button type="button" onclick="fetch('/api/send',{method:'POST'}).then(()=>{document.getElementById('s').textContent='Received'});setTimeout(()=>{document.getElementById('c').style.display='block'},1500)">Send form</button></form><p id="s"></p>
+<iframe id="c" src="/captcha#frame=challenge" style="display:none;width:400px;height:400px"></iframe>`))
+	// Nothing on these pages says beforehand that a check may come up.
+	mux.HandleFunc("/silent", page("Silent", fmt.Sprintf(form, `document.getElementById('b').disabled=true`)))
+	mux.HandleFunc("/tracked", page("Tracked", fmt.Sprintf(form, `document.body.append(Object.assign(new Image(),{src:'/pixel'}),document.createElement('script'));navigator.sendBeacon('/beacon')`)))
+	mux.HandleFunc("/polled", page("Polled", fmt.Sprintf(form, "")+fmt.Sprintf(poll, 600)))
+	mux.HandleFunc("/answered", page("Answered", fmt.Sprintf(form, `fetch('/api/send',{method:'POST'}).then(()=>{document.getElementById('s').textContent='Received, checking'})`)))
+	mux.HandleFunc("/framed", func(w http.ResponseWriter, r *http.Request) {
+		page("Framed", `<iframe src="/answered?`+r.URL.RawQuery+`" width="800" height="700"></iframe>`)(w, r)
+	})
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	return srv.URL, sent
+}
+
+// pagesTask drives one task over the pages.
+type pagesTask struct {
+	*harness
+	base string
+	sent *atomic.Int32
+	s    *session
+	keys int
+}
+
+func newPagesTask(t *testing.T) *pagesTask {
+	t.Helper()
+	h, _, _, _ := newHarness(t)
+	base, sent := pagesServer(t)
+	h.call("browser_runner_start", map[string]any{"task_id": "pages", "allowed_origins": []any{base}, "start_url": base + "/start"})
+	s, e := h.m.get("pages")
+	if e != nil {
+		t.Fatal(e)
+	}
+	return &pagesTask{harness: h, base: base, sent: sent, s: s}
+}
+
+func (p *pagesTask) act(args map[string]any) (map[string]any, time.Duration) {
+	p.t.Helper()
+	return p.timed("browser_runner_act", merge(map[string]any{"session_id": "pages"}, args))
+}
+
+func (p *pagesTask) snapshot() map[string]any {
+	p.t.Helper()
+	return p.call("browser_runner_snapshot", map[string]any{"session_id": "pages"})
+}
+
+// click opens a page and clicks one control on it.
+func (p *pagesTask) click(from, role, control, effect string) (out map[string]any, took time.Duration) {
+	p.t.Helper()
+	p.act(map[string]any{"action": "navigate", "url": p.base + from})
+	return p.clickHere(role, control, effect)
+}
+
+func (p *pagesTask) clickHere(role, control, effect string) (map[string]any, time.Duration) {
+	p.t.Helper()
+	snap := p.snapshot()
+	if snap["session_state"] != StateActive {
+		p.t.Fatalf("the page needs the user before the step: %v", snap["blockers"])
+	}
+	args := map[string]any{"snapshot_id": snap["snapshot_id"], "ref": ref(p.t, snap, role, control), "action": "click", "effect": effect}
+	if effect == "submit" {
+		p.keys++
+		args["idempotency_key"] = p.key()
+	}
+	return p.act(args)
+}
+
+func (p *pagesTask) key() string { return fmt.Sprintf("send-%d", p.keys) }
+
+// leftEarly reports whether the last step returned as soon as the page was
+// still, with the look-out going on behind it.
+func (p *pagesTask) leftEarly() bool {
+	p.s.mu.Lock()
+	defer p.s.mu.Unlock()
+	return !p.s.late.until.IsZero()
+}
+
+// run changes the page as the site or the user would, not the task.
+func (p *pagesTask) run(script string) {
+	p.t.Helper()
+	p.s.mu.Lock()
+	defer p.s.mu.Unlock()
+	if _, e := p.s.evaluateMain(p.ctx, script); e != nil {
+		p.t.Fatal(e)
+	}
+}
+
+func (p *pagesTask) confirm(evidence string) map[string]any {
+	p.t.Helper()
+	return p.call("browser_runner_confirm", map[string]any{"session_id": "pages", "idempotency_key": p.key(), "outcome": "confirmed", "evidence": evidence})
+}
+
+func effectStatus(out map[string]any) any {
+	eff, _ := out["effect"].(map[string]any)
+	return eff["status"]
+}
+
+// A step goes on as soon as the page has taken it in, not before what it asked
+// for has arrived, and never later than the fixed time it used to take.
+func TestE2EStepsEndWhenThePageIsStill(t *testing.T) {
+	p := newPagesTask(t)
+	for _, c := range []struct {
+		name, from, role, control, effect, shows string
+		early                                    bool
+	}{
+		{"static page", "/start", "link", "static page", "navigation", "Plain text", true},
+		{"single-page view", "/start", "button", "next view", "navigation", "Quick answer", true},
+		{"view whose code loads", "/start", "button", "code view", "navigation", "View drawn", true},
+		{"slow request", "/start", "link", "slow page", "navigation", "Slow answer", true},
+		{"asks 0.6 s after loading", "/start", "link", "soon page", "navigation", "Quick answer", true},
+		{"page that polls", "/start", "link", "polling page", "navigation", "Ready", true},
+		// Its text changes with every answer, 0.7 s apart.
+		{"polls and changes", "/start", "link", "counting page", "navigation", "Ready", false},
+		{"page never still", "/start", "link", "restless page", "navigation", "Ready", false},
+		{"submit, then a new page", "/form", "button", "send form", "submit", "Reference 1234", true},
+		{"submit answered in place", "/answered", "button", "send form", "submit", "Received", true},
+	} {
+		out, took := p.click(c.from, c.role, c.control, c.effect)
+		early := p.leftEarly()
+		text := fmt.Sprint(p.snapshot()["text"])
+		t.Logf("%-26s %5d ms, state %v", c.name, took.Milliseconds(), out["session_state"])
+		if out["session_state"] != StateActive || !strings.Contains(text, c.shows) {
+			t.Errorf("%s: state %v, page %q", c.name, out["session_state"], text)
+		}
+		if early != c.early {
+			t.Errorf("%s: left early %v after %v", c.name, early, took)
+		}
+		// The most a step waited before: settling, then 3.5 s.
+		if limit := settleNav.navWindow + lookFor + 2*time.Second; !raceBuild && took > limit {
+			t.Errorf("%s took %v", c.name, took)
+		}
+		if c.effect == "submit" {
+			p.confirm(c.shows)
+		}
+	}
+}
+
+// A page that asks for its data 1.5 s after it has loaded is not waited for: it
+// looks finished until then. A later snapshot shows what has arrived since.
+func TestE2EDataAskedForMuchLaterIsInALaterSnapshot(t *testing.T) {
+	p := newPagesTask(t)
+	out, took := p.click("/start", "link", "later page", "navigation")
+	t.Logf("%d ms, page %q", took.Milliseconds(), p.snapshot()["text"])
+	if out["title"] != "Later" || out["session_state"] != StateActive {
+		t.Fatalf("the page did not open: %v", out)
+	}
+	for deadline := time.Now().Add(10 * time.Second); !strings.Contains(fmt.Sprint(p.snapshot()["text"]), "Quick answer"); time.Sleep(100 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("a later snapshot does not show the data")
+		}
+	}
+}
+
+// A check that comes up a second or two after a submit stops the submit itself when the
+// page showed no result before it, whatever else the page was doing.
+func TestE2ELateCheckStopsTheSubmit(t *testing.T) {
+	for _, c := range []struct{ page, check, kind string }{
+		{"/mounted", "", "captcha"},
+		{"/silent", "puzzle", "captcha"},
+		{"/silent", "password", "sign_in"},
+		{"/silent", "code", "otp"},
+		{"/tracked", "puzzle", "captcha"},
+		// Late enough that the page has been still for a moment before it.
+		{"/polled", "puzzle&after=2500", "captcha"},
+		{"/polled", "password&after=2500", "sign_in"},
+		{"/polled", "code&after=2500", "otp"},
+		{"/framed", "puzzle&after=2500", "captcha"},
+	} {
+		t.Run(strings.Trim(c.page+" "+c.check, "/ "), func(t *testing.T) {
+			p := newPagesTask(t)
+			out, took := p.click(c.page+"?check="+c.check, "button", "send form", "submit")
+			t.Logf("%d ms, state %v", took.Milliseconds(), out["session_state"])
+			if out["session_state"] != StateNeedsUser || out["next_action"] != "browser_runner_wait until=user_done" || effectStatus(out) != EffectUnverified {
+				t.Fatalf("the check was missed: %v", out)
+			}
+			if events := p.m.PendingAttention(); len(events) != 1 || events[0].Kind != c.kind {
+				t.Fatalf("notice %+v", events)
+			}
+		})
+	}
+}
+
+// Without a check, a submit that shows no result keeps its full wait.
+func TestE2ESubmitWithoutAResultWaitsInFull(t *testing.T) {
+	p := newPagesTask(t)
+	for _, page := range []string{"/silent", "/polled"} {
+		out, took := p.click(page, "button", "send form", "submit")
+		if p.leftEarly() || took < lookFor || out["session_state"] != StateActive {
+			t.Fatalf("%s: returned after %v: %v", page, took, out)
+		}
+		p.confirm("Send form")
+	}
+}
+
+// Once a submit was answered, the step returns and the look-out goes on: the
+// person is told without another call, and the AI cannot go past the check.
+func TestE2ECheckAfterAnAnsweredSubmit(t *testing.T) {
+	for _, c := range []struct{ check, kind string }{{"puzzle", "captcha"}, {"password", "sign_in"}, {"code", "otp"}} {
+		t.Run(c.check, func(t *testing.T) {
+			p := newPagesTask(t)
+			out, _ := p.click("/answered", "button", "send form", "submit")
+			if !p.leftEarly() || out["session_state"] != StateActive {
+				t.Fatalf("the answered submit did not return early: %v", out)
+			}
+			snap := p.snapshot()
+			p.run(`show('` + c.check + `')`)
+			for deadline := time.Now().Add(lookFor + time.Second); len(p.m.PendingAttention()) == 0 && time.Now().Before(deadline); {
+				time.Sleep(50 * time.Millisecond)
+			}
+			if events := p.m.PendingAttention(); len(events) != 1 || events[0].Kind != c.kind {
+				t.Fatalf("no notice without a call: %+v", events)
+			}
+			// "It says received": the result is not taken as confirmed.
+			told := p.confirm("Received, checking")
+			if told["session_state"] != StateNeedsUser || told["needs_user"] == nil || told["effect"] != nil {
+				t.Fatalf("the submit was confirmed past the check: %v", told)
+			}
+			if eff := p.s.cp.effect(p.key()); eff.Status != EffectUnverified {
+				t.Fatalf("effect %+v", eff)
+			}
+			// Told once, the task goes on as it always could.
+			other, _ := p.act(map[string]any{"snapshot_id": snap["snapshot_id"], "ref": ref(t, snap, "button", "other step"), "action": "click"})
+			if other["note"] != nil || !strings.Contains(fmt.Sprint(p.snapshot()["text"]), "Other done") {
+				t.Fatalf("a task that was told is blocked: %v", other)
+			}
+			if len(p.m.PendingAttention()) != 1 {
+				t.Fatal("the person was told twice")
+			}
+		})
+	}
+}
+
+// A wait for text ends when the check comes up, instead of holding the notice
+// back until its own time is over.
+func TestE2EWaitForTextEndsAtALateCheck(t *testing.T) {
+	p := newPagesTask(t)
+	p.click("/answered", "button", "send form", "submit")
+	p.run(`setTimeout(()=>show('puzzle'),500)`)
+	out, took := p.act(map[string]any{"action": "wait", "text": "Never shown", "timeout_ms": 20000})
+	if out["session_state"] != StateNeedsUser || out["matched"] != false || took > 15*time.Second {
+		t.Fatalf("after %v: %v", took, out)
+	}
+	if len(p.m.PendingAttention()) != 1 {
+		t.Fatal("no notice")
+	}
+}
+
+// A check that comes up between two steps, however late, stops the next one:
+// nothing is done and no submit is recorded.
+func TestE2ECheckBeforeAStep(t *testing.T) {
+	for _, check := range []string{"puzzle", "password", "code"} {
+		t.Run(check, func(t *testing.T) {
+			p := newPagesTask(t)
+			p.act(map[string]any{"action": "navigate", "url": p.base + "/answered"})
+			snap := p.snapshot()
+			sid, name, send := snap["snapshot_id"], ref(t, snap, "textbox", "name"), ref(t, snap, "button", "send form")
+			for step, args := range map[string]map[string]any{
+				"submit":    {"snapshot_id": sid, "ref": send, "action": "click", "effect": "submit", "idempotency_key": "early-" + check},
+				"fill":      {"snapshot_id": sid, "ref": name, "action": "fill", "value": "Ada"},
+				"fill_form": {"snapshot_id": sid, "action": "fill_form", "fields": []any{map[string]any{"ref": name, "action": "fill", "value": "Ada"}}},
+			} {
+				p.run(`show('` + check + `')`)
+				sent := p.sent.Load()
+				out, _ := p.act(args)
+				if out["session_state"] != StateNeedsUser || out["needs_user"] == nil || !strings.Contains(fmt.Sprint(out["note"]), "was not done") || out["effect"] != nil {
+					t.Fatalf("%s before a %s was not stopped: %v", check, step, out)
+				}
+				if p.sent.Load() != sent || p.s.cp.effect("early-"+check) != nil {
+					t.Fatalf("a stopped %s was sent or recorded", step)
+				}
+				if value, e := p.s.evaluateMain(p.ctx, `location.pathname+document.querySelector('[name=name]').value`); e != nil || string(value) != `"/answered"` {
+					t.Fatalf("a stopped %s changed the page: %s %v", step, value, e)
+				}
+				p.run(`document.getElementById('c').innerHTML=''`)
+				if done := p.call("browser_runner_wait", map[string]any{"session_id": "pages", "until": "user_done", "timeout_ms": 5000}); done["state"] != "met" {
+					t.Fatal(done)
+				}
+			}
+			// After the user has finished, the same submit goes out, once.
+			sent := p.sent.Load()
+			out, _ := p.act(map[string]any{"snapshot_id": sid, "ref": send, "action": "click", "effect": "submit", "idempotency_key": "early-" + check})
+			if effectStatus(out) != EffectUnverified || p.sent.Load() != sent+1 {
+				t.Fatalf("the submit did not go out after the check: %v", out)
+			}
+			p.call("browser_runner_confirm", map[string]any{"session_id": "pages", "idempotency_key": "early-" + check, "outcome": "confirmed", "evidence": "Received, checking"})
+		})
+	}
+}
+
+// A page that asks for a password can be left for another address, unless it
+// may still hold up a submit.
+func TestE2ELeavingAPageWithACheck(t *testing.T) {
+	p := newPagesTask(t)
+	leave := map[string]any{"action": "navigate", "url": p.base + "/static"}
+	p.act(map[string]any{"action": "navigate", "url": p.base + "/answered"})
+	p.run(`show('password')`)
+	if out, _ := p.act(leave); out["session_state"] != StateActive || out["title"] != "Static" || len(p.m.PendingAttention()) != 0 {
+		t.Fatalf("could not leave the page: %v", out)
+	}
+
+	p.click("/answered", "button", "send form", "submit")
+	p.s.mu.Lock()
+	p.s.late = lateWatch{} // Long after the submit, when nothing looks any more.
+	p.s.mu.Unlock()
+	p.run(`show('puzzle')`)
+	if out, _ := p.act(leave); out["session_state"] != StateNeedsUser || out["title"] != "Answered" || len(p.m.PendingAttention()) != 1 {
+		t.Fatalf("left a submit behind: %v", out)
+	}
+	if eff := p.s.cp.effect(p.key()); eff.Status != EffectUnverified {
+		t.Fatalf("effect %+v", eff)
+	}
+}

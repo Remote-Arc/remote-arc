@@ -99,37 +99,29 @@ type appCache struct {
 // installedApps is the platform's list from the cache.
 func (m *Manager) installedApps(ctx context.Context, l appLauncher) ([]App, error) {
 	c := &m.apps
-	c.mu.Lock()
-	list, stale := c.list, c.list != nil && m.now().Sub(c.read) >= 2*time.Minute
-	c.mu.Unlock()
-	if list != nil {
-		if stale && c.claim() {
-			go m.loadApps(l)
-		}
-		return list, nil
-	}
-	if !c.claim() {
-		// Another read is under way: wait for it, then read again if it failed.
-		for i := 0; i < 400 && c.busy() && ctx.Err() == nil; i++ {
-			time.Sleep(50 * time.Millisecond)
-		}
-		c.mu.Lock()
-		list = c.list
-		c.mu.Unlock()
+	// While another read is under way, wait for it; if it fails, or takes more
+	// than 20 seconds, read the list here.
+	for i := 0; ; i++ {
+		list, read := c.look()
 		if list != nil {
+			if m.now().Sub(read) >= 2*time.Minute && c.claim(read) {
+				go m.loadApps(l)
+			}
 			return list, nil
+		}
+		if c.claim(read) || i >= 400 {
+			break
 		}
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		c.claim()
+		time.Sleep(50 * time.Millisecond)
 	}
 	if err := m.loadApps(l); err != nil {
 		return nil, fmt.Errorf("could not list the installed apps: %v", err)
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.list, nil
+	list, _ := c.look()
+	return list, nil
 }
 
 // warmApps starts reading the installed apps if they have not been read.
@@ -138,29 +130,30 @@ func (m *Manager) warmApps() {
 	if !ok {
 		return
 	}
-	m.apps.mu.Lock()
-	cold := m.apps.list == nil
-	m.apps.mu.Unlock()
-	if cold && m.apps.claim() {
+	if list, read := m.apps.look(); list == nil && m.apps.claim(read) {
 		go m.loadApps(l)
 	}
 }
 
-// claim marks a read as under way, unless one already is.
-func (c *appCache) claim() bool {
+// look returns the list and when it was read; both are zero before the first
+// read has ended.
+func (c *appCache) look() ([]App, time.Time) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.refreshing {
+	return c.list, c.read
+}
+
+// claim marks a read as under way for a caller that saw the list as it was read
+// at seen. It refuses while another read is under way, and when one has ended
+// since the caller looked: the list is then new, and need not be read again.
+func (c *appCache) claim(seen time.Time) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.refreshing || !c.read.Equal(seen) {
 		return false
 	}
 	c.refreshing = true
 	return true
-}
-
-func (c *appCache) busy() bool {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.refreshing
 }
 
 // loadApps reads the list for a claim.

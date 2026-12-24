@@ -128,6 +128,11 @@ All notable changes to Remote Arc are documented here.
 
 - On a busy computer, a browser task could fail to start because the browser was slow to answer the Agent. The Agent now keeps asking, for up to half a minute, before it gives up. If a window that you should see still does not come on screen, the task goes on, and your AI is told that you can't see it yet.
 
+### Agent: browser tasks go on as soon as the page is ready
+
+- After every click that opened a page or sent a form, a browser task waited three and a half seconds. It now goes on once the page has loaded and stopped changing, often after about a second. A slow page still gets its time.
+- Before each step, the Agent now looks whether the page asks for something only you can do, such as a CAPTCHA, a password or a code. If it does, the step is not done and you are asked, also when the page asks a little late.
+
 ### Agent: a button that changed is read again before it is pressed
 
 - In a browser task, a page can turn one button into another in the same place, such as "Continue" into "Pay $50.00". The Agent now notices that the button says something else than when the AI read the page, presses nothing and has the AI read the page again. Countdowns and counts, such as "Resend in 12s" or "Cart (3)", don't stop it.

@@ -765,25 +765,6 @@
     return true;
   }
 
-  if (op === "quiet") {
-    // How long the DOM has been unchanged, so the Runner can continue as soon
-    // as the page has taken in an action rather than after a fixed delay.
-    let q = window.__remotearcQuiet;
-    if (!q || q.doc !== document) {
-      q = window.__remotearcQuiet = { doc: document, last: performance.now(), changes: 0 };
-      new MutationObserver((records) => {
-        q.last = performance.now();
-        q.changes += records.length;
-      }).observe(document, {
-        subtree: true,
-        childList: true,
-        characterData: true,
-        attributes: true,
-      });
-    }
-    return { idle: Math.round(performance.now() - q.last), changes: q.changes };
-  }
-
   const CAPTCHA_REFUSAL =
     "BLOCKED_CAPTCHA: response tokens are private. Use approved visible CAPTCHA controls; never read, inject or supply response tokens.";
 

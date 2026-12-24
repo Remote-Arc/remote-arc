@@ -90,6 +90,8 @@ type session struct {
 	viewCaptureID     uint64
 	networkRequests   map[string]bool
 	networkChanged    time.Time
+	activity          pageActivity // guarded by ev; what the page has asked for and shown
+	late              lateWatch    // the look-out kept after a step has returned
 
 	snapshotID                 string
 	snapshotEpoch, snapshotSeq int
@@ -100,26 +102,7 @@ type session struct {
 func (s *session) live() bool { return s.conn != nil && s.conn.Alive() }
 
 func (s *session) onEvent(cdpSession, method string, raw json.RawMessage) {
-	if method == "Network.requestWillBeSent" || method == "Network.loadingFinished" || method == "Network.loadingFailed" {
-		var event struct {
-			RequestID string `json:"requestId"`
-		}
-		if json.Unmarshal(raw, &event) == nil {
-			s.ev.Lock()
-			if s.networkRequests == nil {
-				s.networkRequests = map[string]bool{}
-			}
-			key := cdpSession + ":" + event.RequestID
-			if method == "Network.requestWillBeSent" {
-				s.networkRequests[key] = true
-			} else {
-				delete(s.networkRequests, key)
-			}
-			s.networkChanged = time.Now()
-			s.ev.Unlock()
-		}
-	}
-
+	s.noteTraffic(cdpSession, method, raw)
 	if cdpSession != "" {
 		s.onChildEvent(cdpSession, method, raw)
 		return
@@ -166,6 +149,7 @@ func (s *session) onEvent(cdpSession, method string, raw json.RawMessage) {
 			s.href = p.Frame.URL
 			s.epoch++
 			s.worldCtx = 0
+			s.activity.opened()
 			s.ev.Unlock()
 		} else if p.Frame.ParentID != "" {
 			s.ev.Lock()
@@ -368,6 +352,7 @@ func (s *session) ensureLive(ctx context.Context) error {
 	s.frames = map[string]*frameInfo{}
 	s.networkRequests = map[string]bool{}
 	s.networkChanged = time.Now()
+	s.activity = pageActivity{}
 	s.ev.Unlock()
 	s.snapFrames = nil
 	if e := s.startupStep("setup", func() error { return s.setup(ctx) }); e != nil {
@@ -597,7 +582,7 @@ func (s *session) helperIn(ctx context.Context, frameID, op string, args map[str
 	args["allow_captcha"] = s.captchaAllowed()
 	args["mailbox"] = s.auth.Mailbox
 	b, _ := json.Marshal(args)
-	expr := pageJS + "(" + quoteJS(op) + ", " + string(b) + ")"
+	expr := helperScript(op) + "(" + quoteJS(op) + ", " + string(b) + ")"
 	var r evalResult
 	e = s.conn.CallIn(ctx, cdpSession, "Runtime.evaluate", map[string]any{"expression": expr, "contextId": id, "returnByValue": byValue}, &r)
 	if e != nil {
@@ -633,14 +618,14 @@ func randomHex(n int) string {
 }
 
 type navMark struct {
-	epoch, loads, routes int
-	at                   time.Time
+	epoch, loads, routes, content int
+	at                            time.Time
 }
 
 func (s *session) mark() navMark {
 	s.ev.Lock()
 	defer s.ev.Unlock()
-	return navMark{s.epoch, s.loads, s.routes, time.Now()}
+	return navMark{s.epoch, s.loads, s.routes, s.activity.content, time.Now()}
 }
 
 func (s *session) navigate(ctx context.Context, target string) (map[string]any, error) {

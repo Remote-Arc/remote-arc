@@ -406,3 +406,33 @@ func TestWaitForATitleToGoMatchesItAsTheWaitToAppearDoes(t *testing.T) {
 		t.Fatalf("gone: %v %v", out, err)
 	}
 }
+
+// Two requests can want the list at the same time. One that looks while a read
+// is under way and goes on just after it has ended uses that list: it does not
+// read it a second time, which takes seconds on Windows.
+func TestAListReadMeanwhileIsNotReadAgain(t *testing.T) {
+	m, l := launchFixture(t)
+	for _, round := range []string{"the first list", "a list grown old"} {
+		_, seen := m.apps.look()
+		if !m.apps.claim(seen) {
+			t.Fatalf("%s: nobody may read it", round)
+		}
+		if m.apps.claim(seen) {
+			t.Fatalf("%s: two reads at the same time", round)
+		}
+		if err := m.loadApps(l); err != nil {
+			t.Fatal(err)
+		}
+		if m.apps.claim(seen) {
+			t.Fatalf("%s: read again although it was read meanwhile", round)
+		}
+		if apps, err := m.installedApps(t.Context(), l); err != nil || len(apps) != len(l.apps) {
+			t.Fatalf("%s: got %v %v", round, apps, err)
+		}
+		now := m.now()
+		m.now = func() time.Time { return now.Add(3 * time.Minute) }
+	}
+	if l.listed != 2 {
+		t.Fatalf("the installed apps were listed %d times", l.listed)
+	}
+}

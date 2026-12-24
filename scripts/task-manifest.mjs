@@ -195,7 +195,8 @@ export async function runTogether(runs) {
 }
 
 /** The tests each _test.go file of one Go package defines, and whether any
- * of them may show a browser window on screen. */
+ * of them may show a browser window on screen: requireHandoffWindow is what a
+ * test that needs one calls first. */
 export function goTestFiles(directory) {
   return fs
     .readdirSync(directory)
@@ -204,7 +205,8 @@ export function goTestFiles(directory) {
     .map((file) => {
       const source = fs.readFileSync(path.join(directory, file), "utf8");
       const tests = [...source.matchAll(/^func ((?:Test|Fuzz|Example)\w*)\(/gm)].map((m) => m[1]);
-      const window = /"headless":\s*false|REMOTEARC_E2E_REQUIRE_WINDOW/.test(source);
+      const window =
+        /"headless":\s*false|REMOTEARC_E2E_REQUIRE_WINDOW|\brequireHandoffWindow\(/.test(source);
       return { file, tests, window, size: source.length };
     });
 }

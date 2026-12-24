@@ -175,6 +175,7 @@ func newHarness(t *testing.T) (*harness, *fakeATS, string, string) {
 		t.Skip("no Chromium-family browser on this machine: " + e.Error())
 	}
 	home := t.TempDir()
+	t.Cleanup(func() { letGo(home) })
 	t.Setenv("REMOTEARC_HOME", home)
 	outside := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		t.Errorf("out-of-scope server was reached: %s", r.URL.Path)
@@ -193,6 +194,16 @@ func newHarness(t *testing.T) (*harness, *fakeATS, string, string) {
 	m.userPresent = func() bool { return true }
 	t.Cleanup(m.Close)
 	return &harness{t: t, m: m, ctx: ctx, policy: protocol.Policy{WorkspaceRoots: []string{docs}}}, ats, srv.URL, outside.URL
+}
+
+// letGo removes what a closed browser leaves. On Windows its helper processes
+// can keep a file of the profile open for some seconds longer than the browser
+// itself runs, and longer on a busy computer than the two that a test waits
+// before it fails over it. One that is never let go still fails the test.
+func letGo(home string) {
+	for until := time.Now().Add(30 * time.Second); os.RemoveAll(home) != nil && time.Now().Before(until); {
+		time.Sleep(200 * time.Millisecond)
+	}
 }
 
 func writePDF(t *testing.T, dir, name string) string {

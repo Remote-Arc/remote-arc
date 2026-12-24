@@ -1,6 +1,7 @@
 package browserrunner
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -149,6 +150,31 @@ func (p *pagesTask) run(script string) {
 	}
 }
 
+// lastNews is how long ago the page last had something it asked for, by its own
+// clock, and in words when it asked for each thing and had it. A page can be late
+// by itself: on one of GitHub's Macs an answer took seconds longer than the site
+// did. It must not be mistaken for a step that ends late. A page that polls has
+// something new all the time, and no step waits for that.
+func (p *pagesTask) lastNews() (ago time.Duration, times string) {
+	p.t.Helper()
+	p.s.mu.Lock()
+	defer p.s.mu.Unlock()
+	out, e := p.s.evaluateMain(p.ctx, `(()=>{const now=performance.now(),had=[...performance.getEntriesByType('navigation').map(e=>['the page',e.requestStart,e.loadEventEnd||now]),
+...performance.getEntriesByType('resource').map(e=>[new URL(e.name).pathname,e.startTime,e.responseEnd])];
+return {ago:Math.round(now-Math.max(...had.filter(h=>h[0]!='/api/poll').map(h=>h[2]))),times:had.map(h=>h[0]+' '+Math.round(h[1])+' to '+Math.round(h[2])).join(', ')+', now '+Math.round(now)}})()`)
+	if e != nil {
+		p.t.Fatal(e)
+	}
+	var said struct {
+		Ago   int
+		Times string
+	}
+	if e := json.Unmarshal(out, &said); e != nil {
+		p.t.Fatal(e, string(out))
+	}
+	return time.Duration(said.Ago) * time.Millisecond, said.Times
+}
+
 func (p *pagesTask) confirm(evidence string) map[string]any {
 	p.t.Helper()
 	return p.call("browser_runner_confirm", map[string]any{"session_id": "pages", "idempotency_key": p.key(), "outcome": "confirmed", "evidence": evidence})
@@ -181,13 +207,19 @@ func TestE2EStepsEndWhenThePageIsStill(t *testing.T) {
 	} {
 		out, took := p.click(c.from, c.role, c.control, c.effect)
 		early := p.leftEarly()
+		since, times := p.lastNews()
 		text := fmt.Sprint(p.snapshot()["text"])
 		t.Logf("%-26s %5d ms, state %v", c.name, took.Milliseconds(), out["session_state"])
 		if out["session_state"] != StateActive || !strings.Contains(text, c.shows) {
 			t.Errorf("%s: state %v, page %q", c.name, out["session_state"], text)
 		}
 		if early != c.early {
-			t.Errorf("%s: left early %v after %v", c.name, early, took)
+			// So soon after the page's last answer, the step had to wait for it.
+			if c.early && since < newPageQuietFor+lookEvery {
+				t.Logf("%s: the page itself was late, in ms: %s", c.name, times)
+			} else {
+				t.Errorf("%s: left early %v after %v; the page's times in ms: %s", c.name, early, took, times)
+			}
 		}
 		// The most a step waited before: settling, then 3.5 s.
 		if limit := settleNav.navWindow + lookFor + 2*time.Second; !raceBuild && took > limit {

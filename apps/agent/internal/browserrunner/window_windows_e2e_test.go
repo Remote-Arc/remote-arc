@@ -82,7 +82,10 @@ func TestE2EWindowsCoveredHandoffDoesNotTakeFocus(t *testing.T) {
 		}
 		assertHandoffVisible(t, s, h.ctx)
 		if after := foreground(); after != before {
-			t.Fatalf("raising stole keyboard focus: %#x -> %#x", before, after)
+			// Another process here means that something else opened a window.
+			var pid uint32
+			winWindowPID.Call(after, uintptr(unsafe.Pointer(&pid)))
+			t.Fatalf("raising stole keyboard focus: %#x -> %#x of process %d; the task's window is %#x of process %d", before, after, pid, target.hwnd, target.pid)
 		}
 		if i == 0 {
 			winPosition.Call(cover, ^uintptr(0), 0, 0, 0, 0, 0x0013)

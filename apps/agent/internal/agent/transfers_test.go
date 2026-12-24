@@ -104,7 +104,7 @@ func TestAgentAdvertisesAndRunsFileTransfers(t *testing.T) {
 	sum := sha256.Sum256(data)
 	_, err := a.dispatch(context.Background(), protocol.Call{Tool: "receive_file", Arguments: map[string]any{
 		"transfer_id": "t-12345678", "path": target, "size": float64(len(data)), "sha256": hex.EncodeToString(sum[:]),
-	}, Policy: protocol.Policy{WorkspaceRoots: []string{dir}}}, nil)
+	}, Policy: protocol.Policy{WorkspaceRoots: []string{dir}}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,7 +131,7 @@ func TestAgentAdvertisesAndRunsFileTransfers(t *testing.T) {
 	os.WriteFile(source, data, 0644)
 	if _, err = a.dispatch(context.Background(), protocol.Call{Tool: "send_file", Arguments: map[string]any{
 		"transfer_id": "t-12345678", "path": source, "size": float64(len(data)),
-	}}, nil); err != nil {
+	}}); err != nil {
 		t.Fatal(err)
 	}
 	a.Core.WaitTransfers()

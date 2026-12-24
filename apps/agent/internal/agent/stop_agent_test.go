@@ -25,7 +25,7 @@ func TestRemoteStopCurrentClosesForegroundOwner(t *testing.T) {
 	a.Stop = func() { stopped <- struct{}{} }
 	result, e := a.dispatch(context.Background(), protocol.Call{
 		Tool: "set_background_agent", Arguments: map[string]any{"enabled": false, "stop_current": true},
-	}, nil)
+	})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -63,7 +63,7 @@ func TestRemoteStopFailsClosedWhenStopCallbackUnavailable(t *testing.T) {
 	}
 	a := New(cfg, "test", false, nil)
 	a.Background = fakeBackground{}
-	_, e := a.dispatch(context.Background(), protocol.Call{Tool: "set_background_agent", Arguments: map[string]any{"enabled": false, "stop_current": true}}, nil)
+	_, e := a.dispatch(context.Background(), protocol.Call{Tool: "set_background_agent", Arguments: map[string]any{"enabled": false, "stop_current": true}})
 	if e == nil || !strings.Contains(e.Error(), "cannot be stopped") {
 		t.Fatalf("stop should fail closed, got %v", e)
 	}

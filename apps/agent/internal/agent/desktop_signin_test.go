@@ -71,15 +71,15 @@ func TestOwnerSignsInAtTheLoginWindowWithAPasswordSealedForIt(t *testing.T) {
 
 	// An AI cannot sign in, with or without a secret.
 	ai := protocol.Policy{DesktopControlEnabled: true}
-	if _, err := a.dispatch(ctx, protocol.Call{Tool: "desktop_act", Arguments: map[string]any{"action": "unlock", "secret": "sec_aaaaaaaaaaaaaaaaaaaaaaaa"}, Policy: ai}, nil); err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_LOCKED") {
+	if _, err := a.dispatch(ctx, protocol.Call{Tool: "desktop_act", Arguments: map[string]any{"action": "unlock", "secret": "sec_aaaaaaaaaaaaaaaaaaaaaaaa"}, Policy: ai}); err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_LOCKED") {
 		t.Fatalf("an AI's unlock at the login window: %v", err)
 	}
-	if _, err := a.dispatch(ctx, protocol.Call{Tool: desktop.UnlockUse, Arguments: map[string]any{"action": "prepare", "handle": "sec_bbbbbbbbbbbbbbbbbbbbbbbb"}, Policy: ai}, nil); err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNLOCK_OWNER_ONLY") {
+	if _, err := a.dispatch(ctx, protocol.Call{Tool: desktop.UnlockUse, Arguments: map[string]any{"action": "prepare", "handle": "sec_bbbbbbbbbbbbbbbbbbbbbbbb"}, Policy: ai}); err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNLOCK_OWNER_ONLY") {
 		t.Fatalf("an AI's call on the owner's route: %v", err)
 	}
 
 	call := func(args map[string]any) (map[string]any, error) {
-		out, err := a.dispatch(ctx, protocol.Call{Tool: desktop.UnlockUse, Arguments: args, Policy: ownerPolicy}, nil)
+		out, err := a.dispatch(ctx, protocol.Call{Tool: desktop.UnlockUse, Arguments: args, Policy: ownerPolicy})
 		got, _ := out.(map[string]any)
 		return got, err
 	}

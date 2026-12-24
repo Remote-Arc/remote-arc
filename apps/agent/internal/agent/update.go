@@ -106,6 +106,7 @@ func newUpdaterFor(a *Agent, platform string) *Updater {
 	if platform == "linux" {
 		u.Install = installService
 		u.Restart = func(string) {
+			a.updating.Store(true)
 			if a.Stop != nil {
 				a.Stop()
 			}
@@ -114,6 +115,7 @@ func newUpdaterFor(a *Agent, platform string) *Updater {
 	}
 	u.Install = func(context.Context, string, string) error { return nil }
 	u.Restart = func(binary string) {
+		a.updating.Store(true)
 		if err := StartDetached(u.Home, binary, "--background", "--update-handoff"); err != nil {
 			a.log("error", "Could not start the updated Agent: "+err.Error())
 		}

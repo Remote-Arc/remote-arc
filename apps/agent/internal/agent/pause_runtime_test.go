@@ -33,7 +33,7 @@ func TestPauseResumeAndFullDisconnectKeepWakeChannelInert(t *testing.T) {
 	stop := make(chan bool, 3)
 	a.Stop = func() { stop <- true }
 	pause := protocol.Call{Tool: "set_device_runtime", Arguments: map[string]any{"paused": true}}
-	got, e := a.dispatch(context.Background(), pause, nil)
+	got, e := a.dispatch(context.Background(), pause)
 	if e != nil || got.(map[string]any)["paused"] != true {
 		t.Fatalf("pause %v %v", got, e)
 	}
@@ -41,7 +41,7 @@ func TestPauseResumeAndFullDisconnectKeepWakeChannelInert(t *testing.T) {
 	if e != nil || !saved.ExecutionPaused || saved.BackgroundEnabled == nil || !*saved.BackgroundEnabled {
 		t.Fatalf("pause did not durably preserve wake enabled: %+v %v", saved, e)
 	}
-	if _, e = a.dispatch(context.Background(), protocol.Call{Tool: "read_file", Arguments: map[string]any{"path": "/tmp/test"}}, nil); e == nil || !strings.Contains(e.Error(), "paused") {
+	if _, e = a.dispatch(context.Background(), protocol.Call{Tool: "read_file", Arguments: map[string]any{"path": "/tmp/test"}}); e == nil || !strings.Contains(e.Error(), "paused") {
 		t.Fatalf("execution permitted during transition: %v", e)
 	}
 	select {
@@ -68,11 +68,11 @@ func TestPauseResumeAndFullDisconnectKeepWakeChannelInert(t *testing.T) {
 			t.Fatalf("execution tool exposed: %s", tool)
 		}
 	}
-	if _, e = wake.dispatch(context.Background(), protocol.Call{Tool: "list_directory", Arguments: map[string]any{"path": "/"}}, nil); e == nil || !strings.Contains(e.Error(), "paused") {
+	if _, e = wake.dispatch(context.Background(), protocol.Call{Tool: "list_directory", Arguments: map[string]any{"path": "/"}}); e == nil || !strings.Contains(e.Error(), "paused") {
 		t.Fatalf("wake allowed execution: %v", e)
 	}
 
-	got, e = wake.dispatch(context.Background(), protocol.Call{Tool: "set_device_runtime", Arguments: map[string]any{"paused": false}}, nil)
+	got, e = wake.dispatch(context.Background(), protocol.Call{Tool: "set_device_runtime", Arguments: map[string]any{"paused": false}})
 	if e != nil || got.(map[string]any)["paused"] != false {
 		t.Fatalf("resume %v %v", got, e)
 	}
@@ -80,7 +80,7 @@ func TestPauseResumeAndFullDisconnectKeepWakeChannelInert(t *testing.T) {
 	if e != nil || saved.ExecutionPaused {
 		t.Fatal("resume not persisted")
 	}
-	if _, e = wake.dispatch(context.Background(), protocol.Call{Tool: "read_file", Arguments: map[string]any{"path": "/tmp/test"}}, nil); e == nil {
+	if _, e = wake.dispatch(context.Background(), protocol.Call{Tool: "read_file", Arguments: map[string]any{"path": "/tmp/test"}}); e == nil {
 		t.Fatal("wake worker started executing without replacement")
 	}
 	select {
@@ -102,7 +102,7 @@ func TestPauseResumeAndFullDisconnectKeepWakeChannelInert(t *testing.T) {
 	wake = NewWake(saved, "0.6.1-rc.5", nil)
 	wake.Background = activeBackground{}
 	wake.Stop = func() { stop <- true }
-	result, e := wake.dispatch(context.Background(), protocol.Call{Tool: "set_background_agent", Arguments: map[string]any{"enabled": false, "stop_current": true}}, nil)
+	result, e := wake.dispatch(context.Background(), protocol.Call{Tool: "set_background_agent", Arguments: map[string]any{"enabled": false, "stop_current": true}})
 	if e != nil || result.(map[string]any)["desired_enabled"] != false {
 		t.Fatalf("disconnect %v %v", result, e)
 	}
@@ -127,7 +127,7 @@ func TestPauseRefusedWithoutLiveWakeSupervisor(t *testing.T) {
 	a.Background = fakeBackground{} // status reports enabled/active=false
 	a.Stop = func() {}
 	defer a.Core.Close()
-	_, e := a.dispatch(context.Background(), protocol.Call{Tool: "set_device_runtime", Arguments: map[string]any{"paused": true}}, nil)
+	_, e := a.dispatch(context.Background(), protocol.Call{Tool: "set_device_runtime", Arguments: map[string]any{"paused": true}})
 	if e == nil || !strings.Contains(e.Error(), "requires an active background wake supervisor") {
 		t.Fatalf("unsupervised pause allowed: %v", e)
 	}
@@ -135,7 +135,7 @@ func TestPauseRefusedWithoutLiveWakeSupervisor(t *testing.T) {
 	if saved.ExecutionPaused {
 		t.Fatal("failed pause modified durable state")
 	}
-	_, e = a.dispatch(context.Background(), protocol.Call{Tool: "set_device_runtime", Arguments: map[string]any{"paused": false}}, nil)
+	_, e = a.dispatch(context.Background(), protocol.Call{Tool: "set_device_runtime", Arguments: map[string]any{"paused": false}})
 	if e == nil {
 		t.Fatal("unpaused Agent can spoof resume")
 	}

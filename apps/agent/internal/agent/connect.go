@@ -48,6 +48,19 @@ func (a *Agent) identityValid() bool {
 	return valid
 }
 
+// The Relay closes with these when the computer was removed, and when it is one
+// too many for its owner's plan (registry-sockets.ts).
+const (
+	closeRevoked   = 4001
+	closePlanLimit = 4003
+)
+
+// turnedAway says whether a connection ended because this computer may not work
+// for the Relay any more. Nothing goes on after that, as it does over a lost line.
+func turnedAway(e error) bool {
+	return errors.Is(e, ErrRevoked) || websocket.IsCloseError(e, closeRevoked, closePlanLimit)
+}
+
 // connect makes one connection to the Relay and keeps it until it ends. It
 // returns how long to wait before the next one, and an error only when there
 // must be none.
@@ -73,7 +86,13 @@ func (a *Agent) connect(ctx context.Context, cfg config.Config) (time.Duration, 
 		if resp != nil && (resp.StatusCode == 401 || resp.StatusCode == 403) {
 			return 0, ErrRevoked
 		}
-		wait := a.path.wait()
+		if resp != nil && resp.StatusCode == http.StatusPaymentRequired {
+			a.calls.stopAll() // the plan leaves this computer out since the line was lost
+		}
+		wait := a.calls.soon(a.path.wait(), a.wallNow())
+		if resp != nil && resp.StatusCode == http.StatusTooManyRequests {
+			wait = max(wait, retryAfter(resp)) // also with calls to hand over
+		}
 		a.log("warn", "Relay unavailable; reconnecting in "+strconv.Itoa(int(wait/time.Second))+"s.")
 		if trial.Refused(resp) {
 			a.couldNotConnect(ctx, origin)
@@ -85,7 +104,7 @@ func (a *Agent) connect(ctx context.Context, cfg config.Config) (time.Duration, 
 	conn.Close()
 	a.path.ended(connectionEnd{reason: endReason(e), lasted: time.Since(started), answered: peer.answered(),
 		sent: line.sent.Load(), received: line.received.Load(), unfinished: writer.pace.unfinished()})
-	wait := a.path.wait()
+	wait := a.calls.soon(a.path.wait(), a.wallNow())
 	if errors.Is(e, ErrRevoked) {
 		return 0, e
 	}
@@ -100,6 +119,13 @@ func (a *Agent) connect(ctx context.Context, cfg config.Config) (time.Duration, 
 		}
 	}
 	return wait, nil
+}
+
+// retryAfter is how long the Relay asks this computer to wait, half a minute at
+// most: an answer from something on the way must not keep it offline.
+func retryAfter(resp *http.Response) time.Duration {
+	seconds, _ := strconv.Atoi(resp.Header.Get("Retry-After"))
+	return time.Duration(min(max(seconds, 0), 30)) * time.Second
 }
 
 // serviceTrouble says whether a connection ended for a reason of the service's

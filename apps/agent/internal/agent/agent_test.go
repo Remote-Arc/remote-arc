@@ -113,6 +113,17 @@ func TestPairingAndApprovalDecision(t *testing.T) {
 		}
 	}
 }
+
+// pastHellos reads the next message that is no hello. A computer that takes long
+// to learn its own state says hello without it and again once it knows.
+func pastHellos(conn *websocket.Conn) (map[string]any, error) {
+	for {
+		var message map[string]any
+		if err := conn.ReadJSON(&message); err != nil || message["type"] != "hello" {
+			return message, err
+		}
+	}
+}
 func TestAuthenticatedWebsocketToolCallsReconnectAndPrivateJournal(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("REMOTEARC_HOME", home)
@@ -150,13 +161,9 @@ func TestAuthenticatedWebsocketToolCallsReconnectAndPrivateJournal(t *testing.T)
 		if conn.WriteJSON(call) != nil {
 			return
 		}
-		// A computer that takes long to learn its own state says hello again.
-		reply := hello
-		for reply["type"] == "hello" {
-			reply = nil
-			if conn.ReadJSON(&reply) != nil {
-				return
-			}
+		reply, e := pastHellos(conn)
+		if e != nil {
+			return
 		}
 		replies <- reply
 		if number == 1 {

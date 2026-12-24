@@ -9,6 +9,10 @@ type relayControl struct {
 	Action    string `json:"action"`
 	JPEG      *bool  `json:"jpeg"`
 	Now       int64  `json:"now"`
+	// In a clock message: the Relay can hand calls over to a later connection,
+	// and which ones it still waits for (device_calls.go).
+	Handover int       `json:"handover"`
+	Waiting  *[]string `json:"waiting"`
 }
 
 // localDeadline moves a Relay deadline onto this computer's clock. An older

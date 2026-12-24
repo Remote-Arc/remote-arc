@@ -34,8 +34,8 @@ func TestDispatchValidationAndFailedSaveCannotChangeRuntime(t *testing.T) {
 	defer a.Core.Close()
 	defer a.Browser.Close()
 	a.Background = activeBackground{}
-	awake := power.New()
-	defer awake.Close()
+	a.awake = power.New()
+	defer a.awake.Close()
 	for _, call := range []protocol.Call{
 		{Tool: "set_device_runtime", Arguments: map[string]any{"paused": "yes"}},
 		{Tool: "set_device_runtime", Arguments: map[string]any{"paused": true}},
@@ -45,14 +45,14 @@ func TestDispatchValidationAndFailedSaveCannotChangeRuntime(t *testing.T) {
 		{Tool: "set_task_keep_awake", Arguments: map[string]any{"task_id": "fixture", "seconds": 181}},
 		{Tool: "goal_workspace"},
 	} {
-		if _, err := a.dispatch(context.Background(), call, awake); err == nil {
+		if _, err := a.dispatch(context.Background(), call); err == nil {
 			t.Fatalf("invalid or unavailable operation accepted: %+v", call)
 		}
 	}
 	a.Stop = func() { t.Error("failed save triggered handoff") }
 	a.Save = func(config.Config) error { return errors.New("fixture disk full") }
 	for _, call := range []protocol.Call{{Tool: "set_device_runtime", Arguments: map[string]any{"paused": true}}, {Tool: "set_background_agent", Arguments: map[string]any{"enabled": false}}} {
-		if _, err := a.dispatch(context.Background(), call, awake); err == nil {
+		if _, err := a.dispatch(context.Background(), call); err == nil {
 			t.Fatal("failed save accepted")
 		}
 	}
@@ -60,23 +60,23 @@ func TestDispatchValidationAndFailedSaveCannotChangeRuntime(t *testing.T) {
 		t.Fatal("failed save changed in-memory authorization")
 	}
 	a.Save = config.Save
-	status, err := a.dispatch(context.Background(), protocol.Call{Tool: "background_agent_status"}, awake)
+	status, err := a.dispatch(context.Background(), protocol.Call{Tool: "background_agent_status"})
 	if err != nil || status.(map[string]any)["active"] != true {
 		t.Fatal(status, err)
 	}
-	if _, err = a.dispatch(context.Background(), protocol.Call{Tool: "set_task_keep_awake", Arguments: map[string]any{"task_id": "fixture", "seconds": 0}}, awake); err != nil {
+	if _, err = a.dispatch(context.Background(), protocol.Call{Tool: "set_task_keep_awake", Arguments: map[string]any{"task_id": "fixture", "seconds": 0}}); err != nil {
 		t.Fatal(err)
 	}
 	a.Journal = &journal.Journal{Dir: filepath.Join(config.Dir(), "logs"), Output: io.Discard}
 	a.Journal.Log("info", "fixture event")
-	if _, err = a.dispatch(context.Background(), protocol.Call{Tool: "agent_execution_log"}, awake); err != nil {
+	if _, err = a.dispatch(context.Background(), protocol.Call{Tool: "agent_execution_log"}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = a.dispatch(context.Background(), protocol.Call{Tool: AgentSessionsTool, Arguments: map[string]any{"source": "invalid"}}, awake); err == nil {
+	if _, err = a.dispatch(context.Background(), protocol.Call{Tool: AgentSessionsTool, Arguments: map[string]any{"source": "invalid"}}); err == nil {
 		t.Fatal("invalid session source accepted")
 	}
 	a.Load = func() (config.Config, error) { return config.Config{}, os.ErrNotExist }
-	if _, err = a.dispatch(context.Background(), protocol.Call{Tool: "background_agent_status"}, awake); !errors.Is(err, ErrRevoked) {
+	if _, err = a.dispatch(context.Background(), protocol.Call{Tool: "background_agent_status"}); !errors.Is(err, ErrRevoked) {
 		t.Fatal("revoked identity could dispatch", err)
 	}
 	if err = a.Run(context.Background()); !errors.Is(err, ErrRevoked) {

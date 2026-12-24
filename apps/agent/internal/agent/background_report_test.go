@@ -96,14 +96,19 @@ func TestBackgroundCommandChangesAreReportedPromptly(t *testing.T) {
 	defer cancel()
 	done := make(chan error, 1)
 	go func() { done <- a.Run(ctx) }()
+	last := 0.0
 	for _, want := range []float64{1, 0} {
-		select {
-		case got := <-counts:
-			if got != want {
-				t.Fatalf("hello reported %v background commands, want %v", got, want)
+		for last != want {
+			select {
+			case got := <-counts:
+				// The same count again is a hello for another reason (pastHellos).
+				if got != last && got != want {
+					t.Fatalf("hello reported %v background commands, want %v", got, want)
+				}
+				last = got
+			case <-ctx.Done():
+				t.Fatalf("no prompt hello reporting %v background commands", want)
 			}
-		case <-ctx.Done():
-			t.Fatalf("no prompt hello reporting %v background commands", want)
 		}
 	}
 	cancel()

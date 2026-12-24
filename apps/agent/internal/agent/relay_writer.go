@@ -35,6 +35,9 @@ const (
 // The connection is well, and the Relay drops what is not a whole message.
 var errGivenUp = errors.New("the message is too large for this connection")
 
+// errTooLate: a message was not sent, because nobody waits for it any more.
+var errTooLate = errors.New("the message is too late for whoever waited for it")
+
 // errWriteStalled: the way to the Relay took nothing for writeStall.
 var errWriteStalled = errors.New("the connection to the Relay takes nothing any more")
 
@@ -82,17 +85,20 @@ func (w *relayWriter) send(v any) error {
 }
 
 // sendResult sends the answer to a call, whose caller waits until deadline when
-// that is set. When the line cannot take it in time, a short answer says so, and
-// this returns errGivenUp.
-func (w *relayWriter) sendResult(id string, response map[string]any, deadline time.Time) error {
-	data, err := json.Marshal(response)
-	if err != nil {
-		return err
-	}
+// that is set. begins is called when it is this one's turn. When the line cannot
+// take it in time, a short answer says so, and this returns errGivenUp. One whose
+// time was up before its turn returns errTooLate and is not sent: others wait
+// behind it. A small one goes out all the same. It costs the line nothing, and it
+// may say that by this computer's clock every call comes too late.
+func (w *relayWriter) sendResult(id string, data json.RawMessage, deadline time.Time, begins func()) error {
 	if err := w.wait(); err != nil {
 		return err
 	}
 	defer func() { <-w.turn }()
+	if len(data) > writeStep && !deadline.IsZero() && !time.Now().Before(deadline) {
+		return errTooLate
+	}
+	begins()
 	last := time.Now().Add(writeLimit)
 	if !deadline.IsZero() && deadline.Before(last) {
 		last = deadline
@@ -107,14 +113,15 @@ func (w *relayWriter) sendResult(id string, response map[string]any, deadline ti
 	if err := w.write(data, last); !errors.Is(err, errGivenUp) {
 		return err
 	}
-	data, err = json.Marshal(map[string]any{"type": "result", "id": id, "error": resultTooLarge(len(data))})
-	if err != nil {
-		return err
-	}
-	if err := w.write(data, time.Now().Add(writeLimit)); err != nil {
+	if err := w.write(tooLargeAnswer(id, len(data)), time.Now().Add(writeLimit)); err != nil {
 		return err
 	}
 	return errGivenUp
+}
+
+// tooLargeAnswer is what stands for a result of size bytes that cannot go out.
+func tooLargeAnswer(id string, size int) json.RawMessage {
+	return answerOf(id, callOutcome{err: errors.New(resultTooLarge(size))})
 }
 
 // The Relay knows it by its start (mcp-errors.ts).

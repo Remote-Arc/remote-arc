@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -227,12 +228,13 @@ func TestRefusedCallsNeverWaitForALargeResult(t *testing.T) {
 	defer cancel()
 	busy, sent := make(chan struct{}), make(chan any, 2*maxReplies)
 	reply, stopped := aside(ctx, func(answer any) error { <-busy; sent <- answer; return nil }, cancel)
-	calls := &deviceCalls{agent: &Agent{}, ctx: ctx, reply: reply, places: make(chan struct{})}
+	calls := &deviceCalls{agent: &Agent{}, ctx: ctx, parent: ctx, reply: reply}
+	calls.agent.calls.working = maxCalls
 	accepted := make(chan struct{})
 	go func() {
 		defer close(accepted)
-		for range 2 * maxReplies {
-			calls.accept(protocol.Call{ID: "refused"})
+		for i := range 2 * maxReplies {
+			calls.accept(protocol.Call{ID: fmt.Sprint("refused ", i)})
 		}
 	}()
 	select {
@@ -244,7 +246,8 @@ func TestRefusedCallsNeverWaitForALargeResult(t *testing.T) {
 	for range maxReplies {
 		select {
 		case answer := <-sent:
-			if refused := answer.(map[string]any); refused["id"] != "refused" || refused["error"] != "Too many concurrent device calls." {
+			var refused map[string]any
+			if json.Unmarshal(answer.(json.RawMessage), &refused) != nil || refused["error"] != "Too many concurrent device calls." {
 				t.Fatalf("not a refusal: %v", refused)
 			}
 		case <-time.After(10 * time.Second):

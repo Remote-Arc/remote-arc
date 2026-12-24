@@ -31,7 +31,7 @@ func TestBrowserRunnerFollowsDeviceModeAndPause(t *testing.T) {
 			if tc.mode == "developer" {
 				a.Core.Mode = "developer"
 			}
-			_, e := a.dispatch(context.Background(), protocol.Call{Tool: "browser_runner_snapshot", Arguments: map[string]any{"session_id": "missing"}}, nil)
+			_, e := a.dispatch(context.Background(), protocol.Call{Tool: "browser_runner_snapshot", Arguments: map[string]any{"session_id": "missing"}})
 			if e == nil || !strings.Contains(e.Error(), tc.want) {
 				t.Fatalf("want %q, got %v", tc.want, e)
 			}
@@ -53,7 +53,7 @@ func TestBrowserRunnerFollowsDeviceModeAndPause(t *testing.T) {
 	if wake.Browser != nil {
 		t.Fatal("wake-only Agent must not own a browser")
 	}
-	if _, e := wake.dispatch(context.Background(), protocol.Call{Tool: "browser_runner_start", Arguments: map[string]any{"task_id": "x"}}, nil); e == nil || !strings.Contains(e.Error(), "paused") {
+	if _, e := wake.dispatch(context.Background(), protocol.Call{Tool: "browser_runner_start", Arguments: map[string]any{"task_id": "x"}}); e == nil || !strings.Contains(e.Error(), "paused") {
 		t.Fatalf("paused Agent ran a browser tool: %v", e)
 	}
 }
@@ -68,7 +68,7 @@ func TestRunnerBypassWarnsWithoutBlockingProcess(t *testing.T) {
 	defer a.Browser.Close()
 	defer a.Core.Close()
 	for _, enabled := range []bool{true, false} {
-		result, e := a.dispatch(context.Background(), protocol.Call{Tool: "start_process", Arguments: map[string]any{"command": "echo playwright", "timeout_ms": 5000}, Policy: protocol.Policy{BrowserRunnerEnabled: enabled}}, nil)
+		result, e := a.dispatch(context.Background(), protocol.Call{Tool: "start_process", Arguments: map[string]any{"command": "echo playwright", "timeout_ms": 5000}, Policy: protocol.Policy{BrowserRunnerEnabled: enabled}})
 		if e != nil {
 			t.Fatal(e)
 		}

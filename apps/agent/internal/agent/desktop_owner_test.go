@@ -114,7 +114,7 @@ func TestHelloOffersTheOwnersLockAndPowerWhereTheyWork(t *testing.T) {
 	if len(a.desktopTools()) != len(desktop.Tools) || a.desktopCapabilities() != nil || a.desktopUnavailable() != desktop.UnavailableAgentMode {
 		t.Fatal("safe mode serves no desktop control")
 	}
-	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: desktop.UnlockUse, Arguments: map[string]any{"action": "lock"}, Policy: ownerPolicy}, nil); err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNSUPPORTED") {
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: desktop.UnlockUse, Arguments: map[string]any{"action": "lock"}, Policy: ownerPolicy}); err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNSUPPORTED") {
 		t.Fatalf("got %v", err)
 	}
 }
@@ -126,7 +126,7 @@ func TestOwnerLocksAndUnlocksWithAPasswordSealedForIt(t *testing.T) {
 	a, screen := ownerDesktopAgent(t)
 	ctx := context.Background()
 	call := func(args map[string]any) (map[string]any, error) {
-		out, err := a.dispatch(ctx, protocol.Call{Tool: desktop.UnlockUse, Arguments: args, Policy: ownerPolicy}, nil)
+		out, err := a.dispatch(ctx, protocol.Call{Tool: desktop.UnlockUse, Arguments: args, Policy: ownerPolicy})
 		got, _ := out.(map[string]any)
 		return got, err
 	}
@@ -177,7 +177,7 @@ func TestOwnerLocksAndUnlocksWithAPasswordSealedForIt(t *testing.T) {
 		t.Fatal("preparing restarts nothing")
 	}
 	// The AI's desktop tools still go to the desktop.
-	if _, err := a.dispatch(ctx, protocol.Call{Tool: "desktop_act", Arguments: map[string]any{"action": "dance"}, Policy: protocol.Policy{DesktopControlEnabled: true}}, nil); err == nil {
+	if _, err := a.dispatch(ctx, protocol.Call{Tool: "desktop_act", Arguments: map[string]any{"action": "dance"}, Policy: protocol.Policy{DesktopControlEnabled: true}}); err == nil {
 		t.Fatal("an unknown desktop action is refused")
 	}
 }

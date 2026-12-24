@@ -79,7 +79,7 @@ func TestOwnerConfirmsPowerWithoutAPassword(t *testing.T) {
 	f := usePower(t, systempower.Offer{Restart: true, ShutDown: true, NoPassword: true})
 	ctx := context.Background()
 	call := func(args map[string]any, policy protocol.Policy) (map[string]any, error) {
-		out, err := a.dispatch(ctx, protocol.Call{Tool: desktop.UnlockUse, Arguments: args, Policy: policy}, nil)
+		out, err := a.dispatch(ctx, protocol.Call{Tool: desktop.UnlockUse, Arguments: args, Policy: policy})
 		got, _ := out.(map[string]any)
 		return got, err
 	}

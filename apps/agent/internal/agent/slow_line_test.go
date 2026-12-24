@@ -111,7 +111,7 @@ func TestAResultThatCanArriveInTimeIsSent(t *testing.T) {
 				for _, speed := range []int64{megabyte, 3 * megabyte, 12 * megabyte} {
 					t.Run(fmt.Sprintf("%d KB, %s away, %d MB a second", size/1024, away, speed/megabyte), func(t *testing.T) {
 						t.Parallel()
-						result := map[string]any{"type": "result", "id": "a", "result": strings.Repeat("x", size)}
+						result := answerOf("a", callOutcome{result: strings.Repeat("x", size)})
 						for _, left := range []time.Duration{1500 * ms, 3 * time.Second, 6 * time.Second, 7 * time.Second} {
 							// Three round trips for the Agent's caution, which a real line,
 							// starting slowly, needs anyway, and a little for the frames.
@@ -122,7 +122,7 @@ func TestAResultThatCanArriveInTimeIsSent(t *testing.T) {
 							synctest.Test(t, func(t *testing.T) {
 								writer, arrived := writerOver(t, &slowLine{speed: speed, delay: away})
 								began := time.Now()
-								if err := writer.sendResult("a", result, began.Add(left)); err != nil {
+								if err := writer.sendResult("a", result, began.Add(left), func() {}); err != nil {
 									t.Errorf("%s left: %v after %s", left, err, time.Since(began))
 									return
 								}

@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -65,9 +64,13 @@ type Agent struct {
 	desktopSeen        desktopReading // for the local status (status.go)
 	path               pathMemory     // what earlier connections say about the way to the Relay
 	wallClock          func() time.Time
+	calls              callBook // every call it has read, on whichever connection
+	awake              *power.Manager
+	updating           atomic.Bool  // it is about to restart as a newer release
 	stuckCalls         atomic.Int32 // answered as unfinished and still going on (device_calls.go)
 	releasePrune       sync.Once    // one cleanup attempt after the first healthy service connection
 	dial               dialFunc     // nil is over the network (connect.go)
+	performs           performFunc  // nil is perform; tests do a call's work themselves
 	// Updater replaces the default remote-update parts; tests set it.
 	Updater *Updater
 	// Trial is over (nil) once this release has connected on this computer.
@@ -145,7 +148,7 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 		names = append(names, "background_agent_status", "set_background_agent")
 	}
 	names = append(names, "set_device_runtime")
-	capabilities := []string{"device_policy_v1", "background_agent_v1", "background_recovery_v2", "device_stop_v1", "device_pause_v1", "go_agent_v1", "device_probe_v1"}
+	capabilities := []string{"device_policy_v1", "background_agent_v1", "background_recovery_v2", "device_stop_v1", "device_pause_v1", "go_agent_v1", "device_probe_v1", "call_handover_v1"}
 	if !a.WakeOnly {
 		// start_process honours allowPowerCommands (power_commands_v1) and approvedCwd (approved_cwd_v1, execution/core.go).
 		capabilities = append(capabilities, "native_core_v1", "undo_history_v1", "power_commands_v1", "file_transfer_v1", execution.DeletedFilesCapability, "approved_cwd_v1")
@@ -166,7 +169,7 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 		}
 		capabilities = append(capabilities, a.desktopCapabilities()...)
 	}
-	device := map[string]any{"id": cfg.DeviceID, "name": cfg.DeviceName, "platform": protocol.Platform(runtime.GOOS), "arch": Arch(), "hostname": hostname, "agentVersion": a.Version, "pid": os.Getpid(), "backgroundProcess": a.BackgroundProcess, "executionPaused": a.WakeOnly || cfg.ExecutionPaused, "connectedAt": connectedAt, "connectionSequence": sequence, "capacity": a.fleetCapacity(computer.capacity, time.Since(computer.capacityAt)), "system": systemFacts(), "supervisorChecking": computer.backgroundAt.IsZero()}
+	device := map[string]any{"id": cfg.DeviceID, "name": cfg.DeviceName, "platform": protocol.Platform(runtime.GOOS), "arch": Arch(), "hostname": hostname, "agentVersion": a.Version, "pid": os.Getpid(), "run": a.calls.id(), "backgroundProcess": a.BackgroundProcess, "executionPaused": a.WakeOnly || cfg.ExecutionPaused, "connectedAt": connectedAt, "connectionSequence": sequence, "capacity": a.fleetCapacity(computer.capacity, time.Since(computer.capacityAt)), "system": systemFacts(), "supervisorChecking": computer.backgroundAt.IsZero()}
 	if !computer.backgroundAt.IsZero() { // else not known yet, which is not the same as off
 		maps.Copy(device, map[string]any{"recoveryEnabled": cfg.BackgroundEnabled != nil && *cfg.BackgroundEnabled && status.Enabled && status.Active, "supervisorActive": status.Active, "supervisorPid": status.PID, "supervisorService": status.Service, "recoveryVersion": status.Version, "supervisorAgeSeconds": int(time.Since(computer.backgroundAt).Seconds())})
 	}
@@ -205,12 +208,12 @@ func (a *Agent) heartbeat(ctx context.Context) error {
 	_, e := a.Client.Request(ctx, cfg.Origin, cfg.DeviceToken, "POST", "/api/device/heartbeat", body, nil)
 	return e
 }
-func (a *Agent) dispatch(ctx context.Context, call protocol.Call, awake *power.Manager) (any, error) {
+func (a *Agent) dispatch(ctx context.Context, call protocol.Call) (any, error) {
 	remaining, err := a.admit(call)
 	if err != nil {
 		return nil, err
 	}
-	return a.perform(ctx, call, awake, remaining)
+	return a.perform(ctx, call, remaining)
 }
 
 // admit refuses a call that must not start. remaining is how long the Relay
@@ -235,7 +238,7 @@ func (a *Agent) admit(call protocol.Call) (remaining time.Duration, err error) {
 	return remaining, nil
 }
 
-func (a *Agent) perform(ctx context.Context, call protocol.Call, awake *power.Manager, remaining time.Duration) (any, error) {
+func (a *Agent) perform(ctx context.Context, call protocol.Call, remaining time.Duration) (any, error) {
 	args := call.Arguments
 	if args == nil {
 		args = map[string]any{}
@@ -306,7 +309,7 @@ func (a *Agent) perform(ctx context.Context, call protocol.Call, awake *power.Ma
 		if e != nil {
 			return nil, e
 		}
-		return awake.Set(id, seconds)
+		return a.awake.Set(id, seconds)
 	case "browser_runner_start", "browser_runner_snapshot", "browser_runner_act",
 		"browser_runner_status", "browser_runner_confirm", "browser_runner_close", "browser_runner_wait":
 		if a.Browser == nil || a.Core == nil || a.Core.Mode == "safe" || a.Core.Mode == "developer" {
@@ -382,6 +385,9 @@ func (a *Agent) Run(ctx context.Context) error {
 		// A coding agent does not outlive the Agent; the Relay resumes its session.
 		defer a.Sessions.StopAll()
 	}
+	a.awake = power.New()
+	defer a.awake.Close()
+	defer a.calls.close() // before what its calls use
 	for ctx.Err() == nil {
 		if !a.identityValid() {
 			return ErrRevoked
@@ -390,6 +396,7 @@ func (a *Agent) Run(ctx context.Context) error {
 		if e != nil {
 			return e
 		}
+		a.calls.expire(a.wallNow())
 		if pause(ctx, wait) != nil {
 			break
 		}
@@ -405,7 +412,7 @@ func (a *Agent) Run(ctx context.Context) error {
 // session runs one connection. peer must be new: a suspension during the hello
 // write must not become the initial baseline after resume, otherwise the first
 // buffered call can look fresh.
-func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerSignal) error {
+func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerSignal) (ended error) {
 	a.mu.Lock()
 	a.connectionSequence++
 	a.connectedAt = time.Now().UTC().Format(time.RFC3339Nano)
@@ -413,10 +420,11 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 	a.mu.Unlock()
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
-	awake := power.New()
-	defer awake.Close()
 	conn, send := writer.conn, writer.send
-	writer.ctx = ctx
+	// What is written outlives ctx: the Agent's last words follow its end.
+	writing, silence := context.WithCancel(context.WithoutCancel(parent))
+	defer silence()
+	writer.ctx = writing
 	// How far this computer's clock is ahead of the Relay's, in milliseconds,
 	// from the Relay's latest clock message on this connection.
 	var relayOffset atomic.Int64
@@ -449,7 +457,7 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 	finished := make(chan struct{})
 	revoked := make(chan struct{}, 1)
 	reply, replied := aside(ctx, send, cancel)
-	calls := &deviceCalls{agent: a, ctx: ctx, cancel: cancel, send: send, sendResult: writer.sendResult, reply: reply, revoked: revoked, awake: awake, places: make(chan struct{}, maxCalls)}
+	calls := &deviceCalls{agent: a, ctx: ctx, parent: parent, cancel: cancel, send: send, sendResult: writer.sendResult, reply: reply, revoked: revoked}
 	go func() {
 		defer close(finished)
 		presence := time.NewTicker(helloEvery)
@@ -462,6 +470,10 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 		for {
 			select {
 			case <-ctx.Done():
+				if parent.Err() != nil {
+					calls.goodbye()
+				}
+				silence()
 				conn.Close()
 				return
 			case frame := <-frames:
@@ -520,7 +532,14 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 		<-finished
 		<-alive
 		<-replied
-		calls.workers.Wait()
+		// Nothing more is read here. What the next connection can hand over goes on
+		// meanwhile, but nothing does after a sleep: it may be hours later by then.
+		goOn := calls.handsOver.Load() && parent.Err() == nil &&
+			!turnedAway(ended) && !errors.Is(ended, errConnectionSignalGap)
+		a.calls.left(calls, goOn)
+		if !goOn {
+			a.awake.Release() // else a routine's lease keeps the computer up; it ends within three minutes
+		}
 	}()
 	for {
 		_, data, e := conn.ReadMessage()
@@ -573,6 +592,11 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 				relayOffset.Store(a.wallNow().UnixMilli() - control.Now)
 				relayClockKnown.Store(true)
 			}
+			calls.clock(control.Handover == 1, control.Waiting)
+			continue
+		}
+		if control.Type == "result_ack" {
+			a.calls.arrived(control.ID)
 			continue
 		}
 		if a.relaySignal(control) {
@@ -593,34 +617,5 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 			call.ExpiresAt = localDeadline(call.ExpiresAt, relayOffset.Load())
 		}
 		calls.accept(call)
-	}
-}
-
-// Never log request arguments or returned file contents. These may contain secrets.
-func CleanMessage(s string) string {
-	return strings.Map(func(r rune) rune {
-		if r < 32 && r != '\t' {
-			return -1
-		}
-		return r
-	}, s)
-}
-func failureClass(e error) string {
-	s := e.Error()
-	switch {
-	case strings.Contains(s, "Safety Guard"):
-		return "blocked by command safety guard"
-	case strings.Contains(s, "Blocked by Remote Arc") || strings.Contains(s, "permission mode"):
-		return "blocked by device policy"
-	case strings.Contains(s, "FILE_CHANGED") || strings.Contains(s, "changed again") || strings.Contains(s, "checkpoint changed"):
-		return "concurrent change detected"
-	case errors.Is(e, errCallUnfinished):
-		return "not finished when its answer was due; still going on"
-	case errors.Is(e, context.Canceled):
-		return "cancelled"
-	case errors.Is(e, context.DeadlineExceeded):
-		return "deadline exceeded"
-	default:
-		return "operation failed; see tool response"
 	}
 }

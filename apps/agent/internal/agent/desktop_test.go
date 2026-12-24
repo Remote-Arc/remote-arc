@@ -49,7 +49,7 @@ func TestDesktopControlFollowsModePauseAndPlatform(t *testing.T) {
 				if advertised {
 					t.Fatalf("%s mode on %s advertised desktop control", mode, runtime.GOOS)
 				}
-				_, e := a.dispatch(context.Background(), protocol.Call{Tool: "desktop_act", Arguments: map[string]any{}, Policy: protocol.Policy{DesktopControlEnabled: true}}, nil)
+				_, e := a.dispatch(context.Background(), protocol.Call{Tool: "desktop_act", Arguments: map[string]any{}, Policy: protocol.Policy{DesktopControlEnabled: true}})
 				if e == nil || !strings.HasPrefix(e.Error(), "DESKTOP_UNSUPPORTED:") {
 					t.Fatalf("want DESKTOP_UNSUPPORTED, got %v", e)
 				}
@@ -59,7 +59,7 @@ func TestDesktopControlFollowsModePauseAndPlatform(t *testing.T) {
 				t.Fatal("an Agent in terminal mode on a computer that can serve it advertises desktop control")
 			}
 			// The owner's setting arrives with every call; without it nothing runs.
-			_, e := a.dispatch(context.Background(), protocol.Call{Tool: "desktop_snapshot", Arguments: map[string]any{}}, nil)
+			_, e := a.dispatch(context.Background(), protocol.Call{Tool: "desktop_snapshot", Arguments: map[string]any{}})
 			if e == nil || !strings.HasPrefix(e.Error(), "DESKTOP_CONTROL_DISABLED:") {
 				t.Fatalf("want DESKTOP_CONTROL_DISABLED, got %v", e)
 			}
@@ -74,7 +74,7 @@ func TestDesktopControlFollowsModePauseAndPlatform(t *testing.T) {
 	if wake.Desktop != nil || hasTool(wake, "desktop_snapshot") {
 		t.Fatal("a wake-only Agent has no desktop control")
 	}
-	if _, e := wake.dispatch(context.Background(), protocol.Call{Tool: "desktop_snapshot", Arguments: map[string]any{}, Policy: protocol.Policy{DesktopControlEnabled: true}}, nil); e == nil || !strings.Contains(e.Error(), "paused") {
+	if _, e := wake.dispatch(context.Background(), protocol.Call{Tool: "desktop_snapshot", Arguments: map[string]any{}, Policy: protocol.Policy{DesktopControlEnabled: true}}); e == nil || !strings.Contains(e.Error(), "paused") {
 		t.Fatalf("a paused Agent ran a desktop tool: %v", e)
 	}
 }

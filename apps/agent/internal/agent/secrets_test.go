@@ -45,7 +45,7 @@ func TestSecretPrepareDeliverThroughDispatch(t *testing.T) {
 		t.Fatal("a terminal-mode Agent advertises one-time secrets")
 	}
 	const handle = "sec_eeeeeeeeeeeeeeeeeeeeeeee"
-	out, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": handle}}, nil)
+	out, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": handle}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,19 +63,19 @@ func TestSecretPrepareDeliverThroughDispatch(t *testing.T) {
 	rand.Read(iv)
 	enc := base64.RawURLEncoding.EncodeToString
 	args := map[string]any{"handle": handle, "epk": enc(eph.PublicKey().Bytes()), "iv": enc(iv), "ciphertext": enc(gcm.Seal(nil, iv, []byte("api-key-value"), []byte(handle)))}
-	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_deliver", Arguments: args}, nil); err != nil {
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_deliver", Arguments: args}); err != nil {
 		t.Fatal(err)
 	}
 	if v, err := a.Core.Secrets.Take(handle); err != nil || v != "api-key-value" {
 		t.Fatalf("got %q %v", v, err)
 	}
-	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{}}, nil); err == nil {
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{}}); err == nil {
 		t.Fatal("handle is required")
 	}
-	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_deliver", Arguments: map[string]any{"handle": handle}}, nil); err == nil {
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_deliver", Arguments: map[string]any{"handle": handle}}); err == nil {
 		t.Fatal("an unknown or used request cannot be delivered")
 	}
-	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": "bad"}}, nil); err == nil {
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": "bad"}}); err == nil {
 		t.Fatal("handles are checked")
 	}
 }
@@ -85,7 +85,7 @@ func TestSecretsFollowTerminalMode(t *testing.T) {
 	if slices.Contains(a.hello(context.Background())["tools"].([]string), "secret_prepare") {
 		t.Fatal("a mode without start_process does not advertise one-time secrets")
 	}
-	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": "sec_ffffffffffffffffffffffff"}}, nil); err == nil || !strings.Contains(err.Error(), "terminal mode") {
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": "sec_ffffffffffffffffffffffff"}}); err == nil || !strings.Contains(err.Error(), "terminal mode") {
 		t.Fatalf("got %v", err)
 	}
 }
@@ -132,17 +132,17 @@ func TestUnlockSecretsAreReserved(t *testing.T) {
 	const handle = "sec_iiiiiiiiiiiiiiiiiiiiiiii"
 	unlock := map[string]any{"handle": handle, "use": "desktop_unlock"}
 	if !a.Desktop.Unlockable() {
-		_, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: unlock}, nil)
+		_, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: unlock})
 		if err == nil || !strings.HasPrefix(err.Error(), "DESKTOP_UNSUPPORTED") {
 			t.Fatalf("got %v", err)
 		}
 	}
 	other := map[string]any{"handle": handle, "use": "anything"}
-	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: other}, nil); err == nil || !strings.HasPrefix(err.Error(), "SECRET_UNSUPPORTED") {
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: other}); err == nil || !strings.HasPrefix(err.Error(), "SECRET_UNSUPPORTED") {
 		t.Fatalf("got %v", err)
 	}
 	// A secret entered for a command is never typed into the lock screen.
-	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": handle}}, nil); err != nil {
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": handle}}); err != nil {
 		t.Fatal(err)
 	}
 	for _, value := range []string{handle, "correct horse"} {
@@ -176,7 +176,7 @@ func TestRememberedSecretRestoresThroughDispatch(t *testing.T) {
 	}
 	prepare := func(handle string) map[string]any {
 		t.Helper()
-		out, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": handle}}, nil)
+		out, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": handle}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -207,7 +207,7 @@ func TestRememberedSecretRestoresThroughDispatch(t *testing.T) {
 		for k, v := range sealed {
 			args[k] = v
 		}
-		if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_restore", Arguments: args}, nil); err != nil {
+		if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_restore", Arguments: args}); err != nil {
 			t.Fatal(err)
 		}
 		if v, err := a.Core.Secrets.Take(handle); err != nil || v != "remembered-key" {
@@ -225,7 +225,7 @@ func TestRememberedSecretRestoresThroughDispatch(t *testing.T) {
 	for k, v := range sealed {
 		args[k] = v
 	}
-	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_restore", Arguments: args}, nil); err == nil || !strings.HasPrefix(err.Error(), "SECRET_KEY_UNAVAILABLE") {
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_restore", Arguments: args}); err == nil || !strings.HasPrefix(err.Error(), "SECRET_KEY_UNAVAILABLE") {
 		t.Fatalf("got %v", err)
 	}
 }

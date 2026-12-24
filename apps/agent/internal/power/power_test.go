@@ -101,3 +101,26 @@ func TestDarwinAuthorizedLeaseRequestsSystemProtectionAndReleasesIt(t *testing.T
 		t.Fatal("ending the task left sleep protection enabled", status, err)
 	}
 }
+
+func TestReleaseEndsEveryLeaseAndTakesNewOnes(t *testing.T) {
+	m := New()
+	defer m.Close()
+	helper := &recorder{}
+	m.Platform, m.Launch = "linux", func(string, []string) (Helper, error) { return helper, nil }
+	for _, id := range []string{"one", "two"} {
+		if _, err := m.Set(id, 120); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m.Release()
+	if s := m.Status(); s["active"] != false || s["leased_tasks"] != 0 || helper.stops != 1 {
+		t.Fatal(s, helper.stops)
+	}
+	if s, err := m.Set("three", 120); err != nil || s["active"] != true {
+		t.Fatal(s, err)
+	}
+}
+
+type recorder struct{ stops int }
+
+func (r *recorder) Stop() { r.stops++ }

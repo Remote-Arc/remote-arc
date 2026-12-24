@@ -98,7 +98,7 @@ func TestRelayExpiryBoundaryAndLegacyCompatibility(t *testing.T) {
 	defer awake.Close()
 	for _, deadline := range []string{now.Format(time.RFC3339Nano), now.Add(-time.Millisecond).Format(time.RFC3339Nano), "invalid"} {
 		target := filepath.Join(home, "must-not-exist")
-		_, err := a.dispatch(context.Background(), protocol.Call{Tool: "write_file", ExpiresAt: deadline, Arguments: map[string]any{"path": target, "content": "private"}}, awake)
+		_, err := a.dispatch(context.Background(), protocol.Call{Tool: "write_file", ExpiresAt: deadline, Arguments: map[string]any{"path": target, "content": "private"}})
 		if err == nil || !strings.Contains(err.Error(), "DEVICE_CALL_EXPIRED") {
 			t.Fatalf("invalid deadline accepted: %v", err)
 		}
@@ -107,12 +107,12 @@ func TestRelayExpiryBoundaryAndLegacyCompatibility(t *testing.T) {
 		}
 	}
 	// One millisecond before the deadline still passes the dispatch gate.
-	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "get_file_info", ExpiresAt: now.Add(time.Millisecond).Format(time.RFC3339Nano), Arguments: map[string]any{"path": home}}, awake); err != nil {
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "get_file_info", ExpiresAt: now.Add(time.Millisecond).Format(time.RFC3339Nano), Arguments: map[string]any{"path": home}}); err != nil {
 		t.Fatal("fresh deadline refused", err)
 	}
 	for i, deadline := range []string{"", now.Add(time.Minute).Format(time.RFC3339Nano)} {
 		target := filepath.Join(home, fmt.Sprintf("valid-%d", i))
-		_, err := a.dispatch(context.Background(), protocol.Call{Tool: "write_file", ExpiresAt: deadline, Arguments: map[string]any{"path": target, "content": "accepted"}}, awake)
+		_, err := a.dispatch(context.Background(), protocol.Call{Tool: "write_file", ExpiresAt: deadline, Arguments: map[string]any{"path": target, "content": "accepted"}})
 		if err != nil {
 			t.Fatal("legacy/fresh deadline refused", err)
 		}
@@ -123,7 +123,7 @@ func TestRelayExpiryBoundaryAndLegacyCompatibility(t *testing.T) {
 	// The deadline reaches the Core: a write that could not finish before the
 	// Relay stops waiting is refused as not started instead of running late.
 	late := filepath.Join(home, "too-late")
-	_, err := a.dispatch(context.Background(), protocol.Call{Tool: "write_file", ExpiresAt: now.Add(2 * time.Second).Format(time.RFC3339Nano), Arguments: map[string]any{"path": late, "content": "late"}}, awake)
+	_, err := a.dispatch(context.Background(), protocol.Call{Tool: "write_file", ExpiresAt: now.Add(2 * time.Second).Format(time.RFC3339Nano), Arguments: map[string]any{"path": late, "content": "late"}})
 	if err == nil || !strings.HasPrefix(err.Error(), "DEVICE_BUSY:") {
 		t.Fatalf("late write was not refused as busy: %v", err)
 	}
@@ -157,8 +157,7 @@ func TestWakeGapReconnectsBeforeQueuedCallAndKeepsPairing(t *testing.T) {
 		if n == 1 {
 			clockJump.Store(int64(10 * time.Minute))
 			conn.WriteJSON(map[string]any{"type": "call", "id": "from-before-suspend", "tool": "background_agent_status"})
-			var reply map[string]any
-			if err := conn.ReadJSON(&reply); err == nil {
+			if reply, err := pastHellos(conn); err == nil {
 				result <- fmt.Errorf("old connection executed a queued call: %v", reply)
 			}
 			return
@@ -169,8 +168,8 @@ func TestWakeGapReconnectsBeforeQueuedCallAndKeepsPairing(t *testing.T) {
 			return
 		}
 		conn.WriteJSON(map[string]any{"type": "call", "id": "after-wake", "tool": "background_agent_status"})
-		var reply map[string]any
-		if err = conn.ReadJSON(&reply); err != nil {
+		reply, err := pastHellos(conn)
+		if err != nil {
 			result <- err
 			return
 		}

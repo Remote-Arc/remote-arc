@@ -96,6 +96,8 @@ func TestHeartbeatPostsOnlyApprovedStatusToAuthenticatedEndpoint(t *testing.T) {
 	a := New(cfg, "test", true, nil)
 	defer a.Core.Close()
 	a.Background = backgroundForHeartbeat{active: true}
+	// The load is not measured: on a busy computer that takes too long for a heartbeat.
+	a.capacity = &capacityProbe{last: time.Now().Add(time.Hour), value: map[string]any{}}
 	if err := a.heartbeat(context.Background()); err != nil {
 		t.Fatal(err)
 	}

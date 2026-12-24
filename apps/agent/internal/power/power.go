@@ -144,6 +144,18 @@ func (m *Manager) Status() map[string]any {
 	m.sweep()
 	return m.status()
 }
+
+// Release ends every lease at once. The computer may sleep. A nil Manager holds none.
+func (m *Manager) Release() {
+	if m == nil {
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	clear(m.leases)
+	m.sweep()
+}
+
 func (m *Manager) Close() {
 	m.mu.Lock()
 	defer m.mu.Unlock()

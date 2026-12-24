@@ -110,7 +110,7 @@ func TestWakeStatusAndInvalidIdentityDoNotLoadExecution(t *testing.T) {
 	a := NewWake(cfg, "test", nil)
 	a.Background = activeBackground{}
 	a.Stop = func() { t.Error("already paused wake worker should not restart") }
-	if value, err := a.dispatch(context.Background(), protocol.Call{Tool: "set_device_runtime", Arguments: map[string]any{"paused": true}}, nil); err != nil || value.(map[string]any)["paused"] != true {
+	if value, err := a.dispatch(context.Background(), protocol.Call{Tool: "set_device_runtime", Arguments: map[string]any{"paused": true}}); err != nil || value.(map[string]any)["paused"] != true {
 		t.Fatal(value, err)
 	}
 	var missing *capacityProbe

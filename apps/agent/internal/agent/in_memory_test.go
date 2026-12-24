@@ -45,8 +45,23 @@ func (n *memoryNetwork) dial(ctx context.Context, _, _ string) (net.Conn, error)
 // takes an hour of that time; one that never ends fails instead of waiting.
 //
 // It is the Agent of a paused computer, which connects as every other does and
-// starts nothing that outlives the test. change can put another line under it.
-func live(t *testing.T, relay http.Handler, background Background, over func() bool, change ...func(*Agent)) {
+// starts nothing that outlives the test. set can put another line under it.
+func live(t *testing.T, relay http.Handler, background Background, over func() bool, set ...func(*Agent)) {
+	t.Helper()
+	ended, end := begin(t, relay, background, set...)
+	defer end()
+	for !over() {
+		select {
+		case err := <-ended:
+			t.Fatal("the Agent ended before the scenario did: ", err)
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
+}
+
+// begin is live for a scenario in which the Agent may end by itself: ended gives
+// why. end ends it, and must be called.
+func begin(t *testing.T, relay http.Handler, background Background, set ...func(*Agent)) (ended <-chan error, end func()) {
 	t.Helper()
 	t.Setenv("REMOTEARC_HOME", t.TempDir())
 	cfg := config.Config{DeviceID: "steady", DeviceToken: "private-token", Origin: "http://relay.invalid", Mode: "managed"}
@@ -57,26 +72,16 @@ func live(t *testing.T, relay http.Handler, background Background, over func() b
 	server := &http.Server{Handler: relay}
 	served := make(chan error, 1)
 	go func() { served <- server.Serve(network) }()
-	defer func() { server.Close(); <-served }()
 
 	a := NewWake(cfg, "test", nil)
 	a.dial = network.dial
 	a.Background = background
 	a.capacity = &capacityProbe{last: time.Now().Add(24 * time.Hour)}
-	for _, set := range change {
+	for _, set := range set {
 		set(a)
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), time.Hour)
-	defer cancel()
-	done := make(chan error, 1)
-	go func() { done <- a.Run(ctx) }()
-	for !over() {
-		select {
-		case err := <-done:
-			t.Fatal("the Agent ended before the scenario did: ", err)
-		case <-time.After(100 * time.Millisecond):
-		}
-	}
-	cancel()
-	<-done
+	done, gone := make(chan error, 1), make(chan struct{})
+	go func() { defer close(gone); done <- a.Run(ctx) }()
+	return done, func() { cancel(); <-gone; server.Close(); <-served }
 }

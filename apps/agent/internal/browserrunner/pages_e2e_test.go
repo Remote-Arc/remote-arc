@@ -140,14 +140,17 @@ func (p *pagesTask) leftEarly() bool {
 	return !p.s.late.until.IsZero()
 }
 
-// run changes the page as the site or the user would, not the task.
-func (p *pagesTask) run(script string) {
+// run changes the page as the site or the user would, not the task, or asks it
+// something. It returns what the script does, as JSON.
+func (p *pagesTask) run(script string) string {
 	p.t.Helper()
 	p.s.mu.Lock()
 	defer p.s.mu.Unlock()
-	if _, e := p.s.evaluateMain(p.ctx, script); e != nil {
+	out, e := p.s.evaluateMain(p.ctx, script)
+	if e != nil {
 		p.t.Fatal(e)
 	}
+	return string(out)
 }
 
 // lastNews is how long ago the page last had something it asked for, by its own
@@ -232,7 +235,11 @@ func TestE2EStepsEndWhenThePageIsStill(t *testing.T) {
 }
 
 // A page that asks for its data 1.5 s after it has loaded is not waited for: it
-// looks finished until then. A later snapshot shows what has arrived since.
+// looks finished until then. The first snapshot after the data shows it.
+//
+// When the data comes is up to the browser, which this Agent does not hold up:
+// it took less than a second on a real Mac and more than ten on one of GitHub's.
+// Should it ever take a minute, the page's own times say what was late.
 func TestE2EDataAskedForMuchLaterIsInALaterSnapshot(t *testing.T) {
 	p := newPagesTask(t)
 	out, took := p.click("/start", "link", "later page", "navigation")
@@ -240,11 +247,34 @@ func TestE2EDataAskedForMuchLaterIsInALaterSnapshot(t *testing.T) {
 	if out["title"] != "Later" || out["session_state"] != StateActive {
 		t.Fatalf("the page did not open: %v", out)
 	}
-	for deadline := time.Now().Add(10 * time.Second); !strings.Contains(fmt.Sprint(p.snapshot()["text"]), "Quick answer"); time.Sleep(100 * time.Millisecond) {
+	looks, slowest := 0, time.Duration(0)
+	times := func() string {
+		var c struct{ Loaded, Asked, Answered, Now int }
+		text := p.run(`(()=>{const at=(e,k)=>e?Math.round(e[k]):-1,n=performance.getEntriesByType('navigation')[0],
+r=performance.getEntriesByType('resource').find(e=>e.name.endsWith('/api/quick'));
+return {loaded:at(n,'loadEventEnd'),asked:at(r,'startTime'),answered:at(r,'responseEnd'),now:Math.round(performance.now())}})()`)
+		if e := json.Unmarshal([]byte(text), &c); e != nil {
+			t.Fatal(e, text)
+		}
+		return fmt.Sprintf("the page's times in ms, -1 is never: loaded %d, asked %d (due %d), answered %d, now %d; %d snapshots, the slowest %d ms",
+			c.Loaded, c.Asked, c.Loaded+1500, c.Answered, c.Now, looks, slowest.Milliseconds())
+	}
+	for deadline := time.Now().Add(time.Minute); ; time.Sleep(100 * time.Millisecond) {
+		arrived := p.run("document.getElementById('m').textContent") == `"Quick answer"`
+		at := time.Now()
+		text := fmt.Sprint(p.snapshot()["text"])
+		looks, slowest = looks+1, max(slowest, time.Since(at))
+		if strings.Contains(text, "Quick answer") {
+			break
+		}
+		if arrived {
+			t.Fatalf("the page had its data and the snapshot after it shows %q; %s", text, times())
+		}
 		if time.Now().After(deadline) {
-			t.Fatal("a later snapshot does not show the data")
+			t.Fatalf("the page has had no data for a minute; %s", times())
 		}
 	}
+	t.Log(times())
 }
 
 // A check that comes up a second or two after a submit stops the submit itself when the

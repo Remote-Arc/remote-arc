@@ -42,7 +42,7 @@ func TestTheOwnerSeesAndRestoresDeletedFiles(t *testing.T) {
 		t.Helper()
 		answer, err := a.dispatch(context.Background(), protocol.Call{Tool: tool, Arguments: args, Policy: protocol.Policy{
 			KeepDeleted: &protocol.KeepDeleted{Enabled: true, Documents: true},
-		}}, nil)
+		}})
 		if err != nil {
 			t.Fatalf("%s: %v", tool, err)
 		}

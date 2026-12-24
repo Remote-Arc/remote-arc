@@ -22,6 +22,7 @@ func userChromeForTest(t *testing.T, h *harness, userPage string) (*cdpConn, str
 		t.Skip(e)
 	}
 	dir := filepath.Join(t.TempDir(), "users-chrome")
+	t.Cleanup(func() { letGo(dir) }) // once the browser has been stopped, below
 	proc, e := launchBrowser(h.ctx, exe, dir, true)
 	if e != nil {
 		t.Fatal(e)

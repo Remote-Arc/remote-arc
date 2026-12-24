@@ -68,6 +68,11 @@ All notable changes to Remote Arc are documented here.
 
 - When you named an AI's connection, such as "Work Claude", its requests, their notifications and the Activity page now use that name, so you can tell two connections of the same app apart. An AI you did not name keeps the app's own name.
 
+### Desktop app: Arc's answers can show charts and diagrams
+
+- When numbers or an explanation are easier to see than to read, Arc puts a chart or a diagram in its answer by itself. Ask it for a picture and it draws one, which you can save to Downloads.
+- Under each message there is now a button to copy it, and under your own one to edit it and send it again.
+
 ### Desktop app: requests answer to your click as on the Dashboard
 
 - When a request has just appeared or moved, its Allow button starts to work after a moment, as on the Dashboard. Deny works at once.

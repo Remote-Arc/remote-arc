@@ -89,7 +89,11 @@ the old black-gold and navy themes.
   `ArcJelly` (`components/arc-jelly.tsx`; the phone app's is `FromArcMark`);
   where it stands still, use `/arc.svg`. Flat, with no outline, shine, shadow or
   tile behind it. The desktop sidebar draws it as a line icon like its
-  neighbours (`docs/design/from-arc/README.md`).
+  neighbours (`docs/design/from-arc/README.md`). While Arc works, its walking
+  mark and one line of words are all there is, and nothing else moves
+  (`docs/design/arc-working-line/README.md`). Its answer is the page's own text,
+  with no box around it, and the charts and diagrams in it are drawn by our code
+  from what Arc says is in them (`docs/design/arc-chat/README.md`).
 - **Name.** Write **RemoteArc** as one word everywhere: titles, metadata,
   store listings, the wordmark, interface text, docs and the copyright line.
   Keep "Remote Arc" only where text names what another program shows today

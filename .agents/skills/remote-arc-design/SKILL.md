@@ -51,7 +51,8 @@ the old black-gold and navy themes.
 
 - **Logo.** The blue arc in `apps/ui/public/remote-arc.svg` (`#38bdf8` to
   `#7dd3fc`), next to the word RemoteArc set in the "Arc Wordmark" face (Rack
-  Rounded at 560, `scripts/build-rack-rounded-font.py`). On the web, render
+  Rounded at 560, `scripts/build-rack-rounded-font.py`), which has only that
+  word's letters: set nothing else in it. On the web, render
   it with `Brand` (`components/public-layout.tsx`; pass `href` for another
   destination), never by setting the name beside the mark yourself:
   `tests/site/brand-lockup.spec.ts` fails on a page that does. Outside the web
@@ -316,6 +317,23 @@ neighbouring page first.
   `:focus-visible`, never bare `:focus`.
 - **Switches:** only the one switch, with a readable name and its effect
   written next to it (`docs/dashboard-design.md`).
+- **Folded away:** `Fold` (`components/fold.tsx`, `docs/design/fold/README.md`)
+  for what most people do not need to see. A page that lays out its own
+  `<details>` puts a `FoldArrow` at the end of the `<summary>`. No other arrow,
+  plus or triangle.
+- **Hints:** never `title=`. An icon's name is `data-hint` (`components/hints.tsx`,
+  `docs/design/hints/README.md`; `IconButton` has it by itself), and it only
+  repeats what is known without it, because a finger never sees it. Write a name,
+  a path or a computer's name in full and let it wrap. Only a conversation's title
+  may stop, after two lines, with the rest in its hint. An explanation goes on the
+  page, or behind a `HelpTip`; why a button is off goes beside it.
+- **A form that is not filled in** says so under each field once it is sent
+  (`components/form-messages.tsx`, `docs/design/form-messages/README.md`). Write
+  `required`, `type` and `pattern` as ever, and `data-missing` for what to do
+  ("Enter your email"). Never turn the button off because something is missing.
+- **Video:** `VideoPlayer` (`components/video-player.tsx`,
+  `docs/design/video/README.md`), never `<video controls>`. A silent loop that only
+  decorates stays a plain `<video>`.
 - **Choosing and numbers:** `Checkbox` and `Radio` (`components/choice.tsx`,
   `docs/design/choices/README.md`), `NumberField` and `Slider`
   (`docs/design/numbers/README.md`). Never the browser's own look, and never an

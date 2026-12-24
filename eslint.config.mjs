@@ -19,6 +19,54 @@ const unused = {
   ignoreRestSiblings: true,
 };
 
+// The shared button is type="button" unless told otherwise, so one that
+// replaces a form's plain <button> would look right and send nothing.
+const idleButton = {
+  selector:
+    'JSXOpeningElement[name.name=/^(Icon)?Button$/]:not(:has(JSXAttribute[name.name="onClick"])):not(:has(JSXAttribute[name.name="type"])):not(:has(JSXSpreadAttribute))',
+  message: 'This button does nothing: give it onClick, or type="submit" in a form.',
+};
+
+const input = (type) =>
+  `JSXOpeningElement[name.name="input"]:has(JSXAttribute[name.name="type"][value.value="${type}"])`;
+const browserControls = [
+  { selector: input("checkbox"), message: "Use Checkbox from components/choice.tsx." },
+  { selector: input("radio"), message: "Use Radio from components/choice.tsx." },
+  { selector: input("number"), message: "Use NumberField from components/number-field.tsx." },
+  { selector: input("date"), message: "Use DateField from components/date-field.tsx." },
+  { selector: input("time"), message: "Use TimeField from components/time-field.tsx." },
+  {
+    selector: input("datetime-local"),
+    message: "Use DateTimeField from components/date-time-field.tsx.",
+  },
+  {
+    selector: 'JSXOpeningElement[name.name="select"]',
+    message: "Use SelectField from components/select-field.tsx.",
+  },
+  { selector: input("range"), message: "Use Slider from components/slider.tsx." },
+  {
+    selector: input("file") + ':not(:has(JSXAttribute[name.name="hidden"]))',
+    message:
+      "Use FileDrop from components/file-drop.tsx, or hide it behind a button or a line of a menu.",
+  },
+  {
+    selector:
+      'JSXElement[openingElement.name.name="summary"]:not(:has(JSXIdentifier[name="FoldArrow"]))',
+    message:
+      "Use Fold from components/fold.tsx, or end the summary with its FoldArrow in a long document.",
+  },
+  {
+    selector: 'JSXOpeningElement[name.name="video"] > JSXAttribute[name.name="controls"]',
+    message: "Use VideoPlayer from components/video-player.tsx.",
+  },
+  {
+    // A frame's title is its name for a screen reader, and shows nothing.
+    selector:
+      'JSXOpeningElement[name.name=/^[a-z]/]:not([name.name="iframe"]) > JSXAttribute[name.name="title"]',
+    message: "Use data-hint (components/hints.tsx), and only for what the page says elsewhere too.",
+  },
+];
+
 export default defineConfig(
   {
     ignores: [
@@ -75,19 +123,20 @@ export default defineConfig(
     rules: { "react-hooks/rules-of-hooks": "error" },
   },
   {
-    // The shared button is type="button" unless told otherwise, so one that
-    // replaces a form's plain <button> would look right and send nothing.
     files: ["apps/ui/src/**/*.tsx"],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector:
-            'JSXOpeningElement[name.name=/^(Icon)?Button$/]:not(:has(JSXAttribute[name.name="onClick"])):not(:has(JSXAttribute[name.name="type"])):not(:has(JSXSpreadAttribute))',
-          message: 'This button does nothing: give it onClick, or type="submit" in a form.',
-        },
-      ],
-    },
+    rules: { "no-restricted-syntax": ["error", idleButton] },
+  },
+  {
+    // One look for every control (docs/design/): the browser's own is drawn in
+    // components/ alone, and everything else uses what is there.
+    files: ["apps/ui/src/**/*.{ts,tsx}"],
+    ignores: ["apps/ui/src/components/**"],
+    rules: { "no-restricted-syntax": ["error", idleButton, ...browserControls] },
+  },
+  {
+    // A question is asked with useConfirm or useAskText (hooks/use-confirm.ts).
+    files: ["apps/ui/src/**/*.{ts,tsx}"],
+    rules: { "no-alert": "error" },
   },
   // Formatting has one owner: Prettier. Semantic ESLint rules stay enabled.
   prettier,

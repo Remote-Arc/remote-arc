@@ -9,6 +9,10 @@ All notable changes to Remote Arc are documented here.
 - With no computer linked, Arc's empty page offers what it can do from the phone alone.
 - When Arc reads web pages for you, each site it visited is one line with how many pages it read, and the sites are under its answer to open. When it asks before opening a page, it names the whole address.
 
+### Desktop and phone apps: questions send when you answer the last one
+
+- When Arc or your coding agent asks you a few questions, each answer moves you on to the next one you haven't answered, and answering the last one sends them all. There is no step to check them first. Choosing several options, or writing your own answer, still needs Next or Send. If the answers can't be sent, they stay on the card with Send again.
+
 ### Agent: allow a command outside your trusted folders
 
 - When your AI asks to run a command in a folder that is not one of this computer's trusted folders, you can read the whole command in Security on the Dashboard, in the desktop app or on your phone, then allow it once or trust that folder. Parts that look like secrets stay hidden there, and a command that can't be shown in full can only be denied. In the desktop app, requests waiting for your approval and routines that need you now look as they do on the Dashboard and your phone, without the yellow edge.

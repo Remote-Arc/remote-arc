@@ -72,15 +72,15 @@ export const startHereSections: DocSection[] = [
     ],
   },
   {
-    heading: { en: "Save work that should continue", zh: "需要持续的工作交给 Tasks" },
+    heading: { en: "Save work that should continue", zh: "需要持续的工作交给例程" },
     text: {
       en: "When work should happen later or repeat, ask Arc to save it as a one-off Task or a repeating Routine. Say the goal, the accounts or computer to use, and the timing; for a daily routine include the time and timezone.",
       zh: "工作需要稍后执行或重复执行时，让 Arc 把它保存为一次性 Task 或重复的例程。说明目标、要用的账号或电脑，以及时间；每日例程还要给出时间和时区。",
     },
     paragraphs: [
       {
-        en: "Tasks keeps the saved work, the next run and each result together. Every run checks current access, permissions and budget again, so a permission you revoke after saving still applies.",
-        zh: "Tasks 页面把已保存的工作、下次运行和每次结果放在一起。每次运行都会重新检查当前访问权限和预算，保存之后撤销的权限同样生效。",
+        en: "The Routines page keeps the saved work, the next run and each result together. Every run checks current access, permissions and budget again, so a permission you revoke after saving still applies.",
+        zh: "“例程”页面把已保存的工作、下次运行和每次结果放在一起。每次运行都会重新检查当前访问权限和预算，保存之后撤销的权限同样生效。",
       },
       {
         en: "If a run fails, or an action’s outcome cannot be confirmed, repeating work pauses for you to inspect instead of trying the same write again.",
@@ -88,8 +88,8 @@ export const startHereSections: DocSection[] = [
       },
     ],
     note: {
-      en: "Creating a schedule is not evidence that its first run succeeded. Check the run result in Tasks.",
-      zh: "创建计划成功不代表首轮已经完成，请在 Tasks 中查看运行结果。",
+      en: "Creating a schedule is not evidence that its first run succeeded. Check the run result under Routines.",
+      zh: "创建计划成功不代表首轮已经完成，请在“例程”中查看运行结果。",
     },
   },
   {

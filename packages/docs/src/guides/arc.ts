@@ -114,8 +114,8 @@ export const arcSections: DocSection[] = [
   {
     heading: { en: "AI teams (Beta)", zh: "AI 团队（Beta）" },
     text: {
-      en: "AI teams let you create several agents, each with a name, avatar, role, model and scoped access, and talk to them one to one or in a group conversation.",
-      zh: "AI 团队可以创建多个智能体，每个都有名字、头像、职责、模型和限定的访问范围，你可以和它们单聊或群聊。",
+      en: "AI teams let you create several agents, each with a name, avatar, role, model and scoped access. Give Arc your goal in Chat: it hands out the work and brings the results back to that conversation.",
+      zh: "AI 团队可以创建多个 Agent，每个都有名字、头像、职责、模型和限定的访问范围。在 Chat 里把目标告诉 Arc，它来分配工作，再把结果带回这个对话。",
     },
     paragraphs: [
       {

@@ -23,8 +23,8 @@ export const browserSections: DocSection[] = [
   {
     heading: { en: "Set up Browser Runner", zh: "设置 Browser Runner" },
     text: {
-      en: "Browser Runner is a per-computer permission. Turn it on in that computer’s device permissions in the Dashboard, and keep its Agent running.",
-      zh: "Browser Runner 是按电脑开启的权限。在 Dashboard 中该电脑的设备权限里打开它，并保持 Agent 运行。",
+      en: "Browser Runner is a permission of each computer. In the Dashboard, open Devices, the computer, AI access, and turn on Browser tasks. Keep RemoteArc running on that computer.",
+      zh: "Browser Runner 是每台电脑自己的权限。在 Dashboard 里打开“设备”、这台电脑、“AI 权限”，再打开“浏览器任务”。这台电脑上的 RemoteArc 要保持运行。",
     },
     list: {
       ordered: true,

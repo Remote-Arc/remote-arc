@@ -133,8 +133,8 @@ export const architectureSections: DocSection[] = [
   {
     heading: { en: "What is built and how it is tested", zh: "已实现的能力与测试方式" },
     text: {
-      en: "Arc Chat, Apps, Skill import, saved Tasks and Routines are implemented. AI teams, agent profiles, direct chats and group conversations are available as Beta. Each App supports its published operations, not every feature of the provider, and generation needs a real supported backend.",
-      zh: "Arc Chat、Apps、技能导入、保存的 Task 和例程已经实现；AI 团队、智能体资料、单聊和群聊以 Beta 形式提供。每个应用只支持已公布的操作，不代表覆盖服务商全部功能；生成任务需要真实受支持的后端。",
+      en: "Arc Chat, Apps, Skill import, saved Tasks and Routines are implemented. AI teams and agent profiles are available as Beta. Each App supports its published operations, not every feature of the provider, and generation needs a real supported backend.",
+      zh: "Arc Chat、Apps、技能导入、保存的 Task 和例程已经实现；AI 团队和 Agent 资料以 Beta 形式提供。每个应用只支持已公布的操作，不代表覆盖服务商全部功能；生成任务需要真实受支持的后端。",
     },
     list: {
       items: [

@@ -19,8 +19,8 @@ export const tasksSections: DocSection[] = [
           zh: "Arc 会追问缺少的信息，例如时区或使用哪个账号。",
         },
         {
-          en: "Arc saves the work with a real tool call. Open Tasks to see one-off and recurring work, its status and each run’s result.",
-          zh: "Arc 通过真实的工具调用保存工作。打开 Tasks，可以看到一次性和重复工作、它们的状态以及每次运行结果。",
+          en: "Arc saves the work with a real tool call. Open Routines to see one-off and recurring work, its status and each run’s result.",
+          zh: "Arc 通过真实的工具调用保存工作。打开“例程”，可以看到一次性和重复工作、它们的状态以及每次运行结果。",
         },
       ],
     },

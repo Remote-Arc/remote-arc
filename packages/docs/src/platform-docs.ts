@@ -18,7 +18,7 @@ const overview: DocTopic = {
     ["/docs/apps", "Connect Apps", "连接 Apps"],
     ["/docs/tasks", "Tasks and routines", "任务与例程"],
     ["/docs/architecture", "Technical architecture", "技术架构"],
-    ["/docs/trust", "Verified results", "结果核验"],
+    ["/docs/trust", "Check what was done", "核对做了什么"],
   ],
 };
 
@@ -42,12 +42,12 @@ const trust: DocTopic = {
   slug: "trust",
   group: "understand",
   title: {
-    en: "Verified results and execution receipts",
-    zh: "结果核验与执行回执",
+    en: "Check what was done",
+    zh: "核对做了什么",
   },
   description: {
-    en: "Choose exact checks, keep execution within scope and inspect the evidence.",
-    zh: "先选定检查，限定执行范围，再查看结果证据。",
+    en: "Where to see what your AI did, and what to do when a result is not certain.",
+    zh: "在哪里看 AI 做了什么，结果不确定时怎么办。",
   },
   sections: trustSections,
   links: [

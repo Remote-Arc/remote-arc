@@ -356,6 +356,17 @@ func TestBrowserRunnerSessionStatusNamingCompatibility(t *testing.T) {
 	}
 }
 
+// "Update now" ends in this hand-off on Windows and macOS. Somebody who watches
+// Live Desktop was told that the picture ends, and must not hold it up.
+func TestSomebodyWatchingDoesNotStopAnUpdateThatWasAskedFor(t *testing.T) {
+	summary, busy, known := activeWork(map[string]any{"activeWork": map[string]any{
+		"managedProcesses": 0.0, "browser_runner_sessions": 0.0, "live_desktop_views": 1.0,
+	}})
+	if !known || busy || summary != "" {
+		t.Fatalf("a watched, idle Agent: %q, busy %v, known %v", summary, busy, known)
+	}
+}
+
 func TestLegacyAgentNeedsConfirmationOrForceUpdate(t *testing.T) {
 	launchFixture(t)
 	// rc.4 and earlier cannot report active work.

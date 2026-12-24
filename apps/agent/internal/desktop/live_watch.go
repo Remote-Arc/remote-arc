@@ -17,6 +17,20 @@ func (m *Manager) LiveWatch(patches, key bool) { m.liveWatch(true, &patches, key
 // StopLive ends watching at once, for example when the Relay connection drops.
 func (m *Manager) StopLive() { m.LiveHeartbeat(false) }
 
+// liveReturn is how long somebody who stopped watching is still expected back:
+// a page that loads again or a connection that dropped is not the end of it.
+const liveReturn = time.Minute
+
+// LiveWatched reports whether somebody watches this screen from elsewhere, or
+// did within the last minute. The heartbeats come more often than that.
+func (m *Manager) LiveWatched() bool {
+	if m == nil {
+		return false
+	}
+	ago := m.now().UnixMilli() - m.live.watched.Load()
+	return ago >= 0 && ago < liveReturn.Milliseconds() // less than 0: the clock was set back
+}
+
 // liveWatch sets the lease and the Relay's frame choices under one lock, so a
 // loop that ends because the lease ran out cannot clear choices sent with
 // the heartbeat that renews it.
@@ -26,6 +40,9 @@ func (m *Manager) liveWatch(watching bool, patches *bool, key bool) {
 	}
 	m.liveOut() // make sure the channel exists before the loop runs
 	m.live.mu.Lock()
+	if watching || !m.live.until.IsZero() {
+		m.live.watched.Store(m.now().UnixMilli())
+	}
 	if !watching {
 		m.live.until = time.Time{}
 		m.live.mu.Unlock()

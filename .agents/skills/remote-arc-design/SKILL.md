@@ -287,8 +287,8 @@ neighbouring page first.
     chosen one is grey with a brighter line, never the primary button's white.
   - A row that opens is pressed anywhere on it and shows an arrow; the word
     appears on the row that is pointed at (AI connections).
-  - Admin still has old ones (`adminOutlineBtn`). Do not copy those, and do not
-    restyle the shared one: `pnpm button:check` fails.
+  - Admin uses the same ones. Do not draw another, and do not restyle the shared
+    one: `pnpm button:check` fails.
 - **Results and notices:** how something ended is told with one set of shared
   components (`docs/design/status-marks/README.md`): `ResultPanel` for a page or
   a dialog that exists to tell it, `Notice` inside a page, both with the solid

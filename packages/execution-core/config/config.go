@@ -201,8 +201,18 @@ func atomicWrite(path string, b []byte, mode os.FileMode, durability string, ops
 	}
 	return ops.syncDirectory(filepath.Dir(path), durability)
 }
+
+// AIPausePath is the file that says, by being there, that the owner paused the
+// AI on this computer's desktop (apps/agent internal/desktop/pause_mark.go). It
+// is not ExecutionPaused, which pauses everything the AI does here.
+func AIPausePath() string { return filepath.Join(Dir(), "agent", "ai-paused") }
+
+// AIPauseSince is the first release that looks for that file.
+const AIPauseSince = "0.9.9"
+
+// Reset forgets the pairing, and with it what the owner it was with had set.
 func Reset() error {
-	for _, p := range []string{filepath.Join(Dir(), "config.json"), beforeUpdatePath(), filepath.Join(Home(), ".remote-link", "config.json")} {
+	for _, p := range []string{filepath.Join(Dir(), "config.json"), beforeUpdatePath(), filepath.Join(Home(), ".remote-link", "config.json"), AIPausePath()} {
 		if e := os.Remove(p); e != nil && !errors.Is(e, os.ErrNotExist) {
 			return e
 		}

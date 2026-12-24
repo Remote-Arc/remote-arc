@@ -8,6 +8,7 @@ import (
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktop"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktopvideo"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/secrets"
 )
@@ -21,32 +22,51 @@ func (a *Agent) desktopReady() bool {
 }
 
 // desktopReleaseWait is how long the Agent, before it ends, waits for the
-// computer to let go of what viewers held. A long text that is still being
-// typed takes about 2 seconds. With callStopWait it stays below the 10 seconds
-// after which the supervisor ends the process (cli/supervisor.go). Tests
-// shorten it.
+// computer to let go of what viewers held, and for the disk to take the
+// owner's last pause or resume. A long text that is still being typed takes
+// about 2 seconds. With callStopWait it stays below the 10 seconds after which
+// the supervisor ends the process (cli/supervisor.go). Tests shorten it.
 var desktopReleaseWait = 3 * time.Second
 
-// startDesktop starts the system encoder check before the first connection:
-// the hello offers video only once it has passed, and waits for it only
-// briefly. The function it returns runs when the Agent ends, after everything
-// else has: no key or button that a viewer held may stay down, and nobody lets
-// it go once the process is gone. The end of the connection has already asked
-// for the release, which goes on while the rest of the Agent ends.
+// startDesktop pauses the AI again when the owner had paused it before this
+// Agent started, and starts the system encoder check, both before the first
+// connection: the hello offers video only once it has passed, and waits for it
+// only briefly. The function it returns runs when the Agent ends, after
+// everything else has: no key or button that a viewer held may stay down, and
+// nobody lets it go once the process is gone. The end of the connection has
+// already asked for the release, which goes on while the rest of the Agent ends.
 func (a *Agent) startDesktop() (end func()) {
+	if a.Desktop == nil {
+		return func() {}
+	}
+	if a.Desktop.KeepPause(config.AIPausePath(), a.pauseNotSaved) {
+		a.log("info", "Live Desktop: the AI is still paused on this computer's screen, as before this Agent started. Only you can resume it, in Live Desktop or from the desktop app's menu.")
+	}
 	if a.desktopReady() {
 		a.Desktop.CheckVideo()
 	}
 	return func() {
-		if a.Desktop == nil {
-			return
-		}
+		ctx, cancel := context.WithTimeout(context.Background(), desktopReleaseWait)
+		defer cancel()
+		released, saved := a.Desktop.EndAllInput(), a.Desktop.PauseSaved()
 		select {
-		case <-a.Desktop.EndAllInput():
-		case <-time.After(desktopReleaseWait):
+		case <-released:
+		case <-ctx.Done():
 			a.log("warn", "Live Desktop: this computer did not take input while the Agent stopped, so a key or mouse button may still be held. Press and release it at the computer.")
 		}
+		select {
+		case <-saved:
+		case <-ctx.Done():
+		}
 	}
+}
+
+func (a *Agent) pauseNotSaved(err error) {
+	then := "it is paused again after the Agent restarts"
+	if a.Desktop.AIPaused() {
+		then = "it is no longer paused after the Agent restarts"
+	}
+	a.log("warn", "Live Desktop: could not save whether the AI is paused, so "+then+": "+err.Error())
 }
 
 // desktopCapabilities: desktop_control_v1 with desktop control;

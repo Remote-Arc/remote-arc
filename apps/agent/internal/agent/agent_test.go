@@ -150,9 +150,13 @@ func TestAuthenticatedWebsocketToolCallsReconnectAndPrivateJournal(t *testing.T)
 		if conn.WriteJSON(call) != nil {
 			return
 		}
-		var reply map[string]any
-		if conn.ReadJSON(&reply) != nil {
-			return
+		// A computer that takes long to learn its own state says hello again.
+		reply := hello
+		for reply["type"] == "hello" {
+			reply = nil
+			if conn.ReadJSON(&reply) != nil {
+				return
+			}
 		}
 		replies <- reply
 		if number == 1 {

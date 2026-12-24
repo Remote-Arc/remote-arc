@@ -6,6 +6,7 @@ import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import {
   goTestFiles,
+  goTestWorkers,
   planGoTestParts,
   runGoTestParts,
   runTogether,
@@ -74,9 +75,10 @@ run("go", ["vet", "./..."], { cwd: directory });
 //
 // browserrunner's tests take most of the Agent's time, nearly all of it waiting
 // on a browser, and they run one after another in one process. Its test binary
-// is built once and run as one process per test file, four at a time
-// (planGoTestParts and runGoTestParts in task-manifest.mjs). Every test the
-// binary lists runs once, and each part's output must show it, or the job fails.
+// is built once and run as one process per test file, four at a time and on a
+// Mac one after another (planGoTestParts, goTestWorkers and runGoTestParts in
+// task-manifest.mjs). Every test the binary lists runs once, and each part's
+// output must show it, or the job fails.
 const agentEnv = {
   ...process.env,
   CGO_ENABLED: "1",
@@ -134,7 +136,7 @@ function startBrowserRunnerParts() {
       // The same limit as the Agent's other packages, for each part.
       args: ["-test.timeout=15m"],
       parts,
-      workers: 4,
+      workers: goTestWorkers(),
       options: { cwd: browserRunnerDirectory, env: agentEnv },
     });
     return current.ended;

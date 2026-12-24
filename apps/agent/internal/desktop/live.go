@@ -14,6 +14,7 @@ import (
 	"image"
 	"math"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -109,6 +110,9 @@ type liveState struct {
 	// lockSince is when this user's screen was first seen locked, and wokeAt
 	// when its display was last woken for the lock screen (live_lock.go).
 	lockSince, wokeAt time.Time
+	// watched is when someone last watched, for LiveWatched (live_watch.go); no
+	// lock, because the local status asks for it.
+	watched atomic.Int64
 }
 
 // LiveMessages are the frame and pointer messages for the Relay.

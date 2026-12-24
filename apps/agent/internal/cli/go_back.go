@@ -94,6 +94,16 @@ func (g goingBack) start(ctx context.Context, leave func()) bool {
 	return err == nil
 }
 
+// warnOfLostPause says that before does not know of the owner's pause. The
+// release that returns cannot say it, and neither can the Dashboard: such a
+// release does not report that it returned.
+func (g goingBack) warnOfLostPause(before string) {
+	if _, err := os.Lstat(config.AIPausePath()); errors.Is(err, os.ErrNotExist) || !release.Older(before, config.AIPauseSince) {
+		return
+	}
+	g.log.Log("warn", fmt.Sprintf("You paused the AI on this computer's screen, and Agent v%s does not keep that pause: the AI can use the screen, mouse and keyboard again. Pause it again in Live Desktop.", before))
+}
+
 var startDetached = agent.StartDetached
 
 // detachedTakes is more than the detached process needs to end this worker.
@@ -126,6 +136,7 @@ func (g goingBack) putBack(ctx context.Context, before service.Registration) err
 	if err = errors.Join(g.trial.GoneBack(time.Now()), config.ForgetBeforeUpdate()); err != nil {
 		g.log.Log("warn", "Could not note that Agent v"+g.version+" was taken back: "+err.Error())
 	}
+	g.warnOfLostPause(before.Version)
 	return nil
 }
 

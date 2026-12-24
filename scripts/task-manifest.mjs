@@ -223,6 +223,11 @@ export function goTestPartProblem(output, tests, status) {
   return problems.join("; ");
 }
 
+/** How many parts of the browser tests run at a time. GitHub's Macs are its
+ * smallest machines: with four browsers beside the other Go tests, everything
+ * there took two to three times as long and tests ran out of time. */
+export const goTestWorkers = (platform = process.platform) => (platform === "darwin" ? 1 : 4);
+
 /** Runs a compiled Go test binary's parts in `workers` processes at a time.
  * Parts that may show a window on screen all run in the first worker, one
  * after another, so two never take the screen's focus from each other. Each

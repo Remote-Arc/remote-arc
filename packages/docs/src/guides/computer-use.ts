@@ -95,8 +95,8 @@ export const computerUseSections: DocSection[] = [
           zh: "在 Dashboard 里这台电脑的“桌面控制”下打开“从实时桌面使用”，你在哪里都能在实时桌面里直接点击和输入。默认关闭。",
         },
         {
-          en: "Pause AI in Live Desktop stops it at its next step. It stays paused until you resume it, and then it takes a new screenshot before it continues.",
-          zh: "在实时桌面里点「暂停 AI」，它会在下一步之前停下，一直暂停到你恢复为止；恢复后它会先重新截图再继续。",
+          en: "Pause AI in Live Desktop stops it at its next step. It stays paused until you resume it, and then it takes a new screenshot before it continues. Commands and file work go on; to stop those too, pause the computer on the Devices page.",
+          zh: "在实时桌面里点「暂停 AI」，它会在下一步之前停下，一直暂停到你恢复为止；恢复后它会先重新截图再继续。命令和文件操作不受影响；要连这些一起停，请在设备页面暂停这台电脑。",
         },
         {
           en: "Typing is refused when a different window came to the front since the screenshot, so keys never land in a window the AI has not seen.",

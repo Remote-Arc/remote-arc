@@ -116,7 +116,10 @@ and configuration are put back.
 `config.json` is kept as the old release left it (`config-before-update.json`,
 readable by the user alone) from the new release's first start until it has
 connected, and returns with the old release. Only a pause, the mode or the
-computer's name changed since then stay as they are now.
+computer's name changed since then stay as they are now. The pause of the AI in
+Live Desktop is a file of its own that a release before 0.9.9 does not know:
+going back to one resumes the AI on the desktop, which the log says
+(`docs/live-computer.md`).
 
 It happens once. The release that gave way is not started again by the desktop
 app or a plain `npx remotearc`; `--force-update` or a new update from the
@@ -140,6 +143,43 @@ This does not provide power-on, wake-from-sleep, persistence of in-memory proces
 handles across an Agent crash, or restoration after logout without OS support.
 Existing durable task recovery remains responsible for task-level continuation.
 All concurrent local Agent instances must be updated to participate in the lease.
+
+## How long a silence may last
+
+The Agent asks the Relay for a sign of life every 15 seconds and gives the
+connection up after 75 seconds without one (`apps/agent/internal/agent/path_memory.go`).
+**Do not shorten the 75 seconds before calls can outlive a connection**
+(`docs/business/dropped-connection-handover.zh.md`, begun in #1347).
+Giving up ends the commands that a call is waiting for, and their results are
+lost. A foreground command may run for 120 seconds, so that is not only work that
+had timed out anyway. Background commands go on.
+
+Measured on 2026-12-23 with the real Agent on Linux: every packet to and from the
+Relay was dropped for a while, four times for each length, beginning 1, 5, 10 and
+14 seconds after an answer. How often the Agent gave up a connection that would
+have come back:
+
+| Given up after | 20 s outage | 30 s outage | 40 s outage |
+| -------------- | ----------- | ----------- | ----------- |
+| 45 s           | 0 of 4      | 1 of 4      | 3 of 4      |
+| 60 s           | 0 of 4      | 1 of 4      | 3 of 4      |
+| 75 s           | 0 of 4      | 0 of 4      | 0 of 4      |
+
+The silence is longer than the outage. The last answer can be one ping old when
+the network goes, and once it is back TCP sends again what was lost only after a
+wait that has doubled each time. With a command of 100 seconds under way and an
+outage of 40, both shorter limits stopped it without a result; with 75 it ended
+and answered.
+
+`TestAnOutageThatPassesKeepsTheConnection` holds this.
+
+**Not every computer waits 75 seconds.** From 0.9.8, one whose connection has
+ended without an answer is watched more closely (`closeRhythm`): it asks every 10
+seconds and gives up after 30, until one connection has held for an hour. So on
+such a computer an outage of 30 to 75 seconds, and often a shorter one, also ends
+the commands that a call is waiting for. That is the price of being back sooner
+on a path that keeps dying. It is tried again after ever longer waits
+(`TestWaitsBetweenConnections`).
 
 ## Validation and delivery
 

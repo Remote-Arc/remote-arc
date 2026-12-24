@@ -108,3 +108,25 @@ func TestTheStatusOfADesktopThatNeverAnswered(t *testing.T) {
 		t.Fatalf("reported %v", got)
 	}
 }
+
+// It holds up what the desktop app starts by itself, and nothing that a person
+// asks for: they are told first that the picture ends.
+func TestTheStatusSaysWhetherSomebodyWatches(t *testing.T) {
+	a, _, _ := silentDesktop(t)
+	views := func() any { return a.Status()["activeWork"].(map[string]any)["live_desktop_views"] }
+	if got := views(); got != 0 {
+		t.Fatalf("nobody watches: %v", got)
+	}
+	a.desktopMessage("desktop_view", []byte(`{"action":"watch"}`))
+	defer a.stopDesktop()
+	if got := views(); got != 1 {
+		t.Fatalf("somebody watches: %v", got)
+	}
+	if busy := busySummary(a.Status()); busy != "" {
+		t.Fatalf("an update that a person asks for would be refused: %q", busy)
+	}
+	a.Desktop = nil
+	if got := views(); got != 0 {
+		t.Fatalf("a computer without a desktop: %v", got)
+	}
+}

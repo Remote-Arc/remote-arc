@@ -60,6 +60,8 @@ type controlState struct {
 	// paused is the number of the pause the AI is under, 0 for none, and
 	// pauses counts them (ai_pause.go).
 	paused, pauses atomic.Int64
+	// mark keeps the pause on disk; nil when nothing does (pause_mark.go).
+	mark atomic.Pointer[pauseMark]
 
 	// sending is held while a viewer's input goes to the computer, for as long
 	// as the computer takes. Only what sends input and an AI's action before it

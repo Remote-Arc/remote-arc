@@ -73,6 +73,13 @@ func (a *Agent) Status() map[string]any {
 	// rc.5 launchers still read this field before deciding whether work is idle.
 	// Keep the deprecated alias so mixed-version upgrades cannot lose sessions.
 	work["browserRunnerSessions"] = work["browser_runner_sessions"]
+	// Stopping this Agent cuts off the picture of whoever watches Live Desktop.
+	// That holds up what starts by itself (apps/desktop/src/lib/agent-upgrade.ts),
+	// and not an update that a person asks for (busySummary, update.go).
+	work["live_desktop_views"] = 0
+	if a.Desktop.LiveWatched() {
+		work["live_desktop_views"] = 1
+	}
 	desktop := a.desktopSeen.read(a.DesktopStatus)
 	// Every call needs a.mu, so nothing that can wait belongs below this line.
 	a.mu.Lock()

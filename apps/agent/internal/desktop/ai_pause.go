@@ -4,7 +4,7 @@ package desktop
 // counts at once: any AI input stops at its next step, and every desktop call
 // after it is refused, one that already waits for its turn included. Only the
 // owner resumes the AI, which must look again first. A pause never ends on
-// its own.
+// its own, and not with the Agent either (pause_mark.go).
 
 // ControlStateType tells viewers whether the AI is paused.
 const ControlStateType = "desktop_control_state"
@@ -21,6 +21,7 @@ func (m *Manager) PauseAI() {
 		return
 	}
 	m.ctl.paused.Store(m.ctl.pauses.Add(1))
+	m.PauseSaved()
 	m.emitAIState("paused")
 }
 
@@ -43,6 +44,7 @@ func (m *Manager) ResumeAI() <-chan struct{} {
 		if !m.ctl.paused.CompareAndSwap(pause, 0) {
 			return
 		}
+		m.PauseSaved()
 		m.snapshots = nil
 		m.emitAIState("resumed")
 	}()

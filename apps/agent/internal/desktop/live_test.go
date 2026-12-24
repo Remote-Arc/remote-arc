@@ -271,6 +271,40 @@ func TestLiveLoopRunsOnlyWhileLeased(t *testing.T) {
 	}
 }
 
+// The local status says for a while longer that somebody watches: a page that
+// loads again stops and starts the view.
+func TestSomebodyWhoStoppedWatchingIsExpectedBackForAMinute(t *testing.T) {
+	_, f, _ := fixture(t)
+	clock := &liveClock{t: time.Date(2026, 12, 3, 9, 0, 0, 0, time.UTC)}
+	m := newManager(f, clock.now)
+	watched := func(want bool, when string) {
+		t.Helper()
+		if got := m.LiveWatched(); got != want {
+			t.Fatalf("%s: watched %v", when, got)
+		}
+	}
+	watched(false, "at the start")
+	m.StopLive()
+	watched(false, "the end of a connection that nobody watched on")
+	m.LiveHeartbeat(true)
+	watched(true, "while someone watches")
+	clock.add(20 * time.Second)
+	m.StopLive()
+	clock.add(liveReturn - time.Second)
+	watched(true, "just before the minute is over")
+	m.StopLive() // the connection ends too
+	clock.add(time.Second)
+	watched(false, "a minute after they stopped")
+	m.LiveHeartbeat(true)
+	watched(true, "once they are back")
+	clock.add(liveReturn)
+	watched(false, "a minute after the last heartbeat")
+	m.LiveHeartbeat(true)
+	clock.add(-24 * time.Hour)
+	watched(false, "after the clock was set back a day")
+	m.StopLive()
+}
+
 type notReady struct{ *fakePlatform }
 
 func (notReady) Ready() error { return errors.New("no desktop session") }

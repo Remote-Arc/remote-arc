@@ -130,6 +130,36 @@ func TestOnLinuxTheUnitStartsTheReleaseBefore(t *testing.T) {
 	}
 }
 
+// 0.9.8 resumes an AI that the owner paused on the desktop, and has no way to
+// say so. The file stays, for the next release that looks for it.
+func TestGoingBackSaysWhenThePauseIsLost(t *testing.T) {
+	const lost = "does not keep that pause"
+	g, _, refuse := onTrial(t)
+	g.warnOfLostPause("0.9.8")
+	if strings.Contains(said(g), lost) {
+		t.Fatalf("nobody paused the AI: %s", said(g))
+	}
+	if err := config.DurableWrite(config.AIPausePath(), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	g.warnOfLostPause(config.AIPauseSince)
+	if strings.Contains(said(g), lost) {
+		t.Fatalf("that release keeps the pause: %s", said(g))
+	}
+	*refuse = "daemon-reload"
+	g.start(context.Background(), func() {})
+	if strings.Contains(said(g), lost) {
+		t.Fatalf("this release goes on, and keeps the pause: %s", said(g))
+	}
+	g.start(context.Background(), func() {})
+	if !strings.Contains(said(g), "Agent v0.9.8 "+lost) {
+		t.Fatalf("said %s", said(g))
+	}
+	if _, err := os.Lstat(config.AIPausePath()); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestAWayBackThatFailsLeavesThisReleaseAsItWas(t *testing.T) {
 	g, _, refuse := onTrial(t)
 	if err := setRecovery(false); err != nil {

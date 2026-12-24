@@ -4,8 +4,8 @@ export const appsSections: DocSection[] = [
   {
     heading: { en: "Connect your own account", zh: "连接自己的账号" },
     text: {
-      en: "Each App connection links one of your own accounts at a provider such as GitHub, Gmail or Linear. Once it is connected, every read and write action RemoteArc supports for that App is available; there is no separate write switch or per-action approval inside RemoteArc.",
-      zh: "每个应用连接对应你在某个服务商（例如 GitHub、Gmail 或 Linear）的一个账号。连接后，RemoteArc 为该应用支持的读取和写入操作都会可用，RemoteArc 内部没有额外的写入开关或逐次审批。",
+      en: "Each App connection links one of your own accounts at a provider such as GitHub, Gmail or Linear. Once it is connected, every read and write action RemoteArc supports for that App is available. On the App’s Tools tab you can turn an action off, or have routines wait for your approval before they use it.",
+      zh: "每个应用连接对应你在某个服务商（例如 GitHub、Gmail 或 Linear）的一个账号。连接后，RemoteArc 为该应用支持的读取和写入操作都会可用。你可以在应用的“工具”标签里关掉某个操作，或让例程在使用它之前先等你批准。",
     },
     list: {
       ordered: true,
@@ -62,6 +62,10 @@ export const appsSections: DocSection[] = [
           zh: "连接被更改或撤销后，新操作立即被阻止。",
         },
         {
+          en: "Once Arc has read something you did not write, such as an email or a document, it shows you each action that would send, change or delete something, and waits for your answer.",
+          zh: "Arc 读过不是你写的内容（例如邮件或文档）之后，凡是会发送、修改或删除东西的操作，都会先给你看，等你答复。",
+        },
+        {
           en: "When the outcome is unknown, the attempt is kept for you to inspect and is not repeated automatically.",
           zh: "结果不明时，这次尝试会保留供你核查，不会自动重复。",
         },
@@ -97,6 +101,41 @@ export const appsSections: DocSection[] = [
           zh: "断开连接：删除保存的凭证，并阻止通过此连接发起新操作。",
         },
       ],
+    },
+  },
+  {
+    heading: { en: "Manage and delete your Google data", zh: "管理和删除你的 Google 数据" },
+    text: {
+      en: "RemoteArc uses what it reads from Gmail, Drive, Calendar, Docs and Sheets only for what you asked, in a chat or a routine, and for From Arc if you turned it on. The contents are encrypted. They cannot be opened after 7 days, and are then removed.",
+      zh: "RemoteArc 从 Gmail、云端硬盘、日历、文档和表格读到的内容，只用于你在对话或例程里交代的事，以及你打开了的“Arc 找你”。这些内容加密保存，7 天后无法再打开，随后被清除。",
+    },
+    list: {
+      items: [
+        {
+          en: "Delete sooner: open Apps, choose the Google app, choose Delete saved call data on the account, then confirm. In Arc, the answers it gave after reading that account go too. Nothing in your Google account changes.",
+          zh: "提前删除：打开 Apps，选择对应的 Google 应用，在账号上点“删除保存的调用原文”并确认。Arc 在读过这个账号之后写下的回答也会一起删除。你的 Google 账号里不会有任何改动。",
+        },
+        {
+          en: "Disconnect: deletes the saved sign-in, asks Google to withdraw RemoteArc’s access, and deletes the saved contents from that account.",
+          zh: "断开连接：删除保存的登录凭证，请 Google 撤回 RemoteArc 的访问权限，并删除从该账号保存的内容。",
+        },
+        {
+          en: "Check at Google: the Linked apps page of your Google Account lists every app with access. You can remove RemoteArc’s access there at any time.",
+          zh: "在 Google 那边查看：你的 Google 账号的“关联的应用”页面列出所有能访问的应用，随时可以撤销 RemoteArc 的访问权限。",
+        },
+        {
+          en: "Tasks, memories and files you chose to save are kept until you delete them where they are.",
+          zh: "你选择保存的任务、记忆和文件会一直保留，直到你在各自的位置删除它们。",
+        },
+        {
+          en: "If you used the App from ChatGPT, Claude or another AI, that service may keep what it read in its own chat. Delete the chat there, and check that service’s setting for training on your content.",
+          zh: "如果你是在 ChatGPT、Claude 或其他 AI 里使用这个应用，那个服务可能会在它自己的聊天里保留读到的内容。请在那边删除聊天，并看看它的设置里有没有允许用你的内容训练模型。",
+        },
+      ],
+    },
+    note: {
+      en: "RemoteArc does not sell Google data, use it for ads or use it to train general AI models. The privacy page explains this in full under “Google data and Limited Use”.",
+      zh: "RemoteArc 不出售 Google 数据，不用于广告，也不用来训练通用 AI 模型。隐私页的“Google 数据与 Limited Use”一节有完整说明。",
     },
   },
 ];

@@ -25,16 +25,16 @@ pub fn tray_view(state: Option<DesktopState>) -> TrayView {
     let pause = |enabled| TrayView {
         tooltip: "Remote Arc",
         title: None,
-        pause_text: "Pause AI on this computer",
+        pause_text: "Pause AI on this screen",
         pause_enabled: enabled,
     };
     match state {
         // No Agent, or one that serves no desktop control.
         None => pause(false),
         Some(DesktopState { paused: true, .. }) => TrayView {
-            tooltip: "Remote Arc: AI paused on this computer",
+            tooltip: "Remote Arc: AI paused on this screen",
             title: Some("AI paused"),
-            pause_text: "Resume AI on this computer",
+            pause_text: "Resume AI on this screen",
             pause_enabled: true,
         },
         Some(DesktopState { active: true, .. }) => TrayView {
@@ -66,7 +66,7 @@ mod tests {
         }));
         assert_eq!(acting.title, Some("AI"));
         assert_eq!(acting.tooltip, "Remote Arc: AI is using this computer");
-        assert_eq!(acting.pause_text, "Pause AI on this computer");
+        assert_eq!(acting.pause_text, "Pause AI on this screen");
         assert!(acting.pause_enabled);
 
         // A paused AI shows as paused even while its last step lingers.
@@ -75,7 +75,8 @@ mod tests {
             paused: true,
         }));
         assert_eq!(paused.title, Some("AI paused"));
-        assert_eq!(paused.pause_text, "Resume AI on this computer");
+        assert_eq!(paused.tooltip, "Remote Arc: AI paused on this screen");
+        assert_eq!(paused.pause_text, "Resume AI on this screen");
         assert!(paused.pause_enabled);
     }
 

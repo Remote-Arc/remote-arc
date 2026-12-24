@@ -30,6 +30,18 @@ All notable changes to Remote Arc are documented here.
 - On Windows and Linux, when you dragged something from Live Desktop while the mouse at the computer moved, the mouse button could stay pressed after you let go. It now comes up.
 - On Windows, an app that stopped responding could hold up the picture and your mouse and keyboard in Live Desktop while your AI looked at that app or brought it to the front. They now go on.
 
+### Agent: a pause lasts until you resume
+
+- When you pause the AI in Live Desktop or from the desktop app's menu, it stays off your screen, mouse and keyboard until you resume it, also after this computer or the Agent restarts. Before, a restart resumed it.
+
+### Desktop app: its menu says what the pause stops
+
+- The menu beside the clock now says "Pause AI on this screen". It always stopped only the AI's use of the screen, mouse and keyboard, not its commands and file work.
+
+### Desktop app: updating it does not cut off Live Desktop
+
+- After you update the desktop app, it now waits to start its new Agent until nobody has watched this computer in Live Desktop for a minute. Before, the picture stopped in the middle of what you were doing. This works from the next update on.
+
 ### Agent: a lost connection comes back sooner
 
 - The Agent now checks its connection every 15 seconds instead of 30. On Windows it notices sooner that the connection is gone, and connects again.

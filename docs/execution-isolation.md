@@ -33,7 +33,7 @@ AI 宿主自己的沙箱不自动覆盖远端 MCP 动作。宿主通过 RemoteAr
 | Trusted Write Locations + Approval Broker | 普通非敏感文件可只读查看；受支持的持续写入限制在可信写入区域，越界写入在执行前请求窄范围审批；终端需要范围内 cwd | Shell 仍可引用范围外路径、凭证、子进程或网络，因此不是 OS 沙箱 |
 | Sensitive Path Policy                     | 文件工具保护敏感位置并支持窄例外                                                                                 | Shell 内部文件访问拦截                                         |
 | Safety Guard                              | 解析终端删除的实际落点并拒绝灾难性命令，纵深防护。所有者只能在 Dashboard 中按电脑放开关机和重启                  | 任意脚本分析或完整命令沙箱                                     |
-| Task contract / policy snapshot           | 冻结目标、工具和限制，策略变化停止旧任务                                                                         | OS 内部所有副作用或回滚                                        |
+| Task contract / policy snapshot           | 冻结目标、工具和限制。策略变化后，任务要用的都还在就继续，否则停下来问所有者                                     | OS 内部所有副作用或回滚                                        |
 | Local Undo                                | 受支持文件工具编辑的冲突安全恢复，以及终端命令删掉的重要文件                                                     | Shell、数据库、部署、发布等回滚                                |
 
 Go 进程执行使用 `os/exec` 启动本机 Shell，继承本机用户权限。

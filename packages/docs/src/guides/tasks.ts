@@ -2,10 +2,10 @@ import type { DocSection } from "../catalog.js";
 
 export const tasksSections: DocSection[] = [
   {
-    heading: { en: "Tasks and Routines in Arc", zh: "Arc 中的 Task 与 Routine" },
+    heading: { en: "Tasks and Routines in Arc", zh: "Arc 中的 Task 与例程" },
     text: {
       en: "A Task is one piece of work saved to run now or later. A Routine is work that repeats on a schedule. You create both by describing them in Arc Chat; there is no configuration form.",
-      zh: "Task 是一项保存下来、现在或稍后执行的工作；Routine 是按计划重复执行的工作。两者都在 Arc Chat 里用自然语言描述创建，不需要填写配置表单。",
+      zh: "Task 是一项保存下来、现在或稍后执行的工作；例程是按计划重复执行的工作。两者都在 Arc Chat 里用自然语言描述创建，不需要填写配置表单。",
     },
     list: {
       ordered: true,
@@ -29,7 +29,7 @@ export const tasksSections: DocSection[] = [
     heading: { en: "Timing", zh: "时间设置" },
     text: {
       en: "A Routine runs either at a local time of day or at a fixed interval.",
-      zh: "Routine 可以按每天的本地时间运行，也可以按固定间隔运行。",
+      zh: "例程可以按每天的本地时间运行，也可以按固定间隔运行。",
     },
     list: {
       items: [
@@ -51,7 +51,7 @@ export const tasksSections: DocSection[] = [
     heading: { en: "What every run checks", zh: "每次运行都会检查什么" },
     text: {
       en: "A saved Routine does not keep the permissions it had when it was created. Each run starts fresh.",
-      zh: "保存的 Routine 不会沿用创建时的权限，每次运行都重新开始检查。",
+      zh: "保存的例程不会沿用创建时的权限，每次运行都重新开始检查。",
     },
     list: {
       items: [
@@ -89,7 +89,7 @@ export const tasksSections: DocSection[] = [
         },
         {
           en: "If a run fails, or a write cannot be confirmed, the Routine pauses for you to inspect instead of silently repeating a write that may already have happened.",
-          zh: "如果某次运行失败，或写入结果无法确认，Routine 会暂停等你检查，避免悄悄重复一个可能已经发生的写入。",
+          zh: "如果某次运行失败，或写入结果无法确认，例程会暂停等你检查，避免悄悄重复一个可能已经发生的写入。",
         },
       ],
     },

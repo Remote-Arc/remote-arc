@@ -5,7 +5,7 @@ export const arcSections: DocSection[] = [
     heading: { en: "Arc and Connect", zh: "Arc 与 Connect" },
     text: {
       en: "Arc is the hosted personal agent in the RemoteArc workspace. It chats, uses real tools on your Apps and computers, and saves one-off Tasks and repeating Routines. Connect is the other entry point: it brings your own AI client to the same Apps and computers through MCP.",
-      zh: "Arc 是 RemoteArc 工作空间里的托管个人智能体，可以对话、在你的应用和电脑上使用真实工具，并保存一次性 Task 和重复的 Routine。Connect 是另一个入口：通过 MCP 把你自己的 AI 客户端接到同样的应用和电脑上。",
+      zh: "Arc 是 RemoteArc 工作空间里的托管个人智能体，可以对话、在你的应用和电脑上使用真实工具，并保存一次性 Task 和重复的例程。Connect 是另一个入口：通过 MCP 把你自己的 AI 客户端接到同样的应用和电脑上。",
     },
     paragraphs: [
       {
@@ -67,7 +67,7 @@ export const arcSections: DocSection[] = [
         },
         {
           en: "During the trial you have the chosen plan, with its computers, Apps, routines and hosted models. Daily, model and per-run limits still apply.",
-          zh: "试用期间你拥有所选套餐的电脑、应用、Routine 和托管模型。每日、模型和单次运行上限仍然适用。",
+          zh: "试用期间你拥有所选套餐的电脑、应用、例程和托管模型。每日、模型和单次运行上限仍然适用。",
         },
         {
           en: "Trial Credits end with the trial. No reminder email is sent before the first charge, so cancel in time if you do not want to continue.",

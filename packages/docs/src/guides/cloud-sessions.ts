@@ -141,7 +141,7 @@ export const cloudSessionSections: DocSection[] = [
         },
         {
           en: "A routine can keep the computer awake while it runs. It cannot wake a computer that is asleep or turn one on.",
-          zh: "Routine 运行期间可以让电脑保持唤醒，但不能唤醒已经睡眠的电脑，也不能远程开机。",
+          zh: "例程运行期间可以让电脑保持唤醒，但不能唤醒已经睡眠的电脑，也不能远程开机。",
         },
         {
           en: "The Dashboard and the phone app show which computers are online.",

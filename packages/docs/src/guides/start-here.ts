@@ -75,7 +75,7 @@ export const startHereSections: DocSection[] = [
     heading: { en: "Save work that should continue", zh: "需要持续的工作交给 Tasks" },
     text: {
       en: "When work should happen later or repeat, ask Arc to save it as a one-off Task or a repeating Routine. Say the goal, the accounts or computer to use, and the timing; for a daily routine include the time and timezone.",
-      zh: "工作需要稍后执行或重复执行时，让 Arc 把它保存为一次性 Task 或重复的 Routine。说明目标、要用的账号或电脑，以及时间；每日 Routine 还要给出时间和时区。",
+      zh: "工作需要稍后执行或重复执行时，让 Arc 把它保存为一次性 Task 或重复的例程。说明目标、要用的账号或电脑，以及时间；每日例程还要给出时间和时区。",
     },
     paragraphs: [
       {

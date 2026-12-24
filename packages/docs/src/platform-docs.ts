@@ -16,7 +16,7 @@ const overview: DocTopic = {
   links: [
     ["/docs/arc", "Arc workspace", "Arc 工作空间"],
     ["/docs/apps", "Connect Apps", "连接 Apps"],
-    ["/docs/tasks", "Tasks and routines", "任务与 Routine"],
+    ["/docs/tasks", "Tasks and routines", "任务与例程"],
     ["/docs/architecture", "Technical architecture", "技术架构"],
     ["/docs/trust", "Verified results", "结果核验"],
   ],

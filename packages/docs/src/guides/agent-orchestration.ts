@@ -35,7 +35,7 @@ export const agentOrchestrationSections: DocSection[] = [
         },
         {
           en: "Get a notification on Slack or a webhook when an agent replies, fails, or waits for your approval. Coding agents have their own switch in Settings, Notifications, apart from routine notices.",
-          zh: "Agent 回复、失败或等待你批准时，通过 Slack 或 Webhook 收到通知。编程 Agent 在设置的通知里有单独的开关，和 routine 通知分开。",
+          zh: "Agent 回复、失败或等待你批准时，通过 Slack 或 Webhook 收到通知。编程 Agent 在设置的通知里有单独的开关，和例程通知分开。",
         },
       ],
     },

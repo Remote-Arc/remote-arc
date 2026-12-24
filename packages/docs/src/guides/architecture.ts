@@ -104,7 +104,7 @@ export const architectureSections: DocSection[] = [
     heading: { en: "Saved work and choosing a device", zh: "持久工作与设备调度" },
     text: {
       en: "A cloud scheduler advances saved work on its own, so nothing depends on a browser tab staying open. Arc Routines start bounded hosted model runs; Connect’s saved tasks carry out a fixed, approved plan without a model.",
-      zh: "云端调度器独立推进已保存的工作，不依赖浏览器标签页保持打开。Arc Routine 启动有界的托管模型运行；Connect 保存的任务则不调用模型，按固定且已批准的计划执行。",
+      zh: "云端调度器独立推进已保存的工作，不依赖浏览器标签页保持打开。Arc 例程启动有界的托管模型运行；Connect 保存的任务则不调用模型，按固定且已批准的计划执行。",
     },
     paragraphs: [
       {
@@ -134,7 +134,7 @@ export const architectureSections: DocSection[] = [
     heading: { en: "What is built and how it is tested", zh: "已实现的能力与测试方式" },
     text: {
       en: "Arc Chat, Apps, Skill import, saved Tasks and Routines are implemented. AI teams, agent profiles, direct chats and group conversations are available as Beta. Each App supports its published operations, not every feature of the provider, and generation needs a real supported backend.",
-      zh: "Arc Chat、Apps、技能导入、保存的 Task 和 Routine 已经实现；AI 团队、智能体资料、单聊和群聊以 Beta 形式提供。每个应用只支持已公布的操作，不代表覆盖服务商全部功能；生成任务需要真实受支持的后端。",
+      zh: "Arc Chat、Apps、技能导入、保存的 Task 和例程已经实现；AI 团队、智能体资料、单聊和群聊以 Beta 形式提供。每个应用只支持已公布的操作，不代表覆盖服务商全部功能；生成任务需要真实受支持的后端。",
     },
     list: {
       items: [

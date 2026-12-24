@@ -79,7 +79,7 @@ const cloudSessions: DocTopic = {
     ["/docs/connect", "Connect your AI", "连接你的 AI"],
     ["/install/chatgpt", "Connect ChatGPT", "连接 ChatGPT"],
     ["/docs/computer-use", "Computer use and Live Desktop", "Computer Use 与实时桌面"],
-    ["/docs/tasks", "Tasks and routines", "任务与 Routine"],
+    ["/docs/tasks", "Tasks and routines", "任务与例程"],
     [
       "https://code.claude.com/docs/en/claude-code-on-the-web",
       "Claude Code on the web",

@@ -51,7 +51,7 @@ export const ARC_DELEGATED_WORK = [
     ),
     prompt: copy(
       "Help me set up a daily morning-brief Arc routine. Confirm the connected email/calendar sources, my priorities, time and timezone. Save self-contained instructions. Each run should read actual updates, use available previous briefs to identify changes, and return priorities, dated commitments and concrete next actions with sources and read scope. Keep results in the task conversation; do not send mail or change events. Return the routine ID and next run only after it is saved.",
-      "帮我设置每日晨间简报 Arc Routine。确认已连接邮件/日历信息源、关注重点、时间与时区，保存自包含指令。每轮读取实际更新，结合可用的上轮简报识别变化，附来源与读取范围汇总优先事项、带日期的承诺和具体下一步。结果保存在任务对话，不发送邮件、不改日程。保存后再返回 Routine ID 与下次运行时间。",
+      "帮我设置每日晨间简报 Arc 例程。确认已连接邮件/日历信息源、关注重点、时间与时区，保存自包含指令。每轮读取实际更新，结合可用的上轮简报识别变化，附来源与读取范围汇总优先事项、带日期的承诺和具体下一步。结果保存在任务对话，不发送邮件、不改日程。保存后再返回例程 ID 与下次运行时间。",
     ),
   },
   {
@@ -71,7 +71,7 @@ export const ARC_DELEGATED_WORK = [
     ),
     prompt: copy(
       "Help me create a daily Arc project check-in routine. Confirm one repository, its connected account, current objective, time/timezone and any authorized local checkout. Each run should inspect current issues and CI for the actual revision, compare available prior observations, and report concrete blockers, evidence links and the most useful next action. Keep a record in the task conversation. Do not merge, deploy or edit files without a separate explicit request.",
-      "帮我创建每日 Arc 项目巡检 Routine。确认一个仓库、已连接账号、当前目标、时间/时区，以及获授权的本地仓库。每轮检查实际版本的 Issue 和 CI，对照可用历史观察，报告具体阻碍、证据链接和最有用的下一步，并保存在任务对话。没有另行明确请求时，不合并、不部署、不改文件。",
+      "帮我创建每日 Arc 项目巡检例程。确认一个仓库、已连接账号、当前目标、时间/时区，以及获授权的本地仓库。每轮检查实际版本的 Issue 和 CI，对照可用历史观察，报告具体阻碍、证据链接和最有用的下一步，并保存在任务对话。没有另行明确请求时，不合并、不部署、不改文件。",
     ),
   },
   {
@@ -111,7 +111,7 @@ export const ARC_DELEGATED_WORK = [
     ),
     prompt: copy(
       "Help me create a read-only Arc routine to follow changes in a connected deployment or project queue. Confirm the account, resource, changes I care about and interval of at least 15 minutes. Save self-contained instructions. Each run should read the actual state, compare available previous observations and record meaningful changes, current evidence and anything requiring my decision in the task conversation. Do not silently publish changes or send messages. Explain how I can inspect or pause the routine.",
-      "帮我创建只读 Arc Routine，跟进已连接部署或项目队列的变化。确认账号、资源、关注变化和至少 15 分钟的间隔，保存自包含指令。每轮读取实际状态，对照可用历史观察，在任务对话记录重要变化、当前证据和需要我决定的事项。不擅自发布修改或发送消息，并说明如何查看或暂停 Routine。",
+      "帮我创建只读 Arc 例程，跟进已连接部署或项目队列的变化。确认账号、资源、关注变化和至少 15 分钟的间隔，保存自包含指令。每轮读取实际状态，对照可用历史观察，在任务对话记录重要变化、当前证据和需要我决定的事项。不擅自发布修改或发送消息，并说明如何查看或暂停例程。",
     ),
   },
 ];
@@ -228,11 +228,11 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
     kind: "routine",
     intro: copy(
       "Create an Arc routine for a daily check or an interval of at least 15 minutes.",
-      "创建每天执行或至少每 15 分钟执行一次的 Arc Routine。",
+      "创建每天执行或至少每 15 分钟执行一次的 Arc 例程。",
     ),
     prompt: copy(
       "Create a read-only Arc routine to check a connected computer or App. Confirm the target, exact checks, daily time and IANA timezone or an interval of at least 15 minutes. Save self-contained instructions to record observed results without restarting services or changing data. Return the routine ID and next run only after saving, and explain where I can inspect or pause it.",
-      "创建只读 Arc Routine 检查已连接电脑或 App。确认目标、具体检查项目、每天执行时间与 IANA 时区，或至少 15 分钟的间隔。保存自包含指令，记录实际结果，不重启服务或修改数据。保存后返回 Routine ID 和下次运行时间，并说明在哪里查看或暂停。",
+      "创建只读 Arc 例程检查已连接电脑或 App。确认目标、具体检查项目、每天执行时间与 IANA 时区，或至少 15 分钟的间隔。保存自包含指令，记录实际结果，不重启服务或修改数据。保存后返回例程 ID 和下次运行时间，并说明在哪里查看或暂停。",
     ),
     requires: copy(
       "Active Arc access, schedule details, and authorized accounts or device tools available when due.",
@@ -240,7 +240,7 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
     ),
     boundary: copy(
       "Arc daily routines use a timezone; interval runs have a 15-minute minimum. Failed or uncertain runs pause for inspection. Offline computers are not powered on by Arc.",
-      "Arc 每日 Routine 使用明确时区，间隔最短 15 分钟。失败或结果不明时暂停检查；Arc 不会启动已关机电脑。",
+      "Arc 每日例程使用明确时区，间隔最短 15 分钟。失败或结果不明时暂停检查；Arc 不会启动已关机电脑。",
     ),
   },
   "ci-follow-up": {
@@ -251,7 +251,7 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
     ),
     prompt: copy(
       "Check CI for my GitHub project. Confirm the connected account, repository, commit and expected workflow, then inspect actual run status and failed-job evidence. Summarize the verified result and propose the next step. If periodic follow-up is useful, ask before saving a read-only Arc routine with an interval of at least 15 minutes. A passing workflow is not permission to merge or deploy.",
-      "检查我的 GitHub 项目 CI。确认已连接账号、仓库、提交与目标工作流，读取真实运行状态和失败作业证据，汇总核验结果并提出下一步。需要持续跟进时，先确认再保存至少 15 分钟间隔的只读 Arc Routine。工作流通过不等于获得合并或部署许可。",
+      "检查我的 GitHub 项目 CI。确认已连接账号、仓库、提交与目标工作流，读取真实运行状态和失败作业证据，汇总核验结果并提出下一步。需要持续跟进时，先确认再保存至少 15 分钟间隔的只读 Arc 例程。工作流通过不等于获得合并或部署许可。",
     ),
     requires: copy(
       "A GitHub connection with the required repository operations, or an authorized device with an existing GitHub CLI login.",
@@ -259,7 +259,7 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
     ),
     boundary: copy(
       "Arc checks now or through an interval routine. Provider event callbacks and deterministic condition watches are configured through Connect; do not promise an unconfigured real-time trigger.",
-      "Arc 可立即检查或通过间隔 Routine 复查。服务商事件回调和确定性 Condition Watch 通过 Connect 配置，不能声称未配置的实时触发已经生效。",
+      "Arc 可立即检查或通过间隔例程复查。服务商事件回调和确定性 Condition Watch 通过 Connect 配置，不能声称未配置的实时触发已经生效。",
     ),
   },
   "data-work": {
@@ -384,7 +384,7 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
     ),
     prompt: copy(
       "Inspect my connected home server with read-only tools. Confirm the host, check disk usage and the service/process logs I specify, and report the observed cause and evidence. Do not restart services or change configuration. If I want regular checks, confirm the schedule before creating an Arc routine.",
-      "用只读工具检查已连接家庭服务器。确认主机，检查磁盘占用和我指定的服务/进程日志，报告观察到的原因与证据，不重启服务、不改配置。需要定期检查时，先确认时间再创建 Arc Routine。",
+      "用只读工具检查已连接家庭服务器。确认主机，检查磁盘占用和我指定的服务/进程日志，报告观察到的原因与证据，不重启服务、不改配置。需要定期检查时，先确认时间再创建 Arc 例程。",
     ),
     requires: copy(
       "An online paired host, read access and permitted inspection commands.",

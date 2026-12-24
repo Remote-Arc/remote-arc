@@ -23,7 +23,7 @@ export const computerUseSections: DocSection[] = [
         },
         {
           en: "Arc, routines and Agent Orchestration can use it too. They ask you on your phone and in the Dashboard first, and you allow them for an hour, unless you let them use that computer when nobody is watching.",
-          zh: "Arc、例行任务和 Agent 编排也能使用。它们会先在手机和 Dashboard 上问你，你允许后可以用一小时；除非你允许它们在没人看着时使用那台电脑。",
+          zh: "Arc、例程和 Agent 编排也能使用。它们会先在手机和 Dashboard 上问你，你允许后可以用一小时；除非你允许它们在没人看着时使用那台电脑。",
         },
       ],
     },
@@ -197,7 +197,7 @@ export const computerUseSections: DocSection[] = [
         },
         {
           en: "DESKTOP_APPROVAL_REQUIRED: Arc, a routine or an agent is waiting for you to allow it, on your phone or in the Dashboard.",
-          zh: "DESKTOP_APPROVAL_REQUIRED：Arc、例行任务或 Agent 正在等你在手机或 Dashboard 上允许。",
+          zh: "DESKTOP_APPROVAL_REQUIRED：Arc、例程或 Agent 正在等你在手机或 Dashboard 上允许。",
         },
         {
           en: "DESKTOP_FOCUS_CHANGED and DESKTOP_STALE_SNAPSHOT: the screen changed. The AI takes a new screenshot.",

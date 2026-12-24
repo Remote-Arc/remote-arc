@@ -102,7 +102,7 @@ export const DOC_TOPICS: DocTopic[] = [
         sections: deviceFleetSections,
         links: [
           ["/docs/devices", "Device setup", "设备配置"],
-          ["/docs/tasks", "Tasks and routines", "任务与 Routine"],
+          ["/docs/tasks", "Tasks and routines", "任务与例程"],
         ],
       },
       {
@@ -202,11 +202,11 @@ export const DOC_TOPICS: DocTopic[] = [
         group: "work",
         title: {
           en: "Tasks and Routines",
-          zh: "任务与 Routines",
+          zh: "任务与例程",
         },
         description: {
           en: "One-off tasks and repeating routines, created and managed through conversation.",
-          zh: "通过对话创建和管理一次性任务与重复 Routine。",
+          zh: "通过对话创建和管理一次性任务与重复例程。",
         },
         links: [["/docs/long-running-work", "Long-running work guide", "持续工作指南"]],
         sections: tasksSections,

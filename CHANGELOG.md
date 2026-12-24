@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## 0.9.9 - Unreleased
 
+### Agent: allow a command outside your trusted folders
+
+- When your AI asks to run a command in a folder that is not one of this computer's trusted folders, you can read the whole command in Security on the Dashboard, then allow it once or trust that folder. Parts that look like secrets stay hidden there, and a command that can't be shown in full can only be denied.
+
 ### Agent: an update that cannot connect goes back by itself
 
 - When an update runs on your computer but cannot connect to Remote Arc although the network is fine, the version before it comes back by itself after about three minutes, with your pairing and settings. A computer that is offline, asleep or behind a sign-in page keeps the update and connects with it later.

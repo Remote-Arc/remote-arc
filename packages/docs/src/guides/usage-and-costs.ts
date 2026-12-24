@@ -43,7 +43,7 @@ export const usageAndCostsSections: DocSection[] = [
       items: [
         {
           en: "Arc Chat, Slack bot requests, hosted Tasks, Routines and AI teams use your AI model credits and per-run limits.",
-          zh: "Arc 聊天、Slack Bot 请求、托管 Task、Routine 和 AI 团队，使用 AI 模型 Credits 并受单次运行限制。",
+          zh: "Arc 聊天、Slack Bot 请求、托管 Task、例程和 AI 团队，使用 AI 模型 Credits 并受单次运行限制。",
         },
         {
           en: "Connect counts tool calls. Your external AI client does the reasoning, under its own subscription.",
@@ -66,7 +66,7 @@ export const usageAndCostsSections: DocSection[] = [
     heading: { en: "Background commands at once", zh: "同时运行的后台命令" },
     text: {
       en: "A background command is one your AI starts to keep running after its reply, such as a build, a test suite, a dev server or a routine's step. Your plan sets how many run at once across all your computers.",
-      zh: "后台命令是 AI 启动后会在回复结束后继续运行的命令，例如构建、测试、开发服务器或例行任务中的一步。你的套餐决定所有电脑合计可以同时运行多少个。",
+      zh: "后台命令是 AI 启动后会在回复结束后继续运行的命令，例如构建、测试、开发服务器或例程中的一步。你的套餐决定所有电脑合计可以同时运行多少个。",
     },
     list: {
       items: [

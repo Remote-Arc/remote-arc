@@ -24,9 +24,10 @@ export function loadTask(root, scope, name) {
   if (relative.startsWith("..") || path.isAbsolute(relative))
     throw Error("Task cwd leaves repository");
   const together = manifest.together?.[name];
-  return together
-    ? { cwd, commands, together: { alone: aloneCommands(commands, together, scope + " " + name) } }
-    : { cwd, commands };
+  if (!together) return { cwd, commands };
+  const alone = aloneCommands(commands, together, scope + " " + name);
+  // `keepGoing`: a failure does not stop the commands that have not started yet.
+  return { cwd, commands, together: together.keepGoing ? { alone, keepGoing: true } : { alone } };
 }
 
 /** Where a list may run several commands at a time (`together` in its manifest), the
@@ -154,7 +155,7 @@ export function startCommand({ command, args, quiet, options }) {
       resolve({ status, signal, output });
     });
   });
-  return { ended, stop: () => stopTree(child) };
+  return { ended, stop: () => stopTree(child), said: () => Buffer.concat(held) };
 }
 
 /** Runs each command at once and fails, after all have ended, if any did. A

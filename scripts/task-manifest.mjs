@@ -24,10 +24,9 @@ export function loadTask(root, scope, name) {
   if (relative.startsWith("..") || path.isAbsolute(relative))
     throw Error("Task cwd leaves repository");
   const together = manifest.together?.[name];
-  if (!together) return { cwd, commands };
-  const alone = aloneCommands(commands, together, scope + " " + name);
-  // `keepGoing`: a failure does not stop the commands that have not started yet.
-  return { cwd, commands, together: together.keepGoing ? { alone, keepGoing: true } : { alone } };
+  return together
+    ? { cwd, commands, together: { alone: aloneCommands(commands, together, scope + " " + name) } }
+    : { cwd, commands };
 }
 
 /** Where a list may run several commands at a time (`together` in its manifest), the
@@ -155,7 +154,7 @@ export function startCommand({ command, args, quiet, options }) {
       resolve({ status, signal, output });
     });
   });
-  return { ended, stop: () => stopTree(child), said: () => Buffer.concat(held) };
+  return { ended, stop: () => stopTree(child) };
 }
 
 /** Runs each command at once and fails, after all have ended, if any did. A
@@ -197,8 +196,7 @@ export async function runTogether(runs) {
 
 /** The tests each _test.go file of one Go package defines, and whether any
  * of them may show a browser window on screen: requireHandoffWindow is what a
- * test that needs one calls first. One that calls foreground() watches which
- * window has the keyboard, on Windows, so it runs alone. */
+ * test that needs one calls first. */
 export function goTestFiles(directory) {
   return fs
     .readdirSync(directory)
@@ -209,8 +207,7 @@ export function goTestFiles(directory) {
       const tests = [...source.matchAll(/^func ((?:Test|Fuzz|Example)\w*)\(/gm)].map((m) => m[1]);
       const window =
         /"headless":\s*false|REMOTEARC_E2E_REQUIRE_WINDOW|\brequireHandoffWindow\(/.test(source);
-      const alone = /\bforeground\(\)/.test(source);
-      return { file, tests, window, alone, size: source.length };
+      return { file, tests, window, size: source.length };
     });
 }
 
@@ -258,14 +255,11 @@ export const goTestWorkers = (platform = process.platform) => (platform === "dar
 
 /** Runs a compiled Go test binary's parts in `workers` processes at a time.
  * Parts that may show a window on screen all run in the first worker, one
- * after another, so two never take the screen's focus from each other. A part
- * that runs alone waits for all others: on Windows any browser that starts has a
- * window, if only a minimized one, and can take the focus. Each part prints one
- * line, or its whole output when it fails. */
+ * after another, so two never take the screen's focus from each other. Each
+ * part prints one line, or its whole output when it fails. */
 export function runGoTestParts({ name, command, args = [], parts, workers, options }) {
-  const alone = parts.filter((each) => each.alone);
-  const windowed = parts.filter((each) => each.window && !each.alone);
-  const rest = parts.filter((each) => !each.window && !each.alone);
+  const windowed = parts.filter((each) => each.window);
+  const rest = parts.filter((each) => !each.window);
   const running = new Set();
   let stopped = false;
   const problems = [];
@@ -303,13 +297,11 @@ export function runGoTestParts({ name, command, args = [], parts, workers, optio
   const lanes = Array.from({ length: workers }, (_, index) =>
     worker(index === 0 ? [windowed, rest] : [rest]),
   );
-  const ended = Promise.all(lanes)
-    .then(() => worker([alone]))
-    .then(() =>
-      problems.length
-        ? { error: new Error(problems.length + " part(s) failed: " + problems.join(" | ")) }
-        : { status: 0 },
-    );
+  const ended = Promise.all(lanes).then(() =>
+    problems.length
+      ? { error: new Error(problems.length + " part(s) failed: " + problems.join(" | ")) }
+      : { status: 0 },
+  );
   return {
     ended,
     stop: () => {

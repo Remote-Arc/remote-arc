@@ -19,6 +19,7 @@ import (
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktop"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/journal"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/machineid"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/netway"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/power"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/stopreason"
@@ -70,7 +71,8 @@ type Agent struct {
 	stuckCalls         atomic.Int32 // answered as unfinished and still going on (device_calls.go)
 	releasePrune       sync.Once    // one cleanup attempt after the first healthy service connection
 	dial               dialFunc     // nil is over the network (connect.go)
-	performs           performFunc  // nil is perform; tests do a call's work themselves
+	ways               *netway.Router
+	performs           performFunc // nil is perform; tests do a call's work themselves
 	// Updater replaces the default remote-update parts; tests set it.
 	Updater *Updater
 	// Trial is over (nil) once this release has connected on this computer.
@@ -87,6 +89,7 @@ func New(cfg config.Config, version string, background bool, log *journal.Journa
 		mode = "safe"
 	}
 	a := &Agent{Config: cfg, Version: version, BackgroundProcess: background, Client: NewClient(), Core: execution.NewWithProcessHistory(mode, config.Dir(), cfg.DeviceID), Browser: browserrunner.New(), Desktop: newDesktop(), Sessions: codingagent.New(), Journal: log, Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}
+	a.takeSharedWay()
 	a.Core.Transfers = newRelayTransfers(a)
 	a.Desktop.SetUnlockSecrets(a.takeUnlockSecret)
 	return a
@@ -95,9 +98,10 @@ func New(cfg config.Config, version string, background bool, log *journal.Journa
 // NewWake connects to the same authenticated Relay using a minimal control
 // channel. It creates NO filesystem/process execution core while paused.
 func NewWake(cfg config.Config, version string, log *journal.Journal) *Agent {
-	return &Agent{Config: cfg, Version: version, BackgroundProcess: true,
+	a := &Agent{Config: cfg, Version: version, BackgroundProcess: true,
 		WakeOnly: true, Client: NewClient(), Journal: log,
 		Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}
+	return a.takeSharedWay()
 }
 func (a *Agent) log(level, message string) {
 	if a.Journal != nil {

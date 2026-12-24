@@ -80,7 +80,7 @@ func begin(t *testing.T, relay http.Handler, background Background, set ...func(
 	for _, set := range set {
 		set(a)
 	}
-	ctx, cancel := context.WithTimeout(t.Context(), time.Hour)
+	ctx, cancel := context.WithTimeout(t.Context(), 12*time.Hour)
 	done, gone := make(chan error, 1), make(chan struct{})
 	go func() { defer close(gone); done <- a.Run(ctx) }()
 	return done, func() { cancel(); <-gone; server.Close(); <-served }

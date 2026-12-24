@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/netway"
 )
 
 // helloEvery is how often the Agent reports on itself. Tests shorten it.
@@ -117,21 +118,38 @@ type connectionEnd struct {
 	answered time.Duration // from its start until the Relay was last heard from
 	// It died without a word, and the Relay could hand its calls over (dying_path.go).
 	silent, handsOver bool
-	inARow            int // with it, on a path that keeps dying, else 0
+	inARow            int        // with it, on a path that keeps dying, else 0
+	way               netway.Way // straight, or through which proxy
 	// Bytes, never what they were. unfinished is the size of a large message
 	// that was on its way, else 0.
 	sent, received, unfinished int64
+}
+
+// onItsWay says whether something on the way may have ended the connection: it
+// broke off before it had held, and neither the service nor sleep explains it.
+func (e *connectionEnd) onItsWay() netway.End {
+	switch e.reason {
+	case "1006", "network", "no_answer", "write_stalled":
+		if e.lasted < diesWithin {
+			return netway.BrokeSoon
+		}
+		if e.lasted < steadyAfter {
+			return netway.BrokeOff
+		}
+	}
+	return netway.Explained
 }
 
 // report is the hello's previousConnection. answeredSeconds is in steps of ten:
 // the same step for many computers means something on the way, such as a proxy,
 // that ends connections at a fixed age. The amounts show a line that dies after
 // so much, or under one large message. diedInARow is only there on a path that
-// keeps dying, so that many computers at once are seen.
+// keeps dying, so that many computers at once are seen. way is one of three
+// words, and nothing about the proxy.
 func (e *connectionEnd) report() map[string]any {
 	report := map[string]any{
 		"reason": e.reason, "seconds": int(e.lasted.Seconds()), "answeredSeconds": int(e.answered.Seconds()) / 10 * 10,
-		"sentKB": e.sent / 1024, "receivedKB": e.received / 1024, "unfinishedKB": e.unfinished / 1024,
+		"sentKB": e.sent / 1024, "receivedKB": e.received / 1024, "unfinishedKB": e.unfinished / 1024, "way": string(e.way),
 	}
 	if e.inARow > 0 {
 		report["diedInARow"] = e.inARow

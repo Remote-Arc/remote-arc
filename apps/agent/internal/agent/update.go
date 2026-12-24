@@ -87,7 +87,7 @@ func newUpdaterFor(a *Agent, platform string) *Updater {
 		Platform:       platform,
 		Arch:           runtime.GOARCH,
 		Home:           config.Home(),
-		HTTP:           &http.Client{Timeout: 2 * time.Minute},
+		HTTP:           &http.Client{Timeout: 2 * time.Minute, Transport: serviceTransport(http.DefaultTransport.(*http.Transport))},
 		ManifestURL:    releaseManifestURL,
 		BinaryURLs:     []string{releaseMirrorURL, releaseGitHubURL},
 		AppManifestURL: macapp.ManifestURL,

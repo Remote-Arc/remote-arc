@@ -26,7 +26,7 @@ func newRelayTransfers(a *Agent) *relayTransfers {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.ResponseHeaderTimeout = time.Minute
 	return &relayTransfers{agent: a, http: &http.Client{
-		Transport:     transport,
+		Transport:     serviceTransport(transport),
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}}
 }

@@ -52,6 +52,12 @@ async fn agent_log(
     .await
 }
 
+/// Whether this computer was ever connected, for the overview's first words.
+#[tauri::command]
+async fn agent_paired() -> Result<bool, String> {
+    off_ui_thread(|| Ok(agent::paired(&agent::home()?))).await
+}
+
 #[tauri::command]
 async fn agent_stop() -> Result<(), String> {
     off_ui_thread(|| agent::stop(&agent::home()?)).await
@@ -297,6 +303,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             agent_status,
+            agent_paired,
             agent_log,
             agent_stop,
             platform,

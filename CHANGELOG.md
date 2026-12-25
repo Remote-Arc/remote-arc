@@ -22,6 +22,10 @@ All notable changes to Remote Arc are documented here.
 
 - When Arc or your coding agent asks you a few questions, each answer moves you on to the next one you haven't answered, and answering the last one sends them all. There is no step to check them first. Choosing several options, or writing your own answer, still needs Next or Send. If the answers can't be sent, they stay on the card with Send again.
 
+### Desktop app: a computer that was never connected
+
+- The first time you open the app on a computer that has never been connected, it says "Not connected yet" and shows only how to sign in and connect it, in one column. The Agent's log and the other cards appear once it is connected.
+
 ## 0.9.9 - 2026-12-25
 
 ### Desktop app: questions send when you answer the last one

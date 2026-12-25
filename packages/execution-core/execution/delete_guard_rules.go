@@ -127,11 +127,22 @@ func rulesFor(ctx DeleteGuardContext) guardRules {
 	if win {
 		norm, sep = normWin, `\`
 	}
-	home := norm(ctx.Home)
+	// named is a folder under every name it may be given: Windows also has
+	// short ones.
+	named := func(folder string) []string {
+		folder = norm(folder)
+		if win {
+			return append([]string{folder}, longForms(folder)...)
+		}
+		return []string{folder}
+	}
+	homes := named(ctx.Home)
 	h := func(rels ...string) []string {
 		out := []string{}
-		for _, rel := range rels {
-			out = append(out, norm(home+sep+strings.ReplaceAll(rel, "/", sep)))
+		for _, home := range homes {
+			for _, rel := range rels {
+				out = append(out, norm(home+sep+strings.ReplaceAll(rel, "/", sep)))
+			}
 		}
 		return out
 	}
@@ -148,33 +159,44 @@ func rulesFor(ctx DeleteGuardContext) guardRules {
 		if len(drive) > 2 {
 			drive = drive[:2]
 		}
-		sys := orDefault(env("SystemRoot"), drive+`\Windows`)
-		programData := orDefault(env("ProgramData"), drive+`\ProgramData`)
-		ancestor := append([]string{home, drive + `\Users\Public`}, h("Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos", "Favorites", "Contacts", "Saved Games", "Searches", "Links", "OneDrive", "Dropbox", "Google Drive", "iCloudDrive", "AppData", "AppData/Local", "AppData/Roaming", "AppData/LocalLow", ".config", ".local", ".local/share", "source", "source/repos")...)
+		ancestor := append(append(homes, drive+`\Users\Public`), h("Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos", "Favorites", "Contacts", "Saved Games", "Searches", "Links", "OneDrive", "Dropbox", "Google Drive", "iCloudDrive", "AppData", "AppData/Local", "AppData/Roaming", "AppData/LocalLow", ".config", ".local", ".local/share", "source", "source/repos")...)
 		for _, name := range []string{"OneDrive", "OneDriveConsumer", "OneDriveCommercial"} {
 			if v := env(name); v != "" {
-				ancestor = append(ancestor, v)
+				ancestor = append(ancestor, named(v)...)
 			}
 		}
-		programFiles := orDefault(env("ProgramFiles"), drive+`\Program Files`)
-		programFiles86 := orDefault(env("ProgramFiles(x86)"), drive+`\Program Files (x86)`)
+		inside := append([]string{drive + `\System Volume Information`, drive + `\Recovery`, drive + `\Boot`},
+			h(".ssh", ".gnupg", ".aws", ".azure", ".kube", "AppData/Roaming/Microsoft/Credentials", "AppData/Roaming/Microsoft/Protect", "AppData/Local/Microsoft/Credentials", "AppData/Roaming/Microsoft/SystemCertificates")...)
+		allow := []string{}
+		for _, sys := range named(orDefault(env("SystemRoot"), drive+`\Windows`)) {
+			inside = append(inside, sys)
+			allow = append(allow, sys+`\Temp`, sys+`\SoftwareDistribution\Download`)
+		}
+		for _, programData := range named(orDefault(env("ProgramData"), drive+`\ProgramData`)) {
+			inside = append(inside, programData)
+			allow = append(allow, programData+`\Microsoft\Windows\WER`)
+		}
 		// An app's own folder under Program Files can be removed, as /Applications/App.app
 		// can on macOS; the folders themselves and their shared system parts cannot.
-		ancestor = append(ancestor, programFiles, programFiles86)
-		inside := append([]string{sys, programFiles + `\Common Files`, programFiles86 + `\Common Files`, programFiles + `\WindowsApps`, programFiles + `\Windows Defender`, programData,
-			drive + `\System Volume Information`, drive + `\Recovery`, drive + `\Boot`},
-			h(".ssh", ".gnupg", ".aws", ".azure", ".kube", "AppData/Roaming/Microsoft/Credentials", "AppData/Roaming/Microsoft/Protect", "AppData/Local/Microsoft/Credentials", "AppData/Roaming/Microsoft/SystemCertificates")...)
+		for _, programFiles := range named(orDefault(env("ProgramFiles"), drive+`\Program Files`)) {
+			ancestor = append(ancestor, programFiles)
+			inside = append(inside, programFiles+`\Common Files`, programFiles+`\WindowsApps`, programFiles+`\Windows Defender`)
+		}
+		for _, programFiles86 := range named(orDefault(env("ProgramFiles(x86)"), drive+`\Program Files (x86)`)) {
+			ancestor = append(ancestor, programFiles86)
+			inside = append(inside, programFiles86+`\Common Files`)
+		}
 		return guardRules{win: true, insensitive: true,
 			ancestor:    mapNorm(ancestor),
 			inside:      mapNorm(inside),
-			allow:       mapNorm([]string{sys + `\Temp`, sys + `\SoftwareDistribution\Download`, programData + `\Microsoft\Windows\WER`}),
+			allow:       mapNorm(allow),
 			homeParents: []string{norm(drive + `\Users`)},
 		}
 	}
 	return guardRules{win: false, insensitive: ctx.Platform == "darwin",
 		// /root is a home folder (often the Agent's own on servers) and /srv holds
 		// deployed sites: the folders themselves are protected, their contents are not.
-		ancestor: append([]string{home, "/Users", "/home", "/Volumes", "/mnt", "/media", "/Applications", "/var", "/private", "/private/var", "/opt", "/usr/local", "/root", "/srv"},
+		ancestor: append(append(homes, "/Users", "/home", "/Volumes", "/mnt", "/media", "/Applications", "/var", "/private", "/private/var", "/opt", "/usr/local", "/root", "/srv"),
 			h("Desktop", "Documents", "Downloads", "Pictures", "Music", "Movies", "Videos", "Public", "Templates", "Library", "Library/Application Support", "Library/Mobile Documents", "Library/CloudStorage", "Library/Containers", "Library/Group Containers", "Library/Mail", "Library/Messages", "Dropbox", "OneDrive", "Google Drive", ".config", ".local", ".local/share")...),
 		inside: append([]string{"/bin", "/sbin", "/usr", "/etc", "/boot", "/lib", "/lib32", "/lib64", "/libx32", "/root/.ssh", "/root/.gnupg", "/root/.aws", "/proc", "/sys", "/dev", "/run", "/snap", "/System", "/Library", "/private/etc", "/var/lib", "/var/db", "/private/var/db", "/cores"},
 			h(".ssh", ".gnupg", ".aws", ".azure", ".kube", ".password-store", "Library/Keychains", ".local/share/keyrings")...),

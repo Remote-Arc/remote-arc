@@ -104,7 +104,6 @@ var (
 	uncLongRe      = regexp.MustCompile(`(?i)^\\\\\?\\unc\\`)
 	longDriveRe    = regexp.MustCompile(`(?i)^\\\\[?.]\\[a-z]:`)
 	deviceRe       = regexp.MustCompile(`^\\\\[?.]\\`)
-	shortNameRe    = regexp.MustCompile(`~\d`)
 	mirRe          = regexp.MustCompile(`(?i)^/(?:mir|purge)$`)
 	remoteRe       = regexp.MustCompile(`^[^/\\]{2,}:`)
 	wordStartRe    = regexp.MustCompile(`[\s;|&(){}]`)

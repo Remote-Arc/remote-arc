@@ -5,7 +5,6 @@ package execution
 
 import (
 	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -247,22 +246,4 @@ func scriptShellFor(name string) (shellKind, bool) {
 		return shellSh, true
 	}
 	return 0, false
-}
-
-// expandShortNames replaces 8.3 names (ADMINI~1) with long names by resolving the
-// nearest existing ancestor; the not-yet-existing remainder is kept as written.
-func expandShortNames(abs string) (string, bool) {
-	rest := []string{}
-	for dir := abs; ; {
-		if real, err := filepath.EvalSymlinks(dir); err == nil {
-			long := normWin(real + `\` + strings.Join(rest, `\`))
-			return long, !shortNameRe.MatchString(long)
-		}
-		parent := parentOf(true, dir)
-		if parent == dir {
-			return "", false
-		}
-		rest = append([]string{dir[strings.LastIndex(dir, `\`)+1:]}, rest...)
-		dir = parent
-	}
 }

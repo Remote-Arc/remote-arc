@@ -88,6 +88,11 @@ All notable changes to Remote Arc are documented here.
 
 - On Windows, the Agent now reads paths the way Git Bash (/c/Users/…) and WSL (/mnt/c/…) write them, folders such as %APPDATA% and PowerShell's $env:APPDATA, and a path in quotes. Before, your AI was told the file was not there.
 
+### Agent: folder names on Windows
+
+- Your AI can delete a folder that is really called something like `backup~2`. Before, that name was taken for a shortened one, and the command was refused.
+- Security improvements.
+
 ### Desktop app: Activity says what happened
 
 - The Activity page now says what happened in plain words, as the Dashboard and the phone do. Before, some events and tools showed as internal codes instead.

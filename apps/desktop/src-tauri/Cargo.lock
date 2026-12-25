@@ -2926,7 +2926,7 @@ dependencies = [
 
 [[package]]
 name = "remote-arc-desktop"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "remote-arc-agent-log",
  "remote-arc-token-vault",

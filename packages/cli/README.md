@@ -64,16 +64,16 @@ download), see [Downloads](https://remotearc.app/downloads).
 <!-- latest-release:start -->
 ## Latest release
 
-**remotearc 0.9.8 — Desktop app: closing it no longer takes your computer offline**
+**remotearc 0.9.9 — Desktop app: questions send when you answer the last one**
 
-Published 2026-12-23
+Published 2026-12-25
 
-- On a Mac or Linux computer where the Agent could not be set up to run in the background, it stopped a while after you quit the desktop app, in the middle of what your AI was doing. It now goes on working.
-- When the Agent the app starts closes again at once, the app starts it again after a few seconds. Before, it stayed on Connecting for two minutes and then said that setup did not finish.
-- When you start the Agent right after it closed unexpectedly, it now says to wait 15 seconds and try again. Before, it spoke of a retired TypeScript agent.
-- The Windows desktop app goes from 0.9.6 straight to 0.9.8. It also brings everything that 0.9.7 lists for the desktop app.
-- When you open the desktop app after an update, it now brings the Agent on this computer up to the same version by itself. The computer shows Connecting for a few seconds and keeps its permissions. If your AI is running something at that moment, the app leaves the Agent alone until you next open it. Before, the older Agent went on until you updated it in the Dashboard.
-- On Windows, an update of the app now also replaces the Agent's file while the Agent is running. Before, the installer left the old one in place.
+- When Arc or your coding agent asks you a few questions, each answer moves you on to the next one you haven't answered, and answering the last one sends them all. There is no step to check them first. Choosing several options, or writing your own answer, still needs Next or Send. If the answers can't be sent, they stay on the card with Send again.
+- When your AI asks to run a command in a folder that is not one of this computer's trusted folders, you can read the whole command in Security on the Dashboard or in the desktop app, then allow it once or trust that folder. Parts that look like secrets stay hidden there, and a command that can't be shown in full can only be denied. In the desktop app, requests waiting for your approval and routines that need you now look as they do on the Dashboard, without the yellow edge.
+- When an update runs on your computer but cannot connect to RemoteArc although the network is fine, the version before it comes back by itself after about three minutes, with your pairing and settings. A computer that is offline, asleep or behind a sign-in page keeps the update and connects with it later.
+- On Windows, the Agent starts again by itself after an update when it is cut off. Before, that part could stay away until you signed in again.
+- When your AI's command deletes documents, photos, videos or code, or anything in Desktop, Documents or Pictures, this computer now keeps those files for 7 days. Your AI can put them back when you ask. The files stay on your computer and are never uploaded.
+- When an important file cannot be kept, because it is too large or on another disk, the Agent deletes nothing at first and tells your AI which file it is. A routine that runs by itself is only stopped when it would delete more files than the Agent can look through, and it then says so.
 
 See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

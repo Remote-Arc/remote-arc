@@ -2,24 +2,39 @@
 
 All notable changes to Remote Arc are documented here.
 
-## 0.9.9 - Unreleased
+## Unreleased
 
 ### Phone app: Arc without a computer
 
 - With no computer linked, Arc's empty page offers what it can do from the phone alone.
 - When Arc reads web pages for you, each site it visited is one line with how many pages it read, and the sites are under its answer to open. When it asks before opening a page, it names the whole address.
 
-### Desktop and phone apps: questions send when you answer the last one
+### Phone app: allow a command outside your trusted folders
+
+- When your AI asks to run a command in a folder that is not one of the computer's trusted folders, you can read the whole command on your phone too, then allow it once or trust that folder.
+
+### Phone app: tables in Arc's answers keep their numbers whole
+
+- In a table in Arc's answer, a short cell with a price, date or number, such as "3 seats", stays on one line, and longer text wraps between words.
+- A soft shade at the table's edge shows when there is more of it to the side.
+
+### Phone app: questions send when you answer the last one
+
+- When Arc or your coding agent asks you a few questions, each answer moves you on to the next one you haven't answered, and answering the last one sends them all. There is no step to check them first. Choosing several options, or writing your own answer, still needs Next or Send. If the answers can't be sent, they stay on the card with Send again.
+
+## 0.9.9 - 2026-12-25
+
+### Desktop app: questions send when you answer the last one
 
 - When Arc or your coding agent asks you a few questions, each answer moves you on to the next one you haven't answered, and answering the last one sends them all. There is no step to check them first. Choosing several options, or writing your own answer, still needs Next or Send. If the answers can't be sent, they stay on the card with Send again.
 
 ### Agent: allow a command outside your trusted folders
 
-- When your AI asks to run a command in a folder that is not one of this computer's trusted folders, you can read the whole command in Security on the Dashboard, in the desktop app or on your phone, then allow it once or trust that folder. Parts that look like secrets stay hidden there, and a command that can't be shown in full can only be denied. In the desktop app, requests waiting for your approval and routines that need you now look as they do on the Dashboard and your phone, without the yellow edge.
+- When your AI asks to run a command in a folder that is not one of this computer's trusted folders, you can read the whole command in Security on the Dashboard or in the desktop app, then allow it once or trust that folder. Parts that look like secrets stay hidden there, and a command that can't be shown in full can only be denied. In the desktop app, requests waiting for your approval and routines that need you now look as they do on the Dashboard, without the yellow edge.
 
 ### Agent: an update that cannot connect goes back by itself
 
-- When an update runs on your computer but cannot connect to Remote Arc although the network is fine, the version before it comes back by itself after about three minutes, with your pairing and settings. A computer that is offline, asleep or behind a sign-in page keeps the update and connects with it later.
+- When an update runs on your computer but cannot connect to RemoteArc although the network is fine, the version before it comes back by itself after about three minutes, with your pairing and settings. A computer that is offline, asleep or behind a sign-in page keeps the update and connects with it later.
 - On Windows, the Agent starts again by itself after an update when it is cut off. Before, that part could stay away until you signed in again.
 
 ### Agent: important files that your AI deletes can be put back
@@ -47,10 +62,9 @@ All notable changes to Remote Arc are documented here.
 
 - When you pause the AI in Live Desktop or from the desktop app's menu, it stays off your screen, mouse and keyboard until you resume it, also after this computer or the Agent restarts. Before, a restart resumed it.
 
-### Desktop and phone apps: tables in Arc's answers keep their numbers whole
+### Desktop app: tables in Arc's answers keep their numbers whole
 
-- A table in Arc's answer keeps each price, date, number and percentage on one line, and wraps only between words. A long web address breaks at its column's edge, and a table wider than the window scrolls sideways in its own box.
-- On the phone, a short value with a number, such as "3 seats", stays on one line too, and a soft shade at the table's edge shows when there is more of it to the side.
+- In a table in Arc's answer, a short cell with a price, date, number or percentage stays on one line, and longer text wraps between words. A long web address breaks at its column's edge, and a table wider than the window scrolls sideways in its own box.
 
 ### Desktop app: its menu says what the pause stops
 
@@ -63,6 +77,10 @@ All notable changes to Remote Arc are documented here.
 ### Agent: a lost connection comes back sooner
 
 - The Agent now checks its connection every 15 seconds instead of 30. On Windows it notices sooner that the connection is gone, and connects again.
+- When a computer loses its connection while your AI is working on it, the Agent now starts to reconnect right away. Before, it could first wait a few seconds for that work to stop.
+- An answer that comes too late for anyone to use is no longer sent, so the answers behind it arrive sooner.
+- When the service is busy and asks a computer to wait a moment, the Agent waits that long and then reconnects by itself.
+- A computer whose connection drops again and again no longer takes on more work at once than usual.
 
 ### Agent: a slow connection stays while a large file goes out
 
@@ -76,7 +94,7 @@ All notable changes to Remote Arc are documented here.
 
 ### Desktop app: put back files that your AI deleted
 
-- Activity now lists the important files that your AI's commands deleted on this computer, together with its edits. You can put them back, or delete them for good to free the space.
+- Activity now lists the important files that your AI's commands deleted on this computer, together with its edits. You can put them back one by one, or delete all of them for good to free the space. If your account has a passkey, you do that last step in the Dashboard.
 - On Access and files you choose what is kept: documents, photos and videos, code, and everything in the folders you add.
 
 ### Agent: writing to a file keeps its Windows line endings
@@ -93,24 +111,22 @@ All notable changes to Remote Arc are documented here.
 - Your AI can delete a folder that is really called something like `backup~2`. Before, that name was taken for a shortened one, and the command was refused.
 - Security improvements.
 
-### Desktop app: Activity says what happened
-
-- The Activity page now says what happened in plain words, as the Dashboard and the phone do. Before, some events and tools showed as internal codes instead.
-- When your AI asks you to approve something or to give it a password or key, the row has a grey mark instead of a red cross, because nothing failed. Real failures are still red.
-- Below each row it says only who acted, such as the AI's name. It no longer repeats "You" under something you did, or names the tool.
-
 ### Desktop app: your AIs go by the names you gave them
 
-- When you named an AI's connection, such as "Work Claude", its requests, their notifications and the Activity page now use that name, so you can tell two connections of the same app apart. An AI you did not name keeps the app's own name.
+- When you named an AI's connection, such as "Work Claude", its requests for your approval, their notifications and the Activity page now use that name, so you can tell two connections of the same app apart. An AI you did not name keeps the app's own name.
+
+### Desktop app: Arc's answer appears as it is written
+
+- You can now read Arc's answer while it is being written, as on the web. Before, it appeared only when all of it was there. With Gemini and the open models it still does.
 
 ### Desktop app: Arc's answers can show charts and diagrams
 
 - When numbers or an explanation are easier to see than to read, Arc puts a chart or a diagram in its answer by itself. Ask it for a picture and it draws one, which you can save to Downloads.
-- Under each message there is now a button to copy it, and under your own one to edit it and send it again.
+- Under each message there is now a button to copy it, and under your own one, when it is text only, one to edit it and send it again.
 
 ### Desktop app: Arc usage in percent
 
-- Arc now shows how much of your month you have used, and when it resets, instead of a number of Credits: beside Send, above the message box and in Settings. Extra usage you bought is shown on its own line.
+- Arc now shows how much of your month you have used, and when it resets, instead of a number of Credits: in a ring beside Send, in Settings, and above the message box when it runs low. Point at the ring to see extra usage you bought on a line of its own.
 - The model menu shows about how much of your month one answer takes on each model, so you can see which ones cost more before you choose.
 
 ### Desktop app: requests answer to your click as on the Dashboard
@@ -119,19 +135,23 @@ All notable changes to Remote Arc are documented here.
 
 ### Desktop app: a teammate's results appear by themselves in Arc's chat
 
-- When Arc hands work to a teammate, their results now appear in the open chat as soon as they finish. Before, you had to open the chat again to see them. What is left of your Credits is brought up to date then too.
+- When Arc hands work to a teammate, their results now appear in the open chat as soon as they finish. Before, you had to open the chat again to see them. How much of your month is left is brought up to date then too.
 
 ### Desktop app: the Agent's log on This computer
 
-- This computer now shows the Agent's own log, in the colours of its command-line window: each call your AI makes on this computer, how long it took and what went wrong. Expand shows it over the whole window, and Copy puts the lines on the clipboard. The log is read on this computer only and never sent anywhere. On Windows and on a Mac.
+- This computer now shows the Agent's own log, in the colours of its command-line window: each call your AI makes on this computer, how long it took and what went wrong. Expand shows it over the whole page, and Copy puts the lines on the clipboard. The log is read on this computer only and never sent anywhere. On Windows and on a Mac.
+
+### Desktop app: find your time zone in the list
+
+- The long lists in Arc's settings can now be searched, and time zones are named as places, such as "America, New York".
 
 ### Desktop app: it says which system it is for
 
-- Under the RemoteArc name at the top of the sidebar, the app now says Windows or Mac.
+- With the sidebar open, the app now says Windows or Mac under the RemoteArc name.
 
 ### Desktop app: where to find Live Desktop and Agent Orchestration
 
-- This computer now says that Live Desktop, Agent Orchestration and the rest are in the Dashboard on the web, with a link that opens it.
+- This computer now says that Live Desktop and Agent Orchestration are in the Dashboard on the web, with a link that opens it.
 
 ## 0.9.8 - 2026-12-23
 
@@ -159,6 +179,12 @@ All notable changes to Remote Arc are documented here.
 
 - When RemoteArc on this computer is connected but does not answer, the Activity page now says so after a few seconds and offers Try again. Before, the running processes and the undo history were just missing.
 - The app then waits half a minute before it asks again by itself, instead of asking at once. A computer that answers is still asked as often as before.
+
+### Desktop app: Activity says what happened
+
+- The Activity page now says what happened in plain words, as the Dashboard does. Before, some events and tools showed as internal codes instead.
+- When your AI asks you to approve something or to give it a password or key, the row has a grey mark instead of a red cross, because nothing failed. Real failures are still red.
+- Below each row it says only who acted, such as the AI's name, and no longer the tool's name.
 
 ### Agent: a call always gets an answer
 

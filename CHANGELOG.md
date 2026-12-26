@@ -22,6 +22,11 @@ All notable changes to Remote Arc are documented here.
 
 - When Arc or your coding agent asks you a few questions, each answer moves you on to the next one you haven't answered, and answering the last one sends them all. There is no step to check them first. Choosing several options, or writing your own answer, still needs Next or Send. If the answers can't be sent, they stay on the card with Send again.
 
+### Desktop app: Arc reads PowerPoint files
+
+- You can attach a PowerPoint file (.pptx) to a message to Arc. It reads each slide with its tables, chart numbers and notes, and says what it could not read, such as a picture.
+- When you attach an older or another kind of Office file, such as .doc or .odt, Arc tells you what to save it as.
+
 ## 0.9.9 - 2026-12-25
 
 ### Desktop app: questions send when you answer the last one

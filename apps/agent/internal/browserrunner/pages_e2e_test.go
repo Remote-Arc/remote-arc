@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -14,9 +15,9 @@ import (
 // pagesServer serves the kinds of page a step can lead to: plain ones, ones
 // that draw themselves after a request, ones that never stop asking or
 // changing, and forms after which a check comes up. It counts what was sent.
-func pagesServer(t *testing.T) (base string, sent *atomic.Int32) {
+func pagesServer(t *testing.T) (base string, sent *atomic.Int32, shown chan int64) {
 	t.Helper()
-	sent = &atomic.Int32{}
+	sent, shown = &atomic.Int32{}, make(chan int64, 1)
 	// Each page notes when it last changed, and the longest time in which it did
 	// nothing at all, not even its own clock.
 	const diary = `<script>(()=>{const at=()=>performance.now();let last=at();window.diary={changed:0,still:0,until:0};
@@ -40,15 +41,25 @@ setInterval(()=>{const now=at();if(now-last>diary.still)Object.assign(diary,{sti
 	const loadLater = `<main id="m">Loading</main><script>addEventListener('load',()=>setTimeout(()=>fetch('/api/quick').then(r=>r.text()).then(t=>{document.getElementById('m').textContent=t}),%d))</script>`
 	const poll = `<p id="n"></p><script>let n=0;const ask=()=>fetch('/api/poll').then(()=>{document.getElementById('n').textContent='Checked '+(++n)});setInterval(ask,%d);ask()</script>`
 	// What a form's button does. show(kind) brings up the check. An address with
-	// "captcha" in it would count as one, so the pages call theirs a puzzle.
+	// "captcha" in it would count as one, so the pages call theirs a puzzle. With
+	// tell=1 in its address, the page tells the server how long after the submit
+	// it showed the check.
 	const form = `<form><label>Name <input name="name"></label><button type="button" id="b">Send form</button><button type="button" id="other" onclick="document.getElementById('s').textContent='Other done'">Other step</button></form><p id="s"></p><div id="c"></div>
-<script>const show=(kind)=>{top.shownAt=Date.now();document.getElementById('c').innerHTML={puzzle:'<iframe src="/captcha#frame=challenge" width="400" height="400"></iframe>',password:'<label>Password <input type="password"></label>',code:'<label>Code <input autocomplete="one-time-code"></label>'}[kind]};
+<script>const show=(kind)=>{top.shownAt=Date.now();document.getElementById('c').innerHTML={puzzle:'<iframe src="/captcha#frame=challenge" width="400" height="400"></iframe>',password:'<label>Password <input type="password"></label>',code:'<label>Code <input autocomplete="one-time-code"></label>'}[kind];if(q.get('tell'))fetch('/api/shown?after='+(top.shownAt-top.sentAt))};
 const q=new URLSearchParams(location.search),kind=q.get('check');
 document.getElementById('b').onclick=()=>{top.sentAt=Date.now();%s;if(kind)setTimeout(()=>show(kind),q.get('after')||1500)}</script>`
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/quick", answer(200*time.Millisecond, "text/plain", "Quick answer"))
 	mux.HandleFunc("/api/slow", answer(1800*time.Millisecond, "text/plain", "Slow answer"))
 	mux.HandleFunc("/api/poll", answer(20*time.Millisecond, "text/plain", "ok"))
+	mux.HandleFunc("/api/shown", func(w http.ResponseWriter, r *http.Request) {
+		if after, e := strconv.ParseInt(r.URL.Query().Get("after"), 10, 64); e == nil {
+			select {
+			case shown <- after:
+			default:
+			}
+		}
+	})
 	mux.HandleFunc("/api/send", func(w http.ResponseWriter, _ *http.Request) { sent.Add(1); fmt.Fprint(w, "ok") })
 	mux.HandleFunc("/view.js", answer(1500*time.Millisecond, "text/javascript", "document.getElementById('m').textContent='View drawn'"))
 	mux.HandleFunc("/start", page("Start", `<a href="/static">Static page</a> <a href="/slow">Slow page</a> <a href="/polling">Polling page</a> <a href="/counting">Counting page</a> <a href="/after-600">Soon page</a> <a href="/after-1500">Later page</a> <a href="/restless">Restless page</a>
@@ -80,28 +91,29 @@ document.getElementById('code').onclick=()=>{history.pushState({},'','/view-3');
 	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
-	return srv.URL, sent
+	return srv.URL, sent, shown
 }
 
 // pagesTask drives one task over the pages.
 type pagesTask struct {
 	*harness
-	base string
-	sent *atomic.Int32
-	s    *session
-	keys int
+	base  string
+	sent  *atomic.Int32
+	shown chan int64
+	s     *session
+	keys  int
 }
 
 func newPagesTask(t *testing.T) *pagesTask {
 	t.Helper()
 	h, _, _, _ := newHarness(t)
-	base, sent := pagesServer(t)
+	base, sent, shown := pagesServer(t)
 	h.call("browser_runner_start", map[string]any{"task_id": "pages", "allowed_origins": []any{base}, "start_url": base + "/start"})
 	s, e := h.m.get("pages")
 	if e != nil {
 		t.Fatal(e)
 	}
-	return &pagesTask{harness: h, base: base, sent: sent, s: s}
+	return &pagesTask{harness: h, base: base, sent: sent, shown: shown, s: s}
 }
 
 func (p *pagesTask) act(args map[string]any) (map[string]any, time.Duration) {

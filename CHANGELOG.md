@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Agent: checks that come up just after a submit
+
+- On a slow computer, a CAPTCHA, code or password request that appears just after your AI submits a form is no longer missed.
+
 ### Phone app: Arc without a computer
 
 - With no computer linked, Arc's empty page offers what it can do from the phone alone.

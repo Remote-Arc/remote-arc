@@ -46,19 +46,25 @@ type lateWatch struct {
 // It waits for all of lookFor when leaving early could miss one: after a
 // submit on a page that carries a CAPTCHA, even a hidden one, and while
 // nothing has come of the step yet.
-func (s *session) scanAfterAction(ctx context.Context, step afterStep) {
+func (s *session) scanAfterAction(call context.Context, step afterStep) {
 	until := time.Now().Add(lookFor)
 	s.late = lateWatch{untold: s.late.untold}
-	ctx, cancel := context.WithDeadline(ctx, until)
+	ctx, cancel := context.WithDeadline(call, until)
 	defer cancel()
 	// held: the last scan gave a reason to stay.
 	held := step.framed
+	// looked: when the last scan that saw the whole page in time began.
+	var looked time.Time
 	for next := time.Now(); ctx.Err() == nil; {
 		done := !held && s.quiet(ctx, step.mark) && s.hasResult(step.mark)
 		if done || !time.Now().Before(next) {
 			next = time.Now().Add(lookEvery)
 			s.serviceView(ctx)
+			began := time.Now()
 			scan, complete := s.scanBlockers(ctx)
+			if complete && ctx.Err() == nil {
+				looked = began
+			}
 			if len(scan.Blockers) > 0 {
 				s.updateAttention(ctx, scan.Blockers)
 				return
@@ -71,8 +77,34 @@ func (s *session) scanAfterAction(ctx context.Context, step afterStep) {
 			}
 		}
 		if !waitTick(ctx, 100*time.Millisecond) {
-			return
+			break
 		}
+	}
+	s.lookAtTheEnd(call, until, looked, step.key)
+}
+
+// lookAtTheEnd looks once more when the time for a step is over and no scan
+// saw the whole page in its last moments: a browser that stood still for a
+// while held the scans up until it was too late for them. A check it showed in
+// that time is still found. The look has a second of its own, as lookLate's.
+// When the browser is still standing still, the step returns and keepLooking
+// goes on for another lookFor: what it finds reaches the person at once and
+// the AI with its next call.
+func (s *session) lookAtTheEnd(call context.Context, until, looked time.Time, key string) {
+	if call.Err() != nil || !looked.Before(until.Add(-lookEvery)) || !s.live() {
+		return
+	}
+	lookCtx, stop := context.WithTimeout(call, time.Second)
+	scan, complete := s.scanBlockers(lookCtx)
+	stop()
+	if len(scan.Blockers) > 0 {
+		ctx, cancel := context.WithTimeout(call, lookFor)
+		defer cancel()
+		s.updateAttention(ctx, scan.Blockers)
+		return
+	}
+	if !complete {
+		s.keepLooking(time.Now().Add(lookFor), key)
 	}
 }
 

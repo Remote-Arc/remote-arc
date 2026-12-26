@@ -57,7 +57,7 @@ const linear = grant(
 const WORKING = {
   connected: true,
   deviceName: "Chrome on Personal Mac",
-  version: "0.5.0",
+  version: "0.5.1",
   activeTab: { id: 41, title: linear.title, url: linear.url, favIconUrl: linear.favIconUrl },
   activeSite: { origin: "https://linear.app", allowed: true },
   activeGrant: linear,
@@ -502,7 +502,7 @@ try {
 
   // First run, a browser page, and Chinese.
   {
-    const first = await open("popup.html", { state: { connected: false, version: "0.5.0" } });
+    const first = await open("popup.html", { state: { connected: false, version: "0.5.1" } });
     await first.getByRole("heading", { name: "Let your AI work in this browser" }).waitFor();
     await first.getByRole("button", { name: "Connect to RemoteArc" }).click();
     await lastSent(first, "start-pairing");

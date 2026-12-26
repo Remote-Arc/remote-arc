@@ -56,8 +56,8 @@ export const SKILL_USE_CASES = [
       zh: "制作视频与动态图形",
     },
     intro: {
-      en: "Turn an idea into a real film: sports edits, explainers, product launches, animated charts or maps. Find inspiration in the finished video gallery.",
-      zh: "把想法做成真实成片：运动短片、科普、产品宣传、动态图表与地图，从作品画廊寻找灵感。",
+      en: "Turn an idea into a finished video: sports edits, explainers, product launches, animated charts or maps.",
+      zh: "把一个想法做成完整的视频：运动短片、科普、产品宣传、动态图表与地图。",
     },
     prompt: {
       en: "Use RemoteArc on my computer to make a finished video. Infer the brief from my topic, confirm duration and format where missing, read the video skill and automatically prepare the ordinary local rendering dependencies. Create the film, inspect representative frames and sound, and deliver an MP4 plus editable sources. Ask before installing Qwen TTS or ACE-Step.",

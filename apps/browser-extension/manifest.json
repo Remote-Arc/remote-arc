@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "RemoteArc Browser",
-  "version": "0.5.0",
-  "description": "Let your AI work in your own browser on sites you allow, or share single tabs, with every site and tab under your control.",
+  "version": "0.5.1",
+  "description": "Let the AI you already use work in your own Chrome, only on sites you allow. See every step, and pause or stop it at any time.",
   "permissions": [
     "activeTab",
     "alarms",

@@ -13,6 +13,11 @@ All notable changes to Remote Arc are documented here.
 - With no computer linked, Arc's empty page offers what it can do from the phone alone.
 - When Arc reads web pages for you, each site it visited is one line with how many pages it read, and the sites are under its answer to open. When it asks before opening a page, it names the whole address.
 
+### Phone and desktop apps: connect an App from the chat
+
+- When Arc needs an App that you have not connected, its chat shows one card with a button to connect it. Arc then goes on with what you asked.
+- When the sign-in of a connected App such as Gmail has ended, the same card says why and has a button to sign in again.
+
 ### Phone app: allow a command outside your trusted folders
 
 - When your AI asks to run a command in a folder that is not one of the computer's trusted folders, you can read the whole command on your phone too, then allow it once or trust that folder.
@@ -137,6 +142,10 @@ All notable changes to Remote Arc are documented here.
 
 - Arc now shows how much of your month you have used, and when it resets, instead of a number of Credits: in a ring beside Send, in Settings, and above the message box when it runs low. Point at the ring to see extra usage you bought on a line of its own.
 - The model menu shows about how much of your month one answer takes on each model, so you can see which ones cost more before you choose.
+
+### Desktop app: free Arc usage in any chat
+
+- On the Free plan, your free Arc usage now works in any chat until it is used up, not only in the first one. Arc tells you when it is almost used up.
 
 ### Desktop app: requests answer to your click as on the Dashboard
 

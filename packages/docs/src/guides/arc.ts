@@ -35,10 +35,77 @@ export const arcSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "Before a larger task, open Settings → Usage to see the percentage you have used, the day it resets and the limits for each run.",
-        zh: "开始较大的任务前，可以在设置 → 用量中查看已经用了百分之几、哪天重置，以及单次运行限制。",
+        en: "Before a larger task, open Settings → Usage to see the percentage you have used, the day it resets and the limits for one task.",
+        zh: "开始较大的任务前，可以在设置 → 用量中查看已经用了百分之几、哪天重置，以及单个任务上限。",
       },
     ],
+  },
+  {
+    heading: { en: "Try it for free", zh: "先免费用" },
+    text: {
+      en: "An account that has never had a plan or a trial gets a one-time amount of Arc usage, free and without a card. Use it in any chat until it is used up. It does not come back the next month.",
+      zh: "从来没有订阅或试用过的账号，有一份一次性的免费 Arc 用量，不用银行卡。在哪个对话里都能用，用完为止，下个月不会再补。",
+    },
+    paragraphs: [
+      {
+        en: "It runs on Auto, in chats only. What Arc does in routines, agents and teams, Slack and voice commands, and the messages it sends by itself, need Pro, Max or the trial.",
+        zh: "免费用量使用 Auto，只能用在对话里。Arc 在例程、Agent 和团队、Slack、语音指令里做的事，以及它主动发来的消息，需要 Pro、Max 或试用。",
+      },
+    ],
+  },
+  {
+    heading: { en: "Documents Arc makes", zh: "Arc 做的文档" },
+    text: {
+      en: "Ask for a report, a letter or a quote, and Arc puts the finished document under its answer. You can look at it there and download it. No computer has to be connected.",
+      zh: "让 Arc 写报告、信件或报价单，做好的文档会放在回答下面，可以先预览，再下载。不需要连接电脑。",
+    },
+    list: {
+      items: [
+        {
+          en: "You get a Word file. Ask for a PDF, or press PDF, and that is made too: up to 20 a day on a plan or trial, and 3 otherwise.",
+          zh: "默认给你 Word。要 PDF 就告诉 Arc，或者点 PDF：有套餐或在试用时每天最多 20 份，其他情况每天 3 份。",
+        },
+        {
+          en: "Arc can change a document it made. The new version comes under the new answer, and the old one stays.",
+          zh: "Arc 做的文档可以再改。改好的是新的一份，放在新的回答下面，原来那份还在。",
+        },
+        {
+          en: "It does not edit a file you sent. It can make a new document from its words, without its layout and pictures.",
+          zh: "你发来的文件，Arc 不会直接改。它可以用里面的文字做一份新的，不带原来的版式和图片。",
+        },
+        {
+          en: "The files are kept for 30 days after you last download them. After that, press Word or PDF to have them made again. Deleting the chat deletes the document.",
+          zh: "文件从你最后一次下载起保留 30 天。过期以后点一下 Word 或 PDF，会再做一份。删除对话，文档也一起删除。",
+        },
+        {
+          en: "If your phone app shows no button for a file, open the chat at agent.remotearc.app in the phone’s browser.",
+          zh: "手机 App 里如果没有打开文件的按钮，请用手机浏览器打开 agent.remotearc.app 里的这个对话。",
+        },
+      ],
+    },
+  },
+  {
+    heading: { en: "Files you send to Arc", zh: "发给 Arc 的文件" },
+    text: {
+      en: "A message can carry up to three files: PDF, Word (.docx), Excel (.xlsx), text and code files of up to 20 MB, and PNG or JPEG pictures of up to 2 MB.",
+      zh: "一条消息最多带三个文件：PDF、Word（.docx）、Excel（.xlsx）、文本和代码文件每个最大 20 MB，PNG 或 JPEG 图片每张最大 2 MB。",
+    },
+    list: {
+      items: [
+        {
+          en: "Arc reads a long file by section, the parts your question needs. The file says so when Arc can reach only part of it.",
+          zh: "文件很长时，Arc 按章节读，只读问题用得上的部分。如果只能读到一部分，文件上会写明。",
+        },
+        {
+          en: "A PDF can have up to 300 pages.",
+          zh: "PDF 最多 300 页。",
+        },
+        {
+          en: "A file with a password cannot be opened. Send a copy without one. For a scan, send pictures of the pages.",
+          zh: "有密码的文件打不开，请发一份没有密码的。扫描件请发页面的图片。",
+        },
+      ],
+    },
   },
   {
     heading: { en: "Your computers", zh: "你自己的电脑" },
@@ -54,6 +121,29 @@ export const arcSections: DocSection[] = [
     ],
   },
   {
+    heading: { en: "Files in your email", zh: "邮件里的附件" },
+    text: {
+      en: "Ask about a file someone sent to your Gmail, such as when a lease ends, and Arc opens it and answers from it. It reads PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), plain text and CSV files of up to 10 MB, and PDFs of up to 60 pages.",
+      zh: "问到别人发到你 Gmail 里的附件时（例如“合同什么时候到期”），Arc 会打开它，根据里面的内容回答。目前能读 PDF、Word（.docx）、Excel（.xlsx）、PowerPoint（.pptx）、纯文本和 CSV，单个文件最大 10 MB，PDF 最多 60 页。",
+    },
+    list: {
+      items: [
+        {
+          en: "Arc opens a file only when your question needs it, and at most five in one request.",
+          zh: "只有问题用得上时才会打开附件，一次请求最多读 5 个。",
+        },
+        {
+          en: "A scan, a picture or a file with a password has no text Arc can read. It tells you so.",
+          zh: "扫描件、图片和带密码的文件读不出文字，Arc 会直接告诉你。",
+        },
+        {
+          en: "RemoteArc does not keep the file. It keeps the text, encrypted, for 7 days, as it does with the email.",
+          zh: "RemoteArc 不保存附件本身，只加密保存读出的文字，和邮件内容一样 7 天后清除。",
+        },
+      ],
+    },
+  },
+  {
     heading: { en: "Your 7-day trial", zh: "7 天试用" },
     text: {
       en: "Start a 7-day trial of Pro or Max, monthly or yearly, from the pricing page or Settings → Billing. It includes Arc usage for the trial, shown at checkout, and saves a payment method there. When the trial ends it becomes the plan you chose and the card is charged, unless you cancel renewal in Settings → Billing first.",
@@ -66,8 +156,8 @@ export const arcSections: DocSection[] = [
           zh: "每个账号只能试用一次；曾经付费订阅过的账号不能再开始试用。",
         },
         {
-          en: "During the trial you have the chosen plan, with its computers, Apps, routines and hosted models. Daily, model and per-run limits still apply.",
-          zh: "试用期间你拥有所选套餐的电脑、应用、例程和托管模型。每日、模型和单次运行上限仍然适用。",
+          en: "During the trial you have the chosen plan, with its computers, Apps, routines and hosted models. Daily, model and per-task limits still apply.",
+          zh: "试用期间你拥有所选套餐的电脑、应用、例程和托管模型。每日、模型和单个任务上限仍然适用。",
         },
         {
           en: "The trial's Arc usage is the same for Pro and Max, and ends with the trial. No reminder email is sent before the first charge, so cancel in time if you do not want to continue.",

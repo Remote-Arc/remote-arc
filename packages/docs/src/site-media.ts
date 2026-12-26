@@ -12,8 +12,14 @@ export type SiteVideo = {
   posterSha256: string;
   width: number;
   height: number;
+  /** The picture's own height, for a film with black bars above and below: its cover is shown
+   * without them. They stay while it plays, because the subtitles stand in them. */
+  pictureHeight?: number;
   duration: number;
 };
+
+/** How much larger to show a film's cover for its picture to fill the whole frame. */
+export const coverScale = ({ height, pictureHeight = height }: SiteVideo) => height / pictureHeight;
 
 /** The homepage product film, one edition per website language. */
 export const PRODUCT_FILMS: SiteVideo[] = [
@@ -71,7 +77,8 @@ export const PROMO_FILMS: SiteVideo[] = [
 ];
 
 /**
- * Two short story films, shown side by side on /demo. "The Last Domino" is computer generated
+ * Two short story films, shown side by side on /demo and on /use-cases/video-creation (its
+ * list is FILMS in own-films.tsx). "The Last Domino" is computer generated
  * throughout. So are the room and the chair in "The Chair", where the hands on the phone, the
  * hammock and the sunset are licensed stock footage and the voice is synthetic. Every screen
  * is simulated. One edition per language, with the subtitles in the picture.
@@ -86,6 +93,7 @@ export const CHAIR_FILMS: SiteVideo[] = [
     posterSha256: "b7203fec18e2a7b0c1e9af0445eaeee0bd3e56c55c714e205d04ae929f49707f",
     width: 1920,
     height: 1080,
+    pictureHeight: 816,
     duration: 61.6,
   },
   {
@@ -97,6 +105,7 @@ export const CHAIR_FILMS: SiteVideo[] = [
     posterSha256: "7b08c1c14ea0bc61dcffb6aecfa3daa0d929012408bb6d463a0e970ae732e55f",
     width: 1920,
     height: 1080,
+    pictureHeight: 816,
     duration: 68.5,
   },
 ];
@@ -111,6 +120,7 @@ export const LAST_DOMINO_FILMS: SiteVideo[] = [
     posterSha256: "0e8107de99cd7d21125ed4a18959303c151663e89e76cc101ce656a453051a0f",
     width: 1920,
     height: 1080,
+    pictureHeight: 816,
     duration: 50.5,
   },
   {
@@ -122,6 +132,7 @@ export const LAST_DOMINO_FILMS: SiteVideo[] = [
     posterSha256: "0e8107de99cd7d21125ed4a18959303c151663e89e76cc101ce656a453051a0f",
     width: 1920,
     height: 1080,
+    pictureHeight: 816,
     duration: 50.5,
   },
 ];

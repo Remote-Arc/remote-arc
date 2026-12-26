@@ -127,7 +127,6 @@ export function reviewedDocTopics(topics: DocTopic[]): DocTopic[] {
   return topics.flatMap((topic) => {
     const updated = { ...topic };
     if (topic.slug === "connect") {
-      updated.legacyIds = ["start", "model"];
       updated.links = [
         ["/docs/tools", "Browse all tools", "浏览全部工具"],
         ["/docs/mcp", "MCP setup and scopes", "MCP 配置与权限"],

@@ -57,8 +57,12 @@ export const usageAndCostsSections: DocSection[] = [
         zh: "Free 每月包含 10,000 次 AI 调用，读取和改动（编辑文件、执行命令和应用操作）同样计数。自 2026 年 12 月 1 日起，调用用完后 Free 的所有调用都会暂停，直到每月重置，并以 MONTHLY_LIMIT_REACHED 拒绝；想继续使用，可以开始 Pro 试用或升级。Pro 和 Max 没有每月调用上限。",
       },
       {
-        en: "Settings → Usage shows the percentage of your Arc usage you have used and the day it resets. A paid plan does not remove per-run limits or prevent a third-party provider outage. If something fails, keep the Run ID and error code when you ask for help.",
-        zh: "在设置 → 用量里，可以看到 Arc 用量已经用了百分之几、哪天重置。付费套餐不会取消单次运行限制，也不能避免第三方服务故障。遇到失败时，向我们求助请附上 Run ID 和错误代码。",
+        en: "Free also comes with a one-time amount of free Arc usage, for any chat. What Arc does in routines, teams and Slack needs Pro, Max or the trial.",
+        zh: "Free 还有一份一次性的免费 Arc 用量，在哪个对话里都能用。Arc 在例程、团队和 Slack 里做的事，需要 Pro、Max 或试用。",
+      },
+      {
+        en: "Settings → Usage shows the percentage of your Arc usage you have used and the day it resets. A paid plan does not remove per-task limits or prevent a third-party provider outage. If something fails, keep the Run ID and error code when you ask for help.",
+        zh: "在设置 → 用量里，可以看到 Arc 用量已经用了百分之几、哪天重置。付费套餐不会取消单个任务上限，也不能避免第三方服务故障。遇到失败时，向我们求助请附上 Run ID 和错误代码。",
       },
     ],
   },
@@ -106,8 +110,8 @@ export const usageAndCostsSections: DocSection[] = [
           zh: "Free 可以连接 2 台电脑，不能加电脑；Pro 可以连接更多，也可以再加。",
         },
         {
-          en: "Above the limit, extra computers stay paired but paused. Choose which ones stay active on the Devices page.",
-          zh: "超过上限的电脑仍保持配对，但会暂停。可以在「设备」页选择保留哪几台。",
+          en: "Above the limit, extra computers stay paired but paused. Choose which ones stay active on the Devices page. When your plan is about to connect fewer, that page says so up to 31 days before, with the day and the computers that will pause.",
+          zh: "超过上限的电脑仍保持配对，但会暂停。可以在「设备」页选择保留哪几台。套餐能连的电脑快要变少时，这一页会提前最多 31 天写明从哪天起、哪几台会暂停。",
         },
       ],
     },

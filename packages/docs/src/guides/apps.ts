@@ -36,8 +36,8 @@ export const appsSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "Open an App’s Tools tab in Apps to see every supported action and copy a ready-made instruction for your AI. Only the listed actions are supported, not every feature of the provider, and some also depend on what your provider account allows.",
-        zh: "在 Apps 中打开应用的“工具”标签，可以看到所有支持的操作，并复制一段给 AI 的现成指令。只有列出的操作受支持，并不覆盖服务商的全部功能，部分操作还取决于你服务商账号的权限。",
+        en: "Open an App’s Tools tab in Apps to see every supported action and copy a ready-made instruction for your AI. Only the listed actions are supported, not every feature of the provider, and some also depend on what your provider account allows. Arc can also open the files attached to a Gmail message; turn off “Read one email message” and it reads neither.",
+        zh: "在 Apps 中打开应用的“工具”标签，可以看到所有支持的操作，并复制一段给 AI 的现成指令。只有列出的操作受支持，并不覆盖服务商的全部功能，部分操作还取决于你服务商账号的权限。Arc 还能打开 Gmail 邮件里的附件；关掉“Read one email message”，邮件和附件就都读不了。",
       },
       {
         en: "Through MCP, three tools carry every App action: list_apps lists your connected accounts and searches actions by use case, run_app_read_action runs one read-only action, and run_app_write_action runs one change. Your AI client needs the apps:read scope, plus apps:write for changes.",
@@ -89,8 +89,8 @@ export const appsSections: DocSection[] = [
           zh: "检查：确认账号仍可访问。每个具体操作仍需要相应的服务商权限。",
         },
         {
-          en: "Reconnect: use it when permissions are missing or access has expired.",
-          zh: "重新连接：权限不足或授权过期时使用。",
+          en: "Reconnect: use it when permissions are missing or access has expired. While RemoteArc is in Google’s test phase, Google ends each sign-in after 7 days. If a request to Arc runs into that, its chat shows a card to sign in again, and Arc goes on once you have.",
+          zh: "重新连接：权限不足或授权过期时使用。RemoteArc 还在 Google 的测试期间，Google 会让每次授权在 7 天后到期。你交代 Arc 的事如果碰到这种情况，对话里会出现一张重新登录的卡片，登录后 Arc 会接着做。",
         },
         {
           en: "Add account: connect a second account at the same provider.",
@@ -104,24 +104,40 @@ export const appsSections: DocSection[] = [
     },
   },
   {
+    heading: {
+      en: "How many accounts, and signing in again",
+      zh: "能连几个账号，什么时候要重新登录",
+    },
+    text: {
+      en: "Every plan can connect Apps. How many accounts yours can connect is in [the comparison of the plans](/pricing). A routine that uses an App needs Pro or Max.",
+      zh: "每个套餐都能连接应用。你的套餐能连几个账号，见[套餐对比](/pricing)。例程要用到应用，需要 Pro 或 Max。",
+    },
+    paragraphs: [
+      {
+        en: "While the Google Apps are a beta, Google usually asks you to sign in again after 7 days. Apps then says that the account must be reconnected. Reconnect it there with the same account.",
+        zh: "Google 应用还是 Beta 期间，Google 通常每 7 天要你重新登录一次。这时 Apps 里会提示账号需要重新连接。用同一个账号重新连接就行。",
+      },
+    ],
+  },
+  {
     heading: { en: "Manage and delete your Google data", zh: "管理和删除你的 Google 数据" },
     text: {
-      en: "RemoteArc uses what it reads from Gmail, Drive, Calendar, Docs and Sheets only for what you asked, in a chat or a routine, and for From Arc if you turned it on. The contents are encrypted. They cannot be opened after 7 days, and are then removed.",
-      zh: "RemoteArc 从 Gmail、云端硬盘、日历、文档和表格读到的内容，只用于你在对话或例程里交代的事，以及你打开了的“Arc 找你”。这些内容加密保存，7 天后无法再打开，随后被清除。",
+      en: "RemoteArc uses what it reads from Gmail, Drive, Calendar, Docs and Sheets only for what you asked, in a chat or a routine, and for From Arc if you turned it on. The contents are encrypted. They cannot be opened after 7 days, and are then removed, with the documents Arc made in those chats: download one to keep it.",
+      zh: "RemoteArc 从 Gmail、云端硬盘、日历、文档和表格读到的内容，只用于你在对话或例程里交代的事，以及你打开了的“Arc 找你”。这些内容加密保存，7 天后无法再打开，随后被清除。Arc 在这类对话里做的文档也会一起清除，想留着请先下载。",
     },
     list: {
       items: [
         {
-          en: "Delete sooner: open Apps, choose the Google app, choose Delete saved call data on the account, then confirm. In Arc, the answers it gave after reading that account go too. Nothing in your Google account changes.",
-          zh: "提前删除：打开 Apps，选择对应的 Google 应用，在账号上点“删除保存的调用原文”并确认。Arc 在读过这个账号之后写下的回答也会一起删除。你的 Google 账号里不会有任何改动。",
+          en: "Delete sooner: open Apps, choose the Google app, choose Delete saved call data on the account, then confirm. In Arc, the answers it gave and the documents it made after reading that account go too. Nothing in your Google account changes.",
+          zh: "提前删除：打开 Apps，选择对应的 Google 应用，在账号上点“删除保存的调用原文”并确认。Arc 在读过这个账号之后写下的回答和做的文档也会一起删除。你的 Google 账号里不会有任何改动。",
         },
         {
           en: "Disconnect: deletes the saved sign-in, asks Google to withdraw RemoteArc’s access, and deletes the saved contents from that account.",
           zh: "断开连接：删除保存的登录凭证，请 Google 撤回 RemoteArc 的访问权限，并删除从该账号保存的内容。",
         },
         {
-          en: "Check at Google: the Linked apps page of your Google Account lists every app with access. You can remove RemoteArc’s access there at any time.",
-          zh: "在 Google 那边查看：你的 Google 账号的“关联的应用”页面列出所有能访问的应用，随时可以撤销 RemoteArc 的访问权限。",
+          en: "Check at Google: the Linked apps page of your Google Account lists every app with access. You can remove RemoteArc’s access there at any time. RemoteArc then reads nothing new. What it saved is removed after 7 days, or at once when you disconnect the account here.",
+          zh: "在 Google 那边查看：你的 Google 账号的“关联的应用”页面列出所有能访问的应用，随时可以撤销 RemoteArc 的访问权限。撤销后 RemoteArc 不会再读到新内容；已经保存的内容会在 7 天后清除，在这里断开账号则会立即清除。",
         },
         {
           en: "Tasks, memories and files you chose to save are kept until you delete them where they are.",

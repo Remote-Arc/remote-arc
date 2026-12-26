@@ -1,4 +1,11 @@
 import { reviewedDocTopics } from "./documentation-review.js";
+import { commandsSections } from "./guides/commands.js";
+import { connectSections } from "./guides/connect.js";
+import { filesSections } from "./guides/files.js";
+import { permissionsSections } from "./guides/permissions.js";
+import { securitySections } from "./guides/security-and-data.js";
+import { fixAProblemSections } from "./guides/fix-a-problem.js";
+import { installSections } from "./guides/install.js";
 import { installAppSections } from "./guides/install-app.js";
 import { deviceFleetSections } from "./guides/device-fleet.js";
 import { computerUseSections } from "./guides/computer-use.js";
@@ -13,14 +20,29 @@ import { claudeDirectoryTopic } from "./guides/claude-directory.js";
 import { platformDocTopics } from "./platform-docs.js";
 import { REFERENCE_TOPICS } from "./reference-docs.js";
 export type DocCopy = { en: string; zh: string };
+/** A command to run, with what it needs. */
+export type DocCommand = { text: string; note?: DocCopy };
+export const DOC_SYSTEMS = ["macos", "windows", "linux"] as const;
+export type DocSystem = (typeof DOC_SYSTEMS)[number];
 /**
- * One heading of a documentation article. `text` is the opening paragraph;
- * `list` follows it (numbered when `ordered`), then any further `paragraphs`.
+ * One heading of a documentation article. `says` stands under it, then `text`, the
+ * opening paragraph; a
+ * `command` and a `prompt` follow it, then the `list` (numbered when `ordered`)
+ * and any further `paragraphs`, which may lead to one more command, `after`.
  * `note` renders last as a short callout for limits or caveats.
+ *
+ * Copy may hold `code`, **the name of a button** and [a link](/docs/files).
  */
 export type DocSection = {
   heading: DocCopy;
   text: DocCopy;
+  /** The same command everywhere, or one for each system. */
+  command?: DocCommand | Record<DocSystem, DocCommand>;
+  /** Something to ask the AI, with a button that copies it. */
+  prompt?: DocCopy;
+  after?: DocCommand;
+  /** The words by which the reader knows the problem: a part of the message their AI reads. */
+  says?: string;
   list?: { ordered?: boolean; items: DocCopy[] };
   paragraphs?: DocCopy[];
   note?: DocCopy;
@@ -38,27 +60,62 @@ export type DocTopic = {
   sections?: DocSection[];
   links?: string[][];
 };
+/** The address of a section on its page, the same in both languages. */
+export const docSectionId = (section: DocSection) =>
+  section.heading.en
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+/** The words without their marks. */
+const plain = (text: string) =>
+  text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replaceAll("`", "");
+/** The commands of a section, each once. */
+export function docCommands(section: DocSection): DocCommand[] {
+  const { command, after } = section;
+  const all = [...(command ? ("text" in command ? [command] : Object.values(command)) : []), after];
+  return all.filter(
+    (item, at): item is DocCommand =>
+      Boolean(item) && all.findIndex((other) => other?.text === item!.text) === at,
+  );
+}
 /** Plain text of a whole section, for search engines and checks. */
 export function docSectionText(section: DocSection, language: keyof DocCopy): string {
   return [
-    section.text,
-    ...(section.list?.items || []),
-    ...(section.paragraphs || []),
-    ...(section.note ? [section.note] : []),
+    section.says ?? "",
+    section.text[language],
+    ...docCommands(section).flatMap((command) => [command.text, command.note?.[language] ?? ""]),
+    section.prompt?.[language] ?? "",
+    ...(section.list?.items || []).map((item) => item[language]),
+    ...(section.paragraphs || []).map((paragraph) => paragraph[language]),
+    section.note?.[language] ?? "",
   ]
-    .map((copy) => copy[language])
+    .filter(Boolean)
+    .map(plain)
     .join(" ");
 }
 export const DOC_TOPICS: DocTopic[] = [
   ...reviewedDocTopics(
     platformDocTopics([
       {
+        slug: "install",
+        group: "start",
+        title: { en: "Install on a computer", zh: "装到电脑上" },
+        description: {
+          en: "Let your AI work on this computer. It takes about two minutes.",
+          zh: "让 AI 能在这台电脑上工作，大约两分钟。",
+        },
+        sections: installSections,
+      },
+      {
         slug: "install-app",
         group: "start",
-        title: { en: "Install the web app", zh: "安装网页应用" },
+        title: { en: "Phone and web app", zh: "手机和网页应用" },
         description: {
-          en: "Keep your RemoteArc workspace in a dedicated window on your desktop or phone.",
-          zh: "在电脑或手机上，将 RemoteArc 工作空间安装为独立应用。",
+          en: "Approve what AI asks, follow its work and pause it, away from your desk.",
+          zh: "不在电脑前，也能批准 AI 的请求、跟进它的工作，或让它暂停。",
         },
         sections: installAppSections,
       },
@@ -70,23 +127,20 @@ export const DOC_TOPICS: DocTopic[] = [
           zh: "连接你的 AI",
         },
         description: {
-          en: "Set up Remote MCP, pair a computer and choose the AI chat you use.",
-          zh: "配置 Remote MCP、配对电脑，使用你熟悉的 AI 聊天。",
+          en: "Let the AI you already use work with your computer and your Apps.",
+          zh: "让你正在用的 AI 能使用你的电脑和应用。",
         },
-        legacyIds: ["start", "model", "tools"],
+        sections: connectSections,
       },
       {
         slug: "devices",
         group: "start",
-        title: {
-          en: "Devices and permissions",
-          zh: "设备与权限",
-        },
+        title: { en: "What your AI may do", zh: "AI 能做什么" },
         description: {
-          en: "Manage Windows, macOS and Linux computers, trusted locations and background access.",
-          zh: "管理 Windows、macOS、Linux 设备、可信目录和后台连接。",
+          en: "Let an AI do what you want on each computer, and nothing more.",
+          zh: "让 AI 在每台电脑上只做你允许的事。",
         },
-        legacyIds: ["policy"],
+        sections: permissionsSections,
       },
       {
         slug: "device-fleet",
@@ -125,28 +179,22 @@ export const DOC_TOPICS: DocTopic[] = [
       {
         slug: "files",
         group: "work",
-        title: {
-          en: "Files and Undo",
-          zh: "文件与撤销",
-        },
+        title: { en: "Files and Undo", zh: "文件与撤销" },
         description: {
-          en: "Read, edit and share bounded file results with local Undo and revision checks.",
-          zh: "读取、编辑和分享文件结果，使用本地撤销与版本校验。",
+          en: "Let your AI find, read and change files, and take back what you did not want.",
+          zh: "让 AI 找文件、读文件、改文件；不想要的改动可以收回。",
         },
-        legacyIds: ["files"],
+        sections: filesSections,
       },
       {
         slug: "processes",
         group: "work",
-        title: {
-          en: "Commands and recovery",
-          zh: "命令与恢复",
-        },
+        title: { en: "Commands", zh: "命令" },
         description: {
-          en: "Start approved processes, collect output and inspect background recovery.",
-          zh: "执行已授权命令、读取输出，了解后台恢复。",
+          en: "Let your AI run commands for you, the quick ones and those that take hours.",
+          zh: "让 AI 替你运行命令，几秒的和几小时的都行。",
         },
-        legacyIds: ["processes"],
+        sections: commandsSections,
       },
       {
         slug: "browser",
@@ -289,15 +337,12 @@ export const DOC_TOPICS: DocTopic[] = [
       {
         slug: "security",
         group: "understand",
-        title: {
-          en: "Security and data handling",
-          zh: "安全与数据处理",
-        },
+        title: { en: "Security and your data", zh: "安全与你的数据" },
         description: {
-          en: "Understand execution boundaries, stored data, permissions and revocation.",
-          zh: "了解执行边界、数据存储、权限和撤销。",
+          en: "Know who can reach your computer and what passes through us, and close the door when you want.",
+          zh: "清楚谁能连上你的电脑、哪些内容会经过我们，随时可以关上门。",
         },
-        legacyIds: ["sandbox", "data"],
+        sections: securitySections,
         links: [["/security-model", "Security model", "安全模型"]],
       },
       {
@@ -325,14 +370,14 @@ export const DOC_TOPICS: DocTopic[] = [
         slug: "troubleshooting",
         group: "start",
         title: {
-          en: "Troubleshooting",
-          zh: "排查问题",
+          en: "Fix a problem",
+          zh: "解决问题",
         },
         description: {
-          en: "Resolve device, browser, authorization and availability problems.",
-          zh: "排查设备、浏览器、授权及功能可用性问题。",
+          en: "Find the message you got and get back to work. The most common ones come first.",
+          zh: "找到你看到的提示，照着做就能继续。最常见的排在最前。",
         },
-        legacyIds: ["troubleshoot", "limits"],
+        sections: fixAProblemSections,
       },
       {
         slug: "reference",

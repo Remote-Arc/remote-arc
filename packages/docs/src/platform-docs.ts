@@ -3,6 +3,7 @@ import { startHereSections } from "./guides/start-here.js";
 import { architectureSections } from "./guides/architecture.js";
 import { trustSections } from "./guides/trust.js";
 import { memorySections } from "./guides/memory.js";
+import { paymentsSections } from "./guides/payments.js";
 
 const overview: DocTopic = {
   slug: "start-here",
@@ -56,6 +57,16 @@ const trust: DocTopic = {
     ["/docs/feature-map", "Feature map and regressions", "功能地图与回归路径"],
   ],
 };
+const payments: DocTopic = {
+  slug: "payments",
+  group: "understand",
+  title: { en: "Payments and plans", zh: "付款与套餐" },
+  description: {
+    en: "Get a trial or a payment through, and change or end your plan.",
+    zh: "让试用或付款顺利完成，也能随时换套餐或停止续费。",
+  },
+  sections: paymentsSections,
+};
 const memory: DocTopic = {
   slug: "memory",
   group: "understand",
@@ -76,6 +87,7 @@ export function platformDocTopics(existing: DocTopic[]): DocTopic[] {
     overview,
     ...existing.map((topic) => (topic.slug === "architecture" ? architecture : topic)),
     trust,
+    payments,
     memory,
   ];
 }

@@ -107,17 +107,22 @@ func TestHeartbeatPostsOnlyApprovedStatusToAuthenticatedEndpoint(t *testing.T) {
 }
 func TestApprovalPollingStopsWhenCancelled(t *testing.T) {
 	var count atomic.Int32
+	asked := make(chan struct{}, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/device/approvals/pending" {
 			count.Add(1)
 			w.Header().Set("Content-Type", "application/json")
 			w.Write([]byte("[]"))
+			select {
+			case asked <- struct{}{}:
+			default:
+			}
 			return
 		}
 		w.WriteHeader(404)
 	}))
 	defer server.Close()
-	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	client := NewClient()
 	cfg := config.Config{Origin: server.URL, DeviceToken: "test"}
@@ -127,9 +132,16 @@ func TestApprovalPollingStopsWhenCancelled(t *testing.T) {
 		defer close(done)
 		client.PollApprovals(ctx, cfg, &output, func(context.Context, string) (string, error) { return "", errors.New("should not ask") }, nil)
 	}()
+	// Not after a fixed time: a busy machine needs longer than others to ask.
+	select {
+	case <-asked:
+	case <-time.After(30 * time.Second):
+		t.Fatal("it never asked")
+	}
+	cancel()
 	select {
 	case <-done:
-	case <-time.After(time.Second):
+	case <-time.After(30 * time.Second):
 		t.Fatal("polling ignored cancellation")
 	}
 	if count.Load() != 1 {

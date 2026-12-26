@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Desktop app: long web addresses stay inside Arc's question
+
+- When Arc asks before opening a web page, a long address wraps inside the card at every window size, so the whole address and the buttons stay in view.
+
 ### Agent: checks that come up just after a submit
 
 - On a slow computer, a CAPTCHA, code or password request that appears just after your AI submits a form is no longer missed.

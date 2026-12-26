@@ -125,7 +125,9 @@ try {
     () => output.get(viewer)!.includes("tool.done get_file_info"),
     "Second terminal must follow the executing Agent's operation journal",
   );
-  assert.equal(hellos, 1, "A log viewer must not open a second execution connection");
+  // Counted by connection: the Agent says hello again on its own one when a slow computer
+  // took more than three seconds to tell its state (computer_state.go).
+  assert.equal(connections, 1, "A log viewer must not open a second execution connection");
   const safe = start("--safe");
   await waitFor(
     () => safe.exitCode !== null,

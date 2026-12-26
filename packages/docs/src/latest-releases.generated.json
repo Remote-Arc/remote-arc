@@ -1,0 +1,58 @@
+[
+  {
+    "version": "0.9.9",
+    "date": "2026-12-25",
+    "headings": [
+      "Desktop app: questions send when you answer the last one",
+      "Agent: allow a command outside your trusted folders",
+      "Agent: an update that cannot connect goes back by itself",
+      "Agent: important files that your AI deletes can be put back",
+      "Agent: your files go to the Desktop you see",
+      "Agent: a busy screen no longer holds up your AI",
+      "Agent: a pause lasts until you resume",
+      "Desktop app: tables in Arc's answers keep their numbers whole",
+      "Desktop app: its menu says what the pause stops",
+      "Desktop app: updating it does not cut off Live Desktop",
+      "Agent: a lost connection comes back sooner",
+      "Agent: a slow connection stays while a large file goes out",
+      "Agent: one slow command no longer holds up the others",
+      "Desktop app: put back files that your AI deleted",
+      "Agent: writing to a file keeps its Windows line endings",
+      "Agent: Windows paths written other ways",
+      "Agent: folder names on Windows",
+      "Desktop app: your AIs go by the names you gave them",
+      "Desktop app: Arc's answer appears as it is written",
+      "Desktop app: Arc's answers can show charts and diagrams",
+      "Desktop app: Arc usage in percent",
+      "Desktop app: free Arc usage in any chat",
+      "Desktop app: requests answer to your click as on the Dashboard",
+      "Desktop app: a teammate's results appear by themselves in Arc's chat",
+      "Desktop app: the Agent's log on This computer",
+      "Desktop app: find your time zone in the list",
+      "Desktop app: it says which system it is for",
+      "Desktop app: where to find Live Desktop and Agent Orchestration"
+    ]
+  },
+  {
+    "version": "0.9.8",
+    "date": "2026-12-23",
+    "headings": [
+      "Desktop app: closing it no longer takes your computer offline",
+      "Desktop app: the Windows app catches up",
+      "Desktop app: an update also updates the Agent",
+      "Desktop app: see what stops when you pause all AI",
+      "Desktop app: it says when this computer does not answer",
+      "Desktop app: Activity says what happened",
+      "Agent: a call always gets an answer",
+      "Agent: large results arrive on a slow connection",
+      "Agent: browser tasks start on a busy computer",
+      "Agent: browser tasks go on as soon as the page is ready",
+      "Agent: a button that changed is read again before it is pressed",
+      "Agent: links in charts and icons work in browser tasks",
+      "Agent: your AI can edit files with Windows line endings",
+      "Agent: a wrong path is put right in one try",
+      "Agent: your AI knows when a Mac may be waiting for you",
+      "Agent: Safety Guard stops fewer everyday cleanups"
+    ]
+  }
+]

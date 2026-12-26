@@ -24,10 +24,23 @@ export function parseChangelog(markdown) {
       title: titleMatch[1].trim(),
       summary: changes[0],
       changes,
+      headings: [...body.matchAll(/^###\s+(.+)$/gm)].map((match) => match[1].trim()),
     });
   }
 
   return releases;
+}
+
+/**
+ * The newest releases by their headings, for an AI that is asked what is new. Without
+ * "Security", which says nothing.
+ */
+export function latestReleases(releases, count = 2) {
+  return releases.slice(0, count).map(({ version, date, headings }) => ({
+    version,
+    date,
+    headings: headings.filter((heading) => !/^security$/i.test(heading)),
+  }));
 }
 
 export function releaseNotesMarkdown(release) {

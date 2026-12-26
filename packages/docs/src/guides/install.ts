@@ -1,3 +1,4 @@
+import { FIRST_ASK } from "../first-ask.js";
 import type { DocSection } from "../catalog.js";
 
 const SHELL = "curl -fsSL https://remotearc.app/install.sh | sh";
@@ -100,10 +101,7 @@ export const installSections: DocSection[] = [
       en: "Start a new chat in your AI and ask for something small. The first time, it may ask whether it may use RemoteArc.",
       zh: "在你的 AI 里新开一个对话，让它做一件小事。第一次它可能会问能不能使用 RemoteArc。",
     },
-    prompt: {
-      en: "List my computers in RemoteArc, then show the 10 largest files in the Downloads folder of this one.",
-      zh: "列出我在 RemoteArc 里的电脑，再看看这台电脑“下载”文件夹里最大的 10 个文件。",
-    },
+    prompt: FIRST_ASK,
   },
   {
     heading: { en: "Keep it online", zh: "让它保持在线" },

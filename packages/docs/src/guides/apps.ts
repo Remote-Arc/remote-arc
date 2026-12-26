@@ -1,11 +1,17 @@
 import type { DocSection } from "../catalog.js";
 
+/** Who can connect a Google App for now. Told wherever Gmail or Drive is offered. */
+export const GOOGLE_APPS_BETA = {
+  en: "Google Apps are a beta, by application: Gmail, Google Drive, Google Calendar, Google Docs and Google Sheets connect once your application in Apps is approved. Other Google Apps are not available yet.",
+  zh: "Google 应用目前为 Beta，需要申请：Gmail、Google Drive、Google Calendar、Google Docs 和 Google Sheets 在你于 Apps 中提交的申请获批后即可连接。其他 Google 应用暂不可用。",
+};
+
 export const appsSections: DocSection[] = [
   {
     heading: { en: "Connect your own account", zh: "连接自己的账号" },
     text: {
-      en: "Each App connection links one of your own accounts at a provider such as GitHub, Gmail or Linear. Once it is connected, every read and write action RemoteArc supports for that App is available. On the App’s Tools tab you can turn an action off, or have routines wait for your approval before they use it.",
-      zh: "每个应用连接对应你在某个服务商（例如 GitHub、Gmail 或 Linear）的一个账号。连接后，RemoteArc 为该应用支持的读取和写入操作都会可用。你可以在应用的“工具”标签里关掉某个操作，或让例程在使用它之前先等你批准。",
+      en: "Each App connection links one of your own accounts at a provider such as GitHub, Slack or Linear. Once it is connected, every read and write action RemoteArc supports for that App is available. On the App’s Tools tab you can turn an action off, or have routines wait for your approval before they use it.",
+      zh: "每个应用连接对应你在某个服务商（例如 GitHub、Slack 或 Linear）的一个账号。连接后，RemoteArc 为该应用支持的读取和写入操作都会可用。你可以在应用的“工具”标签里关掉某个操作，或让例程在使用它之前先等你批准。",
     },
     list: {
       ordered: true,
@@ -21,12 +27,7 @@ export const appsSections: DocSection[] = [
         },
       ],
     },
-    paragraphs: [
-      {
-        en: "Google Apps are a beta, by application: Gmail, Google Drive, Google Calendar, Google Docs and Google Sheets connect once your application in Apps is approved. Other Google Apps are not available yet.",
-        zh: "Google 应用目前为 Beta，需要申请：Gmail、Google Drive、Google Calendar、Google Docs 和 Google Sheets 在你于 Apps 中提交的申请获批后即可连接。其他 Google 应用暂不可用。",
-      },
-    ],
+    paragraphs: [GOOGLE_APPS_BETA],
   },
   {
     heading: { en: "Ask your AI to use an App", zh: "让 AI 使用应用" },

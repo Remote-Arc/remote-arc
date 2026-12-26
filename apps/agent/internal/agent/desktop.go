@@ -48,25 +48,30 @@ func (a *Agent) startDesktop() (end func()) {
 	return func() {
 		ctx, cancel := context.WithTimeout(context.Background(), desktopReleaseWait)
 		defer cancel()
-		released, saved := a.Desktop.EndAllInput(), a.Desktop.PauseSaved()
+		released, saved := a.Desktop.EndAllInput(), make(chan error, 1)
+		go func() { saved <- a.Desktop.SavePause(ctx) }()
 		select {
 		case <-released:
 		case <-ctx.Done():
 			a.log("warn", "Live Desktop: this computer did not take input while the Agent stopped, so a key or mouse button may still be held. Press and release it at the computer.")
 		}
-		select {
-		case <-saved:
-		case <-ctx.Done():
+		if err := <-saved; err != nil {
+			a.log("warn", "Live Desktop: the Agent stopped before this computer could save whether the AI is paused, so "+a.pauseAfterRestart()+": "+err.Error())
 		}
 	}
 }
 
+// pauseNotSaved is told once when the disk refuses it; the Agent goes on trying.
 func (a *Agent) pauseNotSaved(err error) {
-	then := "it is paused again after the Agent restarts"
+	a.log("warn", "Live Desktop: could not save yet whether the AI is paused, and keeps trying. Until then, "+a.pauseAfterRestart()+": "+err.Error())
+}
+
+// pauseAfterRestart says what comes of a pause or a resume that is not saved.
+func (a *Agent) pauseAfterRestart() string {
 	if a.Desktop.AIPaused() {
-		then = "it is no longer paused after the Agent restarts"
+		return "it is no longer paused after the Agent restarts"
 	}
-	a.log("warn", "Live Desktop: could not save whether the AI is paused, so "+then+": "+err.Error())
+	return "it is paused again after the Agent restarts"
 }
 
 // desktopCapabilities: desktop_control_v1 with desktop control;

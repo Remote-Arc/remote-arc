@@ -192,6 +192,10 @@ func onThisComputer(t *testing.T, variable string) {
 		t.Skip("takes minutes and installs a background service; see " + variable)
 	case "stand-in":
 		t.Setenv("REMOTEARC_HOME", t.TempDir())
+		// An Agent that starts adds itself to the Claude Code and Codex it finds.
+		// The ones of whoever runs this test are left alone.
+		t.Setenv("CLAUDE_CONFIG_DIR", t.TempDir())
+		t.Setenv("CODEX_HOME", t.TempDir())
 		useStandIn(t)
 	case "system":
 		if _, err := os.Stat(config.Dir()); !os.IsNotExist(err) {

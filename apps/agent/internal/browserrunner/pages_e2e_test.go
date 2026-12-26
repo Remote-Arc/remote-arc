@@ -20,8 +20,8 @@ func pagesServer(t *testing.T) (base string, sent *atomic.Int32, shown chan int6
 	sent, shown = &atomic.Int32{}, make(chan int64, 1)
 	// Each page notes when it last changed, and the longest time in which it did
 	// nothing at all, not even its own clock.
-	const diary = `<script>(()=>{const at=()=>performance.now();let last=at();window.diary={changed:0,still:0,until:0};
-new MutationObserver(()=>{diary.changed=at()}).observe(document,{subtree:true,childList:true,characterData:true});
+	const diary = `<script>(()=>{const at=()=>performance.now();let last=at();window.diary={changed:0,gap:0,still:0,until:0};
+new MutationObserver(()=>{const now=at();Object.assign(diary,{changed:now,gap:Math.max(diary.gap,now-diary.changed)})}).observe(document,{subtree:true,childList:true,characterData:true});
 setInterval(()=>{const now=at();if(now-last>diary.still)Object.assign(diary,{still:now-last,until:now});last=now},50)})()</script>`
 	page := func(title, body string) http.HandlerFunc {
 		return func(w http.ResponseWriter, _ *http.Request) {
@@ -176,25 +176,28 @@ func (p *pagesTask) run(script string) string {
 // longer than the site did, and a page did nothing at all for seconds. It must
 // not be mistaken for a step that ends late. A page that polls has something new
 // all the time, and no step waits for that.
-func (p *pagesTask) lastNews() (ago time.Duration, times string) {
+//
+// unchanged is the longest it went without a change. It counts for a page that
+// should never be still: when that page stands still, a step may end.
+func (p *pagesTask) lastNews() (ago, unchanged time.Duration, times string) {
 	p.t.Helper()
 	p.s.mu.Lock()
 	defer p.s.mu.Unlock()
-	out, e := p.s.evaluateMain(p.ctx, `(()=>{const now=performance.now(),d=window.diary||{changed:0,still:0,until:0},had=[...performance.getEntriesByType('navigation').map(e=>['the page',e.requestStart,e.loadEventEnd||now]),
+	out, e := p.s.evaluateMain(p.ctx, `(()=>{const now=performance.now(),d=window.diary||{changed:0,gap:0,still:0,until:0},had=[...performance.getEntriesByType('navigation').map(e=>['the page',e.requestStart,e.loadEventEnd||now]),
 ...performance.getEntriesByType('resource').map(e=>[new URL(e.name).pathname,e.startTime,e.responseEnd])];
-const last=Math.max(d.changed,d.still>500?d.until:0,...had.filter(h=>h[0]!='/api/poll').map(h=>h[2]));
-return {ago:Math.round(now-last),times:had.map(h=>h[0]+' '+Math.round(h[1])+' to '+Math.round(h[2])).join(', ')+', last changed '+Math.round(d.changed)+', did nothing for '+Math.round(d.still)+' until '+Math.round(d.until)+', now '+Math.round(now)}})()`)
+const gap=Math.max(d.gap,now-d.changed),last=Math.max(d.changed,d.still>500?d.until:0,...had.filter(h=>h[0]!='/api/poll').map(h=>h[2]));
+return {ago:Math.round(now-last),gap:Math.round(gap),times:had.map(h=>h[0]+' '+Math.round(h[1])+' to '+Math.round(h[2])).join(', ')+', last changed '+Math.round(d.changed)+', without a change for '+Math.round(gap)+', did nothing for '+Math.round(d.still)+' until '+Math.round(d.until)+', now '+Math.round(now)}})()`)
 	if e != nil {
 		p.t.Fatal(e)
 	}
 	var said struct {
-		Ago   int
-		Times string
+		Ago, Gap int
+		Times    string
 	}
 	if e := json.Unmarshal(out, &said); e != nil {
 		p.t.Fatal(e, string(out))
 	}
-	return time.Duration(said.Ago) * time.Millisecond, said.Times
+	return time.Duration(said.Ago) * time.Millisecond, time.Duration(said.Gap) * time.Millisecond, said.Times
 }
 
 func (p *pagesTask) confirm(evidence string) map[string]any {
@@ -233,7 +236,7 @@ func TestE2EStepsEndWhenThePageIsStill(t *testing.T) {
 			again = false
 			out, took := p.click(c.from, c.role, c.control, c.effect)
 			early := p.leftEarly()
-			since, times := p.lastNews()
+			since, unchanged, times := p.lastNews()
 			text := fmt.Sprint(p.snapshot()["text"])
 			t.Logf("%-26s %5d ms, state %v", c.name, took.Milliseconds(), out["session_state"])
 			if out["session_state"] != StateActive || !strings.Contains(text, c.shows) {
@@ -241,7 +244,7 @@ func TestE2EStepsEndWhenThePageIsStill(t *testing.T) {
 			}
 			if early != c.early {
 				// So soon after the page's last answer, the step had to wait for it.
-				if c.early && since < newPageQuietFor+lookEvery {
+				if c.early && since < newPageQuietFor+lookEvery || !c.early && unchanged >= newPageQuietFor {
 					t.Logf("%s: the page itself was late, in ms: %s", c.name, times)
 				} else if c.early && try < 3 {
 					again = true
@@ -378,13 +381,22 @@ func TestE2ESubmitWithoutAResultWaitsInFull(t *testing.T) {
 func TestE2ECheckAfterAnAnsweredSubmit(t *testing.T) {
 	for _, c := range []struct{ check, kind string }{{"puzzle", "captcha"}, {"password", "sign_in"}, {"code", "otp"}} {
 		t.Run(c.check, func(t *testing.T) {
-			p := newPagesTask(t)
-			out, _ := p.click("/answered", "button", "send form", "submit")
-			if !p.leftEarly() || out["session_state"] != StateActive {
-				t.Fatalf("the answered submit did not return early: %v", out)
+			var p *pagesTask
+			var snap map[string]any
+			// A computer that stood still in between shows the check once the
+			// look-out is over. That proves nothing, so it is done again.
+			for try, inTime := 1, false; !inTime && try <= 3; try++ {
+				p = newPagesTask(t)
+				out, _ := p.click("/answered", "button", "send form", "submit")
+				if !p.leftEarly() || out["session_state"] != StateActive {
+					t.Fatalf("the answered submit did not return early: %v", out)
+				}
+				snap = p.snapshot()
+				p.run(`show('` + c.check + `')`)
+				left := time.Until(p.s.late.until)
+				inTime = left > lookEvery
+				t.Logf("the check was shown with %v of the look-out left", left)
 			}
-			snap := p.snapshot()
-			p.run(`show('` + c.check + `')`)
 			for deadline := time.Now().Add(lookFor + time.Second); len(p.m.PendingAttention()) == 0 && time.Now().Before(deadline); {
 				time.Sleep(50 * time.Millisecond)
 			}

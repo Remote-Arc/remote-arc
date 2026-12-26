@@ -85,7 +85,15 @@ const browser = await chromium.launch();
 // kept, and the worker answers with `state` (or `answers[type]`).
 async function open(
   file,
-  { state = WORKING, language = "en-US", granted = true, answers = {}, local = {}, clock } = {},
+  {
+    state = WORKING,
+    language = "en-US",
+    granted = true,
+    answers = {},
+    local = {},
+    session,
+    clock,
+  } = {},
 ) {
   const page = await browser.newPage({ viewport: { width: 380, height: 600 } });
   // A page whose words depend on the time of day reads a fixed clock; timers keep running.
@@ -94,7 +102,7 @@ async function open(
   page.on("pageerror", (error) => errors.push(error));
   await page.route("https://icons.invalid/**", (route) => route.abort());
   await page.addInitScript(
-    ({ state, language, granted, answers, local }) => {
+    ({ state, language, granted, answers, local, session }) => {
       const changed = [];
       globalThis.__sent = [];
       globalThis.__asked = [];
@@ -128,12 +136,13 @@ async function open(
         },
         storage: {
           local: { get: async (key) => (key in local ? { [key]: local[key] } : {}) },
+          ...(session ? { session: { get: async (key) => ({ [key]: session[key] }) } } : {}),
           onChanged: { addListener: (listener) => changed.push(listener) },
         },
         i18n: { getUILanguage: () => language },
       };
     },
-    { state, language, granted, answers, local },
+    { state, language, granted, answers, local, session },
   );
   await page.goto(base + file);
   page.errors = errors;
@@ -582,6 +591,44 @@ try {
     await fromMenu.getByRole("button", { name: "Allow for 1 hour" }).waitFor();
     assert.equal(await fromMenu.getByRole("radio", { name: "1 hour" }).isChecked(), true);
     await fromMenu.close();
+
+    // Small laptops show about 630 (1366 × 768) and 580 (1280 × 720) pixels of a page. Who
+    // asks, what it may do, how long and the answer all fit there, so nobody has to look for
+    // Allow. The page is in the computer's own font: a wide one, where Inter is missing,
+    // breaks more lines, so there is room for that too.
+    for (const [width, height] of [
+      [1366, 630],
+      [1280, 580],
+    ])
+      for (const language of ["en-US", "zh-CN"]) {
+        const caller = { name: "Claude", code: "K7QX" };
+        const asked = await open("approve.html?origin=" + origin + "&duration=hour", {
+          language,
+          session: {
+            raRequests: {
+              shop: {
+                origin: "https://admin.shopify.com",
+                at: Date.now(),
+                purpose: "open",
+                caller,
+              },
+            },
+          },
+        });
+        await asked.setViewportSize({ width, height });
+        await asked.getByText("K7QX").waitFor();
+        assert.equal(await asked.locator("#ends").isVisible(), true);
+        const ends = async () => {
+          const answer = await asked.locator("#allow").boundingBox();
+          return answer.y + answer.height;
+        };
+        const end = await ends();
+        assert.ok(end <= height, `${language}, ${height}: Allow ends at ${end}`);
+        await asked.addStyleTag({ content: "body { letter-spacing: 0.06em; }" });
+        const wide = await ends();
+        assert.ok(wide <= height, `${language}, ${height}, in a wide font: Allow ends at ${wide}`);
+        await asked.close();
+      }
 
     const later = await open("approve.html?origin=" + origin, { language: "zh-CN" });
     await later.getByRole("heading", { name: "允许 AI 在 admin.shopify.com 上工作？" }).waitFor();

@@ -1,3 +1,4 @@
+import { FIRST_ASK } from "../first-ask.js";
 import type { DocCopy, DocSection } from "../catalog.js";
 
 const copy = (en: string, zh: string): DocCopy => ({ en, zh });
@@ -64,8 +65,8 @@ export const connectSections: DocSection[] = [
           "一台电脑，用来处理文件、命令和程序：[在电脑上装好 RemoteArc](/docs/install)。",
         ),
         copy(
-          "An App, such as Gmail or GitHub: [connect your account](/docs/apps). No computer is needed for that.",
-          "一个应用，例如 Gmail 或 GitHub：[连接你的账号](/docs/apps)。这不需要电脑。",
+          "An App, such as GitHub or Slack: [connect your account](/docs/apps). No computer is needed for that.",
+          "一个应用，例如 GitHub 或 Slack：[连接你的账号](/docs/apps)。这不需要电脑。",
         ),
       ],
     },
@@ -76,10 +77,7 @@ export const connectSections: DocSection[] = [
       "Start a new chat, so that the AI sees RemoteArc, and paste this.",
       "新开一个对话，这样 AI 才看得到 RemoteArc，再把这句话贴进去。",
     ),
-    prompt: copy(
-      "List my computers in RemoteArc and tell me which of them are online.",
-      "列出我在 RemoteArc 里的电脑，告诉我哪些在线。",
-    ),
+    prompt: FIRST_ASK,
     paragraphs: [
       copy(
         "If it cannot see RemoteArc or finds no computer, [Fix a problem](/docs/troubleshooting#your-ai-finds-no-computer) says what to do.",

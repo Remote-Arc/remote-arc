@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { parseChangelog, releaseNotesMarkdown } from "./release-content.mjs";
+import { latestReleases, parseChangelog, releaseNotesMarkdown } from "./release-content.mjs";
 
 const root = new URL("../", import.meta.url);
 const changelogPath = new URL("CHANGELOG.md", root);
@@ -211,6 +211,12 @@ if (publicReadme !== undefined && !publicReadme.includes(installStart))
   throw new Error("Public README native install markers are missing");
 const expectedPublicReadme = publicReadme === undefined ? undefined : withNativeBlock(publicReadme);
 
+const latestPath = new URL("packages/docs/src/latest-releases.generated.json", root);
+const latestJson = existsSync(latestPath)
+  ? readFileSync(latestPath, "utf8").replaceAll("\r\n", "\n")
+  : "";
+const expectedLatest = JSON.stringify(latestReleases(releases), null, 2) + "\n";
+
 // The desktop app's version follows the Agent's: its installers are published
 // to the same release, and publish-desktop-*.yml refuse to build when these
 // differ (docs/desktop-app.md). A release candidate leaves them on the stable
@@ -251,6 +257,7 @@ if (mode === "--check") {
     expected !== readme ||
     expectedRootReadme !== rootReadme ||
     expectedPublicReadme !== publicReadme ||
+    expectedLatest !== latestJson ||
     cliLicense !== rootLicense
   ) {
     console.error("Release or native download documentation is out of sync with CHANGELOG.md");
@@ -264,5 +271,6 @@ if (mode !== "--write") throw new Error("Unknown mode: " + mode);
 if (expected !== readme) writeFileSync(cliReadmePath, expected);
 if (expectedRootReadme !== rootReadme) writeFileSync(rootReadmePath, expectedRootReadme);
 if (expectedPublicReadme !== publicReadme) writeFileSync(publicReadmePath, expectedPublicReadme);
+if (expectedLatest !== latestJson) writeFileSync(latestPath, expectedLatest);
 if (cliLicense !== rootLicense) writeFileSync(cliLicensePath, rootLicense);
 console.log("synced release docs for " + cliPackage.name + " " + latest.version);

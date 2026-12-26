@@ -10,8 +10,8 @@ export const startHereSections: DocSection[] = [
     list: {
       items: [
         {
-          en: "Arc is the hosted personal agent at agent.remotearc.app. RemoteArc runs the model for you, so you do not need a model API key. Every account gets one-time free usage, no card needed. Pro and Max include Arc usage every month: start a 7-day trial of either with a payment method, or subscribe, from the pricing page or Settings → Billing.",
-          zh: "Arc 是 agent.remotearc.app 上的托管个人智能体。模型由 RemoteArc 运行，你不需要模型 API Key。每个账号都有一次性的免费用量，不用绑卡。Pro 和 Max 每月都有一份 Arc 用量：可在价格页或“设置 → 套餐与账单”中绑卡开始 7 天试用，或直接订阅。",
+          en: "Arc is the hosted personal agent at agent.remotearc.app. RemoteArc runs the model for you, so you do not need a model API key. A new account can try Arc for free, once, with no card. Pro and Max include Arc usage every month: start a 7-day trial of either with a payment method, or subscribe, from the pricing page or Settings → Billing.",
+          zh: "Arc 是 agent.remotearc.app 上的托管个人智能体。模型由 RemoteArc 运行，你不需要模型 API Key。新账号可以先免费用一点 Arc，只有一次，不用绑卡。Pro 和 Max 每月都有一份 Arc 用量：可在价格页或“设置 → 套餐与账单”中绑卡开始 7 天试用，或直接订阅。",
         },
         {
           en: "Connect exposes your authorized Apps and computers to an AI client you already use, such as ChatGPT, Claude, Cursor or Codex, through one Remote MCP endpoint. Your client does the reasoning; RemoteArc checks permissions and carries out the tool calls.",

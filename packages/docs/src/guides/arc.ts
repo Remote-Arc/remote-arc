@@ -123,8 +123,8 @@ export const arcSections: DocSection[] = [
   {
     heading: { en: "Files in your email", zh: "邮件里的附件" },
     text: {
-      en: "Ask about a file someone sent to your Gmail, such as when a lease ends, and Arc opens it and answers from it. It reads PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), plain text and CSV files of up to 10 MB, and PDFs of up to 60 pages.",
-      zh: "问到别人发到你 Gmail 里的附件时（例如“合同什么时候到期”），Arc 会打开它，根据里面的内容回答。目前能读 PDF、Word（.docx）、Excel（.xlsx）、PowerPoint（.pptx）、纯文本和 CSV，单个文件最大 10 MB，PDF 最多 60 页。",
+      en: "Ask about a file someone sent to your Gmail, such as when a lease ends, and Arc opens it and answers from it. It reads PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), plain text and CSV files of up to 10 MB, and PDFs of up to 60 pages. Google Apps are a beta: [apply in Apps](/docs/apps), and connect once you are approved.",
+      zh: "问到别人发到你 Gmail 里的附件时（例如“合同什么时候到期”），Arc 会打开它，根据里面的内容回答。目前能读 PDF、Word（.docx）、Excel（.xlsx）、PowerPoint（.pptx）、纯文本和 CSV，单个文件最大 10 MB，PDF 最多 60 页。Google 应用是 Beta，要先[在 Apps 里申请](/docs/apps)，批准后才能连接。",
     },
     list: {
       items: [

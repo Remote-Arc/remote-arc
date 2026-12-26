@@ -4,11 +4,13 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktop"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/journal"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 )
 
@@ -21,7 +23,7 @@ func oneRun(t *testing.T, owner func(a *Agent)) (paused bool) {
 	if err := config.Save(saved); err != nil {
 		t.Fatal(err)
 	}
-	a := New(saved, "test", false, nil)
+	a := New(saved, "test", false, &journal.Journal{Dir: filepath.Join(config.Dir(), "log")})
 	a.Desktop = desktop.NewOn(&ownerScreen{})
 	connecting := make(chan bool, 1)
 	var once sync.Once
@@ -42,10 +44,21 @@ func oneRun(t *testing.T, owner func(a *Agent)) (paused bool) {
 	cancel()
 	select {
 	case <-ended:
-	case <-time.After(10 * time.Second):
+	case <-time.After(desktopReleaseWait + 10*time.Second):
 		t.Fatal("the Agent did not end")
 	}
+	a.Journal.Settle()
 	return paused
+}
+
+// logged is what the Agent of the last oneRun wrote in its log.
+func logged(t *testing.T) string {
+	t.Helper()
+	written, err := os.ReadFile(filepath.Join(config.Dir(), "log", "events.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(written)
 }
 
 func TestARestartDoesNotResumeTheAI(t *testing.T) {
@@ -75,23 +88,66 @@ func TestARestartDoesNotResumeTheAI(t *testing.T) {
 	}
 }
 
-func TestTheAgentSavesAPauseTheDiskRefusedBeforeItEnds(t *testing.T) {
-	t.Setenv("REMOTEARC_HOME", t.TempDir())
+// refusedPause pauses the AI while a folder is where the mark goes, so that the
+// disk does not take it. It returns what lets the disk take it.
+func refusedPause(t *testing.T, a *Agent) (accept func()) {
+	t.Helper()
 	inTheWay := filepath.Join(config.AIPausePath(), "in the way")
-	oneRun(t, func(a *Agent) {
-		if err := os.MkdirAll(inTheWay, 0o700); err != nil {
-			t.Fatal(err)
-		}
-		a.SetAIPaused(true)
-		<-a.Desktop.PauseSaved()
-		if _, err := os.Lstat(inTheWay); err != nil || !a.Desktop.AIPaused() {
-			t.Fatalf("paused %v, the disk took it: %v", a.Desktop.AIPaused(), err)
-		}
+	if err := os.MkdirAll(inTheWay, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	a.SetAIPaused(true)
+	<-a.Desktop.PauseSaved()
+	if _, err := os.Lstat(inTheWay); err != nil || !a.Desktop.AIPaused() {
+		t.Fatalf("paused %v, the disk took it: %v", a.Desktop.AIPaused(), err)
+	}
+	return func() {
 		if err := os.RemoveAll(config.AIPausePath()); err != nil {
-			t.Fatal(err)
+			t.Error(err)
 		}
-	})
-	if _, err := os.Lstat(config.AIPausePath()); err != nil {
-		t.Fatalf("the pause is lost with the Agent: %v", err)
+	}
+}
+
+// endWait sets how long the Agent may take at its end.
+func endWait(t *testing.T, wait time.Duration) {
+	t.Helper()
+	usual := desktopReleaseWait
+	desktopReleaseWait = wait
+	t.Cleanup(func() { desktopReleaseWait = usual })
+}
+
+func TestTheAgentSavesAPauseTheDiskRefusedBeforeItEnds(t *testing.T) {
+	for name, after := range map[string]time.Duration{
+		"the disk takes it before the end": 0,
+		// Such as a folder that is deleted and still open in another program.
+		"the disk takes it a little later": 500 * time.Millisecond,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("REMOTEARC_HOME", t.TempDir())
+			endWait(t, time.Minute) // how long it may take is another test
+			accepted := make(chan struct{})
+			oneRun(t, func(a *Agent) {
+				accept := refusedPause(t, a)
+				if after == 0 {
+					accept()
+					close(accepted)
+					return
+				}
+				time.AfterFunc(after, func() { defer close(accepted); accept() })
+			})
+			<-accepted
+			if info, err := os.Lstat(config.AIPausePath()); err != nil || info.IsDir() {
+				t.Fatalf("the pause is lost with the Agent: %v\n%s", err, logged(t))
+			}
+		})
+	}
+}
+
+func TestADiskThatTakesNoPauseDoesNotKeepTheAgentFromEnding(t *testing.T) {
+	t.Setenv("REMOTEARC_HOME", t.TempDir())
+	endWait(t, 50*time.Millisecond)
+	oneRun(t, func(a *Agent) { refusedPause(t, a) })
+	if log := logged(t); !strings.Contains(log, "stopped before this computer could save whether the AI is paused, so it is no longer paused after the Agent restarts") {
+		t.Fatalf("the log does not say that the pause is lost:\n%s", log)
 	}
 }

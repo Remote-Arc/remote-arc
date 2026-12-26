@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Agent: your pause of the AI on a busy computer
+
+- On a computer whose disk is slow or busy, the Agent now saves your pause of the AI, or your resume, as soon as the disk takes it.
+
 ### Agent: checks that come up just after a submit
 
 - On a slow computer, a CAPTCHA, code or password request that appears just after your AI submits a form is no longer missed.

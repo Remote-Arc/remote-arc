@@ -1,8 +1,10 @@
 package desktop
 
 import (
+	"context"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 )
@@ -157,6 +159,78 @@ func TestAPauseThatCannotBeSavedStillCounts(t *testing.T) {
 	if <-m.PauseSaved(); !exists(path) {
 		t.Fatal("not saved once the disk takes it")
 	}
+}
+
+// The Agent can go on for days after a pause the disk refused, and need not end
+// in a way that lets it save anything.
+func TestAPauseTheDiskRefusedIsSavedByItself(t *testing.T) {
+	folder := filepath.Join(t.TempDir(), "agent")
+	path := filepath.Join(folder, "ai-paused")
+	m, failures := kept(t, path)
+	if err := os.WriteFile(folder, []byte("in the way"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	m.PauseAI()
+	failure(t, failures)
+	for range 3 {
+		<-m.PauseSaved()
+	}
+	if len(failures) != 0 {
+		t.Fatal("told again about the same refusal")
+	}
+	if err := os.Remove(folder); err != nil {
+		t.Fatal(err)
+	}
+	onDisk(t, path, true) // and nobody asks for it any more
+	<-m.ResumeAI()
+	onDisk(t, path, false)
+	if len(failures) != 0 {
+		t.Fatal(<-failures)
+	}
+}
+
+func TestTheEndTriesUntilTheDiskTakesThePause(t *testing.T) {
+	folder := filepath.Join(t.TempDir(), "agent")
+	path := filepath.Join(folder, "ai-paused")
+	m, failures := kept(t, path)
+	if err := os.WriteFile(folder, []byte("in the way"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	m.PauseAI()
+	failure(t, failures)
+	time.AfterFunc(300*time.Millisecond, func() { _ = os.Remove(folder) })
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	if err := m.SavePause(ctx); err != nil || !exists(path) {
+		t.Fatalf("at the end of the Agent: %v, on disk %v", err, exists(path))
+	}
+}
+
+func TestTheEndDoesNotWaitForeverForTheDisk(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ai-paused")
+	m, _ := kept(t, path)
+	mark := m.ctl.mark.Load()
+	mark.mu.Lock() // the disk does not answer
+	release := sync.OnceFunc(mark.mu.Unlock)
+	defer release()
+	m.PauseAI()
+	short := func() (err error) {
+		ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+		defer cancel()
+		atOnce(t, "the end of the Agent", func() { err = m.SavePause(ctx) })
+		return err
+	}
+	if short() == nil {
+		t.Fatal("it says that the disk has a pause it never took")
+	}
+	// The file is there and only its flush goes on: a restart finds it.
+	mark.there.Store(true)
+	if err := short(); err != nil {
+		t.Fatalf("the pause is on the disk: %v", err)
+	}
+	mark.there.Store(false)
+	release()
+	<-m.PauseSaved()
 }
 
 // The other way round the AI is paused again after a restart: the owner

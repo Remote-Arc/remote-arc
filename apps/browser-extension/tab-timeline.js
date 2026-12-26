@@ -131,15 +131,12 @@ export function ballSummary(steps = [], lang) {
   };
 }
 
-/** "Step {n}": the ball puts the number in itself, as it changes with each step. */
-export const stepWords = () => say("ball.step", { n: "{n}" });
-
 function tellBall(tabId, steps) {
   chrome.tabs
     .sendMessage(Number(tabId), {
       source: "remote-arc-browser",
       tool: "ra_ball",
-      arguments: { step: ballSummary(steps), words: { step: stepWords() } },
+      arguments: { step: ballSummary(steps), words: { step: say("ball.step") } },
     })
     .catch(() => undefined);
 }

@@ -68,31 +68,25 @@ export const installSections: DocSection[] = [
   {
     heading: { en: "Choose what your AI may do", zh: "选择 AI 能做什么" },
     text: {
-      en: "Once the computer is connected, the same page asks what AI may do on it, and in which folder. Everything starts on. Turn off what you do not want.",
-      zh: "电脑连上以后，同一个页面会问 AI 在这台电脑上能做什么、能在哪个文件夹里做。一开始全部打开，不想要的关掉就行。",
+      en: "The same page asks what AI may do here, and which folder it may change. You can change it at any time in the Dashboard: **Devices**, the computer, **AI access**.",
+      zh: "同一个页面会问 AI 在这台电脑上能做什么、能改哪个文件夹。以后随时可以在 Dashboard 里改：“设备”、这台电脑、“AI 权限”。",
     },
     list: {
       items: [
         {
-          en: "**Read access** lists folders, reads files and sees what is running. It is always on and changes nothing.",
-          zh: "“读取权限”：列出文件夹、读文件、看正在运行的程序。始终开启，什么都不改。",
+          en: "**Read only** lists folders, reads files and sees what is running. It changes nothing.",
+          zh: "“只读”：列出文件夹、读文件、看正在运行的程序。什么都不改。",
         },
         {
-          en: "**File editing** creates and changes files in the folder you choose. [Undo](/docs/files) can take a change back.",
-          zh: "“文件编辑”：在你选的文件夹里新建和修改文件。改动可以[撤销](/docs/files)。",
+          en: "**Edit files** also creates and changes files in the folders you trust. [Undo](/docs/files) can take a change back.",
+          zh: "“可改文件”：还能在你信任的文件夹里新建和修改文件。改动可以[撤销](/docs/files)。",
         },
         {
-          en: "**Terminal access** runs commands, with the rights of your own user on that computer. Undo cannot take back what a command does.",
-          zh: "“终端权限”：运行命令，权限和你在这台电脑上的用户一样。命令做的事不能撤销。",
+          en: "**Full access** also runs commands, with the rights of your own user on that computer.",
+          zh: "“完全访问”：还能运行命令，权限和你在这台电脑上的用户一样。",
         },
       ],
     },
-    paragraphs: [
-      {
-        en: "You can change it at any time in the Dashboard: **Devices**, the computer, **AI access**. The guide [What your AI may do](/docs/devices) says what each level there turns on.",
-        zh: "以后随时可以在 Dashboard 里改：“设备”、这台电脑、“AI 权限”。那里的每个级别会打开什么，见[AI 能做什么](/docs/devices)。",
-      },
-    ],
   },
   {
     heading: { en: "Try it", zh: "试一试" },

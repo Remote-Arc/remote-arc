@@ -1,7 +1,7 @@
 import { originOf, siteKey } from "./origins.js";
 import { siteAllowed } from "./site-access.js";
 import { say } from "./strings.js";
-import { ballSummary, stepWords, timelineOf } from "./tab-timeline.js";
+import { ballSummary, timelineOf } from "./tab-timeline.js";
 
 // The ball on the edge of a shared tab's page (page-ball.js). It shows that
 // the AI may use the page and what it did last; a click opens the side
@@ -55,7 +55,7 @@ export async function showBall(grant, url, inject) {
       open: say("ball.open"),
       hide: say("ball.hide"),
       idle: say("ball.idle"),
-      step: stepWords(),
+      step: say("ball.step"),
     },
     step: ballSummary(await timelineOf(grant.tabId)),
   });

@@ -52,7 +52,7 @@ const STEPS = [
 ];
 const WORKING = {
   connected: true,
-  version: "0.5.1",
+  version: "0.5.0",
   grants: [portal],
   hold: { all: false, tabs: [] },
   activity: { 41: { kind: "fill", at: now } },

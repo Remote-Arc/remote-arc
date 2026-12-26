@@ -342,7 +342,7 @@ assert.match(workerSource, /const grants = new Map\(\)/);
 assert.doesNotMatch(workerSource, /MAX_SHARED_TABS|sharedTabsLimit|grantLimit/);
 
 const manifest = JSON.parse(fs.readFileSync(new URL("./manifest.json", import.meta.url), "utf8"));
-assert.equal(manifest.version, "0.5.1");
+assert.equal(manifest.version, "0.5.0");
 // tabs lets Share all tabs see which sites a window's tabs are on, so Chrome
 // can be asked for them in one prompt. The AI still sees only shared tabs.
 // alarms ends a site allowed for a limited time, even while the worker sleeps.
@@ -1734,8 +1734,6 @@ assert.equal(
     { ...balls(70).at(-1).arguments.step },
     { text: "Clicked “Place order”", count: 4 },
   );
-  // The ball puts the number in itself, so the words keep the place for it.
-  assert.equal(balls(70).at(-1).arguments.words.step, "Step {n}");
 
   // What the AI asked the user to do, and that they did it.
   await run("browser_act", { tab_id: 70, action: "ask_help", help: "Sign in" });
@@ -1755,7 +1753,6 @@ assert.equal(
   assert.equal(shown.show, true);
   assert.equal(shown.top, 0.35);
   assert.equal(shown.words.hide, "Hide on this site");
-  assert.equal(shown.words.step, "Step {n}");
   assert.deepEqual({ ...shown.step }, { text: "You did the step", count: 6 });
 
   // Not on a page the tab moved to on a site that is not allowed.
@@ -2130,7 +2127,6 @@ assert.equal(
     "tab-help.js",
     "side-ball.js",
     "side-panel-view.js",
-    "tab-timeline.js",
     "page-menu.js",
   ]) {
     const source = fs.readFileSync(new URL("./" + file, import.meta.url), "utf8");

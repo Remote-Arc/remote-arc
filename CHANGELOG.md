@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Desktop and phone apps: long answers from Arc
+
+- A long answer from Arc starts with what you need to decide and what to do next; the rest is folded under a title you can open. Anything over budget, sold out, not booked or not checked always stays above the fold.
+
 ### Desktop app: long web addresses stay inside Arc's question
 
 - When Arc asks before opening a web page, a long address wraps inside the card at every window size, so the whole address and the buttons stay in view.
@@ -60,6 +64,10 @@ All notable changes to Remote Arc are documented here.
 
 - You can attach a PowerPoint file (.pptx) to a message to Arc. It reads each slide with its tables, chart numbers and notes, and says what it could not read, such as a picture.
 - When you attach an older or another kind of Office file, such as .doc or .odt, Arc tells you what to save it as.
+
+### Desktop app: a computer that was never connected
+
+- The first time you open the app on a computer that has never been connected, it says "Not connected yet" and shows only how to sign in and connect it, in one column. The Agent's log and the other cards appear once it is connected.
 
 ## 0.9.9 - 2026-12-25
 

@@ -48,6 +48,16 @@ pub fn home_from(
         .ok_or_else(|| "HOME_NOT_SET".to_string())
 }
 
+/// Whether this computer was ever connected: the Agent saves its pairing in
+/// `~/.remotearc/config.json` (an older one in `~/.remote-link/config.json`)
+/// and removes it when the pairing is reset (packages/execution-core/config).
+/// Only whether the file is there: the device token in it is never read.
+pub fn paired(home: &Path) -> bool {
+    [".remotearc", ".remote-link"]
+        .iter()
+        .any(|dir| home.join(dir).join("config.json").is_file())
+}
+
 pub fn control_path(home: &Path) -> PathBuf {
     home.join(".remotearc").join("agent").join("control.json")
 }
@@ -228,6 +238,27 @@ mod tests {
             home_from(vars(&[("HOME", "/home/sam")]), true),
             Err("HOME_NOT_SET".into())
         );
+    }
+
+    #[test]
+    fn paired_once_the_agent_saved_its_pairing() {
+        let home = std::env::temp_dir().join(format!("ra-desktop-paired-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        std::fs::create_dir_all(home.join(".remotearc/agent")).unwrap();
+        assert!(
+            !paired(&home),
+            "a new install has only the Agent's own folder"
+        );
+        std::fs::create_dir_all(home.join(".remote-link")).unwrap();
+        std::fs::write(home.join(".remote-link/config.json"), "{}").unwrap();
+        assert!(paired(&home), "an older Agent's pairing counts");
+        std::fs::remove_file(home.join(".remote-link/config.json")).unwrap();
+        std::fs::create_dir_all(home.join(".remotearc/config.json")).unwrap();
+        assert!(!paired(&home), "a folder by that name is not a pairing");
+        std::fs::remove_dir(home.join(".remotearc/config.json")).unwrap();
+        std::fs::write(home.join(".remotearc/config.json"), "{}").unwrap();
+        assert!(paired(&home));
+        std::fs::remove_dir_all(&home).unwrap();
     }
 
     #[test]

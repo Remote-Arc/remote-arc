@@ -27,6 +27,12 @@ const idleButton = {
   message: 'This button does nothing: give it onClick, or type="submit" in a form.',
 };
 
+// React's own lazy() shows an error when a release has taken the view's files away.
+const bareLazy = {
+  selector: 'CallExpression:matches([callee.name="lazy"], [callee.property.name="lazy"])',
+  message: "Use lazyView from lib/lazy-view.ts.",
+};
+
 const input = (type) =>
   `JSXOpeningElement[name.name="input"]:has(JSXAttribute[name.name="type"][value.value="${type}"])`;
 const browserControls = [
@@ -124,14 +130,14 @@ export default defineConfig(
   },
   {
     files: ["apps/ui/src/**/*.tsx"],
-    rules: { "no-restricted-syntax": ["error", idleButton] },
+    rules: { "no-restricted-syntax": ["error", idleButton, bareLazy] },
   },
   {
     // One look for every control (docs/design/): the browser's own is drawn in
     // components/ alone, and everything else uses what is there.
     files: ["apps/ui/src/**/*.{ts,tsx}"],
     ignores: ["apps/ui/src/components/**"],
-    rules: { "no-restricted-syntax": ["error", idleButton, ...browserControls] },
+    rules: { "no-restricted-syntax": ["error", idleButton, bareLazy, ...browserControls] },
   },
   {
     // A question is asked with useConfirm or useAskText (hooks/use-confirm.ts).

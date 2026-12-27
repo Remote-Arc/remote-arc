@@ -58,8 +58,8 @@ export const agentOrchestrationSections: DocSection[] = [
           zh: "确认仓库位于这台电脑的可信写入位置之内（Dashboard >“设备”）。",
         },
         {
-          en: "In Devices, choose Full access for the computer. Agent Orchestration starts and runs each agent with terminal commands, which the Read only and Edit files presets leave off. With either of them, the workspace preflight says a tool the agent needs is turned off, and the agent cannot start.",
-          zh: "在“设备”中为这台电脑选择“完全访问”预设。启动和运行都要用到终端命令，而“只读”和“可改文件”预设都没有开启终端；选了其中任何一个，工作区预检都会提示缺少需要的工具，也无法启动。",
+          en: "Let AI run commands on that computer. Every agent runs with terminal commands, which the Read only and Edit files presets in Devices leave off. With either of them, the workspace preflight says so before you start, and Allow commands turns them on there. The other AIs you have connected can then run commands on that computer too; turn Terminal off again in Devices whenever you like.",
+          zh: "允许 AI 在这台电脑上运行命令。每个 Agent 都要用到终端命令，而“设备”里的“只读”和“可改文件”预设都没有开启终端；选了其中任何一个，工作区预检会在启动前告诉你，点“允许运行命令”就能在那里打开。打开后，你连上的其他 AI 也能在这台电脑上运行命令；随时可以在“设备”里重新关掉终端。",
         },
         {
           en: "In the Dashboard, open Agent Orchestration and choose + (New agent) to open the Launchpad. Under New agent, pick the agent and its mode, write what it should do, and choose the computer and repository. Under Parallel, give several agents a shared objective and each its own task, computer and model; they start together, each in its own worktree. Agents started together form a group: the list on the left shows them under one heading, with Open all to show them side by side, and while two or more of them are in view, Message all opens one message that reaches every agent of the group.",
@@ -85,15 +85,15 @@ export const agentOrchestrationSections: DocSection[] = [
       zh: "独立 worktree，或直接在文件夹中",
     },
     text: {
-      en: "By default each agent gets its own worktree and branch. To let it work in the folder itself, choose In the folder itself in the work mode menu beside the computer and folder. It then edits your checkout directly: one agent per folder, and with no branch of its own there is nothing to merge or turn into a pull request. A folder that cannot give a worktree has the agent work in the folder itself: one that is not a Git repository, has no commit yet, or that its repository does not keep (an ignored folder, say). In a project whose folder holds other repositories, the coordinator starts each thread in the repository its work is in, with its own worktree there.",
-      zh: "默认情况下每个 Agent 都有自己的 worktree 和分支。要让它直接在文件夹里工作，在电脑和文件夹旁边的工作方式菜单里选择“直接在文件夹中”。这样它会直接修改你的工作目录：每个文件夹只能有一个 Agent；因为没有自己的分支，所以也没有需要合并或创建 Pull Request 的内容。文件夹给不了 worktree 时，Agent 会直接在文件夹里工作：它不是 Git 仓库、还没有提交，或所属仓库没有收录它（比如被忽略的文件夹）。如果项目的文件夹里有其他仓库，coordinator 会让每个线程在对应的仓库里工作，并在那里使用自己的 worktree。",
+      en: "By default each agent gets its own worktree and branch. To let it work in the folder itself, choose In the folder itself in the work mode menu beside the computer and folder. It then edits your checkout directly: one agent per folder, and with no branch of its own there is nothing to merge or turn into a pull request. A folder that cannot give a worktree has the agent work in the folder itself: one that is not a Git repository, has no commit yet, or that its repository does not keep (an ignored folder, say). If Git cannot make a worktree in a repository, the agent asks before it works in the folder itself. In a project whose folder holds other repositories, the coordinator starts each thread in the repository its work is in, with its own worktree there.",
+      zh: "默认情况下每个 Agent 都有自己的 worktree 和分支。要让它直接在文件夹里工作，在电脑和文件夹旁边的工作方式菜单里选择“直接在文件夹中”。这样它会直接修改你的工作目录：每个文件夹只能有一个 Agent；因为没有自己的分支，所以也没有需要合并或创建 Pull Request 的内容。文件夹给不了 worktree 时，Agent 会直接在文件夹里工作：它不是 Git 仓库、还没有提交，或所属仓库没有收录它（比如被忽略的文件夹）。如果 Git 没能在仓库里建出 worktree，Agent 会先问你，再直接在文件夹里工作。如果项目的文件夹里有其他仓库，coordinator 会让每个线程在对应的仓库里工作，并在那里使用自己的 worktree。",
     },
   },
   {
     heading: { en: "Model and reasoning effort", zh: "模型与推理程度" },
     text: {
-      en: "Beside the mode, choose the model and the reasoning effort, when you start an agent or for any message. Claude Code lists its aliases (fable, opus, sonnet, haiku), each named for its newest model. Codex lists the models its account offers, read from the Codex on that computer once it has run there, each with the effort levels it takes. Antigravity lists the models that Antigravity on that computer offers, with the effort in each name. You can also type any model name the agent knows. Claude Code takes low, medium, high, extra high or max effort, and Codex low to ultra as its model allows; Antigravity has no separate effort setting. Leave them empty to use the agent's own default.",
-      zh: "在模式旁边可以选择模型和推理程度，启动 Agent 时或每条消息都可以设置。Claude Code 列出它的别名（fable、opus、sonnet、haiku），每个都以其最新模型命名。Codex 列出它的账号可用的模型，从那台电脑上的 Codex 读取（需在那里运行过一次），并带有每个模型支持的推理程度。Antigravity 列出那台电脑上的 Antigravity 提供的模型，推理程度写在模型名里。也可以输入该 Agent 支持的任意模型名。Claude Code 支持低、中、高、超高和最大推理，Codex 支持低到极致（取决于模型）；Antigravity 没有单独的推理程度设置。留空则使用 Agent 自己的默认值。",
+      en: "Beside the mode, choose the model and the reasoning effort, when you start an agent or for any message. Claude Code lists its aliases (fable, opus, sonnet, haiku), each named for its newest model. Codex lists the models its account offers, read from the Codex on that computer once it has run there, each with the effort levels it takes. Antigravity lists the models that Antigravity on that computer offers, with the effort in each name. You can also type any model name the agent knows. Claude Code takes low, medium, high, extra high or max effort, and Codex low to ultra as its model allows; Antigravity has no separate effort setting. Leave them empty to use the agent's own default. If the agent's account cannot use the model you chose, the agent works with its account's default model instead, and the conversation says so.",
+      zh: "在模式旁边可以选择模型和推理程度，启动 Agent 时或每条消息都可以设置。Claude Code 列出它的别名（fable、opus、sonnet、haiku），每个都以其最新模型命名。Codex 列出它的账号可用的模型，从那台电脑上的 Codex 读取（需在那里运行过一次），并带有每个模型支持的推理程度。Antigravity 列出那台电脑上的 Antigravity 提供的模型，推理程度写在模型名里。也可以输入该 Agent 支持的任意模型名。Claude Code 支持低、中、高、超高和最大推理，Codex 支持低到极致（取决于模型）；Antigravity 没有单独的推理程度设置。留空则使用 Agent 自己的默认值。如果 Agent 登录的账号用不了你选的模型，它会改用这个账号的默认模型，并在对话里说明。",
     },
   },
   {
@@ -122,8 +122,8 @@ export const agentOrchestrationSections: DocSection[] = [
   {
     heading: { en: "When an agent stops and needs you", zh: "Agent 停下来需要你处理时" },
     text: {
-      en: "An agent stops with a clear reason, never a bare failure, when it is signed out, when its own subscription reaches its usage limit, when its account has no credits left, or when its plan does not include it. These limits belong to your Claude, ChatGPT or Google account, not to RemoteArc: wait for the limit to reset, add credits, or start another agent.",
-      zh: "当 Agent 未登录、它自己的订阅达到用量上限、账户没有余额，或它的套餐不包含该 Agent 时，它会停下来并说明原因，而不是只显示失败。这些限制属于你的 Claude、ChatGPT 或 Google 账户，而不是 RemoteArc：等待额度重置、充值，或换一个 Agent。",
+      en: "An agent stops with a clear reason, never a bare failure, and where one press is enough to go on, its conversation has the button: you never write the task again. When it needs commands allowed on the computer, or has to work in the folder itself, it asks there. When its own subscription reaches its usage limit, the conversation says when the limit resets. If that is within a day, the agent goes on by itself then, unless you choose Don't continue by itself; later than that, choose Continue by itself then. When it is signed out, its account has no credits left, or its plan does not include the agent, sign in, add credits or start another agent. These limits belong to your Claude, ChatGPT or Google account, not to RemoteArc.",
+      zh: "Agent 停下时会说明原因，而不是只显示失败；只要按一下就能继续的，对话里就有按钮，不用重写任务。需要允许在这台电脑上运行命令，或需要直接在文件夹里工作时，它会在对话里问你。它自己的订阅达到用量上限时，对话里会写明什么时候恢复：一天以内，到时候 Agent 会自己接着做，不想这样就点“不用自动接着做”；超过一天的，可以点“到时候接着做”。如果是没有登录、账户没有余额，或套餐不包含该 Agent，请登录、充值，或换一个 Agent。这些限制属于你的 Claude、ChatGPT 或 Google 账户，而不是 RemoteArc。",
     },
   },
   {

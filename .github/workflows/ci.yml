@@ -200,7 +200,7 @@ jobs:
           REMOTEARC_TEST_OLD_AGENT: "0.9.1"
           REMOTEARC_TEST_OFFLINE: 3m
           REMOTEARC_TEST_UPGRADE: system
-          REMOTEARC_TEST_UPGRADE_FROM: "0.9.6,0.9.8"
+          REMOTEARC_TEST_UPGRADE_FROM: "0.9.6,0.9.8,0.9.9"
         run: go -C apps/agent test ./internal/cli -run 'TestARealUpdateThatCannotConnectGoesBack|TestAnUpgradeFromAPublishedReleaseKeepsWhatRuns' -count=1 -v -timeout 20m
       - run: pnpm install --frozen-lockfile
       # The desktop app's sign-in store on each system: on a Mac, an item it
@@ -292,7 +292,7 @@ jobs:
       REMOTEARC_TEST_OLD_AGENT: "0.9.1"
       REMOTEARC_TEST_OFFLINE: 3m
       REMOTEARC_TEST_UPGRADE: system
-      REMOTEARC_TEST_UPGRADE_FROM: "0.9.6,0.9.8"
+      REMOTEARC_TEST_UPGRADE_FROM: "0.9.6,0.9.8,0.9.9"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7

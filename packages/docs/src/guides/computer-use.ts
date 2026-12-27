@@ -22,8 +22,8 @@ export const computerUseSections: DocSection[] = [
           zh: "它适用于 ChatGPT、Claude、Gemini、Cursor 以及任何能显示图片的 MCP 客户端，可以操作你配对的任意一台电脑，不论你人在哪里。",
         },
         {
-          en: "Arc, routines and Agent Orchestration can use it too. They ask you on your phone and in the Dashboard first, and you allow them for an hour, unless you let them use that computer when nobody is watching.",
-          zh: "Arc、例程和 Agent 编排也能使用。它们会先在手机和 Dashboard 上问你，你允许后可以用一小时；除非你允许它们在没人看着时使用那台电脑。",
+          en: "Arc, routines and Agent Orchestration can use it too. They ask you on your phone and in the Dashboard first, and you allow them for an hour, unless you set AI to Always for that computer.",
+          zh: "Arc、例程和 Agent 编排也能使用。它们会先在手机和 Dashboard 上问你，你允许后可以用一小时；除非你在那台电脑上把 AI 设为“不用问”。",
         },
       ],
     },
@@ -52,8 +52,8 @@ export const computerUseSections: DocSection[] = [
           zh: "在 Mac 上，AI 第一次查看屏幕时，macOS 会请求允许 Agent。在“系统设置”>“隐私与安全性”中，在“屏幕与系统录音”和“辅助功能”下打开 Remote Arc（0.8.1 之前的 Agent 显示为 remotelink）。两项都打开之前，AI 会收到缺少哪一项的提示。",
         },
         {
-          en: "In the Dashboard, open Devices, choose the computer and turn on Desktop control. The Edit files and Full access presets also turn it on; Read only turns it off.",
-          zh: "在 Dashboard 中打开“设备”，选择这台电脑并开启“桌面控制”。“可改文件”和“完全访问”预设也会开启它，“只读”预设会关闭它。",
+          en: "In the Dashboard, open Devices, choose the computer and turn on Desktop control. The Edit files and Full access presets also turn it on, and Read only turns it off, until you have set it yourself. After that, a preset leaves it as you set it.",
+          zh: "在 Dashboard 中打开“设备”，选择这台电脑并开启“桌面控制”。在你自己设置过它之前，“可改文件”和“完全访问”预设也会开启它，“只读”预设会关闭它；设置过以后，预设不再改动它。",
         },
         {
           en: "Ask your AI to look at that computer's screen, for example: “Take a screenshot of my office PC and tell me which apps are open.”",
@@ -75,8 +75,8 @@ export const computerUseSections: DocSection[] = [
     list: {
       items: [
         {
-          en: "Open Live Desktop from the small screen icon on the computer's card, in the Dashboard or the phone app, to watch it live: RemoteArc's pointer is orange and yours is blue. On the Dashboard, Settings > Desktop control has every computer's switches in one place, with Live Desktop's picture quality and first screen; the phone's Settings has those two as well.",
-          zh: "在 Dashboard 或手机 App 的电脑卡片上点小屏幕图标打开实时桌面，就能实时看到这台电脑：RemoteArc 的光标是橙色，你的是蓝色。在 Dashboard 的“设置”>“桌面控制”中可以集中管理每台电脑的开关，并设置实时桌面的画质和打开时显示的屏幕；手机 App 的“设置”里也有这两项。",
+          en: "Open Live Desktop from the small screen icon on the computer's card, in the Dashboard or the phone app, to watch it live: RemoteArc's pointer is orange and yours is blue. On the Dashboard, Settings > Desktop control has every computer's switch and choices in one place, with Live Desktop's picture quality and first screen; the phone's Settings has those two as well.",
+          zh: "在 Dashboard 或手机 App 的电脑卡片上点小屏幕图标打开实时桌面，就能实时看到这台电脑：RemoteArc 的光标是橙色，你的是蓝色。在 Dashboard 的“设置”>“桌面控制”中可以集中管理每台电脑的开关和选项，并设置实时桌面的画质和打开时显示的屏幕；手机 App 的“设置”里也有这两项。",
         },
         {
           en: "Choose the picture under Quality in Live Desktop: Automatic, the best your plan has, or 720p, which uses the least data. Automatic gets lighter when the connection is slow. How sharp it can be depends on your plan, the computer's screen and the connection, up to 2K (2560 pixels wide) at 60 frames a second; more than 720p needs Agent 0.9.2 or later.",
@@ -91,8 +91,8 @@ export const computerUseSections: DocSection[] = [
           zh: "AI 工作时你可以继续用电脑。它点击时会短暂借用鼠标，点完放回你原来的位置；如果它要点的地方已经换成了别的窗口，这次点击会被拒绝，它会重新截图。",
         },
         {
-          en: "Turn on Use from Live Desktop for a computer, under its Desktop control in the Dashboard, to click and type on it from Live Desktop wherever you are. It is off until you turn it on.",
-          zh: "在 Dashboard 里这台电脑的“桌面控制”下打开“从实时桌面使用”，你在哪里都能在实时桌面里直接点击和输入。默认关闭。",
+          en: "Open Desktop control in a computer's settings to set the two apart. AI: Off, Ask first or Always. You, in Live Desktop: Watch or Control, which lets you click and type wherever you are. With AI off you can still watch and control, and your AI sees nothing of the screen. The first time you turn it on, it starts with Ask first and Watch.",
+          zh: "在这台电脑的设置里点开“桌面控制”，可以分开设置。AI：关、先问我或不用问。你自己，在 Live Desktop 里：只看，或看和操作，选后者在哪里都能直接点击和输入。AI 关掉以后，你照样能看和操作，AI 看不到屏幕。第一次打开时，是“先问我”和“只看”。",
         },
         {
           en: "Pause AI in Live Desktop stops it at its next step. It stays paused until you resume it, and then it takes a new screenshot before it continues. Commands and file work go on; to stop those too, pause the computer on the Devices page.",

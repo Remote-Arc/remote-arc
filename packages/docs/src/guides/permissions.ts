@@ -28,8 +28,8 @@ export const permissionsSections: DocSection[] = [
     },
     paragraphs: [
       copy(
-        "On Pro and Max, **Edit files** and **Full access** also turn on **Desktop control**, the screen, mouse and keyboard, on a computer that offers it. To leave it off, turn its switch off after you choose the level.",
-        "在 Pro 和 Max 里，选“可改文件”或“完全访问”，还会一起打开“桌面控制”，也就是屏幕、鼠标和键盘（这台电脑支持的话）。不想要，选完级别以后关掉它的开关。",
+        "On Pro and Max, **Edit files** and **Full access** also turn on **Desktop control**, the screen, mouse and keyboard, on a computer that offers it. To leave it off, turn its switch off after you choose the level. Once you have set Desktop control yourself, a level no longer changes it.",
+        "在 Pro 和 Max 里，选“可改文件”或“完全访问”，还会一起打开“桌面控制”，也就是屏幕、鼠标和键盘（这台电脑支持的话）。不想要，选完级别以后关掉它的开关。你自己设置过“桌面控制”以后，换级别不会再改动它。",
       ),
       copy(
         "Under the levels, each skill has a switch of its own, for a mix that none of the three has.",

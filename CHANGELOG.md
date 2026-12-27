@@ -4,6 +4,15 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Desktop app: long web addresses stay inside Arc's question
+
+- When Arc asks before opening a web page, a long address wraps inside the card at every window size, so the whole address and the buttons stay in view.
+
+### Phone and desktop apps: Desktop control says who may use the screen
+
+- Desktop control is one switch that says what AI and you may do now. On the phone, tap it to set the two apart: AI off, asking first or always, and you watching or in control. With AI off, you still have Live Desktop.
+- Choosing an access level that would let AI see the screen asks you first, and once you have set Desktop control yourself, a level no longer changes it.
+
 ### Agent: your pause of the AI on a busy computer
 
 - On a computer whose disk is slow or busy, the Agent now saves your pause of the AI, or your resume, as soon as the disk takes it.

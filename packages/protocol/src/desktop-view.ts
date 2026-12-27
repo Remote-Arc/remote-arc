@@ -152,12 +152,21 @@ export type LiveAwayMessage = { type: "live_away"; away: boolean };
  * whether they used the view since the last one. */
 export type LivePingMessage = { type: "ping"; active: boolean };
 
+/** An Agent with this keeps its owner's Live Desktop while the computer is paused:
+ * AI gets nothing, and none of its tools are loaded. */
+export const LIVE_WHILE_PAUSED = "desktop_view_while_paused_v1";
+
 /** Relay to a viewer when it joins, and when the owner changes the switch:
  * whether it may use the mouse and keyboard, and pause or resume the AI. */
 export type LiveHelloMessage = {
   type: "live_hello";
   control: boolean;
   ai_control: boolean;
+  /** The owner keeps AI from this screen: only they see it. */
+  ai_sees?: false;
+  /** The computer is paused: AI has nothing of it, and restart and shut down wait until
+   * the owner resumes it. */
+  paused?: true;
   /** This viewer may play the picture as video (video_start). */
   video?: boolean;
   /** Video is on offer again after a time without it (the owner signed in

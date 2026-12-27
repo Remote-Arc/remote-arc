@@ -25,6 +25,10 @@ All notable changes to Remote Arc are documented here.
 
 - When a command your AI asks to run has a word that mixes in letters from another alphabet, the card underlines that word, shades those letters and says so. For a web address it also shows the address as it is really written. The command runs as it is when you allow it.
 
+### Desktop app: what your routines found today
+
+- The overview shows what your routines that tell you when they're done found today, one line each with the time, and opens the routine on the Dashboard.
+
 ### Phone app: Arc without a computer
 
 - With no computer linked, Arc's empty page offers what it can do from the phone alone.

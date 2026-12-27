@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Desktop and phone apps: a file Arc sends from your computer
+
+- Ask Arc for a file on one of your computers and it comes in the chat. The card says how far it has come and how long it is kept, and you can download it, or send it again once it is no longer kept.
+
 ### Agent: pausing a computer leaves Live Desktop to you
 
 - While a computer is paused, AI can do nothing on it, and you can still watch it, use its mouse and keyboard, and lock or unlock it in Live Desktop. Restarting and shutting it down from there wait until you resume it.

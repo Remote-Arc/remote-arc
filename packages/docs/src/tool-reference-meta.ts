@@ -268,9 +268,9 @@ export const TOOL_COPY: Record<string, { zh: string; summary: string }> = {
       "Screenshot a Windows, macOS or Linux (X11) computer with desktop control on, with the foreground window's controls and the visible windows.",
   },
   desktop_act: {
-    zh: "按最近的截图点击、输入、按键、滚动或拖动；用户一动鼠标或键盘就会停下。",
+    zh: "按最近的截图点击、输入、按键、滚动或拖动。你可以同时使用电脑；你一操作，它正在连续做的几步就会停下。",
     summary:
-      "Click, type, press keys, scroll or drag on the latest screenshot; stops as soon as the person uses the mouse or keyboard.",
+      "Click, type, press keys, scroll or drag on the latest screenshot. You can use the computer at the same time; a run of steps stops as soon as you use it.",
   },
   browser_runner_start: {
     zh: "为实际网页交互开始或恢复有站点范围限制的浏览器任务；技术任务优先使用 CLI/API。",

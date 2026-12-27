@@ -8,8 +8,8 @@
     "test:smoke": "tsx scripts/go-smoke.ts"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "^2.5.0",
-    "@types/node": "^24.13.6",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^24.19.5",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3"
   }

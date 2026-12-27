@@ -5,10 +5,12 @@ import (
 	"errors"
 	"time"
 
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/agent"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/control"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/lease"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
 )
 
 // stop is --stop: it turns background recovery off and ends the Agent that
@@ -44,6 +46,8 @@ func stop(ctx context.Context, dir string, bg *service.Controller, reset bool) e
 		}
 	}
 	bg.StopSupervision(ctx)
+	// An Agent that ended without a word may have left some.
+	execution.StopLeftCommands(agent.CommandsDir())
 	if reset {
 		return config.Reset()
 	}

@@ -118,7 +118,7 @@ func TestOnLinuxTheUnitStartsTheReleaseBefore(t *testing.T) {
 	if err := setRecovery(false); err != nil { // anything this release writes
 		t.Fatal(err)
 	}
-	g.start(context.Background(), func() { left = true })
+	g.start(context.Background(), func(error) { left = true })
 	if !left || !strings.Contains(unit(t, g.bg), "go-0.9.8") {
 		t.Fatalf("left %v\n%s\n%s", left, unit(t, g.bg), said(g))
 	}
@@ -147,11 +147,11 @@ func TestGoingBackSaysWhenThePauseIsLost(t *testing.T) {
 		t.Fatalf("that release keeps the pause: %s", said(g))
 	}
 	*refuse = "daemon-reload"
-	g.start(context.Background(), func() {})
+	g.start(context.Background(), func(error) {})
 	if strings.Contains(said(g), lost) {
 		t.Fatalf("this release goes on, and keeps the pause: %s", said(g))
 	}
-	g.start(context.Background(), func() {})
+	g.start(context.Background(), func(error) {})
 	if !strings.Contains(said(g), "Agent v0.9.8 "+lost) {
 		t.Fatalf("said %s", said(g))
 	}
@@ -167,7 +167,7 @@ func TestAWayBackThatFailsLeavesThisReleaseAsItWas(t *testing.T) {
 	}
 	before := saved(t)
 	*refuse = "daemon-reload"
-	g.start(context.Background(), func() { t.Fatal("ended this worker with nothing to take over") })
+	g.start(context.Background(), func(error) { t.Fatal("ended this worker with nothing to take over") })
 	if !strings.Contains(unit(t, g.bg), "go-0.9.9") || saved(t) != before || trial.WentBack(g.dir, "0.9.9") {
 		t.Fatalf("%s\n%s", unit(t, g.bg), saved(t))
 	}
@@ -179,7 +179,7 @@ func TestAWayBackThatFailsLeavesThisReleaseAsItWas(t *testing.T) {
 func TestAKeptReleaseThatDoesNotRunIsNotPutBack(t *testing.T) {
 	g, calls, _ := onTrial(t)
 	t.Setenv(keptVersion, "0.9.7")
-	g.start(context.Background(), func() { t.Fatal("left") })
+	g.start(context.Background(), func(error) { t.Fatal("left") })
 	if len(*calls) != 0 || !strings.Contains(said(g), "does not run any more") {
 		t.Fatalf("%v\n%s", *calls, said(g))
 	}
@@ -200,7 +200,7 @@ func TestOnMacAndWindowsADetachedProcessDoesIt(t *testing.T) {
 	onMac := *g.bg
 	onMac.Platform = "darwin"
 	g.bg = &onMac
-	g.start(context.Background(), func() { t.Fatal("this worker is ended from outside") })
+	g.start(context.Background(), func(error) { t.Fatal("this worker is ended from outside") })
 	if !slices.Equal(got, []string{config.Home(), "--background", "--go-back"}) || len(*calls) != 0 {
 		t.Fatalf("%v %v", got, *calls)
 	}

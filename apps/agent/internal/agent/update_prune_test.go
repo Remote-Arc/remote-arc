@@ -41,7 +41,10 @@ func TestPruneAgentReleasesKeepsOnlyRecognizedOlderReleases(t *testing.T) {
 	knownButMixed := testReleaseFile(t, home, "downloads", "0.6.4", "remotelink-v0.6.4-windows-amd64.exe")
 	extra := testReleaseFile(t, home, "downloads", "0.6.4", "owner-note.txt")
 
-	n, err := pruneAgentReleases(home, "0.7.0")
+	// A watcher of a background command still runs this one.
+	used := testReleaseFile(t, home, "bin", "go-0.6.1", "remotelink")
+
+	n, err := pruneAgentReleases(home, "0.7.0", "0.6.1")
 	if err != nil || n != 3 {
 		t.Fatalf("removed %d, error %v; want three recognized old directories", n, err)
 	}
@@ -50,12 +53,12 @@ func TestPruneAgentReleasesKeepsOnlyRecognizedOlderReleases(t *testing.T) {
 			t.Errorf("old binary was retained: %s (%v)", path, err)
 		}
 	}
-	for _, path := range []string{rollbackBin, rollbackDownload, currentBin, currentDownload, newerBin, unknown, unfamiliar, knownButMixed, extra} {
+	for _, path := range []string{rollbackBin, rollbackDownload, currentBin, currentDownload, newerBin, used, unknown, unfamiliar, knownButMixed, extra} {
 		if _, err := os.Lstat(path); err != nil {
 			t.Errorf("unexpected deletion of %s: %v", path, err)
 		}
 	}
-	if n, err := pruneAgentReleases(home, "0.7.0"); n != 0 || err != nil {
+	if n, err := pruneAgentReleases(home, "0.7.0", "0.6.1"); n != 0 || err != nil {
 		t.Fatalf("cleanup must be idempotent: %d %v", n, err)
 	}
 }

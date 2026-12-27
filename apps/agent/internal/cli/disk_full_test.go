@@ -46,7 +46,7 @@ func TestServiceAgentRotatesItsLogsAndKeepsAReserveBeforeTakingExecution(t *test
 
 func TestTheControlServerStartsThroughTheDiskFullWait(t *testing.T) {
 	log := supervisorFixture(t)
-	local, err := startControl(context.Background(), log, "test", func() any { return map[string]any{} }, func() {}, func(bool) {})
+	local, err := startControl(context.Background(), log, "test", func() any { return map[string]any{} }, func(bool) {}, func(bool) {})
 	if err != nil {
 		t.Fatal(err)
 	}

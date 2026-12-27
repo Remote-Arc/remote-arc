@@ -40,7 +40,7 @@ func acquireExecution(ctx context.Context, service bool, dir string, log *journa
 }
 
 // startControl starts the local control server, waiting out a full disk.
-func startControl(ctx context.Context, log *journal.Journal, version string, status func() any, stop func(), pauseAI func(bool)) (local *control.Server, e error) {
+func startControl(ctx context.Context, log *journal.Journal, version string, status func() any, stop func(replaced bool), pauseAI func(bool)) (local *control.Server, e error) {
 	dir := filepath.Join(config.Dir(), "agent")
 	e = diskspace.Retry(ctx, dir, diskFullWait(log), func() (err error) {
 		local, err = control.Start(dir, version, status, stop, pauseAI)

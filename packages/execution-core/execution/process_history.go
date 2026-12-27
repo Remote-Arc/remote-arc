@@ -103,6 +103,17 @@ func (p *Processes) remember(id, state string) {
 	}
 }
 
+// lose is for a command whose watcher ended first. Its marker still says that it was
+// running, so whoever asks hears that its result is unknown. Caller holds p.mu.
+func (p *Processes) lose(id string) {
+	delete(p.items, id)
+	for i := range p.history.records {
+		if p.history.records[i].Key == p.history.key(id) {
+			p.history.records[i].live = false
+		}
+	}
+}
+
 // unlock gives p.mu back and then writes the markers that changed under it. The
 // disk can take long, and every other command needs p.mu meanwhile.
 func (p *Processes) unlock() {
@@ -128,6 +139,8 @@ func (p *Processes) writeHistory() {
 	}
 }
 
+var errOutcomeUnknown = errors.New("PROCESS_OUTCOME_UNKNOWN: Remote Arc lost contact with this job before recording its exit. Inspect its effects before deciding whether to run it again.")
+
 func (p *Processes) missingProcess(id string) error {
 	key := p.history.key(id)
 	for _, m := range p.history.records {
@@ -135,7 +148,7 @@ func (p *Processes) missingProcess(id string) error {
 			continue
 		}
 		if m.State == "running" {
-			return errors.New("PROCESS_OUTCOME_UNKNOWN: The previous Agent lost contact with this job before recording its exit. Inspect its effects before deciding whether to run it again.")
+			return errOutcomeUnknown
 		}
 		if m.State == "expired" || time.Since(time.UnixMilli(m.At)) > processRetention {
 			return errors.New("PROCESS_EXPIRED: The process exited and its retained output expired. Verify its result on this device before repeating it.")

@@ -83,6 +83,65 @@ computer goes offline when the terminal closes. It is turned off in Devices.
    `--all` for every account. Live Desktop's side of this is in
    `docs/live-computer.md` ("The login window after a restart").
 
+## Background commands outlive their Agent
+
+A background command (`start_process` with `background`) of the service's Agent
+has a small process of its own, its watcher: the Agent's program started with
+`--watch-command` (`packages/execution-core/execution/process_watcher.go`). The
+watcher starts the command, holds its output in memory (2 MB a stream, as the
+Agent does), keeps its time limit and stops it. The Agent mirrors that over a
+socket in `~/.remotearc/agent/run`, a folder for this account alone.
+
+| What happens                                                                      | Background commands                                                                                     |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Another release takes over: an update, or a way back to a release that finds them | go on; the next Agent lists them under the same id, with all output                                     |
+| The Agent ends without a word: a crash, or somebody kills it                      | go on, and the next Agent takes them over                                                               |
+| Pause, `--stop`, a removed computer, a sign-out or shutdown, Ctrl+C               | stop, as before                                                                                         |
+| The command is just starting when its Agent ends or is replaced                   | is stopped as well: its caller is not told that it runs, and may start it again                         |
+| The way back is to a release before `execution.WatchersSince`                     | stop, because that release would not know of them                                                       |
+| The computer is paused, or paired anew, when the next Agent starts                | what was left is stopped                                                                                |
+| No Agent comes for 24 hours                                                       | the watcher stops the command                                                                           |
+| Somebody ends the watcher                                                         | the command ends with it, and its result is `PROCESS_OUTCOME_UNKNOWN`                                   |
+| No watcher can be started, for example without a user systemd                     | the command is the Agent's own process, as before, and an update waits for it; the Agent's log says why |
+
+Only `stopreason.Replaced` leaves commands running (`agent/commands.go`), so a new
+way to end an Agent stops them unless it says otherwise.
+
+What stays the same:
+
+- Taking one AI's access away and the end of a plan do not stop a command that
+  already runs. Nothing new starts, and what runs can be stopped as ever. Pausing
+  all AI does stop them, one by one, those that were taken over too
+  (`apps/relay/src/pause/pause-stops.ts`).
+- The Agent checks a command (the delete guard, the owner's approval, the plan's
+  number of background tasks) before there is a watcher. A watcher gets one
+  command, once, on its standard input. Whoever connects to its socket can read the
+  output and stop the command, and cannot start another.
+- Commands that were taken over count from before the first connection, so neither
+  the plan's number nor the computer's own limit starts from zero.
+- A one-time secret goes to the watcher on its standard input, never to the disk or
+  an argument, and the watcher takes it out of the output, because the next Agent
+  does not know it.
+- Important files that the command deletes after the change of Agents are kept too
+  (`Core.resumeDeletes`).
+
+How a watcher stays when its Agent's service ends: on Linux it is in a systemd
+scope of its own (`remotearc-command-<id>.scope`), since systemd stops everything in
+a service's control group. On macOS it has its own session, since launchd stops the
+service's process group. On Windows it starts outside the job of whatever started the
+Agent, and `retireRunning` waits for the old worker's process to end before it stops
+the supervisor's tree; the watcher and its command are in a job that ends with the
+watcher.
+
+The status on the local control channel says how many of `managedProcesses` go on
+through an update (`processes_that_stay`). The Agent, `npx` and the desktop app wait
+only for the others. `POST /stop?for=update` is the stop that leaves them; an Agent
+from before it sees a plain `/stop`. `update_prune.go` keeps a release while a
+watcher runs from it.
+
+`TestACommandGoesOnThroughAnUpdate` (`apps/agent/internal/cli/commands_real_test.go`)
+checks this with the real programs and services on each system in the public CI.
+
 ## An update that cannot connect goes back
 
 A release is on trial on a computer until the Relay has answered it there once

@@ -35,6 +35,14 @@ func TestProcessHelper(t *testing.T) {
 		if os.Getenv("REMOTEARC_TEST_STAY") == "1" {
 			time.Sleep(20 * time.Second)
 		}
+	case "steps":
+		fmt.Print("one\n")
+		for end := time.Now().Add(time.Minute); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+			if _, e := os.Stat(os.Getenv("REMOTEARC_TEST_GO")); e == nil {
+				fmt.Print("two\n")
+				os.Exit(7)
+			}
+		}
 	case "fail":
 		fmt.Fprint(os.Stderr, "failure")
 		os.Exit(7)

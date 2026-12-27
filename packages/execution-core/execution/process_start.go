@@ -14,26 +14,34 @@ import (
 // startCommand is the system call that starts a command. Tests hold it up.
 var startCommand = (*exec.Cmd).Start
 
-// start launches a managed process. backgroundLimit, when above zero, is how
-// many background tasks this computer may run under the account's plan; a
-// new background task beyond it is refused before anything starts.
+// order is a command to start. limit, when above zero, is how many background
+// tasks this computer may run under the account's plan; a new one beyond it is
+// refused before anything starts. seconds, when above zero, is how long a background
+// one may run. deletes is the batch of deleted files that it settles when it ends.
+type order struct {
+	command, cwd, secret, deletes string
+	seconds, limit                int
+	background                    bool
+}
+
+// start launches a managed process.
 //
 // The system takes as long as it likes to find a folder on a drive that is gone
 // or to start a program that antivirus looks at, so p.mu is not held meanwhile:
 // every other command, and what the Agent reports on itself, needs it.
-func (p *Processes) start(ctx context.Context, command, cwd string, deadline time.Duration, secret string, background bool, backgroundLimit int) (*managed, error) {
-	if e := p.admit(background, backgroundLimit); e != nil {
+func (p *Processes) start(ctx context.Context, o order) (*managed, error) {
+	if e := p.admit(o.background, o.limit); e != nil {
 		return nil, e
 	}
 	defer p.launches.Done()
-	m, e := launch(ctx, command, cwd, secret, background)
-	closed := p.launched(m, background)
+	m, e := p.launch(ctx, o)
+	closed := p.launched(m, o.background)
 	if e != nil {
 		return nil, e
 	}
 	go p.follow(m)
-	if deadline > 0 {
-		go m.endAfter(deadline)
+	if o.seconds > 0 && m.link == nil {
+		go m.endAfter(time.Duration(o.seconds) * time.Second)
 	}
 	if closed {
 		m.kill()
@@ -97,21 +105,45 @@ func (p *Processes) awaitLaunches() {
 	}
 }
 
+// launch starts a background command under a watcher where there are any, and any
+// other command as this process's own.
+func (p *Processes) launch(ctx context.Context, o order) (*managed, error) {
+	if o.background && p.watchers != nil {
+		m, e := p.launchWatched(ctx, o)
+		if !errors.Is(e, errNoWatcher) {
+			return m, e
+		}
+		if p.ending() {
+			return nil, errCoreClosed
+		}
+		p.watchers.missing(e)
+	}
+	return launch(ctx, o.command, o.cwd, o.secret, o.background)
+}
+
+// checkFolder: os.StartProcess checks the working directory only when SysProcAttr
+// is unset, and Windows always sets it. Check it here so a missing or wrong cwd is
+// reported the same way on every platform.
+func checkFolder(cwd string) error {
+	if cwd == "" {
+		return nil
+	}
+	info, e := os.Stat(cwd)
+	if e != nil {
+		if pathErr, ok := e.(*fs.PathError); ok {
+			pathErr.Op = "chdir"
+		}
+		return e
+	}
+	if !info.IsDir() {
+		return &fs.PathError{Op: "chdir", Path: cwd, Err: errNotADirectory}
+	}
+	return nil
+}
+
 func launch(ctx context.Context, command, cwd, secret string, background bool) (*managed, error) {
-	// os.StartProcess checks the working directory only when SysProcAttr is
-	// unset, and Windows always sets it. Check it here so a missing or wrong
-	// cwd is reported the same way on every platform.
-	if cwd != "" {
-		info, e := os.Stat(cwd)
-		if e != nil {
-			if pathErr, ok := e.(*fs.PathError); ok {
-				pathErr.Op = "chdir"
-			}
-			return nil, e
-		}
-		if !info.IsDir() {
-			return nil, &fs.PathError{Op: "chdir", Path: cwd, Err: errNotADirectory}
-		}
+	if e := checkFolder(cwd); e != nil {
+		return nil, e
 	}
 	// The caller may have been told by now that the result is unknown, and
 	// have started the command again.
@@ -130,11 +162,12 @@ func launch(ctx context.Context, command, cwd, secret string, background bool) (
 	if e := startCommand(cmd); e != nil {
 		return nil, e
 	}
+	m.pid = cmd.Process.Pid
 	return m, nil
 }
 
-// follow records how the command ended.
-func (p *Processes) follow(m *managed) {
+// collect waits for the command's end and notes it.
+func (m *managed) collect() {
 	e := m.cmd.Wait()
 	m.mu.Lock()
 	now := time.Now()
@@ -152,8 +185,19 @@ func (p *Processes) follow(m *managed) {
 		m.code = &code
 	}
 	m.mu.Unlock()
+}
+
+// follow records how the command ended.
+func (p *Processes) follow(m *managed) {
+	if m.link == nil {
+		m.collect()
+	} else if !followWatcher(m) {
+		return // it goes on without this Agent
+	}
 	p.mu.Lock()
-	if m.background && p.items[m.id] == m {
+	if m.lost {
+		p.lose(m.id)
+	} else if m.background && p.items[m.id] == m {
 		p.remember(m.id, "finished")
 	}
 	p.unlock() // before m.done, so that whoever waits for it finds the marker saved

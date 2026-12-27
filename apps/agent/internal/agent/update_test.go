@@ -13,6 +13,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
 )
 
 // TestMain lets this test binary stand in for a downloaded Agent:
@@ -20,6 +22,9 @@ import (
 //   - RA_FAKE_AGENT_HANDOFF with --update-handoff records how it was started in
 //     that file, as the new Agent's handoff would begin.
 func TestMain(m *testing.M) {
+	if len(os.Args) > 1 && os.Args[1] == execution.WatchArgument {
+		os.Exit(execution.Watch(os.Stdin, os.Stdout))
+	}
 	last := ""
 	if len(os.Args) > 1 {
 		last = os.Args[len(os.Args)-1]
@@ -275,7 +280,7 @@ func TestUpdateAgentDispatchesToTheUpdater(t *testing.T) {
 
 func TestDefaultUpdaterUsesThePublishedSourcesAndThisWorker(t *testing.T) {
 	stopped := make(chan struct{}, 1)
-	a := &Agent{Version: "1.2.3", Stop: func() { stopped <- struct{}{} }}
+	a := &Agent{Version: "1.2.3", GiveWay: func() { stopped <- struct{}{} }}
 	if got := a.updater(); got.Platform != runtime.GOOS {
 		t.Fatalf("the default updater serves this platform, got %s", got.Platform)
 	}

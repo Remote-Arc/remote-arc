@@ -28,7 +28,7 @@ func init() {
 		os.Exit(7)
 	case "control":
 		stopped := make(chan struct{}, 1)
-		s, err := control.Start(filepath.Join(config.Dir(), "agent"), "child", func() any { return map[string]any{"pid": os.Getpid()} }, func() { stopped <- struct{}{} })
+		s, err := control.Start(filepath.Join(config.Dir(), "agent"), "child", func() any { return map[string]any{"pid": os.Getpid()} }, func(bool) { stopped <- struct{}{} })
 		if err != nil {
 			os.Exit(2)
 		}

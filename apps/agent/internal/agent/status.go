@@ -63,9 +63,12 @@ func (r *desktopReading) read(ask func() map[string]any) map[string]any {
 func (a *Agent) Status() map[string]any {
 	// Work that stopping this Agent would interrupt, reported as counts only so
 	// a newer CLI can decide whether an automatic upgrade is safe.
-	work := map[string]any{"managedProcesses": 0, "browser_runner_sessions": 0}
+	work := map[string]any{"managedProcesses": 0, "browser_runner_sessions": 0, "processes_that_stay": 0}
 	if a.Core != nil && a.Core.Processes != nil {
 		work["managedProcesses"] = a.Core.Processes.ActiveCount()
+		// Of these, an update does not interrupt so many. Releases that do not know
+		// the field also do not know how to take a command over.
+		work["processes_that_stay"] = a.Core.Processes.StayCount()
 	}
 	if a.Browser != nil {
 		work["browser_runner_sessions"] = a.Browser.ActiveSessions()

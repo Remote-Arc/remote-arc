@@ -13,8 +13,10 @@ import (
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/lease"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/release"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/stopreason"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/trial"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
 )
 
 // An update that cannot connect takes itself back (internal/trial says when).
@@ -72,14 +74,14 @@ func (g goingBack) inService() bool {
 }
 
 // start gives way to the release before this one, and reports whether that is
-// under way. leave ends this worker.
-func (g goingBack) start(ctx context.Context, leave func()) bool {
+// under way. end ends this worker.
+func (g goingBack) start(ctx context.Context, end context.CancelCauseFunc) bool {
 	before, err := g.usable(ctx)
 	if err == nil {
 		g.log.Log("warn", fmt.Sprintf("Remote Arc can be reached from this computer, but Agent v%s cannot connect to it. Going back to v%s.", g.version, before.Version))
 		if g.bg.Platform == "linux" {
 			if err = g.putBack(ctx, before); err == nil {
-				leave()
+				end(gaveWayTo(before.Version))
 			}
 		} else {
 			var executable string
@@ -133,6 +135,9 @@ func (g goingBack) putBack(ctx context.Context, before service.Registration) err
 		_, again := g.bg.Enable(ctx)
 		return errors.Join(err, again)
 	}
+	if !takesCommands(before.Version) {
+		execution.StopLeftCommands(agent.CommandsDir()) // it would not know of them
+	}
 	if err = errors.Join(g.trial.GoneBack(time.Now()), config.ForgetBeforeUpdate()); err != nil {
 		g.log.Log("warn", "Could not note that Agent v"+g.version+" was taken back: "+err.Error())
 	}
@@ -154,7 +159,7 @@ func (g goingBack) endsAtOnce(ctx context.Context) bool {
 		return false
 	}
 	left := false
-	if !g.start(ctx, func() { left = true }) {
+	if !g.start(ctx, func(error) { left = true }) {
 		return false
 	}
 	// On macOS and Windows the detached process ends this worker. Until then it
@@ -176,7 +181,7 @@ func (g goingBack) finish(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if err = g.retire(ctx); err != nil {
+	if err = g.retire(ctx, before.Version); err != nil {
 		return err
 	}
 	if err = g.putBack(ctx, before); err != nil {
@@ -194,10 +199,10 @@ func (g goingBack) finish(ctx context.Context) error {
 	return fmt.Errorf("Agent v%s is installed again but did not start within a minute.", before.Version)
 }
 
-// retire ends this release's worker and its service.
-func (g goingBack) retire(ctx context.Context) error {
+// retire ends this release's worker and its service for before.
+func (g goingBack) retire(ctx context.Context, before string) error {
 	if _, err := control.Request(ctx, g.dir, "GET", "/status"); err == nil {
-		if err = retireRunning(ctx, g.dir, g.bg, g.version, g.version); err != nil {
+		if err = retireRunning(ctx, g.dir, g.bg, g.version, g.version, before); err != nil {
 			return err
 		}
 	} else {
@@ -220,6 +225,15 @@ func (g goingBack) retire(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+// gaveWayTo is why this worker ends for before, the release that returns. Only one
+// that finds the background commands may have them.
+func gaveWayTo(before string) error {
+	if takesCommands(before) {
+		return stopreason.Replaced
+	}
+	return stopreason.WentBack
 }
 
 func setRecovery(on bool) error {

@@ -513,17 +513,17 @@ func runOwned(parent context.Context, o Options, cfg config.Config, version stri
 		log.Log("info", fmt.Sprintf("File writes: %s · Undo: %s · device state: durable", config.FileDurability(), config.UndoDurability()))
 		log.Log("info", fmt.Sprintf("Local tools ready: %d execution tools and 5 device tools.", len(a.Core.ListTools())))
 	}
-	a.Stop = func() { cancelCause(stopreason.RemoteRequest) }
+	a.Stop, a.GiveWay = stopAs(cancelCause, stopreason.RemoteRequest), stopAs(cancelCause, stopreason.Replaced)
 	a.Client = client
 	a.Trial, a.Returned = back.trial, trial.Returned(back.dir, version)
 	if o.Agent && back.inService() {
-		a.GoBack = func() { back.start(ctx, func() { cancelCause(stopreason.WentBack) }) }
+		a.GoBack = func() { back.start(ctx, cancelCause) }
 	}
 	a.ApprovalPending = approvalPending
 	if cfg.BackgroundEnabled == nil {
 		log.Log("info", "Background connection is not configured yet · finish setup in Dashboard → Devices.")
 	}
-	local, e := startControl(ctx, log, version, func() any { return a.Status() }, func() { cancelCause(stopreason.LocalRequest) }, a.SetAIPaused)
+	local, e := startControl(ctx, log, version, func() any { return a.Status() }, stopLocally(cancelCause), a.SetAIPaused)
 	if e != nil {
 		if a.Core != nil {
 			a.Core.Close()

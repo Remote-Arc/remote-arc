@@ -24,6 +24,9 @@ var (
 	RemoteRequest = &Cause{"stop requested through Remote Arc (Dashboard stop, pause or update restart)"}
 	// LocalRequest is a POST /stop on the local control channel.
 	LocalRequest = &Cause{"stop requested by Remote Arc on this computer (remotelink --stop, an upgrade handoff or the recovery supervisor)"}
+	// Replaced is another release that takes this one's place, which finds the
+	// background commands that go on.
+	Replaced = &Cause{"another release of Remote Arc takes over"}
 	// WentBack is a release that could not connect and gives way to the one
 	// before it.
 	WentBack = &Cause{"this release could not connect, and the one before it takes over"}

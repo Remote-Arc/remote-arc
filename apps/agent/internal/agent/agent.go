@@ -48,7 +48,7 @@ type Agent struct {
 	Sessions           *codingagent.Manager
 	Journal            *journal.Journal
 	Background         Background
-	Stop               func()
+	Stop, GiveWay      func() // GiveWay is for another release (stopreason.Replaced)
 	ApprovalPending    func() // set by an interactive terminal that can ask
 	Save               func(config.Config) error
 	Load               func() (config.Config, error)
@@ -373,8 +373,8 @@ func (a *Agent) perform(ctx context.Context, call protocol.Call, remaining time.
 }
 func (a *Agent) Run(ctx context.Context) error {
 	defer a.startDesktop()() // first here, so that it is the last to wait
+	defer a.startCommands(ctx)()
 	if a.Core != nil {
-		defer a.Core.Close()
 		a.startCoreWork(ctx)
 	}
 	if a.Browser != nil {

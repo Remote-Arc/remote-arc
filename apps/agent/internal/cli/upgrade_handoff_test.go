@@ -18,6 +18,7 @@ import (
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/lease"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
 )
 
 func TestOlderReleaseOrdersPreReleases(t *testing.T) {
@@ -52,6 +53,7 @@ type oldAgent struct {
 	owned          *lease.Lease
 	server         *control.Server
 	stops          int
+	replaced       bool
 	recoveryAtStop *bool
 	obey           bool
 }
@@ -74,10 +76,11 @@ func startOldAgent(t *testing.T, version string, obey bool, work ...map[string]a
 			status["activeWork"] = work[0]
 		}
 		return status
-	}, func() {
+	}, func(replaced bool) {
 		a.mu.Lock()
 		defer a.mu.Unlock()
 		a.stops++
+		a.replaced = replaced
 		if c, err := config.Load(); err == nil {
 			a.recoveryAtStop = c.BackgroundEnabled
 		}
@@ -135,6 +138,30 @@ func TestHandOffOlderGoAgentKeepsPairingPauseAndRecovery(t *testing.T) {
 	c, e := config.Load()
 	if e != nil || c.DeviceToken != "private" || c.Mode != "managed" || !c.ExecutionPaused || c.BackgroundEnabled == nil || !*c.BackgroundEnabled {
 		t.Fatalf("handoff changed the saved device state: %+v", c)
+	}
+}
+
+// Commands that have a watcher are left only to a release that finds them.
+func TestAnAgentLeavesItsCommandsToAReleaseThatTakesThem(t *testing.T) {
+	for next, want := range map[string]bool{execution.WatchersSince: true, "99.0.0": true, "2.0.0-rc.1": false, "0.9.9": false} {
+		dir, bg, _, _ := handoffFixture(t)
+		old := startOldAgent(t, "99.0.0", true)
+		if err := retireRunning(context.Background(), dir, bg, "99.0.0", "99.0.0", next); err != nil {
+			t.Fatal(err)
+		}
+		old.mu.Lock()
+		if old.replaced != want {
+			t.Errorf("for v%s: told that it is replaced: %v", next, old.replaced)
+		}
+		old.mu.Unlock()
+		old.server.Close()
+	}
+	summary, busy, known := activeWork(map[string]any{"activeWork": map[string]any{"managedProcesses": 3.0, "processes_that_stay": 2.0}})
+	if !busy || !known || summary != "1 managed process" {
+		t.Fatalf("%q %v %v", summary, busy, known)
+	}
+	if _, busy, _ = activeWork(map[string]any{"activeWork": map[string]any{"managedProcesses": 2.0, "processes_that_stay": 2.0}}); busy {
+		t.Fatal("commands that stay hold up an update")
 	}
 }
 

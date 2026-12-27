@@ -59,7 +59,7 @@ func TestStopAndResetPreservePairingUntilOwnerHasDrained(t *testing.T) {
 		defer owned.Release()
 		ctx, cancel := context.WithCancel(context.Background())
 		defer cancel()
-		server, err := control.Start(dir, "test", func() any { return map[string]any{"engine": "go"} }, cancel)
+		server, err := control.Start(dir, "test", func() any { return map[string]any{"engine": "go"} }, func(bool) { cancel() })
 		if err != nil {
 			t.Fatal(err)
 		}

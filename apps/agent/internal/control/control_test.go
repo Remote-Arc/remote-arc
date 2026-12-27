@@ -13,8 +13,8 @@ import (
 
 func TestAuthenticatedStatusStopAndEndpointValidation(t *testing.T) {
 	dir := t.TempDir()
-	stopped := make(chan struct{}, 1)
-	s, e := Start(dir, "test", func() any { return map[string]any{"engine": "go"} }, func() { stopped <- struct{}{} })
+	stopped := make(chan bool, 1)
+	s, e := Start(dir, "test", func() any { return map[string]any{"engine": "go"} }, func(replaced bool) { stopped <- replaced })
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -30,13 +30,18 @@ func TestAuthenticatedStatusStopAndEndpointValidation(t *testing.T) {
 	if m, e := Request(context.Background(), dir, "GET", "/status"); e != nil || m["engine"] != "go" {
 		t.Fatal(e)
 	}
-	if _, e := Request(context.Background(), dir, "POST", "/stop"); e != nil {
-		t.Fatal(e)
-	}
-	select {
-	case <-stopped:
-	case <-time.After(time.Second):
-		t.Fatal("stop callback missing")
+	for path, want := range map[string]bool{"/stop": false, StopToReplace: true} {
+		if _, e := Request(context.Background(), dir, "POST", path); e != nil {
+			t.Fatal(e)
+		}
+		select {
+		case replaced := <-stopped:
+			if replaced != want {
+				t.Fatalf("%s: to be replaced is %v", path, replaced)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("stop callback missing")
+		}
 	}
 	for _, u := range []string{"http://127.0.0.1:80@evil.example", "http://127.0.0.1:80/path", "https://127.0.0.1:80", "http://localhost:80", "http://127.0.0.1:80?secret=1"} {
 		ep := s.endpoint
@@ -62,7 +67,7 @@ func TestDesktopPauseNeedsTheTokenAndTheHook(t *testing.T) {
 		resp.Body.Close()
 		return resp.StatusCode
 	}
-	without, err := Start(t.TempDir(), "test", func() any { return nil }, func() {})
+	without, err := Start(t.TempDir(), "test", func() any { return nil }, func(bool) {})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +76,7 @@ func TestDesktopPauseNeedsTheTokenAndTheHook(t *testing.T) {
 		t.Fatalf("an Agent without desktop control serves no pause: %d", code)
 	}
 	calls := make(chan bool, 2)
-	s, err := Start(t.TempDir(), "test", func() any { return nil }, func() {}, func(paused bool) { calls <- paused })
+	s, err := Start(t.TempDir(), "test", func() any { return nil }, func(bool) {}, func(paused bool) { calls <- paused })
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -35,10 +35,14 @@ type Server struct {
 	path     string
 }
 
-// Start serves status and stop. pauseAI, when given, also serves POST
+// StopToReplace is POST /stop for another release that takes this one's place. An
+// Agent before 2.0 sees a plain /stop.
+const StopToReplace = "/stop?for=update"
+
+// Start serves status and stop, which learns whether it is to be replaced. pauseAI, when given, also serves POST
 // /desktop/pause and /desktop/resume: the desktop app's menu pauses Remote
 // Arc's AI on this computer as Live Desktop does.
-func Start(dir, version string, status func() any, stop func(), pauseAI ...func(paused bool)) (*Server, error) {
+func Start(dir, version string, status func() any, stop func(replaced bool), pauseAI ...func(paused bool)) (*Server, error) {
 	l, e := net.Listen("tcp4", "127.0.0.1:0")
 	if e != nil {
 		return nil, e
@@ -72,7 +76,7 @@ func Start(dir, version string, status func() any, stop func(), pauseAI ...func(
 		if r.Method == "POST" && r.URL.Path == "/stop" {
 			w.Header().Set("Content-Type", "application/json")
 			w.Write([]byte(`{"stopping":true}`))
-			go stop()
+			go stop(r.URL.Query().Get("for") == "update")
 			return
 		}
 		http.NotFound(w, r)
@@ -114,7 +118,7 @@ func Request(ctx context.Context, dir, method, path string) (map[string]any, err
 	if err != nil || port < 1 || port > 65535 || u.Scheme != "http" || u.Hostname() != "127.0.0.1" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.Fragment != "" || len(ep.Token) != 64 {
 		return nil, errors.New("Invalid local agent control endpoint.")
 	}
-	if (method != "GET" || path != "/status") && (method != "POST" || path != "/stop") {
+	if (method != "GET" || path != "/status") && (method != "POST" || path != "/stop" && path != StopToReplace) {
 		return nil, errors.New("Invalid local control operation.")
 	}
 	req, e := http.NewRequestWithContext(ctx, method, ep.URL+path, nil)

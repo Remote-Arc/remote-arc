@@ -39,15 +39,16 @@ func handOffOlderGoAgent(ctx context.Context, dir string, bg *service.Controller
 		verb = "Replacing"
 	}
 	log.Log("info", fmt.Sprintf("%s the running Agent v%s with v%s · pairing, permissions and recovery settings are kept.", verb, running, version))
-	if err := retireRunning(ctx, dir, bg, running, version); err != nil {
+	if err := retireRunning(ctx, dir, bg, running, version, version); err != nil {
 		return err
 	}
 	log.Log("info", "The older Agent stopped and released execution · starting v"+version+".")
 	return nil
 }
 
-// retireRunning ends the running Agent and its service for this one, version.
-func retireRunning(ctx context.Context, dir string, bg *service.Controller, running, version string) error {
+// retireRunning ends the running Agent and its service. version is this program, and
+// next is the release that takes over: this one, or the one that returns.
+func retireRunning(ctx context.Context, dir string, bg *service.Controller, running, version, next string) error {
 	cfg, err := config.Load()
 	if err != nil {
 		return err
@@ -66,7 +67,12 @@ func retireRunning(ctx context.Context, dir string, bg *service.Controller, runn
 	if err = config.Save(cfg); err != nil {
 		return err
 	}
-	if _, err = control.Request(ctx, dir, "POST", "/stop"); err != nil {
+	stop := "/stop"
+	if takesCommands(next) {
+		stop = control.StopToReplace
+	}
+	worker := workerOf(ctx, dir)
+	if _, err = control.Request(ctx, dir, "POST", stop); err != nil {
 		if e := restore(); e != nil {
 			return e
 		}
@@ -85,6 +91,7 @@ func retireRunning(ctx context.Context, dir string, bg *service.Controller, runn
 			return err
 		}
 	}
+	worker.waitForEnd(ctx)
 	// The old worker has released execution. Retire its service definition
 	// and supervisor; the normal start below installs this release instead.
 	_ = bg.Disable(ctx)
@@ -119,7 +126,7 @@ func installUpdatedService(ctx context.Context, dir string, bg *service.Controll
 }
 
 // activeWork reads the work a running Agent would lose if it stopped:
-// managed processes are terminated and browser_runner browsers are closed
+// managed processes without a watcher are terminated and browser_runner browsers are closed
 // (their checkpoints survive). Agents before 0.6.2-rc.5 do not report it.
 func activeWork(status map[string]any) (summary string, busy, known bool) {
 	work, ok := status["activeWork"].(map[string]any)
@@ -130,7 +137,7 @@ func activeWork(status map[string]any) (summary string, busy, known bool) {
 		n, _ := work[key].(float64)
 		return int(n)
 	}
-	processes, sessions := count("managedProcesses"), count("browser_runner_sessions")
+	processes, sessions := count("managedProcesses")-count("processes_that_stay"), count("browser_runner_sessions")
 	if _, canonical := work["browser_runner_sessions"]; !canonical {
 		sessions = count("browserRunnerSessions") // Compatibility with rc.5 Agents.
 	}

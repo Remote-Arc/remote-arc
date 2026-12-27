@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -20,7 +21,7 @@ import (
 // the active/future version. The newest older stable release that has worked here
 // is kept as the rollback copy, so going back one release needs no download
 // (cli/go_back.go). This is intentionally not a general disk cleaner.
-func pruneAgentReleases(home, current string) (int, error) {
+func pruneAgentReleases(home, current string, used ...string) (int, error) {
 	if !filepath.IsAbs(home) || !release.Older("0.0.0", current) {
 		return 0, nil
 	}
@@ -73,7 +74,7 @@ func pruneAgentReleases(home, current string) (int, error) {
 	}
 	removed := 0
 	for _, c := range candidates {
-		if c.version == rollback {
+		if c.version == rollback || slices.Contains(used, c.version) {
 			continue
 		}
 		ok, err := pruneOneAgentRelease(c.dir, c.kind, c.version)
@@ -166,7 +167,7 @@ func (a *Agent) scheduleReleasePrune() {
 			if !status.Enabled || !status.Active || status.Engine != "go" || status.Version != a.Version {
 				return
 			}
-			count, err := pruneAgentReleases(a.updater().Home, a.Version)
+			count, err := pruneAgentReleases(a.updater().Home, a.Version, a.watcherVersions()...)
 			if err != nil {
 				a.log("warn", "Could not clean up every superseded Agent release: "+err.Error())
 			}

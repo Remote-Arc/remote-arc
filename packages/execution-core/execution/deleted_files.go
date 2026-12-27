@@ -269,14 +269,37 @@ func (d *commandDeletes) follow(result map[string]any) map[string]any {
 	d.core.Processes.mu.Unlock()
 	later := &settledDelete{done: make(chan struct{})}
 	d.core.deletes.remember(id, later, d.core.Processes)
+	if task == nil {
+		task = &managed{done: make(chan struct{})}
+		close(task.done)
+	}
 	go func() {
 		defer close(later.done)
-		if task != nil {
-			<-task.done
+		select {
+		case <-task.done:
+			later.said = d.settle()
+		case <-task.leftBehind():
+			d.leave()
 		}
-		later.said = d.settle()
 	}()
 	return result
+}
+
+// id is the batch for a command that may outlive this Agent.
+func (d *commandDeletes) id() string {
+	if d == nil || d.batch == nil {
+		return ""
+	}
+	return d.batch.ID()
+}
+
+// resumeDeletes keeps what the commands that an earlier Agent started delete.
+func (c *Core) resumeDeletes(commands []*managed) {
+	for _, m := range commands {
+		if batch := kept.Open().Resume(m.link.about.Deletes); batch != nil {
+			(&commandDeletes{core: c, batch: batch}).follow(map[string]any{"process_id": m.id})
+		}
+	}
 }
 
 // remember also forgets the tasks that the Core no longer lists.

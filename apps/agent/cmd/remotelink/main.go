@@ -11,11 +11,16 @@ import (
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/cli"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/loginwindow"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/stopreason"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
 )
 
 var version = "dev"
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == execution.WatchArgument {
+		// This process watches one background command (execution/process_watcher.go).
+		os.Exit(execution.Watch(os.Stdin, os.Stdout))
+	}
 	ctx, stop := stopreason.Notify(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	run := func() error { return cli.Main(ctx, os.Args[1:], version, os.Stdin, os.Stdout, os.Stderr) }

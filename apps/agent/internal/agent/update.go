@@ -107,8 +107,8 @@ func newUpdaterFor(a *Agent, platform string) *Updater {
 		u.Install = installService
 		u.Restart = func(string) {
 			a.updating.Store(true)
-			if a.Stop != nil {
-				a.Stop()
+			if a.GiveWay != nil {
+				a.GiveWay()
 			}
 		}
 		return u
@@ -126,7 +126,9 @@ func newUpdaterFor(a *Agent, platform string) *Updater {
 func busySummary(status map[string]any) string {
 	work, _ := status["activeWork"].(map[string]any)
 	parts := []string{}
-	if n, _ := work["managedProcesses"].(int); n > 0 {
+	stay, _ := work["processes_that_stay"].(int)
+	if n, _ := work["managedProcesses"].(int); n > stay {
+		n -= stay
 		parts = append(parts, fmt.Sprintf("%d managed process(es)", n))
 	}
 	if n, _ := work["browser_runner_sessions"].(int); n > 0 {

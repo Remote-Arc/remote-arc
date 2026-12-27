@@ -201,6 +201,37 @@ func (b *Batch) Cancel() {
 // any more. The next Tidy, by whichever Agent, settles what it left.
 func (b *Batch) Leave() { b.release() }
 
+// ID names the batch for Resume.
+func (b *Batch) ID() string { return b.item.ID }
+
+// Resume takes back what an Agent before this one left (Leave) while its command
+// goes on. It is nil when somebody has settled it since. Call it before any Tidy.
+func (s *Store) Resume(id string) *Batch {
+	if !IsID(id) || id != filepath.Base(id) {
+		return nil
+	}
+	b := &Batch{store: s}
+	for deadline := time.Now().Add(s.patience); ; time.Sleep(10 * time.Millisecond) {
+		if !exists(s.openFile(id)) {
+			return nil
+		}
+		release, ok := s.lock(id)
+		if ok {
+			b.release = release
+			break
+		}
+		if time.Now().After(deadline) {
+			return nil
+		}
+	}
+	var err error
+	if b.contents, err = s.contents(id); err != nil || read(filepath.Join(s.dir(id), "item.json"), &b.item) != nil || !exists(s.openFile(id)) {
+		b.release()
+		return nil
+	}
+	return b
+}
+
 // Settle is for when the command has ended. Only what is gone stays kept, and
 // the item says what is gone without being kept. The store wants a Tidy after it,
 // for which nobody has to wait.

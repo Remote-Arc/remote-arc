@@ -4,6 +4,11 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Agent: background commands go on through an update
+
+- From this version on, a command that your AI runs in the background keeps running while the Agent is updated, and also when the Agent stops unexpectedly. Afterwards you and your AI see all of its output and can stop it as before, so an update no longer waits for it.
+- Pausing the computer or stopping Remote Arc still stops these commands.
+
 ### Desktop and phone apps: long answers from Arc
 
 - A long answer from Arc starts with what you need to decide and what to do next; the rest is folded under a title you can open. Anything over budget, sold out, not booked or not checked always stays above the fold.

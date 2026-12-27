@@ -7,61 +7,18 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
-	"unicode/utf8"
 )
 
-const MaxCaptureBytes = 2 * 1024 * 1024
-
-type cappedBuffer struct {
-	mu        sync.Mutex
-	b         []byte
-	truncated bool
-}
-
-func (b *cappedBuffer) Write(p []byte) (int, error) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	n := len(p)
-	space := MaxCaptureBytes - len(b.b)
-	if len(p) > space {
-		b.truncated = true
-		p = p[:max(0, space)]
-	}
-	b.b = append(b.b, p...)
-	return n, nil
-}
-func (b *cappedBuffer) Text() string {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	s := decodeOutput(b.b)
-	if b.truncated {
-		s += "\n… output truncated …"
-	}
-	return s
-}
-
-// utf8Prefix drops an incomplete rune left at the end by truncation or a
-// still-running process, so it is not mistaken for a legacy code page.
-func utf8Prefix(b []byte) []byte {
-	for i := len(b) - 1; i >= 0 && i >= len(b)-utf8.UTFMax; i-- {
-		if utf8.RuneStart(b[i]) {
-			if !utf8.FullRune(b[i:]) {
-				return b[:i]
-			}
-			break
-		}
-	}
-	return b
-}
-
-func (b *cappedBuffer) Size() int { b.mu.Lock(); defer b.mu.Unlock(); return len(b.b) }
 func randomID() string {
 	b := make([]byte, 16)
 	if _, e := rand.Read(b); e != nil {
@@ -76,7 +33,9 @@ func randomID() string {
 type managed struct {
 	mu               sync.Mutex
 	id, command, cwd string
-	cmd              *exec.Cmd
+	cmd              *exec.Cmd  // nil for one that a watcher started
+	link             *watchLink // to its watcher, if it has one (process_watched.go)
+	pid              int
 	started          time.Time
 	ended            *time.Time
 	code             *int
@@ -86,6 +45,8 @@ type managed struct {
 	background       bool   // started with background=true; counts toward the plan's background tasks
 	done             chan struct{}
 	killOnce         sync.Once
+	stopped          atomic.Bool // told to stop, which is not to say that it has
+	lost             bool        // its watcher ended first, so nobody knows how it ended
 }
 type Processes struct {
 	mu      sync.Mutex
@@ -95,10 +56,23 @@ type Processes struct {
 	// Commands on their way to items (process_start.go).
 	starting, startingBackground int
 	launches                     sync.WaitGroup
+	// watchers is nil where a command ends with the Agent.
+	watchers *watchers
+	// onTheirWay are the watchers whose command this Agent has not met yet.
+	onTheirWay []*os.Process
 }
 
 func NewProcesses() *Processes { return &Processes{items: map[string]*managed{}} }
-func (m *managed) kill()       { m.killOnce.Do(func() { stopTree(m.cmd) }) }
+func (m *managed) kill() {
+	m.killOnce.Do(func() {
+		m.stopped.Store(true)
+		if m.link != nil {
+			m.link.say("stop")
+			return
+		}
+		stopTree(m.cmd)
+	})
+}
 func (m *managed) status() map[string]any {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -114,7 +88,7 @@ func (m *managed) status() map[string]any {
 	if m.cwd != "" {
 		cwd = m.cwd
 	}
-	return map[string]any{"process_id": m.id, "pid": m.cmd.Process.Pid, "command": m.command, "cwd": cwd, "status": status, "exit_code": m.code, "signal": m.signal, "started_at": m.started.UTC().Format("2006-01-02T15:04:05.000Z"), "ended_at": ended, "duration_ms": until.Sub(m.started).Milliseconds()}
+	return map[string]any{"process_id": m.id, "pid": m.pid, "command": m.command, "cwd": cwd, "status": status, "exit_code": m.code, "signal": m.signal, "started_at": m.started.UTC().Format("2006-01-02T15:04:05.000Z"), "ended_at": ended, "duration_ms": until.Sub(m.started).Milliseconds()}
 }
 
 // text is what the caller sees of a stream: the secret given on stdin, if
@@ -141,18 +115,22 @@ func (p *Processes) BackgroundWithSecret(command, cwd string, seconds int, secre
 // background tasks on this computer; 0 means no allowance applies. A command
 // that has not started when ctx ends does not start.
 func (p *Processes) BackgroundWithin(ctx context.Context, command, cwd string, seconds int, secret string, limit int) (map[string]any, error) {
-	if seconds < 0 || seconds > 7*86400 {
+	return p.background(ctx, order{command: command, cwd: cwd, seconds: seconds, secret: secret, limit: limit})
+}
+func (p *Processes) background(ctx context.Context, o order) (map[string]any, error) {
+	if o.seconds < 0 || o.seconds > 7*86400 {
 		return nil, errors.New("Invalid managed process duration.")
 	}
-	m, e := p.start(ctx, command, cwd, time.Duration(seconds)*time.Second, secret, true, limit)
+	o.background = true
+	m, e := p.start(ctx, o)
 	if e != nil {
 		return nil, e
 	}
 	var dir any
-	if cwd != "" {
-		dir = cwd
+	if o.cwd != "" {
+		dir = o.cwd
 	}
-	return map[string]any{"process_id": m.id, "pid": m.cmd.Process.Pid, "command": command, "cwd": dir, "status": "running", "started_at": m.started.UTC().Format("2006-01-02T15:04:05.000Z")}, nil
+	return map[string]any{"process_id": m.id, "pid": m.pid, "command": o.command, "cwd": dir, "status": "running", "started_at": m.started.UTC().Format("2006-01-02T15:04:05.000Z")}, nil
 }
 func (p *Processes) Run(ctx context.Context, command, cwd string, timeout int) (map[string]any, error) {
 	return p.RunWithSecret(ctx, command, cwd, timeout, "")
@@ -161,7 +139,7 @@ func (p *Processes) Run(ctx context.Context, command, cwd string, timeout int) (
 // RunWithSecret gives secret to the command on stdin and keeps it out of the
 // output it returns.
 func (p *Processes) RunWithSecret(ctx context.Context, command, cwd string, timeout int, secret string) (map[string]any, error) {
-	m, e := p.start(ctx, command, cwd, 0, secret, false, 0)
+	m, e := p.start(ctx, order{command: command, cwd: cwd, secret: secret})
 	if e != nil {
 		return nil, e
 	}
@@ -248,6 +226,9 @@ waitLoop:
 		case <-tick.C:
 		}
 	}
+	if m.isLost() {
+		return nil, errOutcomeUnknown
+	}
 	result := m.status()
 	result["waited_ms"], result["wait_reason"] = time.Since(started).Milliseconds(), reason
 	if waitMS > limit {
@@ -264,7 +245,7 @@ func (p *Processes) Output(id string) (map[string]any, error) {
 	s := m.status()
 	s["stdout"] = m.text(&m.out)
 	s["stderr"] = m.text(&m.err)
-	s["truncated"] = m.out.Size() >= MaxCaptureBytes || m.err.Size() >= MaxCaptureBytes
+	s["truncated"] = m.out.full() || m.err.full()
 	return s, nil
 }
 func (p *Processes) Stop(id string) (map[string]any, error) {
@@ -285,6 +266,9 @@ func (p *Processes) Stop(id string) (map[string]any, error) {
 	case <-m.done:
 	case <-time.After(5 * time.Second):
 		return nil, errors.New("Managed process did not stop within the shutdown deadline.")
+	}
+	if m.isLost() {
+		return nil, errOutcomeUnknown
 	}
 	s := m.status()
 	s["stopped"] = true
@@ -326,14 +310,28 @@ func (p *Processes) List() []map[string]any {
 	}
 	return result
 }
-func (p *Processes) Close() {
+func (p *Processes) Close() { p.end(false) }
+
+// Leave is Close for an Agent whose place another release takes: the commands that
+// have a watcher go on, and the next Agent finds them.
+func (p *Processes) Leave() { p.end(true) }
+
+func (p *Processes) end(leave bool) {
 	p.mu.Lock()
 	p.closed = true
 	items := []*managed{}
 	for _, m := range p.items {
 		items = append(items, m)
 	}
+	// A command that is just starting is stopped as well, also when another release
+	// takes this one's place: its caller is not told that it runs, and may start it
+	// again. Its watcher is told right here, since it can take longer than this Agent
+	// has left. From now on none is added (setsOut).
+	starting := slices.Clone(p.onTheirWay)
 	p.mu.Unlock()
+	for _, watcher := range starting {
+		endWatcher(watcher)
+	}
 	var wg sync.WaitGroup
 	wg.Go(p.awaitLaunches)
 	for _, m := range items {
@@ -343,7 +341,13 @@ func (p *Processes) Close() {
 			select {
 			case <-m.done:
 				return
+			case <-m.leftBehind():
+				return
 			default:
+			}
+			if leave && m.link != nil {
+				m.link.leave()
+				return
 			}
 			m.kill()
 			select {

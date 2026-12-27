@@ -16,6 +16,21 @@ const StopReplyMargin = 1500 * time.Millisecond
 // stopTree ends a command and what it started. Tests hold it up.
 var stopTree = terminateTree
 
+// stopAndWait stops a command that has not ended. One that has may have given its
+// process id to another program.
+func (m *managed) stopAndWait() {
+	select {
+	case <-m.done:
+		return
+	default:
+	}
+	go m.kill()
+	select {
+	case <-m.done:
+	case <-time.After(10 * time.Second):
+	}
+}
+
 // answerBy ends when a command's caller must have its answer. Without a
 // deadline, or with one too close to tell the command from its stop, it only
 // ends when it is canceled.

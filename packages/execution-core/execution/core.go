@@ -138,6 +138,10 @@ func (c *Core) ListTools() []Definition {
 }
 func (c *Core) Close() { c.stopTransfers(); c.Processes.Close(); c.deletes.tidying.Wait() }
 
+// Leave is Close when another release takes this Agent's place: background commands
+// with a watcher go on for the next one (AdoptCommands).
+func (c *Core) Leave() { c.stopTransfers(); c.Processes.Leave(); c.deletes.tidying.Wait() }
+
 // Call runs one tool. An os file error leaves with a fixed code in front of
 // its message, so the Relay does not have to read platform-specific text, and
 // a missing path with a hint for finding the right one (path_hints.go).
@@ -339,7 +343,7 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		}
 		var process map[string]any
 		if protocol.Bool(args, "background") {
-			process, e = c.Processes.BackgroundWithin(ctx, command, cwd, seconds, secret, p.BackgroundTaskLimit)
+			process, e = c.Processes.background(ctx, order{command: command, cwd: cwd, seconds: seconds, secret: secret, limit: p.BackgroundTaskLimit, deletes: deletes.id()})
 		} else {
 			process, e = c.Processes.RunWithSecret(ctx, command, cwd, protocol.Number(args, "timeout_ms", 5000), secret)
 		}

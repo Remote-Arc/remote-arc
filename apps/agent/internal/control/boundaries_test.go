@@ -94,7 +94,7 @@ func TestRequestDoesNotFollowRedirectsOrAcceptInvalidResponses(t *testing.T) {
 
 func TestServerClosePreservesReplacementAndRejectsUnknownRoutes(t *testing.T) {
 	dir := t.TempDir()
-	s, err := Start(dir, "test", func() any { return map[string]any{"ok": true} }, func() { t.Error("unexpected stop") })
+	s, err := Start(dir, "test", func() any { return map[string]any{"ok": true} }, func(bool) { t.Error("unexpected stop") })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,7 +128,7 @@ func TestServerClosePreservesReplacementAndRejectsUnknownRoutes(t *testing.T) {
 	if err = os.WriteFile(blocked, nil, 0600); err != nil {
 		t.Fatal(err)
 	}
-	if server, err := Start(blocked, "test", func() any { return nil }, func() {}); err == nil {
+	if server, err := Start(blocked, "test", func() any { return nil }, func(bool) {}); err == nil {
 		server.Close()
 		t.Fatal("started without durable control metadata")
 	}

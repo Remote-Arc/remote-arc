@@ -7,6 +7,8 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/netway"
 )
 
 func always(int) bool { return true }
@@ -119,6 +121,31 @@ func TestATiredPathIsNotTriedWithoutEnd(t *testing.T) {
 	})
 }
 
+// Each way to the Relay is known by its own connections: one that lives does not
+// clear the other, and an hour on either does.
+func TestEachWayIsKnownByItsOwnConnections(t *testing.T) {
+	dies := connectionEnd{reason: "no_answer", silent: true, handsOver: true, answered: 20 * time.Second, lasted: 27 * time.Second}
+	var path pathMemory
+	on := func(way string, want rhythm) {
+		t.Helper()
+		path.takes(way)
+		if got := path.rhythm(); got != want {
+			t.Errorf("on %s it asks every %s, want %s", way, got.ping, want.ping)
+		}
+	}
+	path.takes("one")
+	path.ended(dies)
+	path.ended(dies)
+	on("one", dyingRhythm)
+	on("the other", closeRhythm)
+	if path.lives() {
+		t.Error("the rhythm of a way that never died has changed")
+	}
+	on("one", dyingRhythm)
+	path.held()
+	on("one", usualRhythm)
+}
+
 // A computer whose connection holds sends as much as it did before, whatever the
 // Relay can do. So does one whose connections died once, or on a Relay that
 // cannot hand calls over.
@@ -211,7 +238,7 @@ func TestALargeResultOnASlowLineIsNotTakenForADeadPath(t *testing.T) {
 		relay := &askingRelay{calls: 1, allowed: 45 * time.Second, handover: true}
 		relay.on(t, &slowLine{speed: 3 << 10, delay: 50 * time.Millisecond}, 100<<10, func() bool {
 			return time.Since(relay.began) > 100*time.Second
-		}, func(a *Agent) { a.path.dying = dyingAfter })
+		}, func(a *Agent) { a.path.dying = map[string]int{string(netway.Direct): dyingAfter} })
 		if results := relay.seen("result"); relay.connected != 1 || len(results) != 1 || results[0].message["error"] != nil {
 			t.Fatalf("%d connections and %d results, want one of each", relay.connected, len(results))
 		}

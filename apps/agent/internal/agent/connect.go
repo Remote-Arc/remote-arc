@@ -11,6 +11,7 @@ import (
 
 	"github.com/gorilla/websocket"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/journal"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/netway"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/trial"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 )
@@ -18,6 +19,13 @@ import (
 // dialFunc makes the connection to the Relay. Tests connect in memory, where a
 // clock of their own can run.
 type dialFunc func(ctx context.Context, network, address string) (net.Conn, error)
+
+// wayToRelay is how this computer reaches the Relay.
+type wayToRelay struct {
+	dial dialFunc       // nil is over the network
+	ways *netway.Router // straight, or through the proxy in the system's settings
+	path pathMemory     // what earlier connections say
+}
 
 // over connects with dial and counts from then on.
 func (t *traffic) over(dial dialFunc) dialFunc {
@@ -77,12 +85,19 @@ func (a *Agent) connect(ctx context.Context, cfg config.Config) (time.Duration, 
 		u.Scheme = "ws"
 	}
 	u.Path = "/agent"
-	line := &traffic{}
+	line, way := &traffic{}, a.ways.Line(ctx, u.Host)
 	dialer := websocket.Dialer{HandshakeTimeout: 15 * time.Second, Proxy: http.ProxyFromEnvironment, NetDialContext: line.over(a.dial)}
+	if dial := way.DialTLS(line.over(a.dial)); dial != nil && u.Scheme == "wss" {
+		// There is a second way to try when the first says nothing.
+		dialer.NetDialTLSContext, dialer.HandshakeTimeout = dial, 25*time.Second
+	}
 	conn, resp, e := dialer.DialContext(ctx, u.String(), http.Header{"Authorization": []string{"Bearer " + cfg.DeviceToken}})
 	if e != nil {
 		if resp != nil && resp.Body != nil {
 			resp.Body.Close()
+		}
+		if !way.Believe(resp) {
+			resp = nil // a proxy on the way spoke, which says nothing about this computer
 		}
 		if resp != nil && (resp.StatusCode == 401 || resp.StatusCode == 403) {
 			return 0, ErrRevoked
@@ -100,12 +115,19 @@ func (a *Agent) connect(ctx context.Context, cfg config.Config) (time.Duration, 
 		}
 		return wait, nil
 	}
+	a.path.takes(way.Mark())
 	started, peer, writer := time.Now(), newPeerSignal(a.wallNow, a.path.rhythm()), newRelayWriter(conn)
+	held := time.AfterFunc(steadyAfter, way.Held)
 	e = a.session(ctx, writer, peer)
+	held.Stop()
 	conn.Close()
-	a.path.ended(connectionEnd{reason: endReason(e), lasted: time.Since(started), answered: peer.answered(),
-		silent: peer.silent(), handsOver: peer.handsOver.Load(),
-		sent: line.sent.Load(), received: line.received.Load(), unfinished: writer.pace.unfinished()})
+	end := connectionEnd{reason: endReason(e), lasted: time.Since(started), answered: peer.answered(),
+		silent: peer.silent(), handsOver: peer.handsOver.Load(), way: way.Way(),
+		sent: line.sent.Load(), received: line.received.Load(), unfinished: writer.pace.unfinished()}
+	a.path.ended(end)
+	if ctx.Err() == nil {
+		way.Ended(end.onItsWay())
+	}
 	wait := max(a.calls.soon(a.path.wait(), a.wallNow()), a.path.pace)
 	if errors.Is(e, ErrRevoked) {
 		return 0, e
@@ -180,4 +202,12 @@ func (c *Client) Healthy(ctx context.Context, origin string) bool {
 	}
 	_, e := c.Request(ctx, origin, "", http.MethodGet, "/health", nil, &health)
 	return e == nil && health.OK
+}
+
+// takeSharedWay lets the main connection share with every request what this
+// program learns about the way to the service (docs/agent-proxy.zh.md).
+func (a *Agent) takeSharedWay() *Agent {
+	a.ways = netway.Shared()
+	a.ways.Tell(func(text string) { a.log("info", text) })
+	return a
 }

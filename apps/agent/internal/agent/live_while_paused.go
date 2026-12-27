@@ -25,10 +25,10 @@ const liveWhilePaused = "desktop_view_while_paused_v1"
 // creates NO filesystem/process execution core while paused, and its desktop serves
 // nobody but the owner.
 func NewWake(cfg config.Config, version string, log *journal.Journal) *Agent {
-	return &Agent{Config: cfg, Version: version, BackgroundProcess: true,
+	return (&Agent{Config: cfg, Version: version, BackgroundProcess: true,
 		WakeOnly: true, Client: NewClient(), Journal: log,
 		Desktop: newDesktop(), pausedSecrets: secrets.New(),
-		Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}
+		Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}).takeSharedWay()
 }
 
 // takesWhilePaused reports whether a paused Agent takes this call: resuming and the
@@ -70,6 +70,7 @@ func (a *Agent) liveReady() bool {
 		return false
 	}
 	if a.WakeOnly {
+		// The mode as saved, which New reads the same way: all but safe run as managed.
 		return a.cfg().Mode != "safe" && a.Desktop.Available()
 	}
 	return a.Core != nil && a.Core.Mode != "safe" && a.Core.Mode != "developer" && a.Desktop.Available()

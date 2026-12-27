@@ -31,15 +31,20 @@ type pathMemory struct {
 	quick    int            // connections in a row that were silent almost from the start
 	backoff  time.Duration  // before the next attempt; each one doubles it
 	atLeast  time.Duration  // what the last connection asks for on top
-	dying    int            // connections in a row that worked and then died (dying_path.go)
+	on       string         // the way that the connection takes (netway.Line)
+	dying    map[string]int // how many in a row worked and then died, on each way (dying_path.go)
+	inARow   int            // and whichever way they took
 	pace     time.Duration  // the least wait before the next attempt, whatever it is for
 }
 
+// takes notes the way of the connection that begins.
+func (p *pathMemory) takes(way string) { p.on = way }
+
 func (p *pathMemory) rhythm() rhythm {
-	if p.dying >= dyingAfter+tiredAfter {
-		return tiredRhythm
-	}
-	if p.dying >= dyingAfter {
+	if p.dying[p.on] >= dyingAfter {
+		if p.inARow >= dyingAfter+tiredAfter {
+			return tiredRhythm
+		}
 		return dyingRhythm
 	}
 	if p.restless {
@@ -49,7 +54,7 @@ func (p *pathMemory) rhythm() rhythm {
 }
 
 // held is called when a connection has lasted steadyAfter.
-func (p *pathMemory) held() { p.restless, p.quick, p.dying = false, 0, 0 }
+func (p *pathMemory) held() { p.restless, p.quick, p.dying, p.inARow = false, 0, nil, 0 }
 
 // ended learns from a connection that is over. Noticing a silence sooner must
 // not become reconnecting without end, so the shorter the path answered, the
@@ -63,8 +68,12 @@ func (p *pathMemory) ended(end connectionEnd) {
 	if end.reason == "no_answer" {
 		p.restless = true
 	}
-	if p.died(end) {
-		end.inARow, p.quick, p.backoff = p.dying, 0, aSecond
+	known := p.died(end)
+	if p.inARow >= dyingAfter {
+		end.inARow = p.inARow
+	}
+	if known {
+		p.quick, p.backoff = 0, aSecond
 		return
 	}
 	if end.reason != "no_answer" {

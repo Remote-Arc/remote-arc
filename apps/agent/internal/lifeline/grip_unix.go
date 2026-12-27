@@ -26,14 +26,26 @@ type order struct {
 	Done bool `json:"done,omitempty"`
 }
 
-// grip is the process that waits, started with the first one there is to hold.
+// grip is the process that waits, started with the first one there is to hold. Where
+// somebody ends it, another takes its place at once.
 type grip struct {
+	mu      *sync.Mutex // the Line's, held in every call
 	program string
 	in      io.WriteCloser
 	held    map[Process]bool
+	short   int // how many in a row ended within shortLife
 }
 
-func newGrip(program string) grip { return grip{program: program, held: map[Process]bool{}} }
+// One that ends right after its start may do so again, and is tried so often. The
+// next thing to hold tries again.
+const (
+	shortLife = time.Second
+	shortMost = 3
+)
+
+func newGrip(program string, mu *sync.Mutex) grip {
+	return grip{mu: mu, program: program, held: map[Process]bool{}}
+}
 
 func (g *grip) say(o order) bool {
 	return g.in != nil && json.NewEncoder(g.in).Encode(o) == nil
@@ -44,13 +56,7 @@ func (g *grip) hold(p Process) {
 	if g.say(order{Hold: &p}) {
 		return
 	}
-	// There is none yet, or somebody ended it.
-	if !g.start() {
-		return
-	}
-	for p := range g.held {
-		g.say(order{Hold: &p})
-	}
+	g.start() // there is none yet, or it just ended
 }
 
 func (g *grip) letGo(p Process) {
@@ -66,7 +72,25 @@ func (g *grip) release() {
 	clear(g.held)
 }
 
-func (g *grip) start() bool {
+// ended is told that the one that read from in is gone. What was written to it as it
+// was killed can have reached nobody, so that only this tells that nobody waits.
+func (g *grip) ended(in io.WriteCloser, lived time.Duration) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.in != in {
+		return // released, or another has its place already
+	}
+	g.in = nil
+	if g.short++; lived >= shortLife {
+		g.short = 0
+	}
+	if len(g.held) > 0 && g.short < shortMost {
+		g.start()
+	}
+}
+
+// start brings one that waits for all there is to hold.
+func (g *grip) start() {
 	if g.in != nil {
 		g.in.Close()
 		g.in = nil
@@ -78,15 +102,18 @@ func (g *grip) start() bool {
 	cmd.Dir = "/"
 	in, err := cmd.StdinPipe()
 	if err != nil {
-		return false
+		return
 	}
+	began := time.Now()
 	if err = cmd.Start(); err != nil {
 		in.Close()
-		return false
+		return
 	}
-	go func() { _ = cmd.Wait() }()
 	g.in = in
-	return true
+	go func() { _ = cmd.Wait(); g.ended(in, time.Since(began)) }()
+	for p := range g.held {
+		g.say(order{Hold: &p})
+	}
 }
 
 // Watch is the whole life of that process. The system closes the pipe with the

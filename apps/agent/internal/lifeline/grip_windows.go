@@ -4,6 +4,7 @@ import (
 	"io"
 	"os/exec"
 	"strconv"
+	"sync"
 	"syscall"
 	"unsafe"
 
@@ -20,7 +21,7 @@ func Watch(io.Reader) int { return 0 }
 // it ends, however that is, and with the last handle of a job all that runs in it.
 type grip struct{ jobs map[Process]windows.Handle }
 
-func newGrip(string) grip { return grip{jobs: map[Process]windows.Handle{}} }
+func newGrip(string, *sync.Mutex) grip { return grip{jobs: map[Process]windows.Handle{}} }
 
 func limit(job windows.Handle, flags uint32) error {
 	info := windows.JOBOBJECT_EXTENDED_LIMIT_INFORMATION{}

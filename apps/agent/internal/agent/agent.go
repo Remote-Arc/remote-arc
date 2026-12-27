@@ -64,7 +64,7 @@ type Agent struct {
 	capacity           *capacityProbe
 	state              computerState
 	desktopSeen        desktopReading // for the local status (status.go)
-	path               pathMemory     // what earlier connections say about the way to the Relay
+	wayToRelay                        // connect.go
 	wallClock          func() time.Time
 	calls              callBook // every call it has read, on whichever connection
 	codingAgents                // what is held of them, and what ended (coding_agents.go)
@@ -72,7 +72,6 @@ type Agent struct {
 	updating           atomic.Bool  // it is about to restart as a newer release
 	stuckCalls         atomic.Int32 // answered as unfinished and still going on (device_calls.go)
 	releasePrune       sync.Once    // one cleanup attempt after the first healthy service connection
-	dial               dialFunc     // nil is over the network (connect.go)
 	performs           performFunc  // nil is perform; tests do a call's work themselves
 	// Updater replaces the default remote-update parts; tests set it.
 	Updater *Updater
@@ -90,6 +89,7 @@ func New(cfg config.Config, version string, background bool, log *journal.Journa
 		mode = "safe"
 	}
 	a := &Agent{Config: cfg, Version: version, BackgroundProcess: background, Client: NewClient(), Core: execution.NewWithProcessHistory(mode, config.Dir(), cfg.DeviceID), Browser: browserrunner.New(), Desktop: newDesktop(), Sessions: codingagent.New(), Journal: log, Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}
+	a.takeSharedWay()
 	a.Core.Transfers = newRelayTransfers(a)
 	a.holdCodingAgents()
 	a.Desktop.SetUnlockSecrets(a.takeUnlockSecret)

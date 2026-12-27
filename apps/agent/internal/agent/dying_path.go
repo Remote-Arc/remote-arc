@@ -14,6 +14,12 @@ import "time"
 //     (call_handover_v1): otherwise giving a connection up loses them;
 //   - after two connections in a row that died like this. Every other computer
 //     sends exactly what it sent before.
+//
+// A computer with a proxy in its settings changes to its other way after the same
+// two (netway.Line). They say nothing about that one: it may be well and only slow
+// at times, and would be left for a pause of eight seconds, back to the way that
+// dies. So each way has its own count, while the wait that spares the Relay counts
+// them all.
 var (
 	dyingRhythm = rhythm{ping: 2 * time.Second, silence: closeRhythm.silence, quiet: 8 * time.Second}
 	// tiredRhythm follows after tiredAfter connections: by then the path will not
@@ -42,25 +48,30 @@ var (
 	owedFor    = 5 * aSecond
 )
 
-// died notes how a connection ended, and says whether the path keeps dying.
+// died notes how a connection ended, and says whether its way keeps dying.
 func (p *pathMemory) died(end connectionEnd) bool {
 	p.pace = 0
 	if !end.silent || !end.handsOver || end.answered < worksFor || end.answered >= diesWithin {
-		p.dying = 0
+		p.lives()
 		return false
 	}
-	p.dying++
-	if p.dying >= dyingAfter+tiredAfter {
+	if p.dying == nil {
+		p.dying = map[string]int{}
+	}
+	p.dying[p.on]++
+	p.inARow++
+	if p.inARow >= dyingAfter+tiredAfter {
 		p.pace = tiredCycle - end.lasted
 	}
-	return p.dying >= dyingAfter
+	return p.dying[p.on] >= dyingAfter
 }
 
 // lives is called once a connection has had answers for longer than diesWithin,
 // and says whether that changes the rhythm.
 func (p *pathMemory) lives() bool {
-	kept := p.dying >= dyingAfter
-	p.dying = 0
+	kept := p.dying[p.on] >= dyingAfter
+	delete(p.dying, p.on)
+	p.inARow = 0
 	return kept
 }
 

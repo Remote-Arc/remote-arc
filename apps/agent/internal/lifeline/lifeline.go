@@ -27,7 +27,9 @@ type Line struct {
 
 // New makes the line of an Agent whose own program is at program.
 func New(program string) *Line {
-	return &Line{grip: newGrip(program), held: map[string]Process{}}
+	l := &Line{held: map[string]Process{}}
+	l.grip = newGrip(program, &l.mu)
+	return l
 }
 
 // Hold ends the process and what it started together with this Agent, until letGo

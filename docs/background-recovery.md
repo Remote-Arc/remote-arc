@@ -190,6 +190,11 @@ after 8 without an answer. After ten more it asks every 4 seconds, waits for 12,
 and lets at least half a minute pass from one connection to the next: 120 an hour
 at most. A connection that lives for two minutes ends this.
 
+With a proxy in Windows' settings, the Agent has two ways to the Relay and
+changes between them (`docs/agent-proxy.zh.md`). Each is counted on its own, so
+the first connections on the other way are not given up after eight seconds. The
+half minute counts the connections of both.
+
 It needs a Relay that can hand calls over to the next connection
 (`CALL_HANDOVER_ENABLED`), because giving a connection up otherwise ends its
 calls. Switched off there, it ends here with the next word from the Relay. Time

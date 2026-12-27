@@ -229,6 +229,17 @@ func TestLiveDesktopOfAPausedComputerFollowsItsMode(t *testing.T) {
 		t.Error("an Agent in safe mode locked the screen")
 	}
 
+	// Whatever mode is saved for this computer, pausing it neither gives nor takes Live
+	// Desktop. --developer is saved as managed today; an old file may still say developer.
+	for _, mode := range []string{"safe", "developer", "managed", "full", ""} {
+		paused, _ := pausedAgent(t, mode)
+		running := New(paused.cfg(), "test", false, nil)
+		running.Desktop = paused.Desktop
+		if running.liveReady() != paused.liveReady() || paused.liveReady() != (mode != "safe") {
+			t.Errorf("mode %q: Live Desktop while running %v, while paused %v", mode, running.liveReady(), paused.liveReady())
+		}
+	}
+
 	going, screen := ownerDesktopAgent(t)
 	cfg := going.cfg()
 	cfg.ExecutionPaused = true

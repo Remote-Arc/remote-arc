@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/netway"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 )
 
@@ -30,8 +31,13 @@ func Origin(value string) (string, error) {
 
 type Client struct{ HTTP *http.Client }
 
+// serviceTransport takes requests the same way as the main connection.
+func serviceTransport(plain *http.Transport) http.RoundTripper {
+	return netway.Shared().Transport(plain)
+}
+
 func NewClient() *Client {
-	return &Client{HTTP: &http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+	return &Client{HTTP: &http.Client{Timeout: 20 * time.Second, Transport: serviceTransport(http.DefaultTransport.(*http.Transport)), CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
 func (c *Client) Request(ctx context.Context, origin, token, method, path string, body any, output any) (int, error) {
 	base, e := Origin(origin)

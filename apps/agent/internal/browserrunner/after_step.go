@@ -86,14 +86,19 @@ func (s *session) scanAfterAction(call context.Context, step afterStep) {
 // lookAtTheEnd looks once more when the time for a step is over and no scan
 // saw the whole page in its last moments: a browser that stood still for a
 // while held the scans up until it was too late for them. A check it showed in
-// that time is still found. The look has a second of its own, as lookLate's.
-// When the browser is still standing still, the step returns and keepLooking
-// goes on for another lookFor: what it finds reaches the person at once and
-// the AI with its next call.
+// that time is still found.
+//
+// It first waits until the page answers again, however long the browser stands
+// still. That costs a step no time: its result says where the page is, so it
+// waits for the same answer anyway. Only then does the look's own second
+// begin. When a part of the page still gives no answer, keepLooking goes on
+// for another lookFor: what it finds reaches the person at once and the AI
+// with its next call.
 func (s *session) lookAtTheEnd(call context.Context, until, looked time.Time, key string) {
 	if call.Err() != nil || !looked.Before(until.Add(-lookEvery)) || !s.live() {
 		return
 	}
+	s.domState(call, "")
 	lookCtx, stop := context.WithTimeout(call, time.Second)
 	scan, complete := s.scanBlockers(lookCtx)
 	stop()
@@ -109,10 +114,12 @@ func (s *session) lookAtTheEnd(call context.Context, until, looked time.Time, ke
 }
 
 // keepLooking goes on looking, with no call waiting for it, until the time a
-// step used to take is over. What it finds reaches the person at once and the
-// AI with its next call.
+// step used to take is over. A browser that stands still answers no look, so
+// it then goes on until one is answered, for as long as a call would wait.
+// What it finds reaches the person at once and the AI with its next call.
 func (s *session) keepLooking(until time.Time, key string) {
 	s.late.until, s.late.key = until, key
+	last := until.Add(CallBudget)
 	go func() {
 		for {
 			select {
@@ -121,7 +128,12 @@ func (s *session) keepLooking(until time.Time, key string) {
 			case <-time.After(lookEvery / 2):
 			}
 			if s.mu.TryLock() {
-				over := !s.late.until.Equal(until) || s.lookLate(context.Background()) || time.Now().After(until)
+				over := !s.late.until.Equal(until)
+				if !over {
+					found, answered := s.lookLate(context.Background())
+					now := time.Now()
+					over = found || now.After(until) && (answered || now.After(last))
+				}
 				s.mu.Unlock()
 				if over {
 					return
@@ -133,11 +145,12 @@ func (s *session) keepLooking(until time.Time, key string) {
 	}()
 }
 
-// lookLate looks once more after a step that returned early, and reports
-// whether a check that only the user can complete has come up since.
-func (s *session) lookLate(ctx context.Context) bool {
+// lookLate looks once more after a step that returned early. It reports
+// whether it found a check that only the user can complete, and whether the
+// page answered at all; with nothing left to look for, there is no question.
+func (s *session) lookLate(ctx context.Context) (found, answered bool) {
 	if s.late.until.IsZero() || !s.live() || s.cp.State != StateActive {
-		return false
+		return false, true
 	}
 	ctx, cancel := context.WithTimeout(ctx, lookFor)
 	defer cancel()
@@ -145,13 +158,13 @@ func (s *session) lookLate(ctx context.Context) bool {
 	defer stop()
 	scan, _ := s.scanBlockers(lookCtx)
 	if len(scan.Blockers) == 0 {
-		return false
+		return false, scan.Ready != ""
 	}
 	s.updateAttention(ctx, scan.Blockers)
 	s.late.untold = true
 	s.unsettle(s.late.key)
 	_ = s.flush()
-	return true
+	return true, true
 }
 
 // unsettle takes back what was recorded of a submit's result: a check came up,
@@ -226,6 +239,13 @@ func (m *Manager) wait(ctx context.Context, s *session, args map[string]any) (ma
 		return nil, errors.New("text and url_contains are limited to 200 and 300 characters.")
 	}
 	deadline := m.now().Add(time.Duration(ms) * time.Millisecond)
+	cameUp := func() bool {
+		if !time.Now().Before(s.late.until) {
+			return false
+		}
+		found, _ := s.lookLate(ctx)
+		return found
+	}
 	for {
 		found, page := s.probeAll(ctx, text)
 		href := s.currentHref()
@@ -233,7 +253,7 @@ func (m *Manager) wait(ctx context.Context, s *session, args map[string]any) (ma
 		if text == "" && urlPart == "" {
 			ok = page != nil && page["ready"] == "complete"
 		}
-		if ok || !m.now().Before(deadline) || ctx.Err() != nil || (time.Now().Before(s.late.until) && s.lookLate(ctx)) {
+		if ok || !m.now().Before(deadline) || ctx.Err() != nil || cameUp() {
 			out := s.pageState(ctx)
 			out["matched"] = ok
 			if d := s.takeDialogs(); len(d) > 0 {

@@ -12,6 +12,10 @@ All notable changes to Remote Arc are documented here.
 
 - On a slow computer, a CAPTCHA, code or password request that appears just after your AI submits a form is no longer missed.
 
+### Desktop and phone apps: the command card shows letters from another alphabet
+
+- When a command your AI asks to run has a word that mixes in letters from another alphabet, the card underlines that word, shades those letters and says so. For a web address it also shows the address as it is really written. The command runs as it is when you allow it.
+
 ### Phone app: Arc without a computer
 
 - With no computer linked, Arc's empty page offers what it can do from the phone alone.

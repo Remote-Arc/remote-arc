@@ -228,6 +228,7 @@ func (a *activity) unread() (ids []string) {
 
 // replied notes that a turn of the agent gave its result.
 func (a *activity) replied() {
+	a.draft.end(noLine) // it was stopped in the middle of a sentence
 	a.over = a.turn > 0 && len(a.unread()) == 0
 }
 

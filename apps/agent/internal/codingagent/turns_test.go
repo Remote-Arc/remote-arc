@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
 )
@@ -20,7 +21,8 @@ type lineTalk struct {
 
 func newLineTalk(t *testing.T) *lineTalk {
 	m := New()
-	s := &session{id: "as_1", tag: "ar_0123456789ab", stdin: &written{}, gone: make(chan struct{})}
+	m.pace = time.Hour // only pushed() sends: no timer of its own on a slow machine
+	s := &session{id: "as_1", tag: "ar_0123456789ab", stdin: &written{}, gone: make(chan struct{}), pushedAt: time.Now()}
 	s.speaker = &claudeCode{a: &s.activity, id: s.id}
 	m.sessions[s.id] = s
 	return &lineTalk{t, m, s}

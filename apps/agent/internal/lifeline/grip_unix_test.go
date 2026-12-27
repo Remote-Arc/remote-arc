@@ -56,7 +56,8 @@ func TestSomebodyAlwaysWaits(t *testing.T) {
 	if err := syscall.Kill(first, syscall.SIGKILL); err != nil {
 		t.Fatal(err)
 	}
-	for limit := time.Now().Add(10 * time.Second); StartedAt(first) != ""; time.Sleep(5 * time.Millisecond) {
+	// Until the Agent has its end: the last of its threads holds the pipe open until then.
+	for limit := time.Now().Add(10 * time.Second); syscall.Kill(first, 0) == nil; time.Sleep(5 * time.Millisecond) {
 		if time.Now().After(limit) {
 			t.Fatal("it runs on")
 		}

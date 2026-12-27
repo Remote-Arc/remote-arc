@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/codingagent"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
 )
@@ -104,5 +105,39 @@ func TestATurnThatIsACommandIsHeld(t *testing.T) {
 		if time.Now().After(limit) {
 			t.Fatalf("held after its end: %q", held())
 		}
+	}
+}
+
+// The Relay hears of a turn that is a command and was cut off, unless this Agent
+// ends as well: then it has the conversation go on.
+func TestATurnThatIsACommandAndEndsWithThisAgent(t *testing.T) {
+	code := func(n int) *int { return &n }
+	for name, c := range map[string]struct {
+		exit  *int
+		tag   string
+		ends  bool
+		heard bool
+	}{
+		"it fails":                      {code(1), "ar_0123456789ab", false, true},
+		"it fails with this Agent":      {code(143), "ar_0123456789ab", true, false},
+		"it is killed with this Agent":  {nil, "ar_0123456789ab", true, false},
+		"it is done as this Agent ends": {code(0), "ar_0123456789ab", true, true},
+		"it is a command of no agent's": {code(1), "aw_0123456789ab", true, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			a := New(config.Config{DeviceID: "test", Mode: "managed"}, "test", false, nil)
+			defer a.Core.Close()
+			a.processEnds.open(1)
+			a.Core.Processes.OnEnd(execution.Ended{Announce: execution.Announce{Tag: c.tag, Turn: 1}, ExitCode: c.exit})
+			if c.ends {
+				time.Sleep(codingagent.EndsWithin / 4)
+				close(a.ending)
+			}
+			time.Sleep(codingagent.EndsWithin * 3 / 2)
+			if heard := len(a.processEnds.due(1)) == 1; heard != c.heard {
+				t.Errorf("the Relay hears of it: %v", heard)
+			}
+		})
 	}
 }

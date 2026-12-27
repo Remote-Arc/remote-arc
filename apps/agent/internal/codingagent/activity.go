@@ -43,6 +43,9 @@ type activity struct {
 	receipts []string       // lines for the Relay about its messages
 	turn     int            // the Relay's count of the turn under way
 	over     bool           // that turn has its reply, and nothing is left to read
+	draft    draft          // what it is writing (draft.go)
+	// The lines just heard are only thoughts: they go with what comes next.
+	unhurried bool
 }
 
 type sessionLine struct {

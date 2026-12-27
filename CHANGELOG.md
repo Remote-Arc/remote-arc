@@ -19,6 +19,12 @@ All notable changes to Remote Arc are documented here.
 ### Agent: the first words sooner
 
 - When Claude Code or Codex begins to reply, its first words are on your screen a moment sooner.
+- While you look at an agent's conversation on the web, you see its reply grow as it is written, instead of a sentence at a time.
+
+### Agent: see what your agents are thinking
+
+- While Claude Code or Codex works, you see a short summary of what it is thinking.
+- In longer work they can keep a list of their steps again, and you see how far they are.
 
 ### Agent: long work keeps what you told your agents
 

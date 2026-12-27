@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 const codexThread = "01a2b4c7-530f-79b1-9e36-6cabfe868db7"
@@ -111,8 +112,20 @@ func (c *codexTalk) told(got []string, want ...string) {
 func sameLines(got, want []string) bool {
 	return slices.EqualFunc(got, want, func(a, b string) bool {
 		var x, y any
-		return json.Unmarshal([]byte(a), &x) == nil && json.Unmarshal([]byte(b), &y) == nil && reflect.DeepEqual(x, y)
+		return json.Unmarshal([]byte(a), &x) == nil && json.Unmarshal([]byte(b), &y) == nil && begunNow(x) && reflect.DeepEqual(x, y)
 	})
+}
+
+// begunNow takes the time from an item that begins, and reports whether it was right.
+func begunNow(line any) bool {
+	event, _ := line.(map[string]any)
+	item, _ := event["item"].(map[string]any)
+	if event["type"] != "item.started" {
+		return item["started_at_ms"] == nil
+	}
+	at, _ := item["started_at_ms"].(float64)
+	delete(item, "started_at_ms")
+	return time.Since(time.UnixMilli(int64(at))).Abs() < time.Minute
 }
 
 func codexBegins(turn string) string {
@@ -223,23 +236,26 @@ func TestCodexsStepsAreToldAsExecPrintsThem(t *testing.T) {
 	}
 	c.told(c.hears(
 		step("started", `{"type":"reasoning","id":"r1"}`),
-		step("completed", `{"type":"reasoning","id":"r1","summary":["thinks"]}`),
+		step("completed", `{"type":"reasoning","id":"r1","summary":["**Look**\n\nFirst.","**Do**"],"content":["all it thought"]}`),
+		step("started", `{"type":"reasoning","id":"r2"}`),
+		step("completed", `{"type":"reasoning","id":"r2","summary":[],"content":["nor this"]}`),
 		step("started", `{"type":"commandExecution","id":"c1","command":"/bin/bash -lc 'npm test'","status":"inProgress","aggregatedOutput":null,"exitCode":null}`),
 		`{"method":"item/commandExecution/outputDelta","params":{"#","itemId":"c1","delta":"oops"}}`,
 		step("completed", `{"type":"commandExecution","id":"c1","command":"/bin/bash -lc 'npm test'","status":"failed","aggregatedOutput":"oops\n","exitCode":3}`),
 		step("started", `{"type":"fileChange","id":"f1","status":"inProgress","changes":[{"path":"/work/a.txt","kind":{"type":"add"},"diff":"hello"},{"path":"/work/b.txt","kind":{"type":"delete"},"diff":""}]}`),
 		step("completed", `{"type":"fileChange","id":"f1","status":"completed","changes":[{"path":"/work/a.txt","kind":{"type":"add"},"diff":"hello"}]}`),
-		step("completed", `{"type":"mcpToolCall","id":"p1","server":"docs","tool":"find","status":"completed","arguments":{"q":"x"},"result":{"content":[]}}`),
+		step("completed", `{"type":"mcpToolCall","id":"p1","server":"docs","tool":"find","status":"completed","arguments":{"q":"x"},"durationMs":120,"result":{"content":[{"type":"image","data":"AAAA"},{"type":"text","text":"2 pages"}]}}`),
 		step("completed", `{"type":"webSearch","id":"w1","query":"go 1.30"}`),
 		`{"method":"turn/plan/updated","params":{"#","turnId":"t1","plan":[{"step":"look","status":"completed"},{"step":"do","status":"inProgress"}]}}`,
 	),
+		`{"type":"item.completed","item":{"id":"r1","type":"reasoning","summary":"**Look**\n\nFirst.\n\n**Do**"}}`,
 		`{"type":"item.started","item":{"id":"c1","type":"command_execution","command":"/bin/bash -lc 'npm test'","aggregated_output":"","exit_code":null,"status":"in_progress"}}`,
 		`{"type":"item.completed","item":{"id":"c1","type":"command_execution","command":"/bin/bash -lc 'npm test'","aggregated_output":"oops\n","exit_code":3,"status":"failed"}}`,
-		`{"type":"item.started","item":{"id":"f1","type":"file_change","changes":[{"path":"/work/a.txt","kind":"add"},{"path":"/work/b.txt","kind":"delete"}],"status":"in_progress"}}`,
-		`{"type":"item.completed","item":{"id":"f1","type":"file_change","changes":[{"path":"/work/a.txt","kind":"add"}],"status":"completed"}}`,
-		`{"type":"item.completed","item":{"id":"p1","type":"mcp_tool_call","server":"docs","tool":"find","status":"completed"}}`,
+		`{"type":"item.started","item":{"id":"f1","type":"file_change","changes":[{"path":"/work/a.txt","kind":"add","added":1,"removed":0},{"path":"/work/b.txt","kind":"delete","added":0,"removed":0}],"status":"in_progress"}}`,
+		`{"type":"item.completed","item":{"id":"f1","type":"file_change","changes":[{"path":"/work/a.txt","kind":"add","added":1,"removed":0}],"status":"completed"}}`,
+		`{"type":"item.completed","item":{"id":"p1","type":"mcp_tool_call","server":"docs","tool":"find","status":"completed","arguments":{"q":"x"},"result":{"content":[{"type":"text","text":"2 pages"}]},"duration_ms":120}}`,
 		`{"type":"item.completed","item":{"id":"w1","type":"web_search","query":"go 1.30"}}`,
-		`{"type":"item.updated","item":{"id":"plan-t1","type":"todo_list","items":[{"text":"look","completed":true},{"text":"do","completed":false}]}}`,
+		`{"type":"item.updated","item":{"id":"plan-t1","type":"todo_list","items":[{"text":"look","completed":true,"status":"completed"},{"text":"do","completed":false,"status":"in_progress"}]}}`,
 	)
 	// An agent that Codex started has a conversation of its own.
 	c.told(c.hears(`{"method":"item/completed","params":{"threadId":"other","item":{"type":"agentMessage","id":"m9","text":"not ours"}}}`,

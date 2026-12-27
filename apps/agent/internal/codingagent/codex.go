@@ -61,6 +61,12 @@ func (m *Manager) codexStart(args map[string]any, cwd string) (*agentStart, erro
 	if effort != "" {
 		config["model_reasoning_effort"] = effort
 	}
+	if args[thinkingArg] == true {
+		config["model_reasoning_summary"] = "concise" // its models give none unasked
+	}
+	if args[taskListArg] == true {
+		config[codexTaskList] = true
+	}
 	for _, server := range offered {
 		if server.name == desktopServerName {
 			// The Relay asks the owner about the desktop itself (agent-desktop.ts).
@@ -113,6 +119,8 @@ type codex struct {
 	usage    map[string]any
 	asks     map[string]codexAsk
 	items    map[string]map[string]any // what this turn does, by id
+	since    map[string]time.Time      // when it began what Codex gives no time of
+	subs     map[string]*codexSubagent // by their conversation (codex_subagents.go)
 }
 
 type codexLine struct {
@@ -140,8 +148,10 @@ type codexParams struct {
 			Message string `json:"message"`
 		} `json:"error"`
 	} `json:"turn"`
-	Item       map[string]any `json:"item"`
-	TokenUsage struct {
+	Item         map[string]any `json:"item"`
+	Delta        string         `json:"delta"`
+	SummaryIndex int            `json:"summaryIndex"`
+	TokenUsage   struct {
 		Total struct {
 			Input     int `json:"inputTokens"`
 			Cached    int `json:"cachedInputTokens"`
@@ -255,12 +265,14 @@ func (c *codex) ready(err error) {
 	}
 }
 
-// happened is what Codex says of its work. What another conversation does, such
-// as that of an agent Codex started, is its own.
+// happened is what Codex says of its work.
 func (c *codex) happened(event codexLine) (lines []string, back []any) {
 	var p codexParams
-	if json.Unmarshal(event.Params, &p) != nil || p.ThreadID != c.thread {
+	if json.Unmarshal(event.Params, &p) != nil {
 		return nil, nil
+	}
+	if p.ThreadID != c.thread {
+		return c.elsewhere(event.Method, p), nil
 	}
 	switch event.Method {
 	case "turn/started":
@@ -269,6 +281,12 @@ func (c *codex) happened(event codexLine) (lines []string, back []any) {
 		return c.a.told(), nil
 	case "item/started", "item/completed":
 		return c.item(p.Item, event.Method == "item/completed"), nil
+	case "item/agentMessage/delta", "item/reasoning/summaryTextDelta": // of what began last
+		c.a.draft.write(p.Delta)
+	case "item/reasoning/summaryPartAdded":
+		if p.SummaryIndex > 0 {
+			c.a.draft.write("\n\n")
+		}
 	case "turn/plan/updated":
 		return []string{codexPlan(p)}, nil
 	case "thread/tokenUsage/updated":

@@ -62,6 +62,64 @@ const (
 	aiPart   = "REMOTEARC_TEST_AI_PART"
 )
 
+var fakeAIs = []string{"claude", "codex", "agy"}
+
+// withFakeAIs has every Agent that starts find those three and no real one, and names
+// the folder where they say what runs.
+func withFakeAIs(t *testing.T) (folder string) {
+	t.Helper()
+	bin, folder := t.TempDir(), t.TempDir()
+	self, err := os.ReadFile(os.Args[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	suffix := map[bool]string{true: ".exe"}[runtime.GOOS == "windows"]
+	for _, name := range fakeAIs {
+		if err := os.WriteFile(filepath.Join(bin, name+suffix), self, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv(aiFolder, folder)
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	return folder
+}
+
+// startsFakeAIs has these work on a turn: Claude Code and Codex in a session,
+// Antigravity as a command. It returns their processes and the sessions.
+func (s *callingService) startsFakeAIs(t *testing.T, names []string, round, work, folder string) (pids map[string]int, sessions []string) {
+	t.Helper()
+	for i, name := range names {
+		if name == "agy" {
+			if _, failure := s.call(t, name+round, "start_process", map[string]any{"command": name, "cwd": work, "background": true,
+				"announce": map[string]any{"tag": fmt.Sprintf("ar_%012x", i), "turn": 1}}); failure != "" {
+				t.Fatal(failure)
+			}
+			continue
+		}
+		answer, failure := s.call(t, name+round, "agent_session_start", map[string]any{"agent": name, "tag": fmt.Sprintf("ar_%012x", i), "cwd": work,
+			"mode": map[string]string{"claude": "acceptEdits", "codex": "workspace-write"}[name], "prompt": "work",
+			"session_ref": map[string]string{"claude": "0d5a6f2e-1111-4a5b-8c6d-000000000001"}[name]})
+		if failure != "" {
+			t.Fatalf("%s: %s", name, failure)
+		}
+		session, _ := answer["session"].(string)
+		sessions = append(sessions, session)
+	}
+	pids = map[string]int{}
+	eventually(t, time.Minute, "all of them work", func() bool {
+		for _, name := range names {
+			b, _ := os.ReadFile(filepath.Join(folder, name))
+			var one, two int
+			if n, _ := fmt.Sscan(string(b), &one, &two); n != 2 || lifeline.StartedAt(one) == "" {
+				return false // nothing yet, or what the one before it said
+			}
+			pids[name], pids[name+"'s server"] = one, two
+		}
+		return true
+	})
+	return pids, sessions
+}
+
 // An Agent that is killed takes its coding agents with it, and what they started.
 // With REMOTEARC_TEST_KILLED set, as it builds the Agent: the real program, killed as
 // the system kills one, on each system.
@@ -72,19 +130,7 @@ func TestAKilledAgentTakesItsCodingAgentsWithIt(t *testing.T) {
 	t.Setenv("REMOTEARC_HOME", t.TempDir())
 	t.Setenv("CLAUDE_CONFIG_DIR", t.TempDir())
 	t.Setenv("CODEX_HOME", t.TempDir())
-	names, bin, folder := []string{"claude", "codex", "agy"}, t.TempDir(), t.TempDir()
-	self, err := os.ReadFile(os.Args[0])
-	if err != nil {
-		t.Fatal(err)
-	}
-	suffix := map[bool]string{true: ".exe"}[runtime.GOOS == "windows"]
-	for _, name := range names {
-		if err := os.WriteFile(filepath.Join(bin, name+suffix), self, 0o700); err != nil {
-			t.Fatal(err)
-		}
-	}
-	t.Setenv(aiFolder, folder)
-	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	folder := withFakeAIs(t)
 
 	remote := &callingService{answers: map[string]map[string]any{}}
 	server := httptest.NewServer(remote)
@@ -100,17 +146,7 @@ func TestAKilledAgentTakesItsCodingAgentsWithIt(t *testing.T) {
 	t.Cleanup(func() { _ = agent.Process.Kill(); _ = agent.Wait() })
 	eventually(t, time.Minute, "the Agent connects", func() bool { _, n := remote.connected(); return n > 0 })
 
-	for i, name := range names[:2] {
-		if _, failure := remote.call(t, name, "agent_session_start", map[string]any{"agent": name, "tag": fmt.Sprintf("ar_%012x", i), "cwd": work,
-			"mode": map[string]string{"claude": "acceptEdits", "codex": "workspace-write"}[name], "prompt": "work",
-			"session_ref": map[string]string{"claude": "0d5a6f2e-1111-4a5b-8c6d-000000000001"}[name]}); failure != "" {
-			t.Fatalf("%s: %s", name, failure)
-		}
-	}
-	if _, failure := remote.call(t, "agy", "start_process", map[string]any{"command": "agy", "cwd": work, "background": true,
-		"announce": map[string]any{"tag": "ar_000000000002", "turn": 1}}); failure != "" {
-		t.Fatal(failure)
-	}
+	pids, _ := remote.startsFakeAIs(t, fakeAIs, "once", work, folder)
 	sleep := map[bool]string{true: "ping -n 180 127.0.0.1", false: "sleep 180"}[runtime.GOOS == "windows"]
 	plain, failure := remote.call(t, "plain", "start_process", map[string]any{"command": sleep, "background": true})
 	if failure != "" {
@@ -118,18 +154,6 @@ func TestAKilledAgentTakesItsCodingAgentsWithIt(t *testing.T) {
 	}
 	command, _ := plain["pid"].(float64)
 
-	pids := map[string]int{}
-	eventually(t, time.Minute, "all three work", func() bool {
-		for _, name := range names {
-			b, _ := os.ReadFile(filepath.Join(folder, name))
-			var one, two int
-			if n, _ := fmt.Sscan(string(b), &one, &two); n != 2 {
-				return false
-			}
-			pids[name], pids[name+"'s server"] = one, two
-		}
-		return true
-	})
 	ends := func(pid int) {
 		if process, err := os.FindProcess(pid); err == nil && lifeline.StartedAt(pid) != "" {
 			_ = process.Kill()

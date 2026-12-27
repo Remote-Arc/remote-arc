@@ -88,6 +88,10 @@ func standInSystemctl(dir string, args []string) int {
 		}
 	case strings.Contains(call, " disable "):
 		_ = os.Remove(enabled)
+	case strings.Contains(call, " restart "): // all that it runs gets the signal at once
+		for _, pid := range append(startedByStandIn(standInPID(dir, "worker")), standInPID(dir, "worker")) {
+			_ = syscall.Kill(pid, syscall.SIGTERM)
+		}
 	case strings.Contains(call, " stop "):
 		for _, name := range []string{"systemd", "worker"} {
 			if pid := standInPID(dir, name); pid != 0 {
@@ -99,6 +103,20 @@ func standInSystemctl(dir string, args []string) int {
 		}
 	}
 	return 0
+}
+
+// startedByStandIn is what a process started, and what that did.
+func startedByStandIn(pid int) (all []int) {
+	list, _ := filepath.Glob("/proc/[0-9]*/stat")
+	for _, file := range list {
+		stat, _ := os.ReadFile(file)
+		_, rest, _ := strings.Cut(string(stat), ") ")
+		child, _ := strconv.Atoi(filepath.Base(filepath.Dir(file)))
+		if fields := strings.Fields(rest); len(fields) > 1 && fields[1] == strconv.Itoa(pid) {
+			all = append(append(all, startedByStandIn(child)...), child)
+		}
+	}
+	return all
 }
 
 func standInSystemd(dir string) {

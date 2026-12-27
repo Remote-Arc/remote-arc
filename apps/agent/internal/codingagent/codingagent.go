@@ -18,6 +18,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/policy"
@@ -27,21 +28,6 @@ import (
 // Tools are the Relay-only tools this package answers. The Relay calls them
 // for the Dashboard; AI clients never see them.
 var Tools = []string{"agent_session_start", "agent_session_input", "agent_session_read", "agent_session_stop"}
-
-// Event is pushed to the Relay over the Agent's connection: the lines a
-// session printed since From, and its exit once it has ended.
-type Event struct {
-	Type     string   `json:"type"`
-	Session  string   `json:"session"`
-	Tag      string   `json:"tag"`
-	From     int      `json:"from"`
-	Lines    []string `json:"lines"`
-	Exited   bool     `json:"exited,omitempty"`
-	ExitCode *int     `json:"exit_code,omitempty"`
-	Stderr   string   `json:"stderr,omitempty"`
-	// Unread are the messages that were not read by the last of these lines.
-	Unread []string `json:"unread,omitempty"`
-}
 
 const (
 	maxLines     = 4000             // lines kept per session for a Relay that missed a push
@@ -71,6 +57,8 @@ type session struct {
 	base       int
 	pushed     int // lines up to here were pushed
 	exited     bool
+	told       bool // that it exited; the Relay hears of it only then (cut_off.go)
+	meant      bool // it is ended on purpose
 	exitCode   int
 	stderr     string
 	lastActive time.Time
@@ -98,11 +86,13 @@ type Manager struct {
 	starting int // places taken by sessions that are being opened (room.go)
 	opens    int // how many were opened
 	events   chan Event
-	pace     time.Duration // between two pushes of a session (pace.go)
+	pace     time.Duration            // between two pushes of a session (pace.go)
+	follows  atomic.Pointer[Followed] // runs that a page shows now (draft.go)
 	// Command makes the process for an agent; tests replace it.
 	Command func(name string, args ...string) *exec.Cmd
 	Now     func() time.Time
 	Hold    func(name string, pid int) (letGo func()) // ends it with this Agent (lifeline)
+	Ending  <-chan struct{}                           // closed as this Agent ends
 }
 
 func New() *Manager {
@@ -111,8 +101,13 @@ func New() *Manager {
 	return m
 }
 
-// Events delivers the pushes for the Relay.
-func (m *Manager) Events() <-chan Event { return m.events }
+// Events delivers the pushes for the Relay; none without a Manager.
+func (m *Manager) Events() <-chan Event {
+	if m == nil {
+		return nil
+	}
+	return m.events
+}
 
 func newID() string {
 	b := make([]byte, 8)
@@ -231,9 +226,9 @@ func (m *Manager) opened(s *session, opened <-chan error) (err error) {
 	}
 	s.mu.Lock()
 	s.opening = false
-	exited := s.exited
+	told := s.told
 	s.mu.Unlock()
-	m.flush(s, exited)
+	m.flush(s, told)
 	return nil
 }
 
@@ -316,8 +311,8 @@ func (m *Manager) read(args map[string]any) (any, error) {
 	if start < s.next() {
 		lines = append(lines, s.lines[start-s.base:]...)
 	}
-	out := map[string]any{"session": s.id, "from": start, "lines": lines, "next": s.next(), "running": !s.exited, "missed": from < s.base, "turn": s.activity.turn}
-	if !s.exited {
+	out := map[string]any{"session": s.id, "from": start, "lines": lines, "next": s.next(), "running": !s.told, "missed": from < s.base, "turn": s.activity.turn}
+	if !s.told {
 		out["unread"] = append([]string{}, s.activity.unread()...)
 	} else {
 		out["exit_code"] = s.exitCode
@@ -335,7 +330,7 @@ func (m *Manager) stop(args map[string]any) (any, error) {
 	exited := s.exited
 	s.mu.Unlock()
 	if !exited {
-		terminateTree(s.cmd)
+		s.endNow()
 	}
 	return map[string]any{"stopped": true}, nil
 }
@@ -360,14 +355,17 @@ func (m *Manager) readOut(s *session, out io.Reader) {
 		}
 		s.mu.Lock()
 		s.lastActive = m.Now()
+		s.activity.unhurried = false
 		lines, back := s.speaker.hear(line)
 		s.keepLocked(lines...)
+		s.activity.draft.kept(s.next())
+		m.draftLocked(s)
 		_ = m.writeLocked(s, back...)
 		if s.activity.turned {
 			s.activity.turned = false
 			_ = m.passLocked(s)
 		}
-		schedule := !s.flushing && len(lines) > 0
+		schedule := !s.flushing && s.hurriesLocked(len(lines))
 		s.flushing = s.flushing || schedule
 		wait := m.untilPushLocked(s)
 		s.mu.Unlock()
@@ -398,27 +396,6 @@ func (m *Manager) readErr(s *session, errOut io.Reader) {
 	}
 }
 
-func (m *Manager) wait(s *session) {
-	// Wait closes the pipes once the process exits, so read them to the end
-	// first: otherwise its last lines, often the reply's result, can be lost.
-	s.readers.Wait()
-	err := s.cmd.Wait()
-	code := 0
-	if s.cmd.ProcessState != nil {
-		code = s.cmd.ProcessState.ExitCode()
-	} else if err != nil {
-		code = -1
-	}
-	s.mu.Lock()
-	s.exited, s.exitCode, s.exitedAt = true, code, m.Now()
-	s.keepLocked(s.untakenLocked()...)
-	s.mu.Unlock()
-	close(s.gone)
-	s.letGo()
-	s.servers.remove()
-	m.flush(s, true)
-}
-
 // flush pushes the lines printed since the last push; a full queue drops the
 // push, and the Relay reads what it missed with agent_session_read.
 func (m *Manager) flush(s *session, final bool) {
@@ -435,13 +412,14 @@ func (m *Manager) flush(s *session, final bool) {
 	lines := append([]string{}, s.lines[from-s.base:]...) // never null: the end may bring none
 	s.pushed, s.pushedAt = s.next(), time.Now()
 	event := Event{Type: "agent_session_events", Session: s.id, Tag: s.tag, From: from, Lines: lines}
-	if !s.exited {
+	if !s.told {
 		event.Unread = s.activity.unread()
 	}
 	if final {
 		code := s.exitCode
 		event.Exited, event.ExitCode, event.Stderr = true, &code, s.stderr
 	}
+	m.sendDraftsLocked(s, s.activity.draft.takeEnds())
 	s.mu.Unlock()
 	if len(lines) == 0 && !final {
 		return
@@ -471,7 +449,7 @@ func (m *Manager) sweep() {
 		if forgotten {
 			delete(m.sessions, id)
 		} else if unused {
-			go terminateTree(s.cmd)
+			go s.endNow()
 		}
 	}
 }

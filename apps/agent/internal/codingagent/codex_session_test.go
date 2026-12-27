@@ -118,7 +118,7 @@ func TestASessionIsHeardOfOnceItIsOpen(t *testing.T) {
 	m, opened := New(), make(chan error, 1)
 	s := &session{id: "as_1", opening: true, lines: []string{"one"}, gone: make(chan struct{})}
 	m.flush(s, false)
-	s.exited, s.exitCode = true, 3
+	s.exited, s.told, s.exitCode = true, true, 3
 	m.flush(s, true)
 	if len(m.events) != 0 {
 		t.Fatal("the Relay heard of it too early")
@@ -136,7 +136,7 @@ func TestASessionIsHeardOfOnceItIsOpen(t *testing.T) {
 // takes a list, and dropped such an end while it said null.
 func TestTheEndOfASessionThatSaidNothingMoreIsHeard(t *testing.T) {
 	m := &Manager{Now: time.Now, events: make(chan Event, 1)}
-	m.flush(&session{id: "as_1", exited: true}, true)
+	m.flush(&session{id: "as_1", exited: true, told: true}, true)
 	if said, err := json.Marshal(<-m.Events()); err != nil || !strings.Contains(string(said), `"lines":[]`) {
 		t.Fatalf("the Relay heard %s (%v)", said, err)
 	}

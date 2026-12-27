@@ -153,7 +153,7 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 			capabilities = append(capabilities, "one_time_secret_v1", "remembered_secret_v1")
 		}
 		if a.agentSessionsReady() {
-			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability, codingagent.ServersCapability, codingagent.KeepCapability, codingagent.MessagesCapability, codingagent.CodexCapability)
+			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability, codingagent.ServersCapability, codingagent.KeepCapability, codingagent.MessagesCapability, codingagent.CodexCapability, codingagent.DraftsCapability)
 		}
 		if a.remoteUpdateReady() {
 			capabilities = append(capabilities, "agent_update_v1")
@@ -365,7 +365,7 @@ func (a *Agent) Run(ctx context.Context) error {
 		// Stop task browsers but keep their checkpoints for a later resume.
 		defer a.Browser.Close()
 	}
-	defer a.endLeftAgents()()
+	defer a.endLeftAgents(ctx)()
 	a.awake = power.New()
 	defer a.awake.Close()
 	defer a.calls.close() // before what its calls use
@@ -424,10 +424,7 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 	alive := keepAlive(ctx, writer, peer, &a.path, func() { cancel(); conn.Close() })
 	conn.SetReadDeadline(peer.deadline())
 	conn.SetPongHandler(pongs(conn, peer, writer.pace))
-	var sessionEvents <-chan codingagent.Event
-	if a.Sessions != nil {
-		sessionEvents = a.Sessions.Events()
-	}
+	sessionEvents := a.Sessions.Events()
 	var frames <-chan browserrunner.ViewFrame
 	var videoSignals <-chan browserrunner.VideoSignal
 	if a.Browser != nil {
@@ -468,7 +465,7 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 				}
 			case event := <-sessionEvents:
 				// A push lost with the connection is read back by the Relay.
-				if send(event) != nil {
+				if send(event.Message()) != nil {
 					cancel()
 				}
 			case <-attention.C:
@@ -511,6 +508,7 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 			a.Browser.StopViews()
 		}
 		a.stopDesktop()
+		a.Sessions.Follow(nil, nil) // the next connection says who looks then
 		<-finished
 		<-alive
 		<-replied

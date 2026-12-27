@@ -42,7 +42,14 @@ func (m *Manager) claudeStart(args map[string]any, id string) (*agentStart, erro
 	if len(deny) > 0 {
 		permissions["deny"] = deny
 	}
-	settings, _ := json.Marshal(map[string]any{"permissions": permissions})
+	own := map[string]any{"permissions": permissions}
+	if args[thinkingArg] == true {
+		own["showThinkingSummaries"] = true
+	}
+	if args[taskListArg] == true {
+		own["env"] = claudeTaskList()
+	}
+	settings, _ := json.Marshal(own)
 	argv := []string{"-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
 		"--permission-prompt-tool=stdio", "--permission-mode", mode, "--settings", string(settings)}
 	if model != "" {
@@ -59,6 +66,7 @@ func (m *Manager) claudeStart(args map[string]any, id string) (*agentStart, erro
 	argv = append(argv, servers.flags()...)
 	cmd := m.Command(findAgent("claude"), argv...)
 	cmd.Env = withEnv(cmd, sessionStateEnv, "1")
+	cmd.Env = withEnv(cmd, partialsEnv, "1")
 	if configDir != "" {
 		cmd.Env = withEnv(cmd, "CLAUDE_CONFIG_DIR", configDir)
 	}
@@ -89,11 +97,14 @@ func claudeRequest(id string, request map[string]any) map[string]any {
 }
 
 func (c *claudeCode) hear(line string) ([]string, []any) {
+	if c.writes(line) || countsThinking(line) {
+		return nil, nil
+	}
 	own, lines, back := c.hooked(line)
 	own = own || c.a.saw(line)
 	lines = append(c.a.told(), lines...)
 	if !own {
-		lines = append(lines, line)
+		lines = append(lines, withoutCopies(line))
 	}
 	return lines, back
 }

@@ -16,6 +16,10 @@ type relayControl struct {
 	// In an agent_process_ended_ack: which turn the Relay has heard of.
 	Tag  string `json:"tag"`
 	Turn int    `json:"turn"`
+	// In agent_drafts: the runs of coding agents that a page shows now, and those of
+	// them of which it shows the thoughts.
+	Runs     []string `json:"runs"`
+	Thoughts []string `json:"thoughts"`
 }
 
 // localDeadline moves a Relay deadline onto this computer's clock. An older
@@ -30,7 +34,8 @@ func localDeadline(expiresAt string, offsetMillis int64) string {
 
 // relaySignal handles the Relay's notices that carry no work and reports
 // whether the message was one: a write approval waiting on this computer, its
-// answer about a command that ended (process_ends.go), and live_changed, a list
+// answer about a command that ended (process_ends.go), which coding agents' words
+// it wants as they write them (codingagent/draft.go), and live_changed, a list
 // the desktop app shows (approvals, secret requests, routines) that changed. The
 // desktop app beside this Agent reloads when the count in the local status
 // changes, instead of asking the Relay on a timer
@@ -45,6 +50,9 @@ func (a *Agent) relaySignal(control relayControl) bool {
 		return true
 	case "agent_process_ended_ack":
 		a.processEnds.answered(control.Tag, control.Turn)
+		return true
+	case "agent_drafts":
+		a.Sessions.Follow(control.Runs, control.Thoughts)
 		return true
 	case "live_changed":
 		a.mu.Lock()

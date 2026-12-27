@@ -33,6 +33,7 @@ type callingService struct {
 	able    []any
 	hellos  int
 	answers map[string]map[string]any
+	ends    []map[string]any // what it was told of coding agents that ended
 }
 
 func (s *callingService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -61,6 +62,8 @@ func (s *callingService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			_ = conn.WriteJSON(map[string]any{"type": "clock", "now": time.Now().UnixMilli()})
 		case frame["type"] == "result" && id != "":
 			s.answers[id] = frame
+		case frame["type"] == "agent_process_ended", frame["exited"] == true:
+			s.ends = append(s.ends, frame)
 		}
 		s.mu.Unlock()
 	}

@@ -76,6 +76,7 @@ func begin(t *testing.T, relay http.Handler, background Background, set ...func(
 	a := NewWake(cfg, "test", nil)
 	a.dial = network.dial
 	a.Background = background
+	a.Desktop = nil // a real screen would answer in real time, and hold this time still
 	a.capacity = &capacityProbe{last: time.Now().Add(24 * time.Hour)}
 	for _, set := range set {
 		set(a)

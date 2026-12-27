@@ -506,7 +506,7 @@ func runOwned(parent context.Context, o Options, cfg config.Config, version stri
 			log.Log("info", "Device is paused; joining the wake-only channel.")
 		}
 		a = agent.NewWake(cfg, version, log)
-		log.Log("info", "Paused device wake channel ready. Execution tools are not loaded.")
+		log.Log("info", "Paused device wake channel ready. Execution tools are not loaded; Live Desktop is, for its owner only.")
 	} else {
 		a = agent.New(cfg, version, o.Agent, log)
 		log.Log("info", "Go device runtime "+version+" · local mode "+a.Core.Mode)

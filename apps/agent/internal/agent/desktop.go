@@ -17,9 +17,7 @@ import (
 // supports it (Windows, or Linux with an X11 display), on an execution Agent in terminal mode: seeing the screen and
 // using the mouse and keyboard reach as far as the terminal does. The Relay
 // still requires the owner to enable it for this computer.
-func (a *Agent) desktopReady() bool {
-	return a.Desktop != nil && a.Core != nil && a.Core.Mode != "safe" && a.Core.Mode != "developer" && a.Desktop.Available()
-}
+func (a *Agent) desktopReady() bool { return !a.WakeOnly && a.liveReady() }
 
 // desktopReleaseWait is how long the Agent, before it ends, waits for the
 // computer to let go of what viewers held, and for the disk to take the
@@ -39,10 +37,10 @@ func (a *Agent) startDesktop() (end func()) {
 	if a.Desktop == nil {
 		return func() {}
 	}
-	if a.Desktop.KeepPause(config.AIPausePath(), a.pauseNotSaved) {
+	if !a.WakeOnly && a.Desktop.KeepPause(config.AIPausePath(), a.pauseNotSaved) {
 		a.log("info", "Live Desktop: the AI is still paused on this computer's screen, as before this Agent started. Only you can resume it, in Live Desktop or from the desktop app's menu.")
 	}
-	if a.desktopReady() {
+	if a.liveReady() {
 		a.Desktop.CheckVideo()
 	}
 	return func() {
@@ -94,21 +92,16 @@ func (a *Agent) pauseAfterRestart() string {
 // desktop_actions_v2, desktop_act opens and quits apps, waits for windows and
 // runs several actions in one call (desktop/launch.go, desktop/batch.go).
 func (a *Agent) desktopCapabilities() []string {
-	if !a.desktopReady() {
+	if !a.liveReady() {
 		return nil
 	}
-	capabilities := []string{"desktop_control_v1", "desktop_view_v1", "desktop_input_v1", "private_file_v1"}
-	if a.Desktop.VideoAvailable() {
-		capabilities = append(capabilities, "desktop_video_v1", "desktop_stream_limits_v1")
+	capabilities := a.liveCapabilities()
+	if a.WakeOnly {
+		return capabilities
 	}
+	capabilities = append(capabilities, "desktop_control_v1", "private_file_v1")
 	if a.Desktop.AppsAvailable() {
 		capabilities = append(capabilities, "desktop_actions_v2")
-	}
-	if a.desktopUnlockReady() {
-		capabilities = append(capabilities, "desktop_unlock_v1")
-		if a.Desktop.OwnSessionOffered() {
-			capabilities = append(capabilities, "desktop_own_session_v1")
-		}
 	}
 	offer := a.powerOffer()
 	switch {
@@ -141,7 +134,7 @@ func (a *Agent) desktopTools() []string {
 // desktopUnlockReady: this platform can lock its screen and type into its
 // lock screen, and one-time secrets carry the password to it.
 func (a *Agent) desktopUnlockReady() bool {
-	return a.desktopReady() && a.Core.Secrets != nil && a.Desktop.Unlockable() && a.Desktop.Lockable()
+	return a.liveReady() && a.unlockSecrets() != nil && a.Desktop.Unlockable() && a.Desktop.Lockable()
 }
 
 // desktopReplyTime is how long before the Relay stops waiting a desktop call
@@ -204,16 +197,16 @@ func (a *Agent) desktopCall(ctx context.Context, tool string, args map[string]an
 		if err := a.Desktop.CanOwnerUnlock(); err != nil {
 			return nil, err
 		}
-		key, err := a.Core.Secrets.PrepareFor(handle, desktop.UnlockUse)
+		key, err := a.unlockSecrets().PrepareFor(handle, desktop.UnlockUse)
 		if err != nil {
 			return nil, err
 		}
 		return map[string]any{"handle": handle, "public_key": key}, nil
 	case "unlock":
-		if err := a.Core.Secrets.Deliver(handle, protocol.OptionalString(args, "epk"), protocol.OptionalString(args, "iv"), protocol.OptionalString(args, "ciphertext")); err != nil {
+		if err := a.unlockSecrets().Deliver(handle, protocol.OptionalString(args, "epk"), protocol.OptionalString(args, "iv"), protocol.OptionalString(args, "ciphertext")); err != nil {
 			return nil, err
 		}
-		password, err := a.Core.Secrets.TakeFor(handle, desktop.UnlockUse)
+		password, err := a.unlockSecrets().TakeFor(handle, desktop.UnlockUse)
 		if err != nil {
 			return nil, err
 		}
@@ -253,10 +246,11 @@ func (a *Agent) desktopUnavailable() string {
 	return a.Desktop.UnavailableCode()
 }
 
-// desktopServes reports whether Live Desktop may run now: desktop control is
-// served here, the Agent's identity is valid and the owner has not paused it.
+// desktopServes reports whether Live Desktop may run now: it is served here and
+// the Agent's identity is valid. One whose owner has just paused it stops, and the
+// paused one that takes its place goes on.
 func (a *Agent) desktopServes() bool {
-	return a.desktopReady() && a.identityValid() && !a.cfg().ExecutionPaused
+	return a.liveReady() && a.identityValid() && (a.WakeOnly || !a.cfg().ExecutionPaused)
 }
 
 // forwardDesktop sends Live Desktop's frames, pointers and control changes
@@ -338,7 +332,7 @@ func (a *Agent) desktopMessage(kind string, data []byte) bool {
 	if kind != "desktop_view" && kind != "desktop_input" && kind != "desktop_ai" && kind != desktopvideo.SignalType {
 		return false
 	}
-	if a.Desktop == nil {
+	if a.Desktop == nil || a.WakeOnly && !liveMessageWhilePaused(kind) {
 		return true
 	}
 	var event desktopEvent
@@ -422,7 +416,7 @@ func (a *Agent) DesktopStatus() map[string]any {
 // SetAIPaused pauses or resumes the AI's desktop input from this computer. A
 // pause counts at once, a resume as soon as the action it stopped has ended.
 func (a *Agent) SetAIPaused(paused bool) {
-	if a.Desktop == nil {
+	if a.Desktop == nil || a.WakeOnly {
 		return
 	}
 	if paused {

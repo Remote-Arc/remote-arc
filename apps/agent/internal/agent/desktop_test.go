@@ -71,7 +71,7 @@ func TestDesktopControlFollowsModePauseAndPlatform(t *testing.T) {
 		t.Fatal(e)
 	}
 	wake := NewWake(cfg, "test", nil)
-	if wake.Desktop != nil || hasTool(wake, "desktop_snapshot") {
+	if wake.desktopReady() || hasTool(wake, "desktop_snapshot") || hasTool(wake, "desktop_act") {
 		t.Fatal("a wake-only Agent has no desktop control")
 	}
 	if _, e := wake.dispatch(context.Background(), protocol.Call{Tool: "desktop_snapshot", Arguments: map[string]any{}, Policy: protocol.Policy{DesktopControlEnabled: true}}); e == nil || !strings.Contains(e.Error(), "paused") {

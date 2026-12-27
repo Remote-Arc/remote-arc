@@ -148,6 +148,11 @@ export const DEFAULT_LIVE_AWAY_MINUTES: LiveAwayMinutes = 5;
 /** Relay to viewer: the picture is lowered because nobody has used the view
  * for that long, or is back. A viewer from before this ignores it. */
 export type LiveAwayMessage = { type: "live_away"; away: boolean };
+/** Relay to a viewer: the computer's connection ended, for a moment (it is paused or
+ * resumed, or its line changed) or for longer, or is back. `paused`: it is connected and
+ * paused, with an Agent that shows nothing then, so the view waits until it is resumed.
+ * A viewer from before this ignores it. */
+export type LiveComputerMessage = { type: "live_computer"; away: boolean; paused?: true };
 /** Viewer to Relay, every 10 seconds and at once when the owner is back:
  * whether they used the view since the last one. */
 export type LivePingMessage = { type: "ping"; active: boolean };

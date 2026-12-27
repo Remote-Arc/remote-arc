@@ -95,8 +95,8 @@ export const computerUseSections: DocSection[] = [
           zh: "在这台电脑的设置里点开“桌面控制”，可以分开设置。AI：关、先问我或不用问。你自己，在 Live Desktop 里：只看，或看和操作，选后者在哪里都能直接点击和输入。AI 关掉以后，你照样能看和操作，AI 看不到屏幕。第一次打开时，是“先问我”和“只看”。",
         },
         {
-          en: "Pause AI in Live Desktop stops it at its next step. It stays paused until you resume it, and then it takes a new screenshot before it continues. Commands and file work go on; to stop those too, pause the computer on the Devices page.",
-          zh: "在实时桌面里点「暂停 AI」，它会在下一步之前停下，一直暂停到你恢复为止；恢复后它会先重新截图再继续。命令和文件操作不受影响；要连这些一起停，请在设备页面暂停这台电脑。",
+          en: "Pause AI in Live Desktop stops it at its next step. It stays paused until you resume it, and then it takes a new screenshot before it continues. Commands and file work go on; to stop those too, pause the computer on the Devices page. With Agent 2.0 or later you can still watch and use a paused computer in Live Desktop yourself.",
+          zh: "在实时桌面里点「暂停 AI」，它会在下一步之前停下，一直暂停到你恢复为止；恢复后它会先重新截图再继续。命令和文件操作不受影响；要连这些一起停，请在设备页面暂停这台电脑。Agent 2.0 或更高版本上，电脑暂停以后，你自己仍然可以在实时桌面里看和操作。",
         },
         {
           en: "Typing is refused when a different window came to the front since the screenshot, so keys never land in a window the AI has not seen.",

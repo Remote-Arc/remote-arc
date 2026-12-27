@@ -242,8 +242,8 @@ func (s *callingService) keepsAPause(t *testing.T, dir string) {
 //	REMOTEARC_TEST_UPGRADE_FROM  the Agents to start with, one after the other,
 //	                             each as REMOTEARC_TEST_OLD_AGENT, with a comma
 //	                             between them
-//	REMOTEARC_TEST_UPGRADE_TO    the program that takes over; without it, one is
-//	                             built from this source
+//	REMOTEARC_TEST_UPGRADE_TO    the program that takes over; without it,
+//	                             REMOTEARC_TEST_AGENT or one built from this source
 //	REMOTEARC_TEST_INSTALL       a program and its arguments, one to a line, that
 //	                             installs the desktop app over the old one while
 //	                             a command runs. Both paths above are then the
@@ -373,7 +373,11 @@ func upgradeKeepsWhatRuns(t *testing.T, from string) {
 	}
 	_, hellos := remote.connected()
 	if !fromApp { // the Dashboard updates only an Agent that the system started
-		if _, failure := remote.call(t, "update", "update_agent", map[string]any{"version": newVersion}); !strings.Contains(failure, "AGENT_UPDATE_BUSY") {
+		refused := "AGENT_UPDATE_BUSY"
+		if strings.Contains(newVersion, "-") { // and never to a candidate
+			refused = "AGENT_UPDATE_INVALID_VERSION"
+		}
+		if _, failure := remote.call(t, "update", "update_agent", map[string]any{"version": newVersion}); !strings.Contains(failure, refused) {
 			t.Fatalf("an update from the Dashboard: %q", failure)
 		}
 	}

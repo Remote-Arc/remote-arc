@@ -109,8 +109,13 @@ func eventually(t *testing.T, limit time.Duration, what string, done func() bool
 	t.Fatalf("%s: not within %s", what, limit)
 }
 
+// buildAgent is this source as a program, or the one that REMOTEARC_TEST_AGENT names: a
+// packaged Agent that is tried before anybody gets it (try-agent-candidate.sh).
 func buildAgent(t *testing.T, version string) string {
 	t.Helper()
+	if packaged := os.Getenv("REMOTEARC_TEST_AGENT"); packaged != "" {
+		return packaged
+	}
 	name := "remotelink"
 	if runtime.GOOS == "windows" {
 		name += ".exe"

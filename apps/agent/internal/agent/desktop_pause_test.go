@@ -101,11 +101,23 @@ func refusedPause(t *testing.T, a *Agent) (accept func()) {
 	if _, err := os.Lstat(inTheWay); err != nil || !a.Desktop.AIPaused() {
 		t.Fatalf("paused %v, the disk took it: %v", a.Desktop.AIPaused(), err)
 	}
-	return func() {
+	accept = func() {
 		if err := os.RemoveAll(config.AIPausePath()); err != nil {
 			t.Error(err)
 		}
 	}
+	// The Agent can end while a try is still going on, and Windows does not
+	// delete the folder of the test under it. Once the disk has the pause, no
+	// try writes any more.
+	t.Cleanup(func() {
+		accept()
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := a.Desktop.SavePause(ctx); err != nil {
+			t.Errorf("a try to save the pause may still be going on: %v", err)
+		}
+	})
+	return accept
 }
 
 // endWait sets how long the Agent may take at its end.

@@ -27,6 +27,7 @@ import (
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/secrets"
 )
 
 type Background interface {
@@ -43,7 +44,8 @@ type Agent struct {
 	Client            *Client
 	Core              *execution.Core
 	Browser           *browserrunner.Manager // nil while paused (wake-only)
-	Desktop           *desktop.Manager       // nil while paused (wake-only)
+	Desktop           *desktop.Manager       // while paused, only for its owner
+	pausedSecrets     *secrets.Store         // live_while_paused.go
 	// Sessions keeps Claude Code running for Agent Orchestration; nil while paused.
 	Sessions           *codingagent.Manager
 	Journal            *journal.Journal
@@ -94,13 +96,6 @@ func New(cfg config.Config, version string, background bool, log *journal.Journa
 	return a
 }
 
-// NewWake connects to the same authenticated Relay using a minimal control
-// channel. It creates NO filesystem/process execution core while paused.
-func NewWake(cfg config.Config, version string, log *journal.Journal) *Agent {
-	return &Agent{Config: cfg, Version: version, BackgroundProcess: true,
-		WakeOnly: true, Client: NewClient(), Journal: log,
-		Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}
-}
 func (a *Agent) log(level, message string) {
 	if a.Journal != nil {
 		a.Journal.Log(level, CleanMessage(message))
@@ -147,7 +142,7 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 			names = append(names, UpdateTool)
 		}
 	} else {
-		names = append(names, "background_agent_status", "set_background_agent")
+		names = append(names, a.pausedTools()...)
 	}
 	names = append(names, "set_device_runtime")
 	capabilities := []string{"device_policy_v1", "background_agent_v1", "background_recovery_v2", "device_stop_v1", "device_pause_v1", "go_agent_v1", "device_probe_v1", "call_handover_v1"}
@@ -169,8 +164,8 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 				capabilities = append(capabilities, "runner_video_v1")
 			}
 		}
-		capabilities = append(capabilities, a.desktopCapabilities()...)
 	}
+	capabilities = append(capabilities, a.desktopCapabilities()...)
 	device := map[string]any{"id": cfg.DeviceID, "name": cfg.DeviceName, "platform": protocol.Platform(runtime.GOOS), "arch": Arch(), "hostname": hostname, "agentVersion": a.Version, "pid": os.Getpid(), "run": a.calls.id(), "backgroundProcess": a.BackgroundProcess, "executionPaused": a.WakeOnly || cfg.ExecutionPaused, "connectedAt": connectedAt, "connectionSequence": sequence, "capacity": a.fleetCapacity(computer.capacity, time.Since(computer.capacityAt)), "system": systemFacts(), "supervisorChecking": computer.backgroundAt.IsZero()}
 	if !computer.backgroundAt.IsZero() { // else not known yet, which is not the same as off
 		maps.Copy(device, map[string]any{"recoveryEnabled": cfg.BackgroundEnabled != nil && *cfg.BackgroundEnabled && status.Enabled && status.Active, "supervisorActive": status.Active, "supervisorPid": status.PID, "supervisorService": status.Service, "recoveryVersion": status.Version, "supervisorAgeSeconds": int(time.Since(computer.backgroundAt).Seconds())})
@@ -221,8 +216,7 @@ func (a *Agent) admit(call protocol.Call) (remaining time.Duration, err error) {
 	}
 	// The native wake channel never exposes an execution core. A pause arriving
 	// mid-flight immediately closes the gate for new tool dispatch.
-	if (a.WakeOnly || a.cfg().ExecutionPaused) &&
-		call.Tool != "set_device_runtime" && call.Tool != "set_background_agent" && call.Tool != "background_agent_status" {
+	if (a.WakeOnly || a.cfg().ExecutionPaused) && !a.takesWhilePaused(call) {
 		return 0, errors.New("Device is paused. Resume it from Dashboard before using computer tools.")
 	}
 	return remaining, nil
@@ -307,7 +301,7 @@ func (a *Agent) perform(ctx context.Context, call protocol.Call, remaining time.
 		}
 		return a.Browser.Call(ctx, call.Tool, args, call.Policy)
 	case "desktop_snapshot", "desktop_act", desktop.UnlockUse:
-		if !a.desktopReady() {
+		if !a.desktopReady() && (call.Tool != desktop.UnlockUse || !a.liveReady()) {
 			return nil, errors.New("DESKTOP_UNSUPPORTED: desktop control needs a Windows computer or a Linux X11 session, with the Agent in terminal mode.")
 		}
 		return a.desktopCall(ctx, call.Tool, args, call.Policy, remaining)

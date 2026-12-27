@@ -44,7 +44,7 @@ func TestHelperWritingAgent(t *testing.T) {
 func TestTheRelayGetsWhatAnAgentIsWritingWhenItAsksForIt(t *testing.T) {
 	t.Setenv("REMOTEARC_HOME", t.TempDir())
 	const run = "ar_0123456789ab"
-	asks, got := make(chan bool), make(chan map[string]any, 10)
+	asks, got, connected := make(chan bool), make(chan map[string]any, 10), make(chan bool, 10)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/agent" {
 			w.WriteHeader(204)
@@ -55,6 +55,7 @@ func TestTheRelayGetsWhatAnAgentIsWritingWhenItAsksForIt(t *testing.T) {
 			return
 		}
 		defer conn.Close()
+		connected <- true
 		go func() {
 			for range asks {
 				conn.WriteJSON(map[string]any{"type": "agent_drafts", "runs": []string{run}})
@@ -89,6 +90,12 @@ func TestTheRelayGetsWhatAnAgentIsWritingWhenItAsksForIt(t *testing.T) {
 	defer cancel()
 	done := make(chan error, 1)
 	go func() { done <- a.Run(ctx) }()
+	// As from the Relay: before it connects, the Agent ends what it finds running.
+	select {
+	case <-connected:
+	case <-time.After(30 * time.Second):
+		t.Fatal("the Agent did not connect")
+	}
 
 	policy := protocol.Policy{WorkspaceRoots: []string{root}}
 	started, err := a.Sessions.Call("agent_session_start", map[string]any{"agent": "claude", "tag": run, "session_ref": "6f1c2d3e-4a5b-4c6d-8e7f-90a1b2c3d4e5", "mode": "acceptEdits", "cwd": root, "prompt": "go"}, policy)

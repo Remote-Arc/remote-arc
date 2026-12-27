@@ -72,11 +72,11 @@ func TestACommandThatIsStartingHoldsItsPlace(t *testing.T) {
 	first := make(chan error, 1)
 	command := helper(t, "wait")
 	go func() {
-		_, e := p.BackgroundWithin(context.Background(), command, "", 60, "", 1)
+		_, e := p.BackgroundWithin(context.Background(), command, "", 60, "", 1, nil)
 		first <- e
 	}()
 	await(t, "the held start", reached)
-	if _, e := p.BackgroundWithin(context.Background(), command, "", 60, "", 1); e == nil || !strings.HasPrefix(e.Error(), "BACKGROUND_TASK_LIMIT:") {
+	if _, e := p.BackgroundWithin(context.Background(), command, "", 60, "", 1, nil); e == nil || !strings.HasPrefix(e.Error(), "BACKGROUND_TASK_LIMIT:") {
 		t.Fatalf("a second command under an allowance of one: %v", e)
 	}
 	release()
@@ -128,7 +128,7 @@ func TestARecordThatCannotBeWrittenHoldsUpNoOther(t *testing.T) {
 func TestAFailedStartGivesItsPlaceBack(t *testing.T) {
 	p := NewProcesses()
 	defer p.Close()
-	if _, e := p.BackgroundWithin(context.Background(), "echo never", t.TempDir()+"/missing", 60, "", 1); e == nil {
+	if _, e := p.BackgroundWithin(context.Background(), "echo never", t.TempDir()+"/missing", 60, "", 1, nil); e == nil {
 		t.Fatal("a command started in a folder that does not exist")
 	}
 	if active, background := p.ActiveCount(), p.BackgroundCount(); active != 0 || background != 0 {
@@ -146,7 +146,7 @@ func TestACommandDoesNotStartAfterItsCallEnded(t *testing.T) {
 	usual := startCommand
 	defer func() { startCommand = usual }()
 	startCommand = func(*exec.Cmd) error { t.Error("the command started"); return errors.New("started") }
-	if _, e := p.BackgroundWithin(ctx, "echo never", t.TempDir(), 60, "", 0); !errors.Is(e, context.Canceled) {
+	if _, e := p.BackgroundWithin(ctx, "echo never", t.TempDir(), 60, "", 0, nil); !errors.Is(e, context.Canceled) {
 		t.Fatal(e)
 	}
 	if _, e := p.Run(ctx, "echo never", "", 1000); !errors.Is(e, context.Canceled) {

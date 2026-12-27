@@ -16,10 +16,15 @@ func terminateTree(cmd *exec.Cmd) {
 	if cmd.Process == nil {
 		return
 	}
-	pid := cmd.Process.Pid
-	if syscall.Kill(-pid, syscall.SIGTERM) != nil {
+	if syscall.Kill(-cmd.Process.Pid, 0) != nil {
 		_ = cmd.Process.Signal(syscall.SIGTERM)
 	}
+	endTree(cmd.Process.Pid)
+}
+
+// endTree ends an agent that prepare started, by the number of its process.
+func endTree(pid int) {
+	_ = syscall.Kill(-pid, syscall.SIGTERM)
 	time.Sleep(300 * time.Millisecond)
 	_ = syscall.Kill(-pid, syscall.SIGKILL)
 }

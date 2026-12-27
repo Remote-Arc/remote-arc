@@ -141,11 +141,11 @@ func TestSessionStartRefusesABadDesktopOffer(t *testing.T) {
 	if names := desktopFiles(t, home); len(names) != 0 {
 		t.Fatalf("files from refused offers: %v", names)
 	}
-	if m.running() != 0 {
+	if m.openLocked() != 0 {
 		t.Fatalf("a refused offer started a session")
 	}
 	// A test Relay on this computer may use plain http.
-	if _, err := desktopServerFor(map[string]any{"desktop": map[string]any{"url": "http://127.0.0.1:8787/mcp/agent-desktop", "token": testDesktopToken}}, "as_test"); err != nil {
+	if _, err := serversFor(map[string]any{"desktop": map[string]any{"url": "http://127.0.0.1:8787/mcp/agent-desktop", "token": testDesktopToken}}, "as_test"); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -154,12 +154,12 @@ func TestSessionStartRefusesABadDesktopOffer(t *testing.T) {
 func TestSweepRemovesOnlyExpiredDesktopFiles(t *testing.T) {
 	dir := t.TempDir()
 	now := time.Now()
-	for name, age := range map[string]time.Duration{"old.json": desktopFileAge + time.Hour, "new.json": time.Hour, "other.txt": desktopFileAge + time.Hour} {
+	for name, age := range map[string]time.Duration{"old.json": serverFileAge + time.Hour, "new.json": time.Hour, "other.txt": serverFileAge + time.Hour} {
 		file := filepath.Join(dir, name)
 		os.WriteFile(file, []byte("{}"), 0o600)
 		os.Chtimes(file, now.Add(-age), now.Add(-age))
 	}
-	sweepDesktopFiles(dir, now)
+	sweepServerFiles(dir, now)
 	entries, _ := os.ReadDir(dir)
 	names := []string{}
 	for _, entry := range entries {
@@ -183,7 +183,7 @@ func TestEarlierDesktopFilesLeaveTheHomeFolder(t *testing.T) {
 	os.WriteFile(old, []byte("{}"), 0o600)
 	os.WriteFile(mine, []byte("{}"), 0o600)
 	offer := map[string]any{"desktop": map[string]any{"url": "https://relay.example/mcp/agent-desktop", "token": testDesktopToken}}
-	desk, err := desktopServerFor(offer, "as_00000000000000aa")
+	desk, err := serversFor(offer, "as_00000000000000aa")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -198,7 +198,7 @@ func TestEarlierDesktopFilesLeaveTheHomeFolder(t *testing.T) {
 	}
 	os.Remove(mine)
 	os.WriteFile(old, []byte("{}"), 0o600)
-	if _, err := desktopServerFor(offer, "as_00000000000000bb"); err != nil {
+	if _, err := serversFor(offer, "as_00000000000000bb"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(legacy); !os.IsNotExist(err) {

@@ -49,22 +49,21 @@ function run(command, args, options = {}) {
     throw r.error ?? new Error(command + " failed with exit " + r.status);
 }
 const directory = path.join(root, "apps/agent");
-const formatted = spawnSync("gofmt", ["-l", "cmd", "internal"], {
-  cwd: directory,
-  encoding: "utf8",
-  windowsHide: true,
-});
-if (formatted.error || formatted.status !== 0 || formatted.stdout.trim())
-  throw formatted.error ?? new Error("Go files need gofmt: " + formatted.stdout);
 const coreDirectory = path.join(root, "packages/execution-core");
-const coreFormat = spawnSync("gofmt", ["-l", "config", "policy", "protocol", "execution"], {
-  cwd: coreDirectory,
-  encoding: "utf8",
-  windowsHide: true,
-});
-if (coreFormat.error || coreFormat.status !== 0 || coreFormat.stdout.trim()) {
-  throw coreFormat.error ?? new Error("Go core files need gofmt: " + coreFormat.stdout);
+/** By the project's own Go: another one on this computer may lay out the same line differently. */
+function requireFormatted(cwd, folders) {
+  const go = spawnSync("go", ["env", "GOROOT"], { cwd, encoding: "utf8", windowsHide: true });
+  if (go.error || go.status !== 0) throw go.error ?? new Error("go env failed: " + go.stderr);
+  const formatted = spawnSync(path.join(go.stdout.trim(), "bin", "gofmt"), ["-l", ...folders], {
+    cwd,
+    encoding: "utf8",
+    windowsHide: true,
+  });
+  if (formatted.error || formatted.status !== 0 || formatted.stdout.trim())
+    throw formatted.error ?? new Error("Go files need gofmt: " + formatted.stdout);
 }
+requireFormatted(directory, ["cmd", "internal"]);
+requireFormatted(coreDirectory, ["config", "policy", "protocol", "execution"]);
 run("go", ["vet", "./..."], { cwd: coreDirectory });
 run("go", ["vet", "./..."], { cwd: directory });
 // The Core's and the Agent's race tests mostly wait (on timers, processes and

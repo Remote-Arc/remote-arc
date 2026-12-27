@@ -319,6 +319,10 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 				return protocol.Result{}, errors.New("Invalid managed process duration.")
 			}
 		}
+		announce, err := announceFrom(args)
+		if err != nil {
+			return protocol.Result{}, err
+		}
 		deletes, err := c.keepDeletes(ctx, command, cwd, p)
 		if err != nil {
 			return protocol.Result{}, err
@@ -339,7 +343,7 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		}
 		var process map[string]any
 		if protocol.Bool(args, "background") {
-			process, e = c.Processes.BackgroundWithin(ctx, command, cwd, seconds, secret, p.BackgroundTaskLimit)
+			process, e = c.Processes.BackgroundWithin(ctx, command, cwd, seconds, secret, p.BackgroundTaskLimit, announce)
 		} else {
 			process, e = c.Processes.RunWithSecret(ctx, command, cwd, protocol.Number(args, "timeout_ms", 5000), secret)
 		}

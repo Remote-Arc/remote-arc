@@ -9,6 +9,7 @@ import (
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/beforelogin"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/cli"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/lifeline"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/loginwindow"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/stopreason"
 )
@@ -16,6 +17,10 @@ import (
 var version = "dev"
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == lifeline.Argument {
+		// The process that ends this Agent's coding agents if the Agent cannot.
+		os.Exit(lifeline.Watch(os.Stdin))
+	}
 	ctx, stop := stopreason.Notify(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	run := func() error { return cli.Main(ctx, os.Args[1:], version, os.Stdin, os.Stdout, os.Stderr) }

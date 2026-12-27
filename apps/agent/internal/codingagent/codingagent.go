@@ -1,23 +1,16 @@
-// Package codingagent keeps a person's coding agent (Claude Code) running on
-// their computer for Agent Orchestration: one process per conversation, with
-// stdin kept open so the next message and the answer to a permission question
-// reach the same process, and every line it prints pushed to the Relay as it
-// arrives.
-//
-// Claude Code runs as the Agent SDK runs it: -p with --input-format and
-// --output-format stream-json and --permission-prompt-tool=stdio, so a tool
-// call its permission mode does not allow arrives as a control_request
-// (subtype can_use_tool) that waits for a control_response on stdin (checked
-// against Claude Code 2.1.330; AskUserQuestion too, answered in updatedInput). The process is started directly, never
-// through a shell: the person's words, the permission rules and the session
-// id are arguments or stdin lines, never parts of a command line.
+// Package codingagent keeps a person's coding agent (Claude Code or Codex)
+// running on their computer for Agent Orchestration: one process per
+// conversation, with stdin kept open so the next message and the answer to a
+// permission question reach the same process, and every line about its work
+// pushed to the Relay as it arrives. The process is started directly, never
+// through a shell: the person's words, the permission rules and the session id
+// are arguments or stdin lines, never parts of a command line.
 package codingagent
 
 import (
 	"bufio"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -46,32 +39,32 @@ type Event struct {
 	Exited   bool     `json:"exited,omitempty"`
 	ExitCode *int     `json:"exit_code,omitempty"`
 	Stderr   string   `json:"stderr,omitempty"`
+	// Unread are the messages that were not read by the last of these lines.
+	Unread []string `json:"unread,omitempty"`
 }
 
 const (
-	maxLines     = 4000    // lines kept per session for a Relay that missed a push
-	maxLine      = 8 << 20 // the longest line read from the agent
-	maxPrompt    = 100_000 // the longest message
-	flushAfter   = 150 * time.Millisecond
+	maxLines     = 4000             // lines kept per session for a Relay that missed a push
+	maxLine      = 64 << 20         // the longest line read from the agent: Codex repeats a whole conversation in one
+	maxPrompt    = 100_000          // the longest message
 	idleLimit    = 2 * time.Hour    // a session nobody used for this long is stopped
+	busyLimit    = 12 * time.Hour   // and one at work, or waiting for the person, that was quiet this long
 	keepExited   = 10 * time.Minute // an ended session can still be read this long
 	stderrKeep   = 4000
-	maxSessions  = 12
 	eventsBuffer = 256
 )
 
 var (
-	sessionRef = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
-	runTag     = regexp.MustCompile(`^ar_[0-9a-f]{12}$`)
-	modes      = map[string]bool{"acceptEdits": true, "manual": true, "plan": true, "auto": true}
-	// A model alias or name, and Claude Code's --effort levels (checked against 2.1.330).
-	modelName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$`)
-	efforts   = map[string]bool{"low": true, "medium": true, "high": true, "xhigh": true, "max": true}
+	runTag = regexp.MustCompile(`^ar_[0-9a-f]{12}$`)
+	// A model alias or name.
+	modelName   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$`)
+	errBehavior = errors.New("behavior must be allow or deny")
 )
 
 type session struct {
 	mu         sync.Mutex
 	id, tag    string
+	number     int // which one it was on this computer
 	cmd        *exec.Cmd
 	stdin      io.WriteCloser
 	lines      []string // lines[i] is line base+i
@@ -83,9 +76,17 @@ type session struct {
 	lastActive time.Time
 	exitedAt   time.Time
 	flushing   bool
+	pushedAt   time.Time
 	// readers finish once the process's stdout and stderr are drained.
-	readers sync.WaitGroup
-	desktop *desktopServer // removed when the session ends
+	readers  sync.WaitGroup
+	servers  *sessionServers // the file is removed when the session ends (servers.go)
+	activity activity        // whether it is at work (activity.go)
+	speaker  speaker         // how it is spoken to
+	ending   bool            // it makes room for another (room.go)
+	keep     bool            // the last to make room
+	gone     chan struct{}   // closed once its process has ended
+	letGo    func()          // its process no longer ends with this Agent
+	opening  bool            // the Relay does not know it yet, so it hears nothing of it
 }
 
 func (s *session) next() int { return s.base + len(s.lines) }
@@ -94,14 +95,18 @@ func (s *session) next() int { return s.base + len(s.lines) }
 type Manager struct {
 	mu       sync.Mutex
 	sessions map[string]*session
+	starting int // places taken by sessions that are being opened (room.go)
+	opens    int // how many were opened
 	events   chan Event
+	pace     time.Duration // between two pushes of a session (pace.go)
 	// Command makes the process for an agent; tests replace it.
 	Command func(name string, args ...string) *exec.Cmd
 	Now     func() time.Time
+	Hold    func(name string, pid int) (letGo func()) // ends it with this Agent (lifeline)
 }
 
 func New() *Manager {
-	m := &Manager{sessions: map[string]*session{}, events: make(chan Event, eventsBuffer), Command: exec.Command, Now: time.Now}
+	m := &Manager{sessions: map[string]*session{}, events: make(chan Event, eventsBuffer), pace: pushEvery, Command: exec.Command, Now: time.Now, Hold: heldByNobody}
 	go m.janitor()
 	return m
 }
@@ -137,207 +142,162 @@ func (m *Manager) Call(tool string, args map[string]any, p protocol.Policy) (any
 	return nil, fmt.Errorf("unknown agent session tool %q", tool)
 }
 
-func (m *Manager) running() int {
-	n := 0
-	for _, s := range m.sessions {
-		s.mu.Lock()
-		if !s.exited {
-			n++
-		}
-		s.mu.Unlock()
-	}
-	return n
-}
-
 func (m *Manager) start(args map[string]any, p protocol.Policy) (any, error) {
-	if agent := str(args, "agent"); agent != "claude" {
-		return nil, fmt.Errorf("agent_session_start runs Claude Code only, not %q", agent)
-	}
-	tag, ref, mode, prompt := str(args, "tag"), str(args, "session_ref"), str(args, "mode"), str(args, "prompt")
-	if !runTag.MatchString(tag) || !sessionRef.MatchString(ref) || !modes[mode] {
-		return nil, errors.New("agent_session_start needs a run tag, a session id that is a UUID and a known mode")
+	tag, prompt, model := str(args, "tag"), str(args, "prompt"), str(args, "model")
+	if !runTag.MatchString(tag) {
+		return nil, errors.New("agent_session_start needs a run tag")
 	}
 	if strings.TrimSpace(prompt) == "" || len(prompt) > maxPrompt {
 		return nil, fmt.Errorf("the message must be 1 to %d characters", maxPrompt)
+	}
+	first, err := incomingMessage(args, "prompt")
+	if err != nil {
+		return nil, err
+	}
+	if model != "" && !modelName.MatchString(model) {
+		return nil, errors.New("agent_session_start needs a model name of letters, digits and . _ : -")
 	}
 	cwd, err := policy.Enforce(str(args, "cwd"), p, true)
 	if err != nil {
 		return nil, err
 	}
-	// What the person always allows, and the computer's protected paths that
-	// Claude Code refuses in every mode (Relay's agent-protected-paths.ts).
-	allow, deny := rules(args, "allow"), rules(args, "deny")
-	m.mu.Lock()
-	limit := maxSessions
-	if p.BackgroundTaskLimit > 0 && p.BackgroundTaskLimit < limit {
-		limit = p.BackgroundTaskLimit
-	}
-	if m.running() >= limit {
-		m.mu.Unlock()
-		return nil, fmt.Errorf("BACKGROUND_TASK_LIMIT: this computer already runs %d agent sessions, the most its plan allows at once", limit)
-	}
-	m.mu.Unlock()
-	model, effort := str(args, "model"), str(args, "effort")
-	if (model != "" && !modelName.MatchString(model)) || (effort != "" && !efforts[effort]) {
-		return nil, errors.New("agent_session_start needs a model name of letters, digits and . _ : - and a known effort level")
-	}
-	// The Relay's desktop server for this run, when it offers one (desktop.go).
 	id := newID()
-	desk, err := desktopServerFor(args, id)
+	var agent *agentStart
+	switch name := str(args, "agent"); name {
+	case "claude":
+		agent, err = m.claudeStart(args, id)
+	case "codex":
+		agent, err = m.codexStart(args, cwd)
+	default:
+		return nil, fmt.Errorf("agent_session_start runs Claude Code and Codex, not %q", name)
+	}
 	if err != nil {
 		return nil, err
 	}
-	permissions := map[string]any{"allow": append(allow, desk.rules()...)}
-	if len(deny) > 0 {
-		permissions["deny"] = deny
-	}
-	settings, _ := json.Marshal(map[string]any{"permissions": permissions})
-	argv := []string{"-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
-		"--permission-prompt-tool=stdio", "--permission-mode", mode, "--settings", string(settings)}
-	if model != "" {
-		argv = append(argv, "--model", model)
-	}
-	if effort != "" {
-		argv = append(argv, "--effort", effort)
-	}
-	if args["resume"] == true {
-		argv = append(argv, "--resume", ref)
-	} else {
-		argv = append(argv, "--session-id", ref)
-	}
-	argv = append(argv, desk.flags()...)
-	configDir := ""
-	if account := str(args, "account"); account != "" && account != "default" {
-		if configDir, err = accountDir(account); err != nil {
-			return nil, err
-		}
-	}
-	cmd := m.Command(findAgent("claude"), argv...)
-	cmd.Dir = cwd
-	if configDir != "" {
-		cmd.Env = withEnv(cmd, "CLAUDE_CONFIG_DIR", configDir)
-	}
-	prepare(cmd)
-	stdin, err := cmd.StdinPipe()
+	agent.cmd.Dir = cwd
+	prepare(agent.cmd)
+	place, err := m.makeRoom(p, tag) // the last thing that can refuse it (room.go)
 	if err != nil {
+		agent.servers.remove()
 		return nil, err
 	}
-	stdout, err := cmd.StdoutPipe()
+	stdin, stdout, stderr, err := agent.launch()
 	if err != nil {
+		place(nil)
+		agent.servers.remove()
 		return nil, err
 	}
-	stderr, err := cmd.StderrPipe()
-	if err != nil {
-		return nil, err
-	}
-	if err := cmd.Start(); err != nil {
-		desk.remove()
-		return nil, fmt.Errorf("Claude Code did not start: %w (is it installed on this computer?)", err)
-	}
-	s := &session{id: id, tag: tag, desktop: desk, cmd: cmd, stdin: stdin, lastActive: m.Now()}
-	m.mu.Lock()
-	m.sessions[s.id] = s
-	m.mu.Unlock()
+	s := &session{id: id, tag: tag, servers: agent.servers, cmd: agent.cmd, stdin: stdin, lastActive: m.Now(), gone: make(chan struct{}), keep: args["keep_open"] == true}
+	s.speaker, s.opening = agent.speaker(&s.activity), agent.opened != nil
+	place(s)
 	s.readers.Add(2)
 	go func() { defer s.readers.Done(); m.readOut(s, stdout) }()
 	go func() { defer s.readers.Done(); m.readErr(s, stderr) }()
 	go m.wait(s)
-	// As the Agent SDK does: initialize, asking for a suggested next message after each reply (prompt_suggestion, checked against 2.1.351), then the first message.
-	if err := m.write(s, map[string]any{"type": "control_request", "request_id": "init-" + s.id, "request": map[string]any{"subtype": "initialize", "promptSuggestions": true}}); err != nil {
+	if err := m.write(s, s.speaker.opening()...); err != nil {
 		return nil, err
 	}
-	if err := m.write(s, userMessage(prompt)); err != nil {
+	if _, err := m.say(s, first); err != nil {
 		return nil, err
 	}
-	return map[string]any{"session": s.id, "pid": cmd.Process.Pid}, nil
+	if err := m.opened(s, agent.opened); err != nil {
+		return nil, err
+	}
+	return map[string]any{"session": s.id, "pid": agent.cmd.Process.Pid}, nil
 }
 
-func userMessage(text string) map[string]any {
-	return map[string]any{"type": "user", "message": map[string]any{"role": "user", "content": text}, "parent_tool_use_id": nil, "session_id": ""}
+// opened waits until the agent has its conversation. One that cannot is ended,
+// and the Relay hears it from this call alone: it then runs the turn as a
+// process of its own, as before there were sessions.
+func (m *Manager) opened(s *session, opened <-chan error) (err error) {
+	if opened == nil {
+		return nil
+	}
+	select {
+	case err = <-opened:
+	case <-s.gone:
+		s.mu.Lock()
+		err = fmt.Errorf("it ended with %d. %s", s.exitCode, s.stderr)
+		s.mu.Unlock()
+	case <-time.After(openWithin):
+		err = errors.New("it did not answer")
+	}
+	if err != nil {
+		m.mu.Lock()
+		delete(m.sessions, s.id)
+		m.mu.Unlock()
+		terminateTree(s.cmd)
+		return fmt.Errorf("AGENT_SESSION_UNAVAILABLE: this agent cannot hold a session open here: %w", err)
+	}
+	s.mu.Lock()
+	s.opening = false
+	exited := s.exited
+	s.mu.Unlock()
+	m.flush(s, exited)
+	return nil
 }
 
 func (m *Manager) get(args map[string]any) (*session, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	s := m.sessions[str(args, "session")]
+	if tag := str(args, "tag"); s == nil && str(args, "session") == "" && tag != "" {
+		for _, one := range m.sessions {
+			if one.tag == tag && (s == nil || one.number > s.number) {
+				s = one // the last one of that run
+			}
+		}
+	}
 	if s == nil {
 		return nil, errors.New("AGENT_SESSION_NOT_FOUND: this computer has no such agent session, for example after the Agent restarted")
 	}
 	return s, nil
 }
 
-func (m *Manager) write(s *session, value any) error {
-	line, err := json.Marshal(value)
-	if err != nil {
-		return err
-	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.exited {
-		return errors.New("AGENT_SESSION_ENDED: the agent session has ended")
-	}
-	s.lastActive = m.Now()
-	_, err = s.stdin.Write(append(line, '\n'))
-	return err
-}
-
-// input sends the next message, the answer to a permission question, or an interrupt.
+// input sends a message, at any time (messages.go), the answer to a permission
+// question, or an interrupt.
 func (m *Manager) input(args map[string]any) (any, error) {
 	s, err := m.get(args)
 	if err != nil {
 		return nil, err
 	}
+	keep, keeps := args["keep_open"].(bool)
+	out := map[string]any{"ok": true}
 	switch {
 	case str(args, "message") != "":
-		text := str(args, "message")
-		if len(text) > maxPrompt {
+		in, invalid := incomingMessage(args, "message")
+		if invalid != nil {
+			return nil, invalid
+		}
+		if len(in.text) > maxPrompt {
 			return nil, fmt.Errorf("the message must be at most %d characters", maxPrompt)
 		}
-		err = m.write(s, userMessage(text))
-	case str(args, "request_id") != "":
-		behavior := str(args, "behavior")
-		answer := map[string]any{"behavior": behavior}
-		switch behavior {
-		case "allow":
-			// Without an updated input Claude Code runs the tool with the one it asked about.
-			if input, ok := args["updated_input"].(map[string]any); ok {
-				answer["updatedInput"] = input
-			}
-			// Permission updates, such as a rule for the rest of the session or leaving plan mode.
-			if updates, ok := args["updated_permissions"].([]any); ok && len(updates) > 0 {
-				if len(updates) > 20 {
-					return nil, errors.New("at most 20 permission updates")
-				}
-				for _, update := range updates {
-					if _, ok := update.(map[string]any); !ok {
-						return nil, errors.New("each permission update must be an object")
-					}
-				}
-				answer["updatedPermissions"] = updates
-			}
-		case "deny":
-			message := str(args, "deny_message")
-			if message == "" {
-				message = "The person declined this."
-			}
-			answer["message"] = message
-		default:
-			return nil, errors.New("behavior must be allow or deny")
+		var state string
+		if state, err = m.say(s, in); in.id != "" {
+			out["message_id"], out["state"] = in.id, state
 		}
-		err = m.write(s, map[string]any{"type": "control_response", "response": map[string]any{"subtype": "success", "request_id": str(args, "request_id"), "response": answer}})
+	case str(args, "request_id") != "":
+		err = m.tell(s, func() ([]any, error) { return s.speaker.answer(args) })
 	case args["interrupt"] == true:
-		err = m.write(s, map[string]any{"type": "control_request", "request_id": "interrupt-" + newID(), "request": map[string]any{"subtype": "interrupt"}})
-	default:
+		err = m.tell(s, func() ([]any, error) { return s.speaker.interrupt(), nil })
+	case !keeps:
 		return nil, errors.New("agent_session_input needs a message, an answer or an interrupt")
+	}
+	if err == nil && keeps {
+		err = s.setKeep(keep) // the session is the last to make room, or no longer (room.go)
 	}
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"ok": true}, nil
+	return out, nil
 }
 
-// read returns the lines from a sequence number on, for a Relay that missed a push.
+// read returns the lines from a sequence number on, for a Relay that missed a
+// push. One that never heard whether a session opened finds it by the run's tag.
 func (m *Manager) read(args map[string]any) (any, error) {
+	if _, ok := args["message_ids"]; ok {
+		return readMessages(args)
+	}
 	s, err := m.get(args)
 	if err != nil {
 		return nil, err
@@ -356,8 +316,10 @@ func (m *Manager) read(args map[string]any) (any, error) {
 	if start < s.next() {
 		lines = append(lines, s.lines[start-s.base:]...)
 	}
-	out := map[string]any{"session": s.id, "from": start, "lines": lines, "next": s.next(), "running": !s.exited, "missed": from < s.base}
-	if s.exited {
+	out := map[string]any{"session": s.id, "from": start, "lines": lines, "next": s.next(), "running": !s.exited, "missed": from < s.base, "turn": s.activity.turn}
+	if !s.exited {
+		out["unread"] = append([]string{}, s.activity.unread()...)
+	} else {
 		out["exit_code"] = s.exitCode
 		out["stderr"] = s.stderr
 	}
@@ -378,6 +340,16 @@ func (m *Manager) stop(args map[string]any) (any, error) {
 	return map[string]any{"stopped": true}, nil
 }
 
+// keepLocked adds lines to those the Relay is sent and can read again.
+func (s *session) keepLocked(lines ...string) {
+	s.lines = append(s.lines, lines...)
+	if drop := len(s.lines) - maxLines; drop > 0 {
+		s.lines = s.lines[drop:]
+		s.base += drop
+		s.pushed = max(s.pushed, s.base)
+	}
+}
+
 func (m *Manager) readOut(s *session, out io.Reader) {
 	scanner := bufio.NewScanner(out)
 	scanner.Buffer(make([]byte, 64<<10), maxLine)
@@ -387,21 +359,20 @@ func (m *Manager) readOut(s *session, out io.Reader) {
 			continue
 		}
 		s.mu.Lock()
-		s.lines = append(s.lines, line)
-		if len(s.lines) > maxLines {
-			drop := len(s.lines) - maxLines
-			s.lines = s.lines[drop:]
-			s.base += drop
-			if s.pushed < s.base {
-				s.pushed = s.base
-			}
-		}
 		s.lastActive = m.Now()
-		schedule := !s.flushing
-		s.flushing = true
+		lines, back := s.speaker.hear(line)
+		s.keepLocked(lines...)
+		_ = m.writeLocked(s, back...)
+		if s.activity.turned {
+			s.activity.turned = false
+			_ = m.passLocked(s)
+		}
+		schedule := !s.flushing && len(lines) > 0
+		s.flushing = s.flushing || schedule
+		wait := m.untilPushLocked(s)
 		s.mu.Unlock()
 		if schedule {
-			time.AfterFunc(flushAfter, func() { m.flush(s, false) })
+			time.AfterFunc(wait, func() { m.flush(s, false) })
 		}
 	}
 	// A line over the limit stops the scanner: keep reading, so the agent never
@@ -440,8 +411,11 @@ func (m *Manager) wait(s *session) {
 	}
 	s.mu.Lock()
 	s.exited, s.exitCode, s.exitedAt = true, code, m.Now()
+	s.keepLocked(s.untakenLocked()...)
 	s.mu.Unlock()
-	s.desktop.remove()
+	close(s.gone)
+	s.letGo()
+	s.servers.remove()
 	m.flush(s, true)
 }
 
@@ -450,13 +424,20 @@ func (m *Manager) wait(s *session) {
 func (m *Manager) flush(s *session, final bool) {
 	s.mu.Lock()
 	s.flushing = false
+	if s.opening {
+		s.mu.Unlock()
+		return
+	}
 	from := s.pushed
 	if from < s.base {
 		from = s.base
 	}
-	lines := append([]string(nil), s.lines[from-s.base:]...)
-	s.pushed = s.next()
+	lines := append([]string{}, s.lines[from-s.base:]...) // never null: the end may bring none
+	s.pushed, s.pushedAt = s.next(), time.Now()
 	event := Event{Type: "agent_session_events", Session: s.id, Tag: s.tag, From: from, Lines: lines}
+	if !s.exited {
+		event.Unread = s.activity.unread()
+	}
 	if final {
 		code := s.exitCode
 		event.Exited, event.ExitCode, event.Stderr = true, &code, s.stderr
@@ -484,14 +465,23 @@ func (m *Manager) sweep() {
 	defer m.mu.Unlock()
 	for id, s := range m.sessions {
 		s.mu.Lock()
-		exited, idle, ended := s.exited, now.Sub(s.lastActive), now.Sub(s.exitedAt)
+		forgotten := s.exited && now.Sub(s.exitedAt) > keepExited
+		unused := !s.exited && s.unusedLocked(now)
 		s.mu.Unlock()
-		if exited && ended > keepExited {
+		if forgotten {
 			delete(m.sessions, id)
-		} else if !exited && idle > idleLimit {
+		} else if unused {
 			go terminateTree(s.cmd)
 		}
 	}
+}
+
+// unusedLocked reports whether the session was quiet for too long. One at work or
+// waiting for the person may be for longer: a test that prints nothing for hours, or a
+// question that waits for the morning.
+func (s *session) unusedLocked(now time.Time) bool {
+	quiet := now.Sub(s.lastActive)
+	return quiet > busyLimit || quiet > idleLimit && s.activity.free(quiet)
 }
 
 // StopAll stops every session, when the Agent shuts down.
@@ -506,18 +496,4 @@ func (m *Manager) StopAll() {
 			terminateTree(s.cmd)
 		}
 	}
-}
-
-// rules reads a list of Claude Code permission rules, at most 200 of up to
-// 1000 characters each.
-func rules(args map[string]any, key string) []string {
-	out := []string{}
-	if list, ok := args[key].([]any); ok {
-		for _, item := range list {
-			if rule, ok := item.(string); ok && rule != "" && len(rule) <= 1000 && len(out) < 200 {
-				out = append(out, rule)
-			}
-		}
-	}
-	return out
 }

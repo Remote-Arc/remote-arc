@@ -13,8 +13,12 @@ func terminateTree(cmd *exec.Cmd) {
 	if cmd.Process == nil {
 		return
 	}
-	kill := exec.Command("taskkill.exe", "/PID", strconv.Itoa(cmd.Process.Pid), "/T", "/F")
+	endTree(cmd.Process.Pid)
+	_ = cmd.Process.Kill()
+}
+
+func endTree(pid int) {
+	kill := exec.Command("taskkill.exe", "/PID", strconv.Itoa(pid), "/T", "/F")
 	kill.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	_ = kill.Run()
-	_ = cmd.Process.Kill()
 }

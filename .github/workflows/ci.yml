@@ -196,12 +196,13 @@ jobs:
       - name: An update takes over once nothing runs, and goes back when it cannot connect
         if: runner.os == 'macOS'
         env:
+          REMOTEARC_TEST_KILLED: "1"
           REMOTEARC_TEST_GO_BACK: system
           REMOTEARC_TEST_OLD_AGENT: "0.9.1"
           REMOTEARC_TEST_OFFLINE: 3m
           REMOTEARC_TEST_UPGRADE: system
           REMOTEARC_TEST_UPGRADE_FROM: "0.9.6,0.9.8,0.9.9"
-        run: go -C apps/agent test ./internal/cli -run 'TestARealUpdateThatCannotConnectGoesBack|TestAnUpgradeFromAPublishedReleaseKeepsWhatRuns' -count=1 -v -timeout 20m
+        run: go -C apps/agent test ./internal/cli -run 'TestARealUpdateThatCannotConnectGoesBack|TestAnUpgradeFromAPublishedReleaseKeepsWhatRuns|TestAKilledAgentTakesItsCodingAgentsWithIt' -count=1 -v -timeout 20m
       - run: pnpm install --frozen-lockfile
       # The desktop app's sign-in store on each system: on a Mac, an item it
       # cannot read without a password prompt counts as signed out and is
@@ -288,6 +289,7 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     env:
+      REMOTEARC_TEST_KILLED: "1"
       REMOTEARC_TEST_GO_BACK: system
       REMOTEARC_TEST_OLD_AGENT: "0.9.1"
       REMOTEARC_TEST_OFFLINE: 3m
@@ -305,7 +307,7 @@ jobs:
       - name: Start this account's systemd
         if: runner.os == 'Linux'
         run: sudo loginctl enable-linger "$USER" && echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
-      - run: go -C apps/agent test ./internal/cli -run 'TestARealUpdateThatCannotConnectGoesBack|TestAnUpgradeFromAPublishedReleaseKeepsWhatRuns' -count=1 -v -timeout 20m
+      - run: go -C apps/agent test ./internal/cli -run 'TestARealUpdateThatCannotConnectGoesBack|TestAnUpgradeFromAPublishedReleaseKeepsWhatRuns|TestAKilledAgentTakesItsCodingAgentsWithIt' -count=1 -v -timeout 20m
 
   # A sync/pr-<number> branch mirrors a private pull request. Report this run's
   # result to the private commit it came from (the Source-Commit line) as the

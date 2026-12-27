@@ -21,7 +21,7 @@ var startCommand = (*exec.Cmd).Start
 // The system takes as long as it likes to find a folder on a drive that is gone
 // or to start a program that antivirus looks at, so p.mu is not held meanwhile:
 // every other command, and what the Agent reports on itself, needs it.
-func (p *Processes) start(ctx context.Context, command, cwd string, deadline time.Duration, secret string, background bool, backgroundLimit int) (*managed, error) {
+func (p *Processes) start(ctx context.Context, command, cwd string, deadline time.Duration, secret string, background bool, backgroundLimit int, announce *Announce) (*managed, error) {
 	if e := p.admit(background, backgroundLimit); e != nil {
 		return nil, e
 	}
@@ -30,6 +30,10 @@ func (p *Processes) start(ctx context.Context, command, cwd string, deadline tim
 	closed := p.launched(m, background)
 	if e != nil {
 		return nil, e
+	}
+	m.announce = announce
+	if announce != nil && p.OnStart != nil {
+		m.over = p.OnStart(*announce, m.cmd.Process.Pid)
 	}
 	go p.follow(m)
 	if deadline > 0 {
@@ -158,6 +162,7 @@ func (p *Processes) follow(m *managed) {
 	}
 	p.unlock() // before m.done, so that whoever waits for it finds the marker saved
 	close(m.done)
+	p.announceEnd(m)
 	p.mu.Lock()
 	p.cleanup()
 	p.unlock()

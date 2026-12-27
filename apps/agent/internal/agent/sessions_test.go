@@ -14,9 +14,14 @@ import (
 func TestAgentSessionsFollowTerminalMode(t *testing.T) {
 	a := secretAgent(t, "managed")
 	hello := a.hello(context.Background())
-	if !slices.Contains(hello["tools"].([]string), "agent_session_start") || !slices.Contains(hello["capabilities"].([]string), "agent_session_v1") ||
-		!slices.Contains(hello["capabilities"].([]string), "agent_session_account_v1") {
-		t.Fatal("a terminal-mode Agent advertises its sessions, which can start in another account")
+	capabilities := []string{"agent_session_v1", "agent_session_account_v1", "agent_session_servers_v1", "agent_session_keep_v1", "agent_session_messages_v1", "agent_session_codex_v1"}
+	if !slices.Contains(hello["tools"].([]string), "agent_session_start") {
+		t.Fatal("a terminal-mode Agent advertises its sessions")
+	}
+	for _, capability := range capabilities {
+		if !slices.Contains(hello["capabilities"].([]string), capability) {
+			t.Fatalf("a terminal-mode Agent does not say that its sessions have %s", capability)
+		}
 	}
 	_, err := a.dispatch(context.Background(), protocol.Call{Tool: "agent_session_read", Arguments: map[string]any{"session": "as_missing"}})
 	if err == nil || !strings.Contains(err.Error(), "AGENT_SESSION_NOT_FOUND") {
@@ -25,9 +30,13 @@ func TestAgentSessionsFollowTerminalMode(t *testing.T) {
 
 	safe := secretAgent(t, "safe")
 	hello = safe.hello(context.Background())
-	if slices.Contains(hello["tools"].([]string), "agent_session_start") || slices.Contains(hello["capabilities"].([]string), "agent_session_v1") ||
-		slices.Contains(hello["capabilities"].([]string), "agent_session_account_v1") {
+	if slices.Contains(hello["tools"].([]string), "agent_session_start") {
 		t.Fatal("a mode without start_process does not advertise sessions")
+	}
+	for _, capability := range capabilities {
+		if slices.Contains(hello["capabilities"].([]string), capability) {
+			t.Fatalf("a mode without start_process says that its sessions have %s", capability)
+		}
 	}
 	_, err = safe.dispatch(context.Background(), protocol.Call{Tool: "agent_session_start", Arguments: map[string]any{"agent": "claude"}})
 	if err == nil || !strings.Contains(err.Error(), "terminal mode") {

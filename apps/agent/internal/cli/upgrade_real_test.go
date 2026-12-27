@@ -102,6 +102,10 @@ func (s *callingService) call(t *testing.T, id, tool string, arguments map[strin
 	raw, _ := json.Marshal(frame["result"])
 	var result struct{ Content []struct{ Text string } }
 	if json.Unmarshal(raw, &result) != nil || len(result.Content) == 0 {
+		// The tools that only the Relay calls answer without a text for an AI.
+		if json.Unmarshal(raw, &answer) == nil && len(answer) > 0 {
+			return answer, ""
+		}
 		t.Fatalf("%s: %s", tool, raw)
 	}
 	if json.Unmarshal([]byte(result.Content[0].Text), &answer) != nil {

@@ -3,6 +3,9 @@ package cli
 import (
 	"context"
 	"os"
+	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -14,6 +17,9 @@ import (
 // Background is on by default, so a launch would otherwise install a real
 // launchd, systemd or Windows login service on the machine running the tests.
 func TestMain(m *testing.M) {
+	if os.Getenv(aiFolder) != "" && slices.Contains([]string{"claude", "codex", "agy"}, strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe")) {
+		fakeAI() // killed_real_test.go
+	}
 	newBackground = func(version string) *service.Controller {
 		return &service.Controller{
 			Home: config.Home(), Platform: "test-no-service-manager", Version: version,

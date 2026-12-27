@@ -253,6 +253,7 @@ func TestSessionStartRefusesWhatItShouldNot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	base["tag"] = "ar_ffffffffffff" // another run: a run's own next session takes the place of the one before
 	if _, err := m.Call("agent_session_start", base, limited); err == nil || !strings.Contains(err.Error(), "BACKGROUND_TASK_LIMIT") {
 		t.Fatalf("second session: %v", err)
 	}

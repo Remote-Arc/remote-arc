@@ -84,6 +84,8 @@ type managed struct {
 	out, err         cappedBuffer
 	secret           string // given on stdin; never shown in output
 	background       bool   // started with background=true; counts toward the plan's background tasks
+	announce         *Announce
+	over             func() // what OnStart gave for its end
 	done             chan struct{}
 	killOnce         sync.Once
 }
@@ -95,6 +97,12 @@ type Processes struct {
 	// Commands on their way to items (process_start.go).
 	starting, startingBackground int
 	launches                     sync.WaitGroup
+	// OnEnd hears of each command with an Announce that has ended. Set it before
+	// the first command starts; it must not wait for anything.
+	OnEnd func(Ended)
+	// OnStart hears of each as it starts, under the same terms. ended is called as
+	// OnEnd is, or a little before.
+	OnStart func(announced Announce, pid int) (ended func())
 }
 
 func NewProcesses() *Processes { return &Processes{items: map[string]*managed{}} }
@@ -114,7 +122,11 @@ func (m *managed) status() map[string]any {
 	if m.cwd != "" {
 		cwd = m.cwd
 	}
-	return map[string]any{"process_id": m.id, "pid": m.cmd.Process.Pid, "command": m.command, "cwd": cwd, "status": status, "exit_code": m.code, "signal": m.signal, "started_at": m.started.UTC().Format("2006-01-02T15:04:05.000Z"), "ended_at": ended, "duration_ms": until.Sub(m.started).Milliseconds()}
+	out := map[string]any{"process_id": m.id, "pid": m.cmd.Process.Pid, "command": m.command, "cwd": cwd, "status": status, "exit_code": m.code, "signal": m.signal, "started_at": m.started.UTC().Format("2006-01-02T15:04:05.000Z"), "ended_at": ended, "duration_ms": until.Sub(m.started).Milliseconds()}
+	if m.announce != nil {
+		out["announce"] = map[string]any{"tag": m.announce.Tag, "turn": m.announce.Turn}
+	}
+	return out
 }
 
 // text is what the caller sees of a stream: the secret given on stdin, if
@@ -134,17 +146,18 @@ func (p *Processes) Background(command, cwd string, seconds int) (map[string]any
 // BackgroundWithSecret gives secret to the command on stdin and keeps it out
 // of everything the process reports.
 func (p *Processes) BackgroundWithSecret(command, cwd string, seconds int, secret string) (map[string]any, error) {
-	return p.BackgroundWithin(context.Background(), command, cwd, seconds, secret, 0)
+	return p.BackgroundWithin(context.Background(), command, cwd, seconds, secret, 0, nil)
 }
 
 // BackgroundWithin is BackgroundWithSecret under a plan's allowance of
 // background tasks on this computer; 0 means no allowance applies. A command
-// that has not started when ctx ends does not start.
-func (p *Processes) BackgroundWithin(ctx context.Context, command, cwd string, seconds int, secret string, limit int) (map[string]any, error) {
+// that has not started when ctx ends does not start. OnEnd hears of the end of
+// one with an announce.
+func (p *Processes) BackgroundWithin(ctx context.Context, command, cwd string, seconds int, secret string, limit int, announce *Announce) (map[string]any, error) {
 	if seconds < 0 || seconds > 7*86400 {
 		return nil, errors.New("Invalid managed process duration.")
 	}
-	m, e := p.start(ctx, command, cwd, time.Duration(seconds)*time.Second, secret, true, limit)
+	m, e := p.start(ctx, command, cwd, time.Duration(seconds)*time.Second, secret, true, limit, announce)
 	if e != nil {
 		return nil, e
 	}
@@ -161,7 +174,7 @@ func (p *Processes) Run(ctx context.Context, command, cwd string, timeout int) (
 // RunWithSecret gives secret to the command on stdin and keeps it out of the
 // output it returns.
 func (p *Processes) RunWithSecret(ctx context.Context, command, cwd string, timeout int, secret string) (map[string]any, error) {
-	m, e := p.start(ctx, command, cwd, 0, secret, false, 0)
+	m, e := p.start(ctx, command, cwd, 0, secret, false, 0, nil)
 	if e != nil {
 		return nil, e
 	}

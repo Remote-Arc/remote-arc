@@ -13,6 +13,9 @@ type relayControl struct {
 	// and which ones it still waits for (device_calls.go).
 	Handover int       `json:"handover"`
 	Waiting  *[]string `json:"waiting"`
+	// In an agent_process_ended_ack: which turn the Relay has heard of.
+	Tag  string `json:"tag"`
+	Turn int    `json:"turn"`
 }
 
 // localDeadline moves a Relay deadline onto this computer's clock. An older
@@ -26,10 +29,11 @@ func localDeadline(expiresAt string, offsetMillis int64) string {
 }
 
 // relaySignal handles the Relay's notices that carry no work and reports
-// whether the message was one: a write approval waiting on this computer, and
-// live_changed, a list the desktop app shows (approvals, secret requests,
-// routines) that changed. The desktop app beside this Agent reloads when the
-// count in the local status changes, instead of asking the Relay on a timer
+// whether the message was one: a write approval waiting on this computer, its
+// answer about a command that ended (process_ends.go), and live_changed, a list
+// the desktop app shows (approvals, secret requests, routines) that changed. The
+// desktop app beside this Agent reloads when the count in the local status
+// changes, instead of asking the Relay on a timer
 // (apps/desktop/src/lib/live-signal.ts).
 func (a *Agent) relaySignal(control relayControl) bool {
 	switch control.Type {
@@ -38,6 +42,9 @@ func (a *Agent) relaySignal(control relayControl) bool {
 		if a.ApprovalPending != nil {
 			a.ApprovalPending()
 		}
+		return true
+	case "agent_process_ended_ack":
+		a.processEnds.answered(control.Tag, control.Turn)
 		return true
 	case "live_changed":
 		a.mu.Lock()

@@ -65,6 +65,7 @@ type Agent struct {
 	path               pathMemory     // what earlier connections say about the way to the Relay
 	wallClock          func() time.Time
 	calls              callBook // every call it has read, on whichever connection
+	codingAgents                // what is held of them, and what ended (coding_agents.go)
 	awake              *power.Manager
 	updating           atomic.Bool  // it is about to restart as a newer release
 	stuckCalls         atomic.Int32 // answered as unfinished and still going on (device_calls.go)
@@ -88,6 +89,7 @@ func New(cfg config.Config, version string, background bool, log *journal.Journa
 	}
 	a := &Agent{Config: cfg, Version: version, BackgroundProcess: background, Client: NewClient(), Core: execution.NewWithProcessHistory(mode, config.Dir(), cfg.DeviceID), Browser: browserrunner.New(), Desktop: newDesktop(), Sessions: codingagent.New(), Journal: log, Background: service.New(version), Save: config.Save, Load: config.Load, capacity: &capacityProbe{}}
 	a.Core.Transfers = newRelayTransfers(a)
+	a.holdCodingAgents()
 	a.Desktop.SetUnlockSecrets(a.takeUnlockSecret)
 	return a
 }
@@ -151,12 +153,12 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 	capabilities := []string{"device_policy_v1", "background_agent_v1", "background_recovery_v2", "device_stop_v1", "device_pause_v1", "go_agent_v1", "device_probe_v1", "call_handover_v1"}
 	if !a.WakeOnly {
 		// start_process honours allowPowerCommands (power_commands_v1) and approvedCwd (approved_cwd_v1, execution/core.go).
-		capabilities = append(capabilities, "native_core_v1", "undo_history_v1", "power_commands_v1", "file_transfer_v1", execution.DeletedFilesCapability, "approved_cwd_v1")
+		capabilities = append(capabilities, "native_core_v1", "undo_history_v1", "power_commands_v1", "file_transfer_v1", execution.DeletedFilesCapability, "approved_cwd_v1", processEndCapability)
 		if a.secretsReady() {
 			capabilities = append(capabilities, "one_time_secret_v1", "remembered_secret_v1")
 		}
 		if a.agentSessionsReady() {
-			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability)
+			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability, codingagent.ServersCapability, codingagent.KeepCapability, codingagent.MessagesCapability, codingagent.CodexCapability)
 		}
 		if a.remoteUpdateReady() {
 			capabilities = append(capabilities, "agent_update_v1")
@@ -196,18 +198,6 @@ func (a *Agent) browserRunnerReady() bool {
 	return a.Browser != nil && a.Core != nil && a.Core.Mode != "safe" && a.Core.Mode != "developer" && a.Browser.Available()
 }
 
-func (a *Agent) heartbeat(ctx context.Context) error {
-	cfg := a.cfg()
-	computer := a.computer(ctx)
-	status := computer.background
-	body := map[string]any{"background_process": a.BackgroundProcess}
-	if !computer.backgroundAt.IsZero() {
-		body["background_enabled"] = cfg.BackgroundEnabled != nil && *cfg.BackgroundEnabled && status.Enabled && status.Active
-		body["background_service"] = status.Service
-	}
-	_, e := a.Client.Request(ctx, cfg.Origin, cfg.DeviceToken, "POST", "/api/device/heartbeat", body, nil)
-	return e
-}
 func (a *Agent) dispatch(ctx context.Context, call protocol.Call) (any, error) {
 	remaining, err := a.admit(call)
 	if err != nil {
@@ -381,10 +371,7 @@ func (a *Agent) Run(ctx context.Context) error {
 		// Stop task browsers but keep their checkpoints for a later resume.
 		defer a.Browser.Close()
 	}
-	if a.Sessions != nil {
-		// A coding agent does not outlive the Agent; the Relay resumes its session.
-		defer a.Sessions.StopAll()
-	}
+	defer a.endLeftAgents()()
 	a.awake = power.New()
 	defer a.awake.Close()
 	defer a.calls.close() // before what its calls use
@@ -454,6 +441,7 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 		videoSignals = a.Browser.VideoSignals()
 	}
 	a.forwardDesktop(ctx, send, cancel)
+	a.forwardProcessEnds(ctx, sequence, send, cancel)
 	finished := make(chan struct{})
 	revoked := make(chan struct{}, 1)
 	reply, replied := aside(ctx, send, cancel)

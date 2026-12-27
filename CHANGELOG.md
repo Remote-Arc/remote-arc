@@ -4,6 +4,28 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Agent: write to Claude Code and Codex while they work
+
+- A message you send to a Claude Code or Codex agent at work reaches it as soon as the step it is on is over, without stopping it. With a Claude Code from before July 2026, or a Codex from before June 2026, it still waits until the agent has finished.
+
+### Agent: the first words sooner
+
+- When Claude Code or Codex begins to reply, its first words are on your screen a moment sooner.
+
+### Agent: long work keeps what you told your agents
+
+- When Claude Code or Codex shortens a long conversation to fit, your agent gets its rules and notes back at once, before it goes on.
+- A command that runs quietly for hours, or a question that waits for your answer, no longer ends with its agent being closed after two hours.
+- When the RemoteArc Agent stops without warning, the Claude Code, Codex and Antigravity agents it had started stop with it. They no longer work on with nobody to see it.
+
+### Agent: room for one more Claude Code agent
+
+- When a computer already keeps as many Claude Code agents open as it can, starting one more closes the one that has been idle the longest. Write to that agent again and it goes on with its conversation.
+
+### Agent: sooner news from Codex and Antigravity
+
+- RemoteArc hears at once when Codex or Antigravity finishes on your computer, instead of asking the computer every minute.
+
 ### Desktop and phone apps: long answers from Arc
 
 - A long answer from Arc starts with what you need to decide and what to do next; the rest is folded under a title you can open. Anything over budget, sold out, not booked or not checked always stays above the fold.

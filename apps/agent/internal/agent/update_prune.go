@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/journal"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/macapp"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/release"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/trial"
@@ -168,7 +169,7 @@ func (a *Agent) scheduleReleasePrune() {
 			}
 			count, err := pruneAgentReleases(a.updater().Home, a.Version)
 			if err != nil {
-				a.log("warn", "Could not clean up every superseded Agent release: "+err.Error())
+				a.log("warn", "Could not clean up every superseded Agent release: "+journal.Reason(err))
 			}
 			if count > 0 {
 				a.log("info", fmt.Sprintf("Cleaned up %d superseded Agent release directories.", count))

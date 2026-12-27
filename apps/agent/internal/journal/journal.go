@@ -21,6 +21,7 @@ type Journal struct {
 	Color  bool // only interactive stdout; never the on-disk journal
 
 	ready        sync.Once
+	homes        []string
 	window, file unblocked
 }
 
@@ -30,6 +31,9 @@ func (j *Journal) Log(level, message string) {
 	j.ready.Do(j.open)
 	now := time.Now()
 	clean := ansi.ReplaceAllString(message, "")
+	for _, home := range j.homes {
+		clean = hideHome(clean, home)
+	}
 	important := level == "error" || level == "warn"
 	j.file.put(logLine(now, level, clean), important)
 	if j.Output != nil {
@@ -41,6 +45,7 @@ func (j *Journal) Log(level, message string) {
 func (j *Journal) Settle() { j.file.settle(3 * time.Second) }
 
 func (j *Journal) open() {
+	j.homes = homes()
 	j.file.write = j.appendFile
 	j.file.resumed = func(held time.Duration, left int) string {
 		return logLine(time.Now(), "warn", pauseNote("The log file", held, left))

@@ -8,6 +8,7 @@ import (
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktop"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktopvideo"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/journal"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/secrets"
@@ -54,14 +55,14 @@ func (a *Agent) startDesktop() (end func()) {
 			a.log("warn", "Live Desktop: this computer did not take input while the Agent stopped, so a key or mouse button may still be held. Press and release it at the computer.")
 		}
 		if err := <-saved; err != nil {
-			a.log("warn", "Live Desktop: the Agent stopped before this computer could save whether the AI is paused, so "+a.pauseAfterRestart()+": "+err.Error())
+			a.log("warn", "Live Desktop: the Agent stopped before this computer could save whether the AI is paused, so "+a.pauseAfterRestart()+": "+journal.Reason(err))
 		}
 	}
 }
 
 // pauseNotSaved is told once when the disk refuses it; the Agent goes on trying.
 func (a *Agent) pauseNotSaved(err error) {
-	a.log("warn", "Live Desktop: could not save yet whether the AI is paused, and keeps trying. Until then, "+a.pauseAfterRestart()+": "+err.Error())
+	a.log("warn", "Live Desktop: could not save yet whether the AI is paused, and keeps trying. Until then, "+a.pauseAfterRestart()+": "+journal.Reason(err))
 }
 
 // pauseAfterRestart says what comes of a pause or a resume that is not saved.

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/journal"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/trial"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
 )
@@ -144,7 +145,7 @@ func (a *Agent) firstWord(peer *peerSignal) {
 		return
 	}
 	if e := errors.Join(a.Trial.Connected(), a.Returned.Connected(), config.ForgetBeforeUpdate()); e != nil {
-		a.log("warn", "Could not note that this release has connected: "+e.Error())
+		a.log("warn", "Could not note that this release has connected: "+journal.Reason(e))
 	}
 	a.scheduleReleasePrune()
 }
@@ -162,7 +163,7 @@ func (a *Agent) couldNotConnect(ctx context.Context, origin string) {
 		failed, e = a.Trial.Failed(trialNow(), reachable)
 	}
 	if e != nil {
-		a.log("warn", "Could not note that this release did not connect: "+e.Error())
+		a.log("warn", "Could not note that this release did not connect: "+journal.Reason(e))
 	}
 	if failed {
 		a.GoBack()

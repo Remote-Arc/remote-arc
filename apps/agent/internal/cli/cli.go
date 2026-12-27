@@ -548,12 +548,12 @@ func runOwned(parent context.Context, o Options, cfg config.Config, version stri
 			}
 			detail := status.Detail
 			if err != nil {
-				detail = err.Error()
+				detail = journal.Reason(err)
 			}
 			log.Log("info", "Background connection is unavailable here, so this computer goes offline when Remote Arc exits: "+detail)
 		} else {
 			if err != nil {
-				log.Log("warn", "Could not enable recovery; foreground connection remains available: "+err.Error())
+				log.Log("warn", "Could not enable recovery; foreground connection remains available: "+journal.Reason(err))
 			} else if defaulted {
 				log.Log("info", "Background connection is on by default, so this computer stays connected after Remote Arc exits. Turn it off in Dashboard → Devices or with --no-background.")
 			}

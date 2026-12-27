@@ -168,7 +168,7 @@ func TestLinuxBackgroundLeavesLingerOnOrSaysHowToTurnItOn(t *testing.T) {
 			t.Fatalf("wrong fix command: %q", s.LingerCommand)
 		}
 		warning := s.LogoutWarning()
-		if !strings.Contains(warning, "stops when you log out") || !strings.HasSuffix(warning, "sudo loginctl enable-linger ops") {
+		if !strings.Contains(warning, "stops when you log out") || !strings.HasSuffix(warning, "sudo loginctl enable-linger $USER") {
 			t.Fatalf("warning must say it stops at logout and give the command: %q", warning)
 		}
 		if s.Detail != warning {

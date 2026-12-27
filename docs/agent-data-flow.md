@@ -115,7 +115,9 @@ computer, and it holds what that call asked for:
   text (`agent/agent_sessions.go`).
 - **The Agent's log:** `agent_execution_log` sends the last lines of the
   Agent's local event log, which records tool names, durations and error kinds,
-  never arguments or file contents (`journal/`).
+  never arguments or file contents (`journal/`). An error about a file is
+  recorded without the file's name, and your home folder is written as `~`
+  (`journal/reason.go`).
 
 If a call fails, the error message is sent back as the operating system or
 tool wrote it.

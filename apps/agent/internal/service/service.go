@@ -62,12 +62,12 @@ type Status struct {
 }
 
 // LogoutWarning explains, with the command to fix it, that recovery on this
-// device stops at logout. It is empty when that is not known to be the case.
+// device stops at logout, or is empty. The log has it, so the shell says who.
 func (s Status) LogoutWarning() string {
 	if s.Linger == nil || *s.Linger || s.LingerCommand == "" {
 		return ""
 	}
-	return "Background recovery stops when you log out, because systemd linger is off for this user. To keep it running after logout and start it at boot, run: " + s.LingerCommand
+	return "Background recovery stops when you log out, because systemd linger is off for this user. To keep it running after logout and start it at boot, run: sudo loginctl enable-linger $USER"
 }
 
 func New(version string) *Controller {

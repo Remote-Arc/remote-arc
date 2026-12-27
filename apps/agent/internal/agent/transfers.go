@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/journal"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
 )
 
@@ -142,7 +143,7 @@ func (r *relayTransfers) SourceComplete(ctx context.Context, id, sum string, siz
 func (r *relayTransfers) Report(ctx context.Context, id string, report map[string]any) error {
 	err := r.json(ctx, "POST", url.PathEscape(id)+"/result", report, nil)
 	if err != nil {
-		r.agent.log("warn", "File transfer result could not be reported: "+err.Error())
+		r.agent.log("warn", "File transfer result could not be reported: "+journal.Reason(err))
 	}
 	return err
 }

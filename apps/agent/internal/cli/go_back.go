@@ -39,7 +39,7 @@ func tryOut(dir string, bg *service.Controller, log *journal.Journal, version st
 		err = config.KeepBeforeUpdate()
 	}
 	if err != nil {
-		log.Log("warn", "This update cannot be taken back by itself: "+err.Error())
+		log.Log("warn", "This update cannot be taken back by itself: "+journal.Reason(err))
 		return nil
 	}
 	return t
@@ -89,7 +89,7 @@ func (g goingBack) start(ctx context.Context, leave func()) bool {
 		}
 	}
 	if err != nil {
-		g.log.Log("error", "Could not go back to the release before: "+err.Error())
+		g.log.Log("error", "Could not go back to the release before: "+journal.Reason(err))
 	}
 	return err == nil
 }
@@ -134,7 +134,7 @@ func (g goingBack) putBack(ctx context.Context, before service.Registration) err
 		return errors.Join(err, again)
 	}
 	if err = errors.Join(g.trial.GoneBack(time.Now()), config.ForgetBeforeUpdate()); err != nil {
-		g.log.Log("warn", "Could not note that Agent v"+g.version+" was taken back: "+err.Error())
+		g.log.Log("warn", "Could not note that Agent v"+g.version+" was taken back: "+journal.Reason(err))
 	}
 	g.warnOfLostPause(before.Version)
 	return nil
@@ -147,7 +147,7 @@ func (g goingBack) putBack(ctx context.Context, before service.Registration) err
 func (g goingBack) endsAtOnce(ctx context.Context) bool {
 	again, err := g.trial.Started()
 	if err != nil {
-		g.log.Log("warn", "Could not note that this release has started: "+err.Error())
+		g.log.Log("warn", "Could not note that this release has started: "+journal.Reason(err))
 	}
 	cfg, err := config.Load()
 	if !again || err != nil || !agent.NewClient().Healthy(ctx, cfg.Origin) {

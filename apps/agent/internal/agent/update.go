@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/journal"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/macapp"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/release"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
@@ -117,7 +118,7 @@ func newUpdaterFor(a *Agent, platform string) *Updater {
 	u.Restart = func(binary string) {
 		a.updating.Store(true)
 		if err := StartDetached(u.Home, binary, "--background", "--update-handoff"); err != nil {
-			a.log("error", "Could not start the updated Agent: "+err.Error())
+			a.log("error", "Could not start the updated Agent: "+journal.Reason(err))
 		}
 	}
 	return u

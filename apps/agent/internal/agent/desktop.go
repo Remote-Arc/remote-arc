@@ -100,7 +100,7 @@ func (a *Agent) desktopCapabilities() []string {
 	if a.WakeOnly {
 		return capabilities
 	}
-	capabilities = append(capabilities, "desktop_control_v1", "private_file_v1")
+	capabilities = append(capabilities, "desktop_control_v1")
 	if a.Desktop.AppsAvailable() {
 		capabilities = append(capabilities, "desktop_actions_v2")
 	}

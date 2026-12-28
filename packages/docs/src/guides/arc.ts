@@ -5,7 +5,7 @@ export const arcSections: DocSection[] = [
     heading: { en: "Arc and Connect", zh: "Arc 与 Connect" },
     text: {
       en: "Arc is the hosted personal agent in the RemoteArc workspace. It chats, uses real tools on your Apps and computers, and saves one-off Tasks and repeating Routines. Connect is the other entry point: it brings your own AI client to the same Apps and computers through MCP.",
-      zh: "Arc 是 RemoteArc 工作空间里的托管个人智能体，可以对话、在你的应用和电脑上使用真实工具，并保存一次性 Task 和重复的例程。Connect 是另一个入口：通过 MCP 把你自己的 AI 客户端接到同样的应用和电脑上。",
+      zh: "Arc 是 RemoteArc 工作空间里的托管个人 Agent，可以对话、在你的应用和电脑上使用真实工具，并保存一次性 Task 和重复的例程。Connect 是另一个入口：通过 MCP 把你自己的 AI 客户端接到同样的应用和电脑上。",
     },
     paragraphs: [
       {
@@ -210,11 +210,11 @@ export const arcSections: DocSection[] = [
     paragraphs: [
       {
         en: "You can also ask Arc in Chat to prepare an agent. Arc shows an editable profile card; nothing is created until you confirm, and creating a profile does not start any work.",
-        zh: "也可以在 Chat 里让 Arc 准备一个智能体。Arc 会展示可编辑的资料卡，你确认前不会创建；创建资料也不会自动开始工作。",
+        zh: "也可以在 Chat 里让 Arc 准备一个 Agent。Arc 会展示可编辑的资料卡，你确认前不会创建；创建资料也不会自动开始工作。",
       },
       {
         en: "Agent messages and the handoffs they are allowed to make stay visible to you. Teams share your account’s Arc usage and plan limits; they do not need a separate budget, a deadline or overnight tasks.",
-        zh: "智能体之间的消息和它们被允许的交接，你都能看到。团队共用账号的 Arc 用量和套餐限制，不需要单独的预算、截止时间或隔夜任务。",
+        zh: "Agent 之间的消息和它们被允许的交接，你都能看到。团队共用账号的 Arc 用量和套餐限制，不需要单独的预算、截止时间或隔夜任务。",
       },
     ],
   },

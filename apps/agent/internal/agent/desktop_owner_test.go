@@ -297,3 +297,15 @@ func TestLiveDesktopMessagesReachTheDesktop(t *testing.T) {
 	}
 	a.stopDesktop()
 }
+
+// A computer without a screen, such as a server, writes a coding agent's key to a
+// file that only its user can read like any other.
+func TestHelloOffersPrivateFilesWithoutADesktop(t *testing.T) {
+	a, _ := ownerDesktopAgent(t)
+	a.Desktop = nil
+	hello := a.hello(context.Background())
+	capabilities := hello["capabilities"].([]string)
+	if slices.Contains(capabilities, "desktop_control_v1") || !slices.Contains(capabilities, "private_file_v1") {
+		t.Fatalf("capabilities %v", capabilities)
+	}
+}

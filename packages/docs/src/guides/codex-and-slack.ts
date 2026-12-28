@@ -88,7 +88,7 @@ export const slackSections: DocSection[] = [
     heading: { en: "The bot and the Slack App are different", zh: "Bot 和 Slack 应用连接是两回事" },
     text: {
       en: "The bot is a way to talk to your hosted Arc agent. The Slack App connection is what authorizes supported Slack operations, such as searching or posting messages.",
-      zh: "Bot 是你和托管 Arc 智能体对话的入口；Slack 应用连接则用于授权搜索消息、发送消息等支持的 Slack 操作。",
+      zh: "Bot 是你和托管 Arc Agent 对话的入口；Slack 应用连接则用于授权搜索消息、发送消息等支持的 Slack 操作。",
     },
     paragraphs: [
       {

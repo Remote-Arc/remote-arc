@@ -147,8 +147,8 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 	names = append(names, "set_device_runtime")
 	capabilities := []string{"device_policy_v1", "background_agent_v1", "background_recovery_v2", "device_stop_v1", "device_pause_v1", "go_agent_v1", "device_probe_v1", "call_handover_v1"}
 	if !a.WakeOnly {
-		// start_process honours allowPowerCommands (power_commands_v1) and approvedCwd (approved_cwd_v1, execution/core.go).
-		capabilities = append(capabilities, "native_core_v1", "undo_history_v1", "power_commands_v1", "file_transfer_v1", execution.DeletedFilesCapability, "approved_cwd_v1", processEndCapability)
+		// In execution/core.go start_process honours allowPowerCommands (power_commands_v1) and approvedCwd (approved_cwd_v1), and write_file mode private (private_file_v1).
+		capabilities = append(capabilities, "native_core_v1", "private_file_v1", "undo_history_v1", "power_commands_v1", "file_transfer_v1", execution.DeletedFilesCapability, "approved_cwd_v1", processEndCapability)
 		if a.secretsReady() {
 			capabilities = append(capabilities, "one_time_secret_v1", "remembered_secret_v1")
 		}

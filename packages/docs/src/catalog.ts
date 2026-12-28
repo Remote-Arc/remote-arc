@@ -277,7 +277,7 @@ export const DOC_TOPICS: DocTopic[] = [
         group: "understand",
         title: {
           en: "Arc and AI agents",
-          zh: "Arc 与 AI 智能体",
+          zh: "Arc 与 AI Agent",
         },
         description: {
           en: "Use Arc, your hosted personal agent for apps, computers and persistent work.",

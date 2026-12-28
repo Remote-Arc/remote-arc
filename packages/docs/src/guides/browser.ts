@@ -23,8 +23,8 @@ export const browserSections: DocSection[] = [
   {
     heading: { en: "Set up Browser Runner", zh: "设置 Browser Runner" },
     text: {
-      en: "Browser Runner is a permission of each computer. In the Dashboard, open Devices, the computer, AI access, and turn on Browser tasks. Keep RemoteArc running on that computer.",
-      zh: "Browser Runner 是每台电脑自己的权限。在 Dashboard 里打开“设备”、这台电脑、“AI 权限”，再打开“浏览器任务”。这台电脑上的 RemoteArc 要保持运行。",
+      en: "Browser Runner is a permission of each computer. In the Dashboard, open Devices, the computer, AI access, and turn on Browser. Press that row to see Browser tasks, which is AI’s own browser, and your Chrome: each has its own switch. Keep RemoteArc running on that computer.",
+      zh: "Browser Runner 是每台电脑自己的权限。在 Dashboard 里打开“设备”、这台电脑、“AI 权限”，再打开“浏览器”。点这一行，能看到“浏览器任务”（AI 自己的浏览器）和你的 Chrome，两个各有开关。这台电脑上的 RemoteArc 要保持运行。",
     },
     list: {
       ordered: true,
@@ -164,6 +164,10 @@ export const browserSections: DocSection[] = [
       {
         en: "When the AI needs an API key or token, request_secret asks you to enter it on a RemoteArc page instead of in the chat. The AI receives only a one-time handle, which can be filled once on the named site or passed to a command’s input.",
         zh: "当 AI 需要 API Key 或令牌时，request_secret 会请你在 RemoteArc 页面上输入，而不是发在聊天里。AI 只拿到一个一次性引用，可以在指定网站上填写一次，或作为命令的输入使用。",
+      },
+      {
+        en: "To keep AI out of your Chrome, open Devices, the computer, AI access, Browser, and turn it off under Your Chrome. The extension then answers no AI, and browser tasks cannot run in your Chrome on that computer either. With the terminal on, a command could still open a browser. A browser cannot say which computer it is on, so with more than one computer RemoteArc asks you once.",
+        zh: "不想让 AI 用你的 Chrome 时，打开“设备”、这台电脑、“AI 权限”、“浏览器”，在“你的 Chrome”下面关掉它。之后扩展不再回应任何 AI，浏览器任务也不能进这台电脑上你的 Chrome。终端开着时，命令仍然可能打开浏览器。浏览器说不出自己在哪台电脑上，所以你有不止一台电脑时，RemoteArc 会问你一次。",
       },
     ],
     note: {

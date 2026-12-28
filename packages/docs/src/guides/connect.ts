@@ -2,6 +2,7 @@ import { FIRST_ASK } from "../first-ask.js";
 import type { DocCopy, DocSection } from "../catalog.js";
 
 const copy = (en: string, zh: string): DocCopy => ({ en, zh });
+const MCP_ADDRESS = "https://mcp.remotearc.app/mcp";
 
 /** /docs/connect: an AI the reader already uses, from nothing to a first answer. */
 export const connectSections: DocSection[] = [
@@ -37,12 +38,31 @@ export const connectSections: DocSection[] = [
     },
   },
   {
+    heading: copy("Use it in Claude Code", "在 Claude Code 里用"),
+    text: copy(
+      "Run this in a terminal. It adds RemoteArc to Claude Code in every folder on that computer.",
+      "在终端里运行这条命令。这台电脑上，每个文件夹里的 Claude Code 都会有 RemoteArc。",
+    ),
+    command: { text: "claude mcp add --transport http --scope user remotearc " + MCP_ADDRESS },
+    paragraphs: [
+      copy(
+        "Then sign in. Your browser opens RemoteArc, where you allow it. Without a browser, as over SSH, the command prints a link: open it anywhere, then paste the address you end up at back into the terminal. In Claude Code itself, `/mcp` does the same.",
+        "然后登录。浏览器会打开 RemoteArc，在那里点允许。没有浏览器时（例如用 SSH），命令会显示一个链接：在任何设备上打开它，再把最后跳到的地址贴回终端。在 Claude Code 里输入 `/mcp` 也可以登录。",
+      ),
+    ],
+    after: { text: "claude mcp login remotearc" },
+    note: copy(
+      "Added RemoteArc in Claude already? Claude Code has it too when you sign in there with the same claude.ai account, and `/mcp` lists it. It does not come along when Claude Code uses an API key.",
+      "已经在 Claude 里加过 RemoteArc？用同一个 claude.ai 账号登录的 Claude Code 会自动带上，用 `/mcp` 就能看到。Claude Code 用 API key 时不会带上。",
+    ),
+  },
+  {
     heading: copy("Any other AI", "其他 AI"),
     text: copy(
       "An AI that can add a remote MCP server can use RemoteArc. Give it this address. If it asks how to sign in, choose OAuth.",
       "能添加远程 MCP 服务器的 AI，都能使用 RemoteArc。把这个地址给它。如果它问用什么方式登录，选 OAuth。",
     ),
-    command: { text: "https://mcp.remotearc.app/mcp" },
+    command: { text: MCP_ADDRESS },
   },
   {
     heading: copy("Sign in and allow it", "登录并允许"),

@@ -135,8 +135,8 @@ export const claudeDirectoryTopic: DocTopic = {
         ordered: true,
         items: [
           {
-            en: "In Claude, open Customize → Connectors and add a custom connector. On a Team or Enterprise plan, an owner adds it first in Organization settings.",
-            zh: "在 Claude 里打开 Customize → Connectors，添加自定义连接器。Team 或 Enterprise 套餐要先由所有者在 Organization settings 里添加。",
+            en: "In Claude, open Plugins → Add → Add custom connector. On a Team or Enterprise plan, an owner adds it first in Organization settings.",
+            zh: "在 Claude 里打开 Plugins → Add → Add custom connector。Team 或 Enterprise 套餐要先由所有者在 Organization settings 里添加。",
           },
           {
             en: "Name it RemoteArc and paste https://mcp.remotearc.app/mcp as its address.",

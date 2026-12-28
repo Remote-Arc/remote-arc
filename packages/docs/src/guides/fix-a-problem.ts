@@ -103,8 +103,8 @@ export const commonProblems: DocSection[] = [
           "在 Dashboard 里打开“设备”、这台电脑、“AI 权限”。",
         ),
         copy(
-          "Choose **Edit files** or **Full access**, or turn on only what is missing: **Terminal**, **Browser tasks** or **Desktop control**. Desktop control comes with Pro and Max.",
-          "选“可改文件”或“完全访问”，或者只打开缺的那一项：“终端”、“浏览器任务”或“桌面控制”。桌面控制包含在 Pro 和 Max 里。",
+          "Choose **Edit files** or **Full access**, or turn on only what is missing: **Terminal**, **Browser** or **Desktop control**. Press **Browser** to choose between Browser tasks and your Chrome. Desktop control comes with Pro and Max.",
+          "选“可改文件”或“完全访问”，或者只打开缺的那一项：“终端”、“浏览器”或“桌面控制”。点“浏览器”，可以分别打开浏览器任务和你的 Chrome。桌面控制包含在 Pro 和 Max 里。",
         ),
         copy(
           "Ask your AI again. It does not have to be reconnected.",
@@ -181,8 +181,8 @@ export const fixAProblemSections: DocSection[] = [
           "在 AI 的连接器设置里断开 RemoteArc，重新连接，并同意它请求的权限。你的电脑和设置都不会变。",
         ),
         copy(
-          "Claude may say that RemoteArc is set up as not requiring sign-in. A connector that was added without a sign-in keeps failing. Open Customize → Connectors → RemoteArc, choose …, then Remove and Delete, and add it again with [the guide for Claude](/install/claude).",
-          "Claude 可能会说 RemoteArc 被设成了不需要登录。没有登录就添加的连接器会一直用不了。打开 Customize → Connectors → RemoteArc，点「…」，选 Remove，再选 Delete，然后按[Claude 指南](/install/claude)重新添加。",
+          "Claude may say that RemoteArc is set up as not requiring sign-in. A connector that was added without a sign-in keeps failing. Open Plugins → RemoteArc, choose …, then Remove and Delete, and add it again with [the guide for Claude](/install/claude).",
+          "Claude 可能会说 RemoteArc 被设成了不需要登录。没有登录就添加的连接器会一直用不了。打开 Plugins → RemoteArc，点「…」，选 Remove，再选 Delete，然后按[Claude 指南](/install/claude)重新添加。",
         ),
       ],
     },

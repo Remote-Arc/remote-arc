@@ -88,8 +88,11 @@ the old black-gold and navy themes.
   Dashboard, the desktop app and the phone app
   (`packages/app-client/src/arc-jelly.ts`). Where it moves, show it with
   `ArcJelly` (`components/arc-jelly.tsx`; the phone app's is `FromArcMark`);
-  where it stands still, use `/arc.svg`. Flat, with no outline, shine, shadow or
-  tile behind it. The desktop sidebar draws it as a line icon like its
+  where it stands still, use `ArcFace` in the Dashboard, which shows the colour
+  and skin its person chose (`docs/design/arc-looks/README.md`), and `/arc.svg`
+  on the website, in emails and wherever others see it. Flat, with no shine,
+  shadow or tile behind it, and no outline but the thin edge of a jelly as dark
+  or as light as the page. The desktop sidebar draws it as a line icon like its
   neighbours (`docs/design/from-arc/README.md`). While Arc works, its walking
   mark and one line of words are all there is, and nothing else moves
   (`docs/design/arc-working-line/README.md`). Its answer is the page's own text,

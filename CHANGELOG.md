@@ -4,9 +4,26 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Phone app: your leads and agents on one page
+
+- Agents lists your leads, projects, groups and agents, and says first which of them wait for you. The lead you spoke with last opens at once, and one tap shows its team.
+- You can start a new agent without choosing a folder first: it works in a RemoteArc folder of its own. Any other folder is still one tap away.
+
+### Phone app: settings in two steps
+
+- Settings shows its groups on one short page. Open a group to change what is in it.
+
+### Phone app: Arc in your colour
+
+- Choose Arc's colour, and on Pro and Max its skin. It looks the same on the web and on every phone you sign in on.
+
 ### Desktop app: Arc's whole page, as on the Dashboard
 
 - Arc in the desktop app is now the same page as on the Dashboard: your chats beside it, and what waits for you on the new chat page. It also fits a small window. Plans, more usage and other Dashboard pages open in your browser.
+
+### Desktop and phone apps: one Browser switch
+
+- The Browser switch of a computer is now over both browsers AI can use there: its own, and your Chrome with the RemoteArc extension. Off turns both off, on gives back what was on, and the line under it says how each stands.
 
 ### Desktop app: choose a folder for Arc from the chat
 
@@ -24,6 +41,10 @@ All notable changes to Remote Arc are documented here.
 ### Desktop and phone apps: a file Arc sends from your computer
 
 - Ask Arc for a file on one of your computers and it comes in the chat. The card says how far it has come and how long it is kept, and you can download it, or send it again once it is no longer kept.
+
+### Desktop and phone apps: who did it
+
+- Activity names who did each thing: your AI app, a coding agent such as Codex, or you. RemoteArc's own checks of a computer are one line, which opens to all of them.
 
 ### Agent: pausing a computer leaves Live Desktop to you
 

@@ -21,6 +21,21 @@
       "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; curl -fsSL https://antigravity.google/cli/install.sh | bash"
     },
     {
+      "platform": "darwin",
+      "agent": "git-look",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; p=$(pwd -P); h=$(cd \"$HOME\" 2>/dev/null && pwd -P); for d in / /Users /home /root \"$h\" \"$h/Desktop\" \"$h/Documents\" \"$h/Downloads\" \"$h/Pictures\" \"$h/Movies\" \"$h/Music\" \"$h/Videos\"; do if [ \"$p\" = \"$d\" ]; then echo @own; exit 0; fi; done; if [ \"$(dirname \"$p\")\" = /Volumes ]; then echo @own; exit 0; fi; if git rev-parse --verify -q HEAD >/dev/null 2>&1; then echo @done; exit 0; fi; find . \\( -name .git -o -name node_modules -o -name .venv -o -name venv -o -name __pycache__ \\) -prune -o -type f -ls 2>/dev/null | awk '{n++; s+=$7; if(n>5000||s>500000000){big=1; exit}} END{print big?\"@big\":\"@ok\"}'"
+    },
+    {
+      "platform": "darwin",
+      "agent": "git-init",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; made=; if ! git rev-parse --git-dir >/dev/null 2>&1; then if [ -e .git ]; then echo \"fatal: the .git in this folder cannot be read\" >&2; exit 1; fi; git init -q || exit 1; made=1; : > .git/remotearc-0123456789abcdef; mkdir -p .git/info; printf '%s\\n' node_modules/ .venv/ venv/ __pycache__/ >> .git/info/exclude; fi; git rev-parse --verify -q HEAD >/dev/null && exit 0; if [ -z \"$(git config user.name)\" ] || [ -z \"$(git config user.email)\" ]; then export GIT_AUTHOR_NAME='RemoteArc' GIT_AUTHOR_EMAIL='agent@remote-arc.invalid' GIT_COMMITTER_NAME='RemoteArc' GIT_COMMITTER_EMAIL='agent@remote-arc.invalid'; fi; if git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.quotepath=off -c core.safecrlf=false -c advice.addEmbeddedRepo=false add -A && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.quotepath=off -c core.safecrlf=false -c advice.addEmbeddedRepo=false commit -q --allow-empty -m 'Initial commit'; then if [ -n \"$made\" ]; then rm -f .git/remotearc-0123456789abcdef; fi; exit 0; fi; if [ -n \"$made\" ] && [ -e .git/remotearc-0123456789abcdef ]; then rm -rf .git; fi; exit 1"
+    },
+    {
+      "platform": "darwin",
+      "agent": "git-undo",
+      "command": "if [ -e .git/remotearc-0123456789abcdef ]; then rm -rf .git; fi"
+    },
+    {
       "platform": "linux",
       "agent": "claude",
       "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; curl -fsSL https://claude.ai/install.sh | bash"
@@ -41,6 +56,21 @@
       "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; curl -fsSL https://antigravity.google/cli/install.sh | bash"
     },
     {
+      "platform": "linux",
+      "agent": "git-look",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; p=$(pwd -P); h=$(cd \"$HOME\" 2>/dev/null && pwd -P); for d in / /Users /home /root \"$h\" \"$h/Desktop\" \"$h/Documents\" \"$h/Downloads\" \"$h/Pictures\" \"$h/Movies\" \"$h/Music\" \"$h/Videos\"; do if [ \"$p\" = \"$d\" ]; then echo @own; exit 0; fi; done; if [ \"$(dirname \"$p\")\" = /Volumes ]; then echo @own; exit 0; fi; if git rev-parse --verify -q HEAD >/dev/null 2>&1; then echo @done; exit 0; fi; find . \\( -name .git -o -name node_modules -o -name .venv -o -name venv -o -name __pycache__ \\) -prune -o -type f -ls 2>/dev/null | awk '{n++; s+=$7; if(n>5000||s>500000000){big=1; exit}} END{print big?\"@big\":\"@ok\"}'"
+    },
+    {
+      "platform": "linux",
+      "agent": "git-init",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; made=; if ! git rev-parse --git-dir >/dev/null 2>&1; then if [ -e .git ]; then echo \"fatal: the .git in this folder cannot be read\" >&2; exit 1; fi; git init -q || exit 1; made=1; : > .git/remotearc-0123456789abcdef; mkdir -p .git/info; printf '%s\\n' node_modules/ .venv/ venv/ __pycache__/ >> .git/info/exclude; fi; git rev-parse --verify -q HEAD >/dev/null && exit 0; if [ -z \"$(git config user.name)\" ] || [ -z \"$(git config user.email)\" ]; then export GIT_AUTHOR_NAME='RemoteArc' GIT_AUTHOR_EMAIL='agent@remote-arc.invalid' GIT_COMMITTER_NAME='RemoteArc' GIT_COMMITTER_EMAIL='agent@remote-arc.invalid'; fi; if git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.quotepath=off -c core.safecrlf=false -c advice.addEmbeddedRepo=false add -A && git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.quotepath=off -c core.safecrlf=false -c advice.addEmbeddedRepo=false commit -q --allow-empty -m 'Initial commit'; then if [ -n \"$made\" ]; then rm -f .git/remotearc-0123456789abcdef; fi; exit 0; fi; if [ -n \"$made\" ] && [ -e .git/remotearc-0123456789abcdef ]; then rm -rf .git; fi; exit 1"
+    },
+    {
+      "platform": "linux",
+      "agent": "git-undo",
+      "command": "if [ -e .git/remotearc-0123456789abcdef ]; then rm -rf .git; fi"
+    },
+    {
       "platform": "win32",
       "agent": "claude",
       "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://claude.ai/install.ps1 | iex\""
@@ -59,6 +89,21 @@
       "platform": "win32",
       "agent": "antigravity",
       "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://antigravity.google/cli/install.ps1 | iex\""
+    },
+    {
+      "platform": "win32",
+      "agent": "git-look",
+      "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & powershell -NoProfile -Command \"[Console]::OutputEncoding=[Text.Encoding]::UTF8; $p=$PWD.ProviderPath.TrimEnd('\\'); $own=@($HOME,(Split-Path $HOME)); foreach($n in 'Desktop','MyDocuments','MyPictures','MyMusic','MyVideos'){$own+=[Environment]::GetFolderPath($n)}; foreach($n in 'Desktop','Documents','Downloads','Pictures','Movies','Music','Videos'){$own+=Join-Path $HOME $n}; if($own -contains $p -or $p -match '^[A-Za-z]:$'){'@own'; exit 0}; git rev-parse --verify -q HEAD *> $null; if($LASTEXITCODE -eq 0){'@done'; exit 0}; $skip='.git','node_modules','.venv','venv','__pycache__'; $n=0; $s=0; $t=[Diagnostics.Stopwatch]::StartNew(); $q=New-Object Collections.Stack; $q.Push((New-Object IO.DirectoryInfo ($p+'\\'))); while($q.Count){ try{ foreach($i in $q.Pop().EnumerateFileSystemInfos()){ if($i -is [IO.DirectoryInfo]){ if($skip -notcontains $i.Name -and -not ($i.Attributes -band [IO.FileAttributes]::ReparsePoint)){$q.Push($i)} } else {$n++; $s+=$i.Length}; if($n -gt 5000 -or $s -gt 500000000 -or $t.ElapsedMilliseconds -gt 6000){'@big'; exit 0} } }catch{} }; '@ok'\""
+    },
+    {
+      "platform": "win32",
+      "agent": "git-init",
+      "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & powershell -NoProfile -Command \"[Console]::OutputEncoding=[Text.Encoding]::UTF8; $made=$false; git rev-parse --git-dir *> $null; if($LASTEXITCODE){ if(Test-Path -LiteralPath '.git'){[Console]::Error.WriteLine('fatal: the .git in this folder cannot be read'); exit 1}; git init -q; if($LASTEXITCODE){exit 1}; $made=$true; $null=New-Item -ItemType File '.git\\remotearc-0123456789abcdef'; $null=New-Item -ItemType Directory -Force '.git\\info'; Add-Content '.git\\info\\exclude' 'node_modules/','.venv/','venv/','__pycache__/' }; git rev-parse --verify -q HEAD *> $null; if($LASTEXITCODE -eq 0){exit 0}; if(-not (git config user.name) -or -not (git config user.email)){ $env:GIT_AUTHOR_NAME='RemoteArc'; $env:GIT_AUTHOR_EMAIL='agent@remote-arc.invalid'; $env:GIT_COMMITTER_NAME='RemoteArc'; $env:GIT_COMMITTER_EMAIL='agent@remote-arc.invalid' }; git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.quotepath=off -c core.safecrlf=false -c advice.addEmbeddedRepo=false add -A; if($LASTEXITCODE -eq 0){ git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.quotepath=off -c core.safecrlf=false -c advice.addEmbeddedRepo=false commit -q --allow-empty -m 'Initial commit' }; $code=$LASTEXITCODE; if($code -eq 0){ if($made){Remove-Item -LiteralPath '.git\\remotearc-0123456789abcdef'}; exit 0 }; if($made -and (Test-Path -LiteralPath '.git\\remotearc-0123456789abcdef')){Remove-Item -LiteralPath '.git' -Recurse -Force}; exit 1\""
+    },
+    {
+      "platform": "win32",
+      "agent": "git-undo",
+      "command": "if exist \".git\\remotearc-0123456789abcdef\" rmdir /s /q \".git\""
     }
   ]
 }

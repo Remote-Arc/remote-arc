@@ -76,8 +76,8 @@ export const permissionsSections: DocSection[] = [
     list: {
       items: [
         copy(
-          "**Browser tasks**: a browser of its own on this computer. See [Browser](/docs/browser).",
-          "“浏览器任务”：在这台电脑上用一个单独的浏览器。见[浏览器](/docs/browser)。",
+          "**Browser**: one switch over two browsers. One is AI’s own, which **Browser tasks** run in; the other is your Chrome, through the RemoteArc extension. Press the row to turn on only one of them. See [Browser](/docs/browser).",
+          "“浏览器”：一个开关管两个浏览器。一个是 AI 自己的，“浏览器任务”在里面运行；另一个是你的 Chrome，通过 RemoteArc 扩展使用。点这一行，可以只打开其中一个。见[浏览器](/docs/browser)。",
         ),
         copy(
           "**Desktop control**: the screen, mouse and keyboard, on Pro and Max. See [Screen, mouse and keyboard](/docs/computer-use).",

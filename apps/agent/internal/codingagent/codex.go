@@ -38,6 +38,9 @@ var codexNoSteer = regexp.MustCompile(`^[^/ ]+/0\.(\d\d?|1[0-2]\d|13[0-4])\.`)
 // openWithin is how long Codex may take to open a conversation.
 const openWithin = 45 * time.Second
 
+// endsWithin is how long an agent that took no message may take to end.
+const endsWithin = 5 * time.Second
+
 // codexStart is the command for a session. All that belongs to this session is
 // said over stdin: settings, folder and the token of a server.
 func (m *Manager) codexStart(args map[string]any, cwd string) (*agentStart, error) {
@@ -91,7 +94,7 @@ func (m *Manager) codexStart(args map[string]any, cwd string) (*agentStart, erro
 		method = "thread/resume"
 		open["threadId"], open["excludeTurns"] = ref, true
 	}
-	cmd := m.Command(findAgent("codex"), "app-server")
+	cmd := m.agentCommand("codex", "app-server")
 	if home != "" {
 		cmd.Env = withEnv(cmd, "CODEX_HOME", home)
 	}

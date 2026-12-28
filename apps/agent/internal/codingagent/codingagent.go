@@ -183,19 +183,16 @@ func (m *Manager) start(args map[string]any, p protocol.Policy) (any, error) {
 		return nil, err
 	}
 	s := &session{id: id, tag: tag, servers: agent.servers, cmd: agent.cmd, stdin: stdin, lastActive: m.Now(), gone: make(chan struct{}), keep: args["keep_open"] == true}
-	s.speaker, s.opening = agent.speaker(&s.activity), agent.opened != nil
+	s.speaker, s.opening = agent.speaker(&s.activity), true
 	place(s)
 	s.readers.Add(2)
 	go func() { defer s.readers.Done(); m.readOut(s, stdout) }()
 	go func() { defer s.readers.Done(); m.readErr(s, stderr) }()
 	go m.wait(s)
-	if err := m.write(s, s.speaker.opening()...); err != nil {
-		return nil, err
+	if err = m.write(s, s.speaker.opening()...); err == nil {
+		_, err = m.say(s, first)
 	}
-	if _, err := m.say(s, first); err != nil {
-		return nil, err
-	}
-	if err := m.opened(s, agent.opened); err != nil {
+	if err = m.opened(s, agent.opened, err); err != nil {
 		return nil, err
 	}
 	return map[string]any{"session": s.id, "pid": agent.cmd.Process.Pid}, nil
@@ -203,19 +200,25 @@ func (m *Manager) start(args map[string]any, p protocol.Policy) (any, error) {
 
 // opened waits until the agent has its conversation. One that cannot is ended,
 // and the Relay hears it from this call alone: it then runs the turn as a
-// process of its own, as before there were sessions.
-func (m *Manager) opened(s *session, opened <-chan error) (err error) {
-	if opened == nil {
-		return nil
+// process of its own, as before there were sessions. unsaid is why it could not
+// even be spoken to: mostly it has ended by then, and its last words say why.
+func (m *Manager) opened(s *session, opened <-chan error, unsaid error) (err error) {
+	wait := openWithin
+	if unsaid != nil {
+		opened, wait = nil, endsWithin
 	}
-	select {
-	case err = <-opened:
-	case <-s.gone:
-		s.mu.Lock()
-		err = fmt.Errorf("it ended with %d. %s", s.exitCode, s.stderr)
-		s.mu.Unlock()
-	case <-time.After(openWithin):
-		err = errors.New("it did not answer")
+	if opened != nil || unsaid != nil {
+		select {
+		case err = <-opened:
+		case <-s.gone:
+			s.mu.Lock()
+			err = fmt.Errorf("it ended with %d. %s", s.exitCode, s.stderr)
+			s.mu.Unlock()
+		case <-time.After(wait):
+			if err = unsaid; err == nil {
+				err = errors.New("it did not answer")
+			}
+		}
 	}
 	if err != nil {
 		m.mu.Lock()

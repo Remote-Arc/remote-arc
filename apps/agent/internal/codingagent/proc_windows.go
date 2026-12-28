@@ -10,7 +10,7 @@ func prepare(cmd *exec.Cmd) { cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow:
 
 // terminateTree stops the agent and every process it started.
 func terminateTree(cmd *exec.Cmd) {
-	if cmd.Process == nil {
+	if cmd == nil || cmd.Process == nil {
 		return
 	}
 	endTree(cmd.Process.Pid)

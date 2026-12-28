@@ -4,6 +4,15 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Desktop app: the Windows installer says RemoteArc, and says when it cannot use a folder
+
+- The Windows installer, its shortcuts, Installed apps and the app's window and tray now say RemoteArc, with our own icon and pictures. Updating replaces the old shortcuts and keeps your sign-in and settings.
+- If Windows doesn't let you install into the folder you chose, the installer tells you on that page and offers the default folder, instead of stopping at the first file.
+
+### Desktop app: update in one click
+
+- When a new version is out, press Update now: the app downloads it, checks it and reopens on its own, while what runs on your computer keeps running. If you are in the middle of something, it waits for you to reopen it, and you can still download the installer yourself.
+
 ### Desktop and phone apps: a file Arc sends from your computer
 
 - Ask Arc for a file on one of your computers and it comes in the chat. The card says how far it has come and how long it is kept, and you can download it, or send it again once it is no longer kept.

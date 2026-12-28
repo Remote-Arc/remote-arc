@@ -11,10 +11,12 @@ mod indicator;
 mod install;
 mod setup;
 mod tokens;
+mod update;
 
 use remote_arc_agent_log as agent_log;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{TrayIcon, TrayIconBuilder};
+use tauri::webview::PageLoadEvent;
 use tauri::Manager;
 use tauri_plugin_opener::OpenerExt;
 
@@ -228,6 +230,10 @@ fn toggle_ai_pause() {
 }
 
 pub fn run() {
+    // An update starts this program once more to see the next app in.
+    if remote_arc_app_update::hands_over(install::current_bundle) {
+        return;
+    }
     tauri::Builder::default()
         // First, so that a second launch hands over at once. On Windows and
         // Linux the sign-in callback starts the app again with the URL as an
@@ -237,6 +243,7 @@ pub fn run() {
             show_main(app)
         }))
         .manage(setup::AgentSetup::default())
+        .manage(update::Updates::default())
         .plugin(tauri_plugin_opener::init())
         // Relay is called from Rust, so the web view needs no CORS exception;
         // capabilities/default.json limits it to Remote Arc's own hosts.
@@ -248,6 +255,7 @@ pub fn run() {
         // System notices for what waits on this computer (hooks/use-attention-notices.ts).
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
+            app.manage(update::last_update(app.handle()));
             // The main window is built here from tauri.conf.json (where
             // "create" is false) so that on a Mac it can take the files saved
             // from Arc's chat (downloads.rs).
@@ -262,6 +270,11 @@ pub fn run() {
             let window = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?;
             #[cfg(target_os = "macos")]
             let window = window.on_download(downloads::on_download);
+            let window = window.on_page_load(|window, page| {
+                if matches!(page.event(), PageLoadEvent::Finished) {
+                    update::window_is_there(window.app_handle());
+                }
+            });
             window.build()?;
             // A bundled macOS app registers its URL scheme from Info.plist; a
             // development build on Windows or Linux registers it at start.
@@ -275,7 +288,7 @@ pub fn run() {
             }
             // A menu bar (tray) icon keeps the app one click away, and shows
             // when Remote Arc's AI is using this computer's desktop.
-            let open = MenuItem::with_id(app, "open", "Open Remote Arc", true, None::<&str>)?;
+            let open = MenuItem::with_id(app, "open", "Open RemoteArc", true, None::<&str>)?;
             let initial = indicator::tray_view(None);
             let pause = MenuItem::with_id(
                 app,
@@ -318,8 +331,12 @@ pub fn run() {
             agent_restore_background,
             app_bundle_path,
             move_to_applications,
+            update::update_start,
+            update::update_cancel,
+            update::update_install,
+            update::update_went_back,
             quit
         ])
         .run(tauri::generate_context!())
-        .expect("Remote Arc failed to start");
+        .expect("RemoteArc failed to start");
 }

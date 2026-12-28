@@ -414,6 +414,85 @@ func TestFindAgentLooksInTheInstallersFolders(t *testing.T) {
 	}
 }
 
+// Codex from npm is a script that needs Node.js. The Agent is started without
+// the person's PATH, so both are found in the folders their installers use.
+func TestAnAgentThatNeedsNodeFindsIt(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("npm's codex.cmd names its Node.js in another way")
+	}
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("PATH", "/usr/bin:/bin")
+	for file, text := range map[string]string{
+		".npm-global/bin/ra-test-agent":     "#!/usr/bin/env ra-test-node\n",
+		".remote-arc/node/bin/ra-test-node": "#!/bin/sh\necho \"ran $1 with $2\"\n",
+	} {
+		path := filepath.Join(home, file)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out, err := New().agentCommand("ra-test-agent", "app-server").CombinedOutput()
+	if want := "ran " + filepath.Join(home, ".npm-global/bin/ra-test-agent") + " with app-server\n"; err != nil || string(out) != want {
+		t.Fatalf("got %q (%v), want %q", out, err, want)
+	}
+}
+
+// The one the Relay's checks found is the one that runs: the installers'
+// folders come before PATH, as they do there.
+func TestTheInstallersFoldersComeFirst(t *testing.T) {
+	home, other := t.TempDir(), t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("PATH", other)
+	name := "ra-test-agent"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	usual := filepath.Join(home, ".local", "bin")
+	for _, folder := range []string{usual, other} {
+		if err := os.MkdirAll(folder, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(folder, name), []byte("#!/bin/sh\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if got := findAgent(name); got != filepath.Join(usual, name) {
+			t.Fatalf("found %q", got)
+		}
+	}
+	if err := os.Remove(filepath.Join(usual, name)); err != nil {
+		t.Fatal(err)
+	}
+	if got := findAgent(name); got != filepath.Join(other, name) {
+		t.Fatalf("found %q, want the one on PATH", got)
+	}
+}
+
+func TestTheCodexAppsOwnProgramIsTheLastResort(t *testing.T) {
+	local := t.TempDir()
+	now := time.Now()
+	for i, build := range []string{"b-older", "a-newer"} {
+		folder := filepath.Join(local, "OpenAI", "Codex", "bin", build)
+		if err := os.MkdirAll(folder, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(folder, "codex.exe"), nil, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(folder, now, now.Add(time.Duration(i)*time.Hour)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := codexAppFolders(local)
+	if len(got) != 2 || filepath.Base(got[0]) != "a-newer" {
+		t.Fatalf("got %v, want the newest build first", got)
+	}
+}
+
 func TestSessionStartsWithTheChosenModelAndEffort(t *testing.T) {
 	root := t.TempDir()
 	m := fake(t)

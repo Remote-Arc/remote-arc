@@ -1,0 +1,126 @@
+# Builds the Windows installer from apps/desktop/src-tauri on a new Windows, and
+# tries it: over a published release, page by page, on a folder it cannot write
+# to, uninstalled, and while a command of the AI runs on the Agent it replaces.
+#
+# The desktop app's screens are private, so the app inside is a published
+# release's, taken out of its installer (stand-in-bundle.sh). What is tried here
+# is the installer: its template, hooks, pictures and names.
+name: Desktop installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "Tag of the published release to install over, and to take the app from"
+        required: false
+        type: string
+  push:
+    branches: ["sync/**"]
+    paths:
+      - .github/workflows/desktop-installer.yml
+      - apps/desktop/src-tauri/tauri.conf.json
+      - apps/desktop/src-tauri/icons/**
+      - apps/desktop/src-tauri/windows/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FROM: ${{ inputs.from || 'remotelink-v0.9.9' }}
+  # The release before it, for an upgrade the Agent can tell from staying put
+  BEFORE: remotelink-v0.9.8
+  INSTALLER: Remote-Arc-Setup-windows-x64.exe
+  # The version apps/desktop/package.json uses, and so the tauri-bundler the
+  # template in apps/desktop/src-tauri/windows/installer.nsi was copied from
+  TAURI_CLI: 2.13.1
+
+jobs:
+  installer:
+    name: windows-latest
+    if: ${{ !github.event.repository.private }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: apps/agent/go.mod
+          cache-dependency-path: |
+            apps/agent/go.sum
+            packages/execution-core/go.sum
+
+      - name: Download the published installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for tag in "$FROM" "$BEFORE"; do
+            gh release download "$tag" --pattern "$INSTALLER" --pattern "$INSTALLER.sha256" --dir "published/$tag"
+            sum="$(sha256sum "published/$tag/$INSTALLER")"
+            [[ "${sum%% *}" == "$(cut -d ' ' -f 1 "published/$tag/$INSTALLER.sha256")" ]] || { echo "::error::$tag: the installer is not the one its checksum names"; exit 1; }
+          done
+          7z x -y -ostand-in "published/$FROM/$INSTALLER" remote-arc-desktop.exe remotelink.exe
+          ls -l stand-in
+
+      - name: Build this installer around them
+        run: |
+          bash apps/desktop/src-tauri/windows/stand-in-bundle.sh apps/desktop/src-tauri stand-in "$RUNNER_TEMP/bundle" "npx --yes @tauri-apps/cli@$TAURI_CLI"
+          cp "$RUNNER_TEMP"/bundle/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe new-installer.exe
+          ls -l new-installer.exe
+
+      - name: Install it over the published release, page by page, and uninstall it
+        shell: pwsh
+        run: ./apps/desktop/src-tauri/windows/installer-check.ps1 -Old "published/$env:FROM/$env:INSTALLER" -New new-installer.exe -Shots "$env:RUNNER_TEMP/pages"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: installer-pages
+          path: ${{ runner.temp }}/pages
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # From here on nothing reaches the real service, whatever the app asks for.
+      - name: Put the service out of reach
+        run: |
+          for name in remotearc.app www.remotearc.app mcp.remotearc.app api.remotearc.app; do
+            printf '\n127.0.0.1 %s\n::1 %s\n' "$name" "$name"
+          done >> /c/Windows/System32/drivers/etc/hosts
+          if curl --silent --max-time 10 --output /dev/null https://remotearc.app; then echo "::error::remotearc.app still answers"; exit 1; fi
+
+      - name: Install the release before it
+        run: |
+          "./published/$BEFORE/$INSTALLER" //S
+          agent="$(cygpath -m "$LOCALAPPDATA")/Remote Arc/remotelink.exe"
+          "$agent" --version
+          {
+            echo "REMOTEARC_TEST_UPGRADE=system"
+            echo "REMOTEARC_TEST_UPGRADE_FROM=$agent"
+            echo "REMOTEARC_TEST_UPGRADE_TO=$agent"
+            printf 'REMOTEARC_TEST_INSTALL<<END\n%s\nEND\n' "$(cygpath -m "$PWD/new-installer.exe")"$'\n/S'
+          } >> "$GITHUB_ENV"
+
+      - name: This installer over it while a command runs
+        run: go -C apps/agent test ./internal/cli -run TestAnUpgradeFromAPublishedReleaseKeepsWhatRuns -count=1 -v -timeout 12m
+
+      # The app is the published release's, so its window has that release's title
+      - name: The installed app opens
+        shell: pwsh
+        run: |
+          $app = Start-Process -PassThru "$env:LOCALAPPDATA/Remote Arc/remote-arc-desktop.exe"
+          Start-Sleep 25
+          $app.Refresh()
+          if ($app.HasExited) { throw "The app ended with code $($app.ExitCode)" }
+          Write-Host "Its window is called: $($app.MainWindowTitle)"

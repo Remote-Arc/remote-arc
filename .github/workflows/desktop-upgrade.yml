@@ -8,6 +8,10 @@
 # release and give its tag. Everything of remotearc.app is out of reach here:
 # the Agent talks to a stand-in on the same machine (upgrade_real_test.go).
 # When this file or that test changes, it tries itself on two published releases.
+#
+# The app can also put the new release in its own place (apps/desktop/src-tauri/
+# app-update). That is done here as well, with the same code and everything
+# after it the same, but only to a published release: a draft it cannot fetch.
 name: Desktop upgrade
 
 on:
@@ -21,11 +25,16 @@ on:
         description: "Tag of the release to install over it; it may be a draft"
         required: true
         type: string
+      app:
+        description: "Also let the app update itself; only when the second release is published"
+        type: boolean
+        default: false
   push:
     branches: ["sync/**"]
     paths:
       - .github/workflows/desktop-upgrade.yml
       - apps/agent/internal/cli/upgrade_real_test.go
+      - apps/desktop/src-tauri/app-update/**
 
 permissions:
   contents: read
@@ -36,7 +45,7 @@ concurrency:
 
 jobs:
   upgrade:
-    name: ${{ matrix.os }}
+    name: ${{ matrix.os }}, ${{ matrix.by == 'app' && 'the app updates itself' || 'by hand' }}
     if: ${{ !github.event.repository.private }}
     # Only who may write sees a draft.
     permissions:
@@ -45,19 +54,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            installer: Remote-Arc-Setup-windows-x64.exe
-          - os: macos-latest
-            installer: Remote-Arc-macos-universal.dmg
+        # GitHub is short of Macs with Apple silicon: a push waited 15 minutes for
+        # one, twice, and was cancelled. It takes a Mac with an Intel chip, whose
+        # half of the same app it tries. A run by hand takes Apple silicon.
+        os: ${{ fromJSON(github.event_name == 'push' && '["windows-latest", "macos-26-intel"]' || '["windows-latest", "macos-latest"]') }}
+        by: ${{ fromJSON((github.event_name == 'push' || inputs.app) && '["hand", "app"]' || '["hand"]') }}
+        # A push needs one Mac: the app's own update takes every step of the other.
+        exclude:
+          - os: macos-26-intel
+            by: hand
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     env:
-      INSTALLER: ${{ matrix.installer }}
-      FROM: ${{ inputs.from || 'remotelink-v0.9.6' }}
-      TO: ${{ inputs.to || 'remotelink-v0.9.8' }}
+      INSTALLER: ${{ startsWith(matrix.os, 'windows') && 'Remote-Arc-Setup-windows-x64.exe' || 'Remote-Arc-macos-universal.dmg' }}
+      FROM: ${{ inputs.from || (matrix.by == 'app' && 'remotelink-v0.9.8') || 'remotelink-v0.9.6' }}
+      TO: ${{ inputs.to || (matrix.by == 'app' && 'remotelink-v0.9.9') || 'remotelink-v0.9.8' }}
       REMOTEARC_TEST_UPGRADE: system
     steps:
       - uses: actions/checkout@v7
@@ -83,6 +96,16 @@ jobs:
             echo "$release: $tag, ${sum%% *}"
           done
 
+      - name: Build the app's update
+        if: matrix.by == 'app'
+        run: |
+          cargo build --locked --manifest-path apps/desktop/src-tauri/Cargo.toml -p remote-arc-app-update --example update
+          updater="$PWD/apps/desktop/src-tauri/target/debug/examples/update"
+          # cygpath may see the program without its .exe and add that itself.
+          [[ "$RUNNER_OS" == Windows ]] && updater="$(cygpath -m "${updater}.exe")"
+          test -f "$updater"
+          echo "UPDATER=$updater" >> "$GITHUB_ENV"
+
       # From here on nothing reaches the real service, whatever the app asks for.
       - name: Put the service out of reach
         run: |
@@ -95,8 +118,14 @@ jobs:
       - name: Install the first release
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then
-            "./from/$INSTALLER" //S
-            app="$(cygpath -m "$LOCALAPPDATA")/Remote Arc"
+            if [[ "${{ matrix.by }}" == app ]]; then
+              # In a folder of somebody's own choice, where it has to stay.
+              app="C:/Chosen folder/Remote Arc"
+              powershell -NoProfile -Command 'Start-Process -Wait "./from/$env:INSTALLER" "/S /D=C:\Chosen folder\Remote Arc"'
+            else
+              "./from/$INSTALLER" //S
+              app="$(cygpath -m "$LOCALAPPDATA")/Remote Arc"
+            fi
             agent="$app/remotelink.exe"
             install="$(cygpath -m "$PWD/to/$INSTALLER")"$'\n/S'
           else
@@ -114,6 +143,13 @@ jobs:
             bash "$RUNNER_TEMP/install.sh" "$PWD/from/$INSTALLER"
             install="/bin/bash"$'\n'"$RUNNER_TEMP/install.sh"$'\n'"$PWD/to/$INSTALLER"
             codesign -d -r- "$agent" 2>/dev/null > "$RUNNER_TEMP/signed-before"
+          fi
+          if [[ "${{ matrix.by }}" == app ]]; then
+            place="$app"; [[ "$RUNNER_OS" == Windows ]] && place="$(cygpath -w "$app")"
+            # An update that fails leaves the app as it is; the real one follows.
+            failure="$("$UPDATER" "$place" "${FROM#remotelink-v}" 9999.0.0 2>&1 || true)"
+            [[ "$failure" == *UPDATE_CHECKSUM_MISSING* ]] || { echo "::error::A release that is not there: $failure"; exit 1; }
+            install="$UPDATER"$'\n'"$place"$'\n'"${FROM#remotelink-v}"$'\n'"${TO#remotelink-v}"
           fi
           "$agent" --version
           {
@@ -138,6 +174,34 @@ jobs:
           test -s "$RUNNER_TEMP/signed-after"
           diff "$RUNNER_TEMP/signed-before" "$RUNNER_TEMP/signed-after"
 
+      # remotearc.app is out of reach, so the update came from GitHub. The app
+      # is ended, for the next step opens it as any other day.
+      - name: The update opened the new app and left nothing beside it
+        if: matrix.by == 'app'
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            powershell -NoProfile -Command '
+              $app = Get-Process remote-arc-desktop -ErrorAction Stop
+              if ($app.Path -ne "C:\Chosen folder\Remote Arc\remote-arc-desktop.exe") { throw "Another app runs: $($app.Path)" }
+              Stop-Process $app; $app.WaitForExit()'
+            if [[ -e "$LOCALAPPDATA/Remote Arc" ]]; then echo "::error::The app was installed a second time"; exit 1; fi
+          else
+            pgrep -fl "$APP/Contents/MacOS/remote-arc-desktop"
+            # The old one goes once the new one has run for 15 seconds.
+            for _ in {1..30}; do
+              left="$(ls -A "$(dirname "$APP")" | grep -vx -e "Remote Arc.app" -e .DS_Store -e .localized || true)"
+              [[ -z "$left" ]] && break
+              sleep 1
+            done
+            if [[ -n "$left" ]]; then echo "::error::Left beside the app: $left"; exit 1; fi
+            pkill -f "$APP/Contents/MacOS/remote-arc-desktop"
+            # Until macOS has seen it end, opening it again can fail.
+            for _ in {1..30}; do
+              sleep 1
+              [[ "$(launchctl list)" == *application.app.remotearc.desktop.* ]] || break
+            done
+          fi
+
       - name: Open the app for the first time
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then
@@ -146,7 +210,8 @@ jobs:
               Start-Sleep 25
               $app.Refresh()
               if ($app.HasExited) { throw "The app ended with code $($app.ExitCode)" }
-              if ($app.MainWindowTitle -ne "Remote Arc") { throw "Its window is called: $($app.MainWindowTitle)" }
+              # RemoteArc from the release after 0.9.9, Remote Arc before it
+              if ($app.MainWindowTitle -notin @("RemoteArc", "Remote Arc")) { throw "Its window is called: $($app.MainWindowTitle)" }
               Add-Type -AssemblyName System.Windows.Forms, System.Drawing
               $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
               $picture = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
@@ -163,7 +228,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: first-start-${{ matrix.os }}
+          name: first-start-${{ matrix.os }}-${{ matrix.by }}
           path: ${{ runner.temp }}/first-start.png
           retention-days: 1
           if-no-files-found: ignore

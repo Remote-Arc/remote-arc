@@ -23,7 +23,7 @@ pub struct TrayView {
 
 pub fn tray_view(state: Option<DesktopState>) -> TrayView {
     let pause = |enabled| TrayView {
-        tooltip: "Remote Arc",
+        tooltip: "RemoteArc",
         title: None,
         pause_text: "Pause AI on this screen",
         pause_enabled: enabled,
@@ -32,13 +32,13 @@ pub fn tray_view(state: Option<DesktopState>) -> TrayView {
         // No Agent, or one that serves no desktop control.
         None => pause(false),
         Some(DesktopState { paused: true, .. }) => TrayView {
-            tooltip: "Remote Arc: AI paused on this screen",
+            tooltip: "RemoteArc: AI paused on this screen",
             title: Some("AI paused"),
             pause_text: "Resume AI on this screen",
             pause_enabled: true,
         },
         Some(DesktopState { active: true, .. }) => TrayView {
-            tooltip: "Remote Arc: AI is using this computer",
+            tooltip: "RemoteArc: AI is using this computer",
             title: Some("AI"),
             ..pause(true)
         },
@@ -57,7 +57,7 @@ mod tests {
             paused: false,
         }));
         assert_eq!(idle.title, None);
-        assert_eq!(idle.tooltip, "Remote Arc");
+        assert_eq!(idle.tooltip, "RemoteArc");
         assert!(idle.pause_enabled, "the AI can be paused before it starts");
 
         let acting = tray_view(Some(DesktopState {
@@ -65,7 +65,7 @@ mod tests {
             paused: false,
         }));
         assert_eq!(acting.title, Some("AI"));
-        assert_eq!(acting.tooltip, "Remote Arc: AI is using this computer");
+        assert_eq!(acting.tooltip, "RemoteArc: AI is using this computer");
         assert_eq!(acting.pause_text, "Pause AI on this screen");
         assert!(acting.pause_enabled);
 
@@ -75,7 +75,7 @@ mod tests {
             paused: true,
         }));
         assert_eq!(paused.title, Some("AI paused"));
-        assert_eq!(paused.tooltip, "Remote Arc: AI paused on this screen");
+        assert_eq!(paused.tooltip, "RemoteArc: AI paused on this screen");
         assert_eq!(paused.pause_text, "Resume AI on this screen");
         assert!(paused.pause_enabled);
     }
@@ -84,7 +84,7 @@ mod tests {
     fn offers_no_pause_without_desktop_control() {
         let none = tray_view(None);
         assert_eq!(none.title, None);
-        assert_eq!(none.tooltip, "Remote Arc");
+        assert_eq!(none.tooltip, "RemoteArc");
         assert!(!none.pause_enabled);
     }
 }

@@ -3,6 +3,7 @@ package codingagent
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -112,6 +113,27 @@ func TestACodexSession(t *testing.T) {
 	}
 }
 
+// One that is gone before it could be spoken to is told by its own last words,
+// not by nobody having listened.
+func TestAnAgentThatTookNoMessageSaysWhy(t *testing.T) {
+	m, unsaid := New(), errors.New("write |1: broken pipe")
+	s := &session{id: "as_1", opening: true, cmd: &exec.Cmd{}, gone: make(chan struct{})}
+	m.sessions[s.id] = s
+	time.AfterFunc(20*time.Millisecond, func() {
+		s.mu.Lock()
+		s.exited, s.exitCode, s.stderr = true, 127, "env: node: No such file or directory"
+		s.mu.Unlock()
+		close(s.gone)
+	})
+	err := m.opened(s, make(chan error), unsaid)
+	if err == nil || !strings.HasPrefix(err.Error(), "AGENT_SESSION_UNAVAILABLE: ") || !strings.HasSuffix(err.Error(), "it ended with 127. env: node: No such file or directory") {
+		t.Fatal(err)
+	}
+	if len(m.sessions) != 0 {
+		t.Fatal("the session is kept")
+	}
+}
+
 // What a session said while it opened, its end too, reaches the Relay once the
 // call that opened it has succeeded.
 func TestASessionIsHeardOfOnceItIsOpen(t *testing.T) {
@@ -124,7 +146,7 @@ func TestASessionIsHeardOfOnceItIsOpen(t *testing.T) {
 		t.Fatal("the Relay heard of it too early")
 	}
 	opened <- nil
-	if err := m.opened(s, opened); err != nil {
+	if err := m.opened(s, opened, nil); err != nil {
 		t.Fatal(err)
 	}
 	if e := <-m.Events(); !e.Exited || *e.ExitCode != 3 || len(e.Lines) != 1 {

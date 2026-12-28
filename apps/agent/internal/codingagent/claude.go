@@ -64,7 +64,7 @@ func (m *Manager) claudeStart(args map[string]any, id string) (*agentStart, erro
 		argv = append(argv, "--session-id", ref)
 	}
 	argv = append(argv, servers.flags()...)
-	cmd := m.Command(findAgent("claude"), argv...)
+	cmd := m.agentCommand("claude", argv...)
 	cmd.Env = withEnv(cmd, sessionStateEnv, "1")
 	cmd.Env = withEnv(cmd, partialsEnv, "1")
 	if configDir != "" {

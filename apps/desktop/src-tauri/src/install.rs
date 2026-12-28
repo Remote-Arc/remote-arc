@@ -6,6 +6,7 @@
 //! image once this process has exited (the single-instance plugin would
 //! otherwise hand the new copy straight back to this one).
 
+use remote_arc_app_update::{swap, writable};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -103,30 +104,14 @@ pub fn copy_to_applications(bundle: &Path) -> Result<PathBuf, String> {
     // older one is deleted, as an installer replaces an app. It cannot go to
     // the Trash: macOS refuses an app without Full Disk Access there.
     let replaced = applications.join(format!(".{}.replaced", name.to_string_lossy()));
-    if target.exists() {
-        if replaced.exists() {
-            std::fs::remove_dir_all(&replaced).map_err(not_writable)?;
-        }
-        std::fs::rename(&target, &replaced).map_err(not_writable)?;
+    if replaced.exists() {
+        std::fs::remove_dir_all(&replaced).map_err(not_writable)?;
     }
-    if let Err(error) = std::fs::rename(&partial, &target) {
-        if replaced.exists() {
-            let _ = std::fs::rename(&replaced, &target);
-        }
-        return Err(not_writable(error));
-    }
+    swap(&target, &partial, &replaced).map_err(not_writable)?;
     if replaced.exists() {
         let _ = std::fs::remove_dir_all(&replaced);
     }
     Ok(target)
-}
-
-/// Whether this user may create files in `dir`.
-fn writable(dir: &Path) -> bool {
-    let probe = dir.join(format!(".remote-arc-write-{}", std::process::id()));
-    let ok = std::fs::File::create(&probe).is_ok();
-    let _ = std::fs::remove_file(&probe);
-    ok
 }
 
 /// Once this process has exited, opens `target` and ejects the disk image.

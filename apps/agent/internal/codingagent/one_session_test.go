@@ -60,9 +60,19 @@ func TestARunHasOneSession(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.runs("one for each run", other, next)
-	read, err := c.Call("agent_session_read", map[string]any{"session": old}, c.policy)
-	if err != nil {
-		t.Fatal(err)
+	// The new one starts once the old one is gone, which is a moment before the
+	// old one has said so. Until then it counts as running.
+	var read any
+	for limit := time.Now().Add(10 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		if read, err = c.Call("agent_session_read", map[string]any{"session": old}, c.policy); err != nil {
+			t.Fatal(err)
+		}
+		if read.(map[string]any)["running"] == false {
+			break
+		}
+		if time.Now().After(limit) {
+			t.Fatalf("it runs on: %v", read)
+		}
 	}
 	if lines := read.(map[string]any)["lines"].([]string); !strings.Contains(lines[len(lines)-1], `"state":"untaken"`) {
 		t.Fatalf("what it did not read is not named: %q", lines)

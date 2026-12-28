@@ -209,9 +209,11 @@ jobs:
       # cannot read without a password prompt counts as signed out and is
       # never written over (apps/desktop/src-tauri/token-vault). And its view
       # of the Agent's log, which must never stop the Agent renaming the file
-      # on Windows (apps/desktop/src-tauri/agent-log).
-      - name: Desktop sign-in store and Agent log
-        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml -p remote-arc-token-vault -p remote-arc-agent-log
+      # on Windows (apps/desktop/src-tauri/agent-log). And its own update, whose
+      # checks and changing of places are each system's
+      # (apps/desktop/src-tauri/app-update); desktop-upgrade.yml does a real one.
+      - name: Desktop sign-in store, Agent log and update
+        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml -p remote-arc-token-vault -p remote-arc-agent-log -p remote-arc-app-update
       # Hosted images can carry different Chrome majors or update Chrome during
       # a test. Use one immutable stable browser for native window acceptance.
       - name: Install pinned Chrome for native macOS acceptance

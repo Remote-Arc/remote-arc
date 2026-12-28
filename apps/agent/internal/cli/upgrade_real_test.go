@@ -31,9 +31,10 @@ type callingService struct {
 	conn    *websocket.Conn
 	version string // of the Agent connected last, and what it can do
 	able    []any
-	hellos  int
-	answers map[string]map[string]any
-	ends    []map[string]any // what it was told of coding agents that ended
+	// connections is how many times an Agent has connected.
+	connections int
+	answers     map[string]map[string]any
+	ends        []map[string]any // what it was told of coding agents that ended
 }
 
 func (s *callingService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -56,7 +57,11 @@ func (s *callingService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		id, _ := frame["id"].(string)
 		switch {
 		case frame["type"] == "hello" && device != nil:
-			s.conn, s.hellos = conn, s.hellos+1
+			// An Agent says hello again on the same line, as when a background
+			// command starts: only a new line is another connection.
+			if s.conn != conn {
+				s.conn, s.connections = conn, s.connections+1
+			}
 			s.version, _ = device["agentVersion"].(string)
 			s.able, _ = frame["capabilities"].([]any)
 			_ = conn.WriteJSON(map[string]any{"type": "clock", "now": time.Now().UnixMilli()})
@@ -69,10 +74,10 @@ func (s *callingService) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (s *callingService) connected() (version string, hellos int) {
+func (s *callingService) connected() (version string, connections int) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.version, s.hellos
+	return s.version, s.connections
 }
 
 func (s *callingService) can(capability string) bool {
@@ -129,8 +134,19 @@ func startsWithTheSystem(t *testing.T) []string {
 	if err != nil {
 		t.Fatalf("%v: %v\n%s", list, err, out)
 	}
+	return entriesOfAnAgent(runtime.GOOS, string(out))
+}
+
+// entriesOfAnAgent picks them from what the system lists. launchctl also lists
+// each app while it is open, as application.<its identifier>.<numbers>: the
+// desktop app that has just updated itself is open, and starts nothing by that.
+func entriesOfAnAgent(system, list string) []string {
 	found := []string{}
-	for _, line := range strings.Split(string(out), "\n") {
+	for _, line := range strings.Split(list, "\n") {
+		if words := strings.Fields(line); system == "darwin" && len(words) > 0 &&
+			strings.HasPrefix(words[len(words)-1], "application.app.remotearc.desktop.") {
+			continue
+		}
 		name := strings.ToLower(strings.ReplaceAll(line, " ", ""))
 		if strings.Contains(name, "remotearc") || strings.Contains(name, "remotelink") {
 			found = append(found, strings.TrimSpace(line))

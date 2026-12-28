@@ -186,7 +186,7 @@ func (s *session) setupChild(conn cdpClient, child string) {
 		{"Page.enable", nil},
 		{"Runtime.enable", nil},
 		{"Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": pageJS + `("install", {})`}},
-		{"Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": "void 0", "worldName": worldName}},
+		{"Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": passwordsJS, "worldName": worldName}},
 		{"Target.setAutoAttach", map[string]any{"autoAttach": true, "waitForDebuggerOnStart": true, "flatten": true}},
 	} {
 		if conn.CallIn(ctx, child, c.method, c.params, nil) != nil {

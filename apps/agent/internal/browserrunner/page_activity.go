@@ -17,7 +17,7 @@ func helperScript(op string) string {
 	if op == "quiet" {
 		return strings.TrimSuffix(strings.TrimSpace(quietJS), ";")
 	}
-	return pageJS
+	return passwordsJS + pageJS
 }
 
 const (

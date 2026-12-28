@@ -4,12 +4,6 @@
   // isolated world (only "install" runs in the page's main world). It never
   // reads cookies, storage or credentials and never returns values of
   // sensitive fields.
-  const SENSITIVE_AUTOCOMPLETE =
-    "current-password new-password one-time-code cc-name cc-number cc-exp cc-exp-month cc-exp-year cc-csc cc-type".split(
-      " ",
-    );
-  const SENSITIVE_NAME =
-    /(passw|passwd|pwd|otp|one[-_ ]?time|verification[-_ ]?code|cvv|cvc|csc|card[-_ ]?num|ccnum|cc[-_]?number|security[-_ ]?code)/i;
   const CAPTCHA =
     /(recaptcha|hcaptcha|turnstile|challenges\.cloudflare\.com|arkoselabs|funcaptcha|geetest|captcha)/i;
   // Fields that carry a solved CAPTCHA's response. Treated as secrets: their
@@ -64,11 +58,10 @@
       )
     )
       return "code";
-    if (type === "password" || ac.includes("current-password") || ac.includes("new-password"))
-      return "password";
-    if (SENSITIVE_AUTOCOMPLETE.some((t) => ac.includes(t)) || SENSITIVE_NAME.test(hint))
-      return "password";
-    return "";
+    // A password box, or one that only looks like it (passwords.js).
+    const passwords = window.__remotearcPasswords;
+    if (passwords) return passwords.kind(el, labelText(el));
+    return type === "password" ? "password" : "";
   };
   const sensitive = (el) => secretKind(el) !== "";
   // Fill refuses CAPTCHA responses always, passwords and payment details from
@@ -78,6 +71,7 @@
   const refuseSecret = (el) => {
     const kind = secretKind(el);
     if (kind === "captcha") throw new Error(CAPTCHA_REFUSAL);
+    if (kind === "likely_password") return; // its value is hidden; it can still be filled
     if (kind === "captcha_answer" && a.allow_captcha) return;
     if (kind === "captcha_answer")
       throw new Error(

@@ -25,6 +25,10 @@ All notable changes to Remote Arc are documented here.
 
 - When something goes wrong with a file, the Agent's log says what went wrong and leaves out the file's name and your home folder.
 
+### Agent: browser tasks
+
+- Security improvements.
+
 ### Agent: write to Claude Code and Codex while they work
 
 - A message you send to a Claude Code or Codex agent at work reaches it as soon as the step it is on is over, without stopping it. With a Claude Code from before July 2026, or a Codex from before June 2026, it still waits until the agent has finished.

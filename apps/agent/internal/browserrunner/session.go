@@ -394,7 +394,7 @@ func (s *session) setup(ctx context.Context) error {
 		{"Runtime.enable", nil},
 		{"Fetch.enable", map[string]any{"patterns": []map[string]any{{"urlPattern": "*", "resourceType": "Document", "requestStage": "Request"}}}},
 		{"Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": pageJS + `("install", {})`}},
-		{"Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": pageJS + `("watch_logins", {})`, "worldName": worldName}},
+		{"Page.addScriptToEvaluateOnNewDocument", map[string]any{"source": passwordsJS + pageJS + `("watch_logins", {})`, "worldName": worldName}},
 		{"DOM.enable", nil},
 		// Request start and end events (never bodies) tell when the page has
 		// finished what an action started, instead of waiting a fixed time.

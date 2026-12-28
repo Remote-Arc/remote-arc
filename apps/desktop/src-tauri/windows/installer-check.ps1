@@ -14,6 +14,7 @@ Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
+using System.Text;
 public static class Win {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
@@ -21,6 +22,7 @@ public static class Win {
   [DllImport("user32.dll")] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
   [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr dialog, int id);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, string l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder text, int size);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
 }
 "@
@@ -43,6 +45,13 @@ function Check([bool] $ok, [string] $what) { if (-not $ok) { Fail $what }; Write
 function Install([string] $installer, [string[]] $arguments) {
   $p = Start-Process -FilePath $installer -ArgumentList $arguments -Wait -PassThru
   return $p.ExitCode
+}
+
+# The words of the message box in front: 65535 is its text
+function MessageText {
+  $text = New-Object System.Text.StringBuilder 1024
+  [Win]::GetWindowText([Win]::GetDlgItem([Win]::GetForegroundWindow(), 65535), $text, 1024) | Out-Null
+  return $text.ToString()
 }
 
 function Entries {
@@ -157,6 +166,7 @@ $root = (Get-Location).Drive.Root
 FolderBox $root
 Press "{ENTER}"
 Shot "new-2a-root-of-a-drive" -Around 160
+Check ((MessageText) -match "needs a folder of its own, not a whole drive") "the root of a drive is refused as a whole drive"
 # No: keep the folder, and the page stays
 Press "n"
 Start-Sleep 2
@@ -165,6 +175,7 @@ Check ((-not $p.HasExited) -and -not (Test-Path (Join-Path $root "uninstall.exe"
 FolderBox "Q:\RemoteArc"
 Press "{ENTER}"
 Shot "new-2b-folder-cannot-be-written" -Around 160
+Check ((MessageText) -match "can't be installed in this folder") "a drive that is not there is refused as a folder that cannot be written"
 # Yes: the default folder goes back in the box, and the page stays
 Press "{ENTER}"
 Shot "new-2c-default-folder-back"

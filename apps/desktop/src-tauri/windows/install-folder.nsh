@@ -14,6 +14,7 @@
 ; Included from installer.nsi after $DefaultInstallDir is declared.
 
 !define REMOTEARC_FOLDER_NOT_WRITABLE "RemoteArc can't be installed in this folder. The drive isn't there, or Windows doesn't let this account write to it."
+!define REMOTEARC_NOT_A_DRIVE "RemoteArc needs a folder of its own, not a whole drive."
 !define REMOTEARC_USE_DEFAULT "Use the default folder instead?"
 
 ; 1 when `$INSTDIR` can be created and written to, else 0
@@ -94,19 +95,25 @@ Function RemoteArcDirectoryLeave
     MessageBox MB_ICONEXCLAMATION|MB_OK "There isn't enough free space on this drive. Choose a folder on another drive."
     Abort
   ${EndIf}
+  ; $1 is what the message says is wrong
+  Push $1
+  StrCpy $1 "${REMOTEARC_FOLDER_NOT_WRITABLE}"
   ${If} $0 = 1
     StrCpy $InstallDirWritable 0
+    ; A drive's root, such as D:\, is three characters long
+    StrLen $0 $INSTDIR
+    ${If} $0 <= 3
+      StrCpy $1 "${REMOTEARC_NOT_A_DRIVE}"
+    ${EndIf}
   ${Else}
     Call RemoteArcCanWriteInstallDir
   ${EndIf}
-  Pop $0
   ${If} $InstallDirWritable <> 1
-    Push $0
     ${If} $DefaultInstallDir == ""
     ${OrIf} $INSTDIR == $DefaultInstallDir
-      MessageBox MB_ICONEXCLAMATION|MB_OK "${REMOTEARC_FOLDER_NOT_WRITABLE}$\n$\nChoose another folder."
+      MessageBox MB_ICONEXCLAMATION|MB_OK "$1$\n$\nChoose another folder."
     ${Else}
-      MessageBox MB_ICONEXCLAMATION|MB_YESNO "${REMOTEARC_FOLDER_NOT_WRITABLE}$\n$\n${REMOTEARC_USE_DEFAULT}$\n$DefaultInstallDir" IDNO remotearc_keep
+      MessageBox MB_ICONEXCLAMATION|MB_YESNO "$1$\n$\n${REMOTEARC_USE_DEFAULT}$\n$DefaultInstallDir" IDNO remotearc_keep
         StrCpy $INSTDIR $DefaultInstallDir
         ; 1019 is the folder box on the directory page
         FindWindow $0 "#32770" "" $HWNDPARENT
@@ -114,9 +121,12 @@ Function RemoteArcDirectoryLeave
         SendMessage $0 ${WM_SETTEXT} 0 "STR:$INSTDIR"
       remotearc_keep:
     ${EndIf}
+    Pop $1
     Pop $0
     Abort
   ${EndIf}
+  Pop $1
+  Pop $0
 FunctionEnd
 
 ; For installs that skip the folder page (/S and /P): one that cannot write to

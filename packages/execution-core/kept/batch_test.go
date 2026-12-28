@@ -238,7 +238,9 @@ func TestAStoppedAgentLosesNothing(t *testing.T) {
 }
 
 // `git clean` and the like name a folder and delete some of what is in it.
+// Which files are kept, not how long that takes: the clock stands still.
 func TestAFolderInWhichSomethingIsDeleted(t *testing.T) {
+	stillClock(t)
 	h := newHome(t)
 	h.put("w/a.md", "w/b.md", "w/c.md", "a longer name.md")
 	h.store.limit.Files = 3

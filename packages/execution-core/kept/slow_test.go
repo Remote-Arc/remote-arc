@@ -7,6 +7,14 @@ import (
 	"time"
 )
 
+// stillClock stops the clock until the test ends, so that a slow machine does not
+// run out of time where the test expects there to be enough.
+func stillClock(t *testing.T) {
+	usual, now := clock, time.Now()
+	t.Cleanup(func() { clock = usual })
+	clock = func() time.Time { return now }
+}
+
 // A clock that goes on by one second each time it is asked runs out at every place
 // where it can. Nothing stays in the store then, and every file has only the names it
 // had.

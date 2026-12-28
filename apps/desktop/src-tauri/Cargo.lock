@@ -2944,6 +2944,7 @@ dependencies = [
  "remote-arc-agent-log",
  "remote-arc-app-update",
  "remote-arc-token-vault",
+ "remote-arc-window-size",
  "serde",
  "serde_json",
  "tauri",
@@ -2963,6 +2964,10 @@ dependencies = [
  "keyring",
  "security-framework 3.7.0",
 ]
+
+[[package]]
+name = "remote-arc-window-size"
+version = "0.1.0"
 
 [[package]]
 name = "reqwest"

@@ -212,8 +212,10 @@ jobs:
       # on Windows (apps/desktop/src-tauri/agent-log). And its own update, whose
       # checks and changing of places are each system's
       # (apps/desktop/src-tauri/app-update); desktop-upgrade.yml does a real one.
-      - name: Desktop sign-in store, Agent log and update
-        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml -p remote-arc-token-vault -p remote-arc-agent-log -p remote-arc-app-update
+      # And the size its window opens at on each system's screen
+      # (apps/desktop/src-tauri/window-size).
+      - name: Desktop sign-in store, Agent log, update and window size
+        run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml -p remote-arc-token-vault -p remote-arc-agent-log -p remote-arc-app-update -p remote-arc-window-size
       # Hosted images can carry different Chrome majors or update Chrome during
       # a test. Use one immutable stable browser for native window acceptance.
       - name: Install pinned Chrome for native macOS acceptance

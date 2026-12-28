@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "token-vault", "agent-log", "app-update"]
+members = [".", "token-vault", "agent-log", "app-update", "window-size"]
 
 [package]
 name = "remote-arc-desktop"
@@ -32,6 +32,7 @@ remote-arc-token-vault = { path = "token-vault" }
 remote-arc-agent-log = { path = "agent-log" }
 # The app's own update.
 remote-arc-app-update = { path = "app-update" }
+remote-arc-window-size = { path = "window-size" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

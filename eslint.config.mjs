@@ -33,6 +33,34 @@ const bareLazy = {
   message: "Use lazyView from lib/lazy-view.ts.",
 };
 
+// Arc's chat is built into the desktop app too, with these modules swapped
+// for the app's own (apps/desktop/vite.config.ts): a request, a change to the
+// address or a page left any other way would skip them there.
+const arcOwnWay = [
+  {
+    selector: 'CallExpression[callee.name="fetch"]',
+    message: "Use arcFetch from lib/arc-fetch.ts.",
+  },
+  {
+    selector:
+      'CallExpression[callee.property.name="fetch"][callee.object.name=/^(window|globalThis|self)$/]',
+    message: "Use arcFetch from lib/arc-fetch.ts.",
+  },
+  {
+    selector: 'MemberExpression[object.name="history"][property.name=/^(pushState|replaceState)$/]',
+    message: "Use writeAddress from lib/arc-address.ts.",
+  },
+  {
+    selector: 'MemberExpression[property.name=/^(assign|replace)$/][object.name="location"]',
+    message: "Use leaveFor from lib/arc-address.ts.",
+  },
+  {
+    selector:
+      'MemberExpression[property.name=/^(assign|replace)$/][object.property.name="location"]',
+    message: "Use leaveFor from lib/arc-address.ts.",
+  },
+];
+
 const input = (type) =>
   `JSXOpeningElement[name.name="input"]:has(JSXAttribute[name.name="type"][value.value="${type}"])`;
 const browserControls = [
@@ -138,6 +166,12 @@ export default defineConfig(
     files: ["apps/ui/src/**/*.{ts,tsx}"],
     ignores: ["apps/ui/src/components/**"],
     rules: { "no-restricted-syntax": ["error", idleButton, bareLazy, ...browserControls] },
+  },
+  {
+    files: ["apps/ui/src/features/arc/**/*.{ts,tsx}", "apps/ui/src/hooks/arc/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": ["error", idleButton, bareLazy, ...browserControls, ...arcOwnWay],
+    },
   },
   {
     // A question is asked with useConfirm or useAskText (hooks/use-confirm.ts).

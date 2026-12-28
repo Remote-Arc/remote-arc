@@ -4,6 +4,14 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Desktop app: Arc's whole page, as on the Dashboard
+
+- Arc in the desktop app is now the same page as on the Dashboard: your chats beside it, and what waits for you on the new chat page. It also fits a small window. Plans, more usage and other Dashboard pages open in your browser.
+
+### Desktop app: choose a folder for Arc from the chat
+
+- Until you choose a folder Arc can work in on this computer, a line above the message box says so and lets you choose one, or hide it. When Arc stops because it has no folder, the chat offers to choose one, and Arc carries on in the same chat.
+
 ### Desktop app: the Windows installer says RemoteArc, and says when it cannot use a folder
 
 - The Windows installer, its shortcuts, Installed apps and the app's window and tray now say RemoteArc, with our own icon and pictures. Updating replaces the old shortcuts and keeps your sign-in and settings.

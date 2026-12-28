@@ -259,7 +259,7 @@ pub fn run() {
             // The main window is built here from tauri.conf.json (where
             // "create" is false) so that on a Mac it can take the files saved
             // from Arc's chat (downloads.rs).
-            let config = app
+            let mut config = app
                 .config()
                 .app
                 .windows
@@ -267,6 +267,32 @@ pub fn run() {
                 .find(|window| window.label == "main")
                 .cloned()
                 .ok_or("tauri.conf.json has no main window")?;
+            // It opens as large as tauri.conf.json asks, or smaller to fit the
+            // screen's usable area, in its middle (window-size).
+            let usable = app.primary_monitor().ok().flatten().map(|monitor| {
+                let area = monitor
+                    .work_area()
+                    .size
+                    .to_logical::<f64>(monitor.scale_factor());
+                remote_arc_window_size::Size {
+                    width: area.width,
+                    height: area.height,
+                }
+            });
+            let size = remote_arc_window_size::opening_size(
+                remote_arc_window_size::Size {
+                    width: config.width,
+                    height: config.height,
+                },
+                remote_arc_window_size::Size {
+                    width: config.min_width.unwrap_or(config.width),
+                    height: config.min_height.unwrap_or(config.height),
+                },
+                usable,
+            );
+            config.width = size.width;
+            config.height = size.height;
+            config.center = true;
             let window = tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?;
             #[cfg(target_os = "macos")]
             let window = window.on_download(downloads::on_download);

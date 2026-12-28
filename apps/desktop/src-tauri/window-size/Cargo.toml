@@ -1,0 +1,8 @@
+[package]
+name = "remote-arc-window-size"
+version = "0.1.0"
+description = "Remote Arc desktop's first window size: as large as the app wants, within the screen it opens on"
+edition = "2021"
+publish = false
+
+[dependencies]

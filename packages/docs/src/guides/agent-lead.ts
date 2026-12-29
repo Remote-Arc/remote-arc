@@ -9,10 +9,17 @@ export const agentLeadSections: DocSection[] = [
       "An Agent Lead is one agent that leads the others. You tell it what you want, it plans the work, opens agents on the AI plan and the computer that fit, checks what they bring back and tells you the result. It is an agent like any other: small things it does itself. Agents is in beta.",
       "Agent 管家是一个带着其他 Agent 干活的 Agent。你告诉它想要什么，它来安排计划，在合适的 AI 套餐和电脑上开出 Agent，检查它们交回来的东西，再把结果告诉你。它自己也是一个普通的 Agent，小事会直接做掉。Agents 目前处于 Beta 阶段。",
     ),
+  },
+  {
+    heading: copy("Why we made it", "为什么做 Agent 管家"),
+    text: copy(
+      "We believe agents should do the heavy lifting for you, and that includes managing the other agents. Attention is all you need, and yours is limited. When every agent waits for your next word, you become the one who does the managing.",
+      "我们相信，重活应该由 Agent 来扛，管好其他 Agent 也算在内。Attention is all you need，而你的精力是有限的。每个 Agent 都等你下一句话，管人的活就又回到了你身上。",
+    ),
     paragraphs: [
       copy(
-        "If you would rather hand out the work yourself, use [Agent Orchestration](/docs/agent-orchestration). Both show the same agents.",
-        "想自己分派工作，就用 [Agent 编排](/docs/agent-orchestration)。两边看到的是同一批 Agent。",
+        "So we took a step forward: you talk to one agent, and it decides who does what. You do not have to arrange every step by hand. When you want to, [Agent Orchestration](/docs/agent-orchestration) is still here for you, and both show the same agents.",
+        "所以我们往前走了一步：你只跟一个 Agent 说话，由它决定谁做什么，不用你一步步手动安排。想自己安排的时候，[Agent 编排](/docs/agent-orchestration)也一直都在，两边看到的是同一批 Agent。",
       ),
     ],
   },

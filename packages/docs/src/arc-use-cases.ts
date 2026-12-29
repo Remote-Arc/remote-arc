@@ -4,6 +4,7 @@ export const useCaseSlugs = [
   ...SKILL_USE_CASES.map((item) => item.slug),
   "remote-development",
   "file-organization",
+  "computer-care",
   "disk-space-cleanup",
   "overnight-goals",
   "long-running-jobs",
@@ -24,6 +25,16 @@ export const useCaseSlugs = [
   "job-applications",
 ] as const;
 export type UseCaseSlug = (typeof useCaseSlugs)[number];
+
+/** Use cases about nearly the same trouble: each page names the other first. */
+const SAME_TROUBLE: readonly (readonly [UseCaseSlug, UseCaseSlug])[] = [
+  ["computer-care", "disk-space-cleanup"],
+  ["computer-care", "remote-support"],
+];
+export const closestUseCases = (slug: string): UseCaseSlug[] =>
+  SAME_TROUBLE.filter((pair) => pair.includes(slug as UseCaseSlug)).map(([one, other]) =>
+    one === slug ? other : one,
+  );
 type Copy = { en: string; zh: string };
 type ArcCase = {
   intro: Copy;
@@ -165,6 +176,25 @@ export const ARC_USE_CASES: Record<UseCaseSlug, ArcCase> = {
     boundary: copy(
       "Shell moves do not have transactional Local Undo. Arc must verify destinations and preserve the agreed manifest.",
       "Shell 移动没有事务式 Local Undo，Arc 需核对目标文件并保存约定清单。",
+    ),
+  },
+  "computer-care": {
+    kind: "direct",
+    intro: copy(
+      "Ask Arc why your computer is slow. It looks first, answers in plain words, and changes only what you approve.",
+      "问 Arc 电脑为什么这么慢。它先看，用大白话回答，你批准了才改。",
+    ),
+    prompt: copy(
+      "My computer is slow. Confirm which connected computer I mean, then only look: what keeps the processor and memory busy, which apps open when it starts, how full the disk is and which apps stopped responding lately. Do not close, turn off, delete, uninstall or install anything. Tell me in plain words what matters most, how much each thing takes and what you suggest, and wait for my approval of each change. After an approved change, look again and say what is different.",
+      "我的电脑很慢。先确认是哪一台已连接的电脑，然后只看不动：什么在占处理器和内存，开机时会打开哪些程序，磁盘有多满，哪些程序最近停止过响应。不要关闭、停用、删除、卸载或安装任何东西。用大白话告诉我最要紧的是什么、各占多少、你建议怎么办，每项改动都等我批准。改完再看一遍，说明有什么不同。",
+    ),
+    requires: copy(
+      "An online computer with Full access, because these checks run commands, and Arc usage in your account.",
+      "电脑在线并选了“完全访问”，因为这些检查要运行命令；账号里还有 Arc 用量。",
+    ),
+    boundary: copy(
+      "Arc cannot repair a worn-out part or reach a computer that is off. An app you remove has to be installed again.",
+      "Arc 修不了坏掉的零件，也连不上关机的电脑。卸载的程序要重新安装。",
     ),
   },
   "disk-space-cleanup": {

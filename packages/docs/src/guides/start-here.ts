@@ -14,8 +14,8 @@ export const startHereSections: DocSection[] = [
           zh: "Arc 是 agent.remotearc.app 上的托管个人 Agent。模型由 RemoteArc 运行，你不需要模型 API Key。新账号可以先免费用一点 Arc，只有一次，不用绑卡。Pro 和 Max 每月都有一份 Arc 用量：可在价格页或“设置 → 套餐与账单”中绑卡开始 7 天试用，或直接订阅。",
         },
         {
-          en: "Connect exposes your authorized Apps and computers to an AI client you already use, such as ChatGPT, Claude, Cursor or Codex, through one Remote MCP endpoint. Your client does the reasoning; RemoteArc checks permissions and carries out the tool calls.",
-          zh: "Connect 通过一个 Remote MCP 端点，把已授权的应用和电脑提供给你已经在用的 AI 客户端，例如 ChatGPT、Claude、Cursor 或 Codex。推理由你的客户端完成，RemoteArc 负责核对权限并执行工具调用。",
+          en: "Connect exposes your authorized Apps and computers to an AI client you already use, such as ChatGPT, Claude, Grok Build or Codex, through one Remote MCP endpoint. Your client does the reasoning; RemoteArc checks permissions and carries out the tool calls.",
+          zh: "Connect 通过一个 Remote MCP 端点，把已授权的应用和电脑提供给你已经在用的 AI 客户端，例如 ChatGPT、Claude、Grok Build 或 Codex。推理由你的客户端完成，RemoteArc 负责核对权限并执行工具调用。",
         },
       ],
     },

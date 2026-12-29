@@ -136,6 +136,8 @@ func (m *Manager) Call(tool string, args map[string]any, p protocol.Policy) (any
 		return m.read(args)
 	case "agent_session_stop":
 		return m.stop(args)
+	case cloudSendTool:
+		return m.cloudSend(args)
 	}
 	return nil, fmt.Errorf("unknown agent session tool %q", tool)
 }

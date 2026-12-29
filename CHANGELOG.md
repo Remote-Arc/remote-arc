@@ -28,17 +28,13 @@ All notable changes to Remote Arc are documented here.
 - Friends, in the menu, are Arc's helpers. Each is good at one thing and has a face of its own. Add one with a tap, or change its name, face and how it works.
 - In a chat with Arc, type @ to call a friend. Each one answers under its own name and face.
 
-### Desktop and phone apps: Arc remembers by itself
+### Phone app: Arc remembers by itself
 
 - Arc remembers what the names you use mean, what you are working on and how you like things done. A line under its answer says what it remembered, updated or forgot, and Undo takes it back.
 
-### Desktop and phone apps: what Arc remembers
+### Phone app: what Arc remembers
 
 - Memory, in Settings, shows everything Arc remembers about you. Add, change or remove something there, forget everything, or turn memory off.
-
-### Desktop app: Arc's friends
-
-- In a chat with Arc, type @ to call one of Arc's friends. Each one answers under its own name and picture.
 
 ### Phone app: settings in two steps
 
@@ -48,62 +44,53 @@ All notable changes to Remote Arc are documented here.
 
 - Choose Arc's colour, and on Pro and Max its skin. It looks the same on the web and on every phone you sign in on.
 
-### Agent: browser tasks wait less after each step
+### Phone app: Arc without a computer
 
-- Browser tasks go on sooner after opening a tab, menu or option on a page where something keeps moving, and after moving to a new page.
+- With no computer linked, Arc's empty page offers what it can do from the phone alone.
+- When Arc reads web pages for you, each site it visited is one line with how many pages it read, and the sites are under its answer to open. When it asks before opening a page, it names the whole address.
 
-### Desktop app: Arc's whole page, as on the Dashboard
-
-- Arc in the desktop app is now the same page as on the Dashboard: your chats beside it, and what waits for you on the new chat page. It also fits a small window. Plans, more usage and other Dashboard pages open in your browser.
-
-### Desktop and phone apps: one Browser switch
+### Phone app: one Browser switch
 
 - The Browser switch of a computer is now over both browsers AI can use there: its own, and your Chrome with the RemoteArc extension. Off turns both off, on gives back what was on, and the line under it says how each stands.
 
-### Desktop app: choose a folder for Arc from the chat
+### Phone app: allow a command outside your trusted folders
 
-- Until you choose a folder Arc can work in on this computer, a line above the message box says so and lets you choose one, or hide it. When Arc stops because it has no folder, the chat offers to choose one, and Arc carries on in the same chat.
+- When your AI asks to run a command in a folder that is not one of the computer's trusted folders, you can read the whole command on your phone too, then allow it once or trust that folder.
 
-### Desktop app: the Windows installer says RemoteArc, and says when it cannot use a folder
+### Phone app: tables in Arc's answers keep their numbers whole
 
-- The Windows installer, its shortcuts, Installed apps and the app's window and tray now say RemoteArc, with our own icon and pictures. Updating replaces the old shortcuts and keeps your sign-in and settings.
-- If Windows doesn't let you install into the folder you chose, the installer tells you on that page and offers the default folder, instead of stopping at the first file.
+- In a table in Arc's answer, a short cell with a price, date or number, such as "3 seats", stays on one line, and longer text wraps between words.
+- A soft shade at the table's edge shows when there is more of it to the side.
 
-### Desktop app and Agent: called RemoteArc on your computer
-
-- Finder, the Dock, the menu bar and System Settings on a Mac, and Task Manager on Windows, now say RemoteArc for the app and the Agent, as the Agent does in a terminal and in its log.
-
-### Desktop app: update in one click
-
-- When a new version is out, press Update now: the app downloads it, checks it and reopens on its own, while what runs on your computer keeps running. If you are in the middle of something, it waits for you to reopen it, and you can still download the installer yourself.
-
-### Desktop and phone apps: a file Arc sends from your computer
-
-- Ask Arc for a file on one of your computers and it comes in the chat. The card says how far it has come and how long it is kept, and you can download it, or send it again once it is no longer kept.
-
-### Desktop and phone apps: who did it
+### Phone app: who did it
 
 - Activity names who did each thing: your AI app, a coding agent such as Codex, or you. RemoteArc's own checks of a computer are one line, which opens to all of them.
 
-### Agent: it says RemoteArc
+### Phone app: questions send when you answer the last one
 
-- The Agent calls itself RemoteArc in its messages, in the terminal and its log, in what it tells your AI, and in Windows' Task Manager. The app on a Mac, its folders and the background service keep their names, so nothing has to be set up again.
+- When Arc or your coding agent asks you a few questions, each answer moves you on to the next one you haven't answered, and answering the last one sends them all. There is no step to check them first. Choosing several options, or writing your own answer, still needs Next or Send. If the answers can't be sent, they stay on the card with Send again.
 
-### Agent: pausing a computer leaves Live Desktop to you
+## 2.0.0 - Unreleased
 
-- While a computer is paused, AI can do nothing on it, and you can still watch it, use its mouse and keyboard, and lock or unlock it in Live Desktop. Restarting and shutting it down from there wait until you resume it.
+### Agent: one AI leads the rest
+
+- On the Agents page you can talk to one agent, the lead, and it runs the others. It opens more Claude Code, Codex and Antigravity agents, tells each one what to do, and brings the results back to you.
+- The lead shows you its plan before it starts, and merges a pull request when you say. When the plan of one AI runs out, another AI you have signed in to takes over the work.
+- Claude Code needs this version of the Agent to lead. Codex can lead with 0.9.9 too.
+- Besides Claude Code, Codex and Antigravity, your agents can be Grok Build, OpenCode and Muse Code. They run on your own computer. OpenCode works without an account; the others use yours.
 
 ### Agent: see when a computer won't come back after a restart
 
 - If RemoteArc is turned off in a Mac's Login Items, or in Windows' startup apps, the Dashboard and the apps now say that the computer is connected but won't come back after a restart. One button opens the right settings on that computer.
 - Turning off "Stay connected in the background" on a newer Mac no longer says that it failed when it worked.
 
-### Agent: the log keeps to what the documents say
+### Agent: it says RemoteArc
 
-- When something goes wrong with a file, the Agent's log says what went wrong and leaves out the file's name and your home folder.
+- The Agent calls itself RemoteArc in its messages, in the terminal and its log, in what it tells your AI, and in Windows' Task Manager. The app's file on a Mac, its folders and the background service keep their names, so nothing has to be set up again.
 
 ### Agent: browser tasks
 
+- Browser tasks go on sooner after opening a tab, menu or option on a page where something keeps moving, and after moving to a new page.
 - Security improvements.
 
 ### Agent: write to Claude Code and Codex while they work
@@ -126,6 +113,56 @@ All notable changes to Remote Arc are documented here.
 - A command that runs quietly for hours, or a question that waits for your answer, no longer ends with its agent being closed after two hours.
 - When the RemoteArc Agent stops without warning, the Claude Code, Codex and Antigravity agents it had started stop with it. They no longer work on with nobody to see it.
 
+### Desktop app: Arc's whole page, as on the Dashboard
+
+- Arc in the desktop app is now the same page as on the Dashboard: your chats beside it, and what waits for you on the new chat page. It also fits a small window. Plans, more usage and other Dashboard pages open in your browser.
+
+### Desktop app: Arc's friends
+
+- In a chat with Arc, type @ to call one of Arc's friends. Each one answers under its own name and picture.
+
+### Desktop app: Arc remembers by itself
+
+- Arc remembers what the names you use mean, what you are working on and how you like things done. A line under its answer says what it remembered, updated or forgot, and Undo takes it back.
+- Memory, in Settings, shows everything Arc remembers about you. Add, change or remove something there, forget everything, or turn memory off.
+
+### Desktop app: one Browser switch
+
+- The Browser switch of a computer is now over both browsers AI can use there: its own, and your Chrome with the RemoteArc extension. Off turns both off, on gives back what was on, and the line under it says how each stands.
+
+### Desktop app: choose a folder for Arc from the chat
+
+- Until you choose a folder Arc can work in on this computer, a line above the message box says so and lets you choose one, or hide it. When Arc stops because it has no folder, the chat offers to choose one, and Arc carries on in the same chat.
+
+### Desktop app: the Windows installer says RemoteArc, and says when it cannot use a folder
+
+- The Windows installer, its shortcuts, Installed apps and the app's window and tray now say RemoteArc, with our own icon and pictures. Updating replaces the old shortcuts and keeps your sign-in and settings.
+- If Windows doesn't let you install into the folder you chose, the installer tells you on that page and offers the default folder, instead of stopping at the first file.
+
+### Desktop app and Agent: called RemoteArc on your computer
+
+- Finder, the Dock, the menu bar and System Settings on a Mac, and Task Manager on Windows, now say RemoteArc for the app and the Agent, as the Agent does in a terminal and in its log.
+
+### Desktop app: update in one click
+
+- When a new version is out, press Update now: the app downloads it, checks it and reopens on its own, while what runs on your computer keeps running. If you are in the middle of something, it waits for you to reopen it, and you can still download the installer yourself.
+
+### Desktop app: who did it
+
+- Activity names who did each thing: your AI app, a coding agent such as Codex, or you. RemoteArc's own checks of a computer are one line, which opens to all of them.
+
+### Desktop app: a file Arc sends from your computer
+
+- Ask Arc for a file on one of your computers and it comes in the chat. The card says how far it has come and how long it is kept, and you can download it, or send it again once it is no longer kept.
+
+### Agent: pausing a computer leaves Live Desktop to you
+
+- While a computer is paused, AI can do nothing on it, and you can still watch it, use its mouse and keyboard, and lock or unlock it in Live Desktop. Restarting and shutting it down from there wait until you resume it.
+
+### Agent: the log keeps to what the documents say
+
+- When something goes wrong with a file, the Agent's log says what went wrong and leaves out the file's name and your home folder.
+
 ### Agent: room for one more Claude Code agent
 
 - When a computer already keeps as many Claude Code agents open as it can, starting one more closes the one that has been idle the longest. Write to that agent again and it goes on with its conversation.
@@ -134,7 +171,7 @@ All notable changes to Remote Arc are documented here.
 
 - RemoteArc hears at once when Codex or Antigravity finishes on your computer, instead of asking the computer every minute.
 
-### Desktop and phone apps: long answers from Arc
+### Desktop app: long answers from Arc
 
 - A long answer from Arc starts with what you need to decide and what to do next; the rest is folded under a title you can open. Anything over budget, sold out, not booked or not checked always stays above the fold.
 
@@ -142,9 +179,9 @@ All notable changes to Remote Arc are documented here.
 
 - When Arc asks before opening a web page, a long address wraps inside the card at every window size, so the whole address and the buttons stay in view.
 
-### Phone and desktop apps: Desktop control says who may use the screen
+### Desktop app: Desktop control says who may use the screen
 
-- Desktop control is one switch that says what AI and you may do now. On the phone, tap it to set the two apart: AI off, asking first or always, and you watching or in control. With AI off, you still have Live Desktop.
+- Desktop control is one switch that says what AI and you may do now. Open it to set the two apart: AI off, asking first or always, and you watching or in control. With AI off, you still have Live Desktop.
 - Choosing an access level that would let AI see the screen asks you first, and once you have set Desktop control yourself, a level no longer changes it.
 
 ### Agent: your pause of the AI on a busy computer
@@ -159,7 +196,7 @@ All notable changes to Remote Arc are documented here.
 
 - On Windows, the Agent now uses the proxy that is entered in Windows' settings, as your browser does. When that proxy does not lead to RemoteArc, the Agent connects without it.
 
-### Desktop and phone apps: the command card shows letters from another alphabet
+### Desktop app: the command card shows letters from another alphabet
 
 - When a command your AI asks to run has a word that mixes in letters from another alphabet, the card underlines that word, shades those letters and says so. For a web address it also shows the address as it is really written. The command runs as it is when you allow it.
 
@@ -167,28 +204,10 @@ All notable changes to Remote Arc are documented here.
 
 - The overview shows what your routines that tell you when they're done found today, one line each with the time, and opens the routine on the Dashboard.
 
-### Phone app: Arc without a computer
-
-- With no computer linked, Arc's empty page offers what it can do from the phone alone.
-- When Arc reads web pages for you, each site it visited is one line with how many pages it read, and the sites are under its answer to open. When it asks before opening a page, it names the whole address.
-
-### Phone and desktop apps: connect an App from the chat
+### Desktop app: connect an App from the chat
 
 - When Arc needs an App that you have not connected, its chat shows one card with a button to connect it. Arc then goes on with what you asked.
 - When the sign-in of a connected App such as Gmail has ended, the same card says why and has a button to sign in again.
-
-### Phone app: allow a command outside your trusted folders
-
-- When your AI asks to run a command in a folder that is not one of the computer's trusted folders, you can read the whole command on your phone too, then allow it once or trust that folder.
-
-### Phone app: tables in Arc's answers keep their numbers whole
-
-- In a table in Arc's answer, a short cell with a price, date or number, such as "3 seats", stays on one line, and longer text wraps between words.
-- A soft shade at the table's edge shows when there is more of it to the side.
-
-### Phone app: questions send when you answer the last one
-
-- When Arc or your coding agent asks you a few questions, each answer moves you on to the next one you haven't answered, and answering the last one sends them all. There is no step to check them first. Choosing several options, or writing your own answer, still needs Next or Send. If the answers can't be sent, they stay on the card with Send again.
 
 ### Desktop app: a way to your agents
 

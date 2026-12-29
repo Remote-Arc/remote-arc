@@ -34,7 +34,7 @@ export const DOCS_INDEX: DocsGroup[] = [
     entries: [
       page("/install/chatgpt", copy("ChatGPT", "ChatGPT")),
       page("/install/claude", copy("Claude", "Claude")),
-      page("/install/cursor", copy("Cursor", "Cursor")),
+      page("/install/cursor", copy("Grok Build", "Grok Build")),
       page("/install/gemini", copy("Gemini", "Gemini")),
       page("/install/antigravity", copy("Antigravity", "Antigravity")),
       guide("codex", copy("Codex", "Codex")),
@@ -50,9 +50,16 @@ export const DOCS_INDEX: DocsGroup[] = [
       guide("processes"),
       guide("browser", copy("Browser", "浏览器")),
       guide("computer-use", copy("Screen, mouse and keyboard", "屏幕、鼠标和键盘")),
-      guide("agent-orchestration", copy("Agent Orchestration", "Agent 编排")),
       guide("device-fleet", copy("Several computers", "多台电脑")),
       page("/docs/install#update-or-remove-it", copy("Update or remove", "更新或移除")),
+    ],
+  },
+  {
+    id: "agents",
+    title: copy("Agents", "Agents"),
+    entries: [
+      guide("agent-lead", copy("Agent Lead", "Agent 管家")),
+      guide("agent-orchestration", copy("Agent Orchestration", "Agent 编排")),
     ],
   },
   {

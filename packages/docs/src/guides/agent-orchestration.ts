@@ -4,8 +4,8 @@ export const agentOrchestrationSections: DocSection[] = [
   {
     heading: { en: "What Agent Orchestration does", zh: "Agent 编排能做什么" },
     text: {
-      en: "Agent Orchestration runs the coding agents you already use, Claude Code, Codex and Antigravity, on any of your paired computers, from the Dashboard. Each agent works in its own Git worktree and branch, so several can work on the same repository at once without touching your checkout or each other. Agent Orchestration is in beta.",
-      zh: "Agent 编排在 Dashboard 里，把你已经在用的编程 Agent（Claude Code、Codex 和 Antigravity）运行在任意一台已配对的电脑上。每个 Agent 都在独立的 Git worktree 和分支中工作，所以多个 Agent 可以同时处理同一个仓库，既不影响你的工作目录，也不会互相干扰。Agent 编排目前处于 Beta 阶段。",
+      en: "Agent Orchestration runs the coding agents you already use, Claude Code, Codex, Antigravity, Grok Build, OpenCode and Muse Code, on any of your paired computers, from the Dashboard. Each agent works in its own Git worktree and branch, so several can work on the same repository at once without touching your checkout or each other. Agent Orchestration is in beta.",
+      zh: "Agent 编排在 Dashboard 里，把你已经在用的编程 Agent（Claude Code、Codex、Antigravity、Grok Build、OpenCode 和 Muse Code）运行在任意一台已配对的电脑上。每个 Agent 都在独立的 Git worktree 和分支中工作，所以多个 Agent 可以同时处理同一个仓库，既不影响你的工作目录，也不会互相干扰。Agent 编排目前处于 Beta 阶段。",
     },
     list: {
       items: [
@@ -50,8 +50,8 @@ export const agentOrchestrationSections: DocSection[] = [
       ordered: true,
       items: [
         {
-          en: "Install Claude Code, Codex or Antigravity on the computer and sign in once there, with your own subscription or API key. RemoteArc never sees your agent login.",
-          zh: "在那台电脑上安装 Claude Code、Codex 或 Antigravity，并用你自己的订阅或 API Key 登录一次。RemoteArc 不会接触你的 Agent 登录信息。",
+          en: "Install the coding agent you use on the computer and sign in once there, with your own subscription or API key. RemoteArc never sees your agent login.",
+          zh: "在那台电脑上安装你用的编程 Agent，并用你自己的订阅或 API Key 登录一次。RemoteArc 不会接触你的 Agent 登录信息。",
         },
         {
           en: "Make sure the repository is inside one of the computer's trusted write locations (Dashboard, Devices).",
@@ -207,18 +207,18 @@ export const agentOrchestrationSections: DocSection[] = [
   {
     heading: { en: "Plans", zh: "套餐" },
     text: {
-      en: "Agent Orchestration runs your agents through Connect, so it is part of Pro and Max. A Free account keeps the agents it ran before; start the Pro or Max trial to run more.",
-      zh: "Agent 编排通过 Connect 运行你的 Agent，所以属于 Pro 和 Max。Free 账户仍可查看以前运行过的 Agent；开始 Pro 或 Max 试用即可继续使用。",
+      en: "Agents are free on every plan while in beta, as many as you like. We can set limits by plan when the beta ends.",
+      zh: "测试期间，每个套餐都能用 Agent，数量不限。测试结束时，我们可以按套餐设定上限。",
     },
     list: {
       items: [
         {
-          en: "Pro starts up to five agents in one go and Max up to ten, on one computer or across several. They run as many at once as the plan's background commands allow.",
-          zh: "Pro 一次最多启动 5 个 Agent，Max 最多 10 个，可以在一台电脑上，也可以分布到多台电脑；同时运行的数量以套餐的后台命令数为上限。",
+          en: "Up to 12 agents work at the same time on one computer, and 40 on all your computers together. To start another one then, wait until one is done or stop one.",
+          zh: "一台电脑上同时最多 12 个 Agent 干活，所有电脑加起来最多 40 个。到了上限还想再开，就等一个做完，或者停下一个。",
         },
         {
-          en: "RemoteArc charges nothing per run: the agents use your own Claude, ChatGPT or Google subscription.",
-          zh: "RemoteArc 不按次收费：Agent 使用的是你自己的 Claude、ChatGPT 或 Google 订阅。",
+          en: "The agents use the AI plans you have, so RemoteArc doesn't charge for the AI they use. What they do on your computers doesn't use your monthly AI calls while they are in beta.",
+          zh: "Agent 用的是你已有的 AI 套餐，RemoteArc 不另收模型费用。测试期间，它们在你电脑上做的事不占每月的 AI 调用次数。",
         },
       ],
     },

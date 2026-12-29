@@ -18,8 +18,8 @@ export const computerUseSections: DocSection[] = [
           zh: "desktop_act 在 AI 最近一次看到的屏幕上点击、双击、滚动、拖动、输入文字、按组合键（如 Ctrl+S），或把某个窗口切到前台。",
         },
         {
-          en: "It works with ChatGPT, Claude, Gemini, Cursor and any MCP client that shows images, on the computers you pair, wherever you are.",
-          zh: "它适用于 ChatGPT、Claude、Gemini、Cursor 以及任何能显示图片的 MCP 客户端，可以操作你配对的任意一台电脑，不论你人在哪里。",
+          en: "It works with ChatGPT, Claude, Gemini, Grok Build and any MCP client that shows images, on the computers you pair, wherever you are.",
+          zh: "它适用于 ChatGPT、Claude、Gemini、Grok Build 以及任何能显示图片的 MCP 客户端，可以操作你配对的任意一台电脑，不论你人在哪里。",
         },
         {
           en: "Arc, routines and Agent Orchestration can use it too. They ask you on your phone and in the Dashboard first, and you allow them for an hour, unless you set AI to Always for that computer.",

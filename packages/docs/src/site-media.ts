@@ -21,64 +21,27 @@ export type SiteVideo = {
 /** How much larger to show a film's cover for its picture to fill the whole frame. */
 export const coverScale = ({ height, pictureHeight = height }: SiteVideo) => height / pictureHeight;
 
-/** The homepage product film, one edition per website language. */
-export const PRODUCT_FILMS: SiteVideo[] = [
-  {
-    id: "product-film-en",
-    language: "en",
-    video: "remote-arc-film-en-04f2250f970d.mp4",
-    sha256: "04f2250f970dee6e72811c107cfd91dea8dcd0e16899d70c6a8bec026cb36271",
-    poster: "remote-arc-film-en-poster-8b2acd940d89.webp",
-    posterSha256: "8b2acd940d891c00cf3821b8c9a81544776d1c4bde0408cc68c14291d53a37e4",
-    width: 1920,
-    height: 1080,
-    duration: 55.8,
-  },
-  {
-    id: "product-film-zh",
-    language: "zh",
-    video: "remote-arc-film-zh-95b6aad80905.mp4",
-    sha256: "95b6aad8090543005bb81f3d4779cbb7c688f6c53364b4ea60fefa8c933ae8ec",
-    poster: "remote-arc-film-zh-poster-9ed4292de0e2.webp",
-    posterSha256: "9ed4292de0e2e443fb3ccd0d29e78f742f3605d5ad32b1bb65d08489ff850cf9",
-    width: 1920,
-    height: 1080,
-    duration: 55.8,
-  },
-];
-
 /**
- * The 46-second promo film (live-action footage, CG data centre and site UI captures),
- * pinned above the product film on /demo and shown on /about. One edition per language.
+ * "One Sentence", beside The Chair on /demo. It is computer generated throughout, with
+ * simulated screens, and in English for both website languages.
  */
-export const PROMO_FILMS: SiteVideo[] = [
-  {
-    id: "promo-film-en",
-    language: "en",
-    video: "remote-arc-promo-en-f500ba4a2c1f.mp4",
-    sha256: "f500ba4a2c1fc0541933d041a298fead069d8846894c646468f7b1402cffc83e",
-    poster: "remote-arc-promo-en-poster-e35d27296354.webp",
-    posterSha256: "e35d272963543f10625e2622edd1fc2850b869a4e2ea1082ec3c81894dfd2d0e",
-    width: 1920,
-    height: 1080,
-    duration: 46.0,
-  },
-  {
-    id: "promo-film-zh",
-    language: "zh",
-    video: "remote-arc-promo-zh-c228174ec7f9.mp4",
-    sha256: "c228174ec7f955209147b2fdf063f86134838d07cec5b662dd31fdca25d91b02",
-    poster: "remote-arc-promo-zh-poster-6a2b4d3d1782.webp",
-    posterSha256: "6a2b4d3d178292734f9a2a95526321a26686c3002e72d76a137ea0f52cb86e9b",
-    width: 1920,
-    height: 1080,
-    duration: 46.0,
-  },
-];
+export const PROMO_FILM: SiteVideo = {
+  id: "promo-film",
+  language: "en",
+  video: "remotearc-promo-6b32e712f35d.mp4",
+  sha256: "6b32e712f35dbcafbbcee3197b0a5f5983869777b97f43469462c853a224bd47",
+  poster: "remotearc-promo-poster-c4f5cbf922ca.webp",
+  posterSha256: "c4f5cbf922caafd9a264b1f39f194c39e6515f4349e7cd73e9b3ca9ca61660b7",
+  width: 1920,
+  height: 1080,
+  pictureHeight: 816,
+  duration: 45.4,
+};
 
 /**
- * Two short story films, shown side by side on /demo and on /use-cases/video-creation (its
- * list is FILMS in own-films.tsx). "The Last Domino" is computer generated
+ * Two short story films, side by side on /use-cases/video-creation (its list is FILMS in
+ * own-films.tsx). "The Last Domino" opens /demo and stands on /about; "The Chair" is further
+ * down on /demo. "The Last Domino" is computer generated
  * throughout. So are the room and the chair in "The Chair", where the hands on the phone, the
  * hammock and the sunset are licensed stock footage and the voice is synthetic. Every screen
  * is simulated. One edition per language, with the subtitles in the picture.
@@ -137,18 +100,56 @@ export const LAST_DOMINO_FILMS: SiteVideo[] = [
   },
 ];
 
+/**
+ * Three product films that close /demo: "The Laptop", "Employee of the Month" and "One Thumb".
+ * They are computer generated throughout, with simulated screens and, in the first and the
+ * last, synthetic voices, and in English for both website languages.
+ */
+export const PRODUCT_FILMS: SiteVideo[] = [
+  {
+    id: "the-laptop-film",
+    language: "en",
+    video: "remotearc-the-laptop-0ecceca5bffc.mp4",
+    sha256: "0ecceca5bffc161ac06bf12f53dd71d87117d857c662e8586f46f0cbf65e537c",
+    poster: "remotearc-the-laptop-poster-e13ac4a45985.webp",
+    posterSha256: "e13ac4a4598554e9c0dda846cd41202b716a865961e8044acca78f61c60d95b0",
+    width: 1280,
+    height: 720,
+    pictureHeight: 544,
+    duration: 39.8,
+  },
+  {
+    id: "employee-of-the-month-film",
+    language: "en",
+    video: "remotearc-employee-of-the-month-0ba4807b4462.mp4",
+    sha256: "0ba4807b4462637abbfa2988f3ab0e0be14ebb3573c5e019c2fd1a1bf0e42f24",
+    poster: "remotearc-employee-of-the-month-poster-941ba656e97e.webp",
+    posterSha256: "941ba656e97e0f251b9c1ab175b70d85909d761c75e6d4082b22c0f040852a32",
+    width: 1280,
+    height: 720,
+    pictureHeight: 544,
+    duration: 26.4,
+  },
+  {
+    id: "one-thumb-film",
+    language: "en",
+    video: "remotearc-one-thumb-485bb1b1288c.mp4",
+    sha256: "485bb1b1288cd732ce822f4327e2fd70ce51225048458d593c2694e057ba2116",
+    poster: "remotearc-one-thumb-poster-74cb53606355.webp",
+    posterSha256: "74cb53606355d64928f3740e01db9898f57dfefbcb5a21285089860900e2f557",
+    width: 1280,
+    height: 720,
+    pictureHeight: 544,
+    duration: 34.7,
+  },
+];
+
 export const SITE_VIDEOS: SiteVideo[] = [
-  ...PROMO_FILMS,
+  PROMO_FILM,
   ...CHAIR_FILMS,
   ...LAST_DOMINO_FILMS,
   ...PRODUCT_FILMS,
 ];
-
-export const productFilm = (language: string) =>
-  PRODUCT_FILMS.find((film) => film.language === language) ?? PRODUCT_FILMS[0]!;
-
-export const promoFilm = (language: string) =>
-  PROMO_FILMS.find((film) => film.language === language) ?? PROMO_FILMS[0]!;
 
 export const chairFilm = (language: string) =>
   CHAIR_FILMS.find((film) => film.language === language) ?? CHAIR_FILMS[0]!;

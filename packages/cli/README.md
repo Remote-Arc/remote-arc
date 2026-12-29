@@ -1,6 +1,6 @@
 # RemoteArc
 
-`remotelink` pairs your Windows, macOS or Linux computer with RemoteArc, so the AI you already use (ChatGPT, Claude, Codex, Cursor or any MCP client) can work on it: read and edit files, run commands, use a browser, see the screen and use the mouse and keyboard, with your permission.
+`remotelink` pairs your Windows, macOS or Linux computer with RemoteArc, so the AI you already use (ChatGPT, Claude, Codex, Grok Build or any MCP client) can work on it: read and edit files, run commands, use a browser, see the screen and use the mouse and keyboard, with your permission.
 
 [Website](https://remotearc.app) · [User guide](https://remotearc.app/docs/start-here) · [Downloads](https://remotearc.app/downloads) · [GitHub](https://github.com/Remote-Arc/remote-arc)
 
@@ -17,10 +17,10 @@ Arc is your hosted AI agent. Connect brings the same authorized Apps and device 
 
 ## Two ways to work
 
-| Product     | Start here                                                           | What it does                                                                                                                        |
-| ----------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| **Arc**     | [Hosted workspace](https://agent.remotearc.app/dashboard/agent/chat) | Chat with a personal agent, use connected Apps/computers, reuse Skills, and create one-off Tasks or recurring routines.             |
-| **Connect** | [Connect your AI](https://remotearc.app/connect-ai)                  | Use authorized cloud accounts, paired devices and your browser from compatible ChatGPT, Claude, Codex, Cursor or other MCP clients. |
+| Product     | Start here                                                           | What it does                                                                                                                            |
+| ----------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Arc**     | [Hosted workspace](https://agent.remotearc.app/dashboard/agent/chat) | Chat with a personal agent, use connected Apps/computers, reuse Skills, and create one-off Tasks or recurring routines.                 |
+| **Connect** | [Connect your AI](https://remotearc.app/connect-ai)                  | Use authorized cloud accounts, paired devices and your browser from compatible ChatGPT, Claude, Codex, Grok Build or other MCP clients. |
 
 Arc keeps a delegated responsibility together: its sources, instructions, conversation and run history, with fresh bounded judgment when scheduled and checks against actual results. Start with a daily work brief, project check-in, delivery verification or change follow-up. The [use-case catalog](https://remotearc.app/use-cases) also keeps Arc and Connect paths for all 15 concrete workflows.
 

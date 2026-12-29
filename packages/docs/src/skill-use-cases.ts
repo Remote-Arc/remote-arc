@@ -856,6 +856,7 @@ export const LEGACY_USE_CASE_SKILLS: Readonly<Record<string, readonly string[]>>
   "job-applications": ["browser-operator", "authentic-thinking-expression"],
   "remote-development": ["agent-playbook", "community-react-best-practices"],
   "file-organization": [],
+  "computer-care": ["safe-cleanup"],
   "disk-space-cleanup": ["safe-cleanup"],
   "overnight-goals": ["scheduled-routines"],
   "long-running-jobs": ["scheduled-routines"],

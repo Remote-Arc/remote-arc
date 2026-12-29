@@ -23,8 +23,8 @@ export const connectSections: DocSection[] = [
           "[Claude](/install/claude)：把 RemoteArc 添加为自定义连接器，地址已经替你填好。",
         ),
         copy(
-          "[Cursor](/install/cursor), [Antigravity](/install/antigravity) and [Codex](/docs/codex): add it as an MCP server.",
-          "[Cursor](/install/cursor)、[Antigravity](/install/antigravity) 和 [Codex](/docs/codex)：添加为 MCP 服务器。",
+          "[Grok Build](/install/cursor), [Antigravity](/install/antigravity) and [Codex](/docs/codex): add it as an MCP server.",
+          "[Grok Build](/install/cursor)、[Antigravity](/install/antigravity) 和 [Codex](/docs/codex)：添加为 MCP 服务器。",
         ),
         copy(
           "[Gemini](/install/gemini): add it as a custom connector. Whether Gemini offers this depends on your Google account.",

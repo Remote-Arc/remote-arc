@@ -34,6 +34,8 @@ func newCodexTalk(t *testing.T, version string, args map[string]any) *codexTalk 
 		t.Fatal(err)
 	}
 	c := &codexTalk{t: t, m: m, s: &session{}, in: &written{}, version: version}
+	// Nothing goes to the Relay by a timer, however slow the machine is.
+	m.pace, c.s.pushedAt = time.Hour, time.Now()
 	c.s.stdin, c.s.speaker = c.in, start.speaker(&c.s.activity)
 	if err := m.write(c.s, c.s.speaker.opening()...); err != nil {
 		t.Fatal(err)

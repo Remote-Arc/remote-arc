@@ -154,7 +154,7 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 			capabilities = append(capabilities, "one_time_secret_v1", "remembered_secret_v1")
 		}
 		if a.agentSessionsReady() {
-			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability, codingagent.ServersCapability, codingagent.KeepCapability, codingagent.MessagesCapability, codingagent.CodexCapability, codingagent.ACPCapability, codingagent.DraftsCapability)
+			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability, codingagent.ServersCapability, codingagent.KeepCapability, codingagent.MessagesCapability, codingagent.CodexCapability, codingagent.ACPCapability, codingagent.DraftsCapability, codingagent.CloudCapability)
 		}
 		if a.remoteUpdateReady() {
 			capabilities = append(capabilities, "agent_update_v1")
@@ -305,7 +305,7 @@ func (a *Agent) perform(ctx context.Context, call protocol.Call, remaining time.
 			return nil, errors.New("DESKTOP_UNSUPPORTED: desktop control needs a Windows computer or a Linux X11 session, with the Agent in terminal mode.")
 		}
 		return a.desktopCall(ctx, call.Tool, args, call.Policy, remaining)
-	case "agent_session_start", "agent_session_input", "agent_session_read", "agent_session_stop":
+	case "agent_session_start", "agent_session_input", "agent_session_read", "agent_session_stop", "agent_session_cloud_send":
 		// The Relay calls these for Agent Orchestration in the Dashboard.
 		if !a.agentSessionsReady() {
 			return nil, errors.New("Agent Orchestration sessions need terminal mode on this device, as start_process does.")

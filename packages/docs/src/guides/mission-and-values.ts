@@ -7,15 +7,76 @@ export const missionAndValuesSections: DocSection[] = [
   {
     heading: { en: "Our mission", zh: "我们的使命" },
     text: {
-      en: "No wall between your AI and your computers. RemoteArc wants to be the bridge you trust between you, the AI you use and every computer you own, and we keep improving it release by release.",
-      zh: "让你的 AI 和电脑之间不再隔着一堵墙。RemoteArc 想做你最信得过的那座桥，连接你、你用的 AI 和你的每一台电脑，并且一版一版持续改进。",
+      en: "No wall between your AI and your computers. To keep up with AI, all you need is RemoteArc: bring the AI you like, or ask Arc, your personal agent. We want to be the bridge you trust between your AI and your devices, and we keep improving it release by release.",
+      zh: "让你的 AI 和电脑之间不再隔着一堵墙。跟上 AI 时代，有 RemoteArc 就够了：带上你喜欢的 AI，或者直接找你的个人 Agent：Arc。我们想做你最信得过的那座桥，连接你的 AI 和你的设备，并且一版一版持续改进。",
+    },
+  },
+  {
+    heading: { en: "An assistant for everyone", zh: "给每一个人的助理" },
+    text: {
+      en: "We want a personal AI assistant to be easy for everyone. Having one should be as simple as sending a message, with nothing to learn and no code to write. You can tell Arc what you need, or let the AI you already chat with look after your computer.",
+      zh: "我们想让个人智能助理唾手可得。有一个自己的助理，应该像发一条消息那么简单，不用学，也不用会写代码。你可以把想做的事告诉 Arc，也可以让平时聊天的那个 AI 来管你的电脑。",
+    },
+  },
+  {
+    heading: { en: "Our commitment", zh: "我们的承诺" },
+    text: {
+      en: "Experience first. Safety first. No trade-offs. Good protection should not get in your way; when it does, that is ours to fix.",
+      zh: "体验第一。安全也第一。不做取舍。好的保护不该碍你的事；要是碍事了，该我们去改。",
+    },
+    list: {
+      items: [
+        {
+          en: "Your passwords never reach the AI. They are encrypted before they leave your screen, and only your computer can open them.",
+          zh: "你的密码到不了 AI 手里。它们在离开你的屏幕之前就已加密，只有你的电脑能解开。",
+        },
+        {
+          en: "The keys of the apps you connect are stored encrypted and used only to work with those apps for you.",
+          zh: "你接入的应用，密钥加密保存，只用来替你操作那个应用。",
+        },
+        {
+          en: "We never sell your data. We do not use it for ads or to train AI models.",
+          zh: "我们绝不出售你的数据，不拿它投广告，也不拿它训练 AI 模型。",
+        },
+        {
+          en: "You choose what the AI may do on each computer. Those limits, Safety Guard and Undo come with every plan, Free too.",
+          zh: "每台电脑上 AI 能做什么由你来选。这些权限、Safety Guard 和撤销，每个套餐都有，免费版也一样。",
+        },
+      ],
+    },
+  },
+  {
+    heading: { en: "What crosses the bridge", zh: "桥上走什么" },
+    text: {
+      en: "Nearly every model works with it. All it takes is an AI app that can use tools (MCP), such as ChatGPT, Claude, Gemini, Grok Build, Antigravity or Muse:",
+      zh: "几乎所有模型都能用，只要你用的 AI 能接工具（MCP），比如 ChatGPT、Claude、Gemini、Grok Build、Antigravity 或 Muse：",
+    },
+    list: {
+      items: [
+        {
+          en: "Agents: talk to one agent, and it puts your other coding agents to work on your computers.",
+          zh: "Agent：你只跟一个 Agent 说话，它会让你的其他编程 Agent 在你的电脑上干活。",
+        },
+        {
+          en: "Live Desktop: see any of your computers live, on your phone too, and take over whenever you like.",
+          zh: "实时桌面：随时看到任何一台电脑的实时画面，在手机上也行，想接手就接手。",
+        },
+        {
+          en: "Computer use: where an app has no connection, your AI looks at the screen and uses the mouse and keyboard.",
+          zh: "Computer Use：应用没有接口时，AI 自己看屏幕，用鼠标和键盘来操作。",
+        },
+        {
+          en: "Arc: your own agent. Ask it once, and it carries on while you are away, on a schedule if you like.",
+          zh: "Arc：你自己的 Agent。交代一次，你不在它也接着做，还可以定时做。",
+        },
+      ],
     },
   },
   {
     heading: { en: "What we value", zh: "我们看重什么" },
     text: {
-      en: "Saving time matters, but not more than safety. Three values decide how RemoteArc behaves:",
-      zh: "省时间很重要，但安全更重要。RemoteArc 的行为由三条价值观决定：",
+      en: "Three values decide how RemoteArc behaves:",
+      zh: "RemoteArc 的行为由三条价值观决定：",
     },
     list: {
       items: [

@@ -9,6 +9,7 @@ import { installSections } from "./guides/install.js";
 import { installAppSections } from "./guides/install-app.js";
 import { deviceFleetSections } from "./guides/device-fleet.js";
 import { computerUseSections } from "./guides/computer-use.js";
+import { agentLeadSections } from "./guides/agent-lead.js";
 import { agentOrchestrationSections } from "./guides/agent-orchestration.js";
 import { appsSections } from "./guides/apps.js";
 import { tasksSections } from "./guides/tasks.js";
@@ -27,8 +28,8 @@ export type DocSystem = (typeof DOC_SYSTEMS)[number];
 /**
  * One heading of a documentation article. `says` stands under it, then `text`, the
  * opening paragraph; a
- * `command` and a `prompt` follow it, then the `list` (numbered when `ordered`)
- * and any further `paragraphs`, which may lead to one more command, `after`.
+ * `command` and a `prompt` follow it, then the `table`, the `list` (numbered when
+ * `ordered`) and any further `paragraphs`, which may lead to one more command, `after`.
  * `note` renders last as a short callout for limits or caveats.
  *
  * Copy may hold `code`, **the name of a button** and [a link](/docs/files).
@@ -43,6 +44,8 @@ export type DocSection = {
   after?: DocCommand;
   /** The words by which the reader knows the problem: a part of the message their AI reads. */
   says?: string;
+  /** Two columns: what is asked, and the answer. */
+  table?: { head: [DocCopy, DocCopy]; rows: [DocCopy, DocCopy][] };
   list?: { ordered?: boolean; items: DocCopy[] };
   paragraphs?: DocCopy[];
   note?: DocCopy;
@@ -88,6 +91,7 @@ export function docSectionText(section: DocSection, language: keyof DocCopy): st
     section.text[language],
     ...docCommands(section).flatMap((command) => [command.text, command.note?.[language] ?? ""]),
     section.prompt?.[language] ?? "",
+    ...(section.table?.rows || []).flat().map((cell) => cell[language]),
     ...(section.list?.items || []).map((item) => item[language]),
     ...(section.paragraphs || []).map((paragraph) => paragraph[language]),
     section.note?.[language] ?? "",
@@ -228,6 +232,21 @@ export const DOC_TOPICS: DocTopic[] = [
         ],
       },
       {
+        slug: "agent-lead",
+        group: "work",
+        title: { en: "Agent Lead", zh: "Agent 管家" },
+        description: {
+          en: "Talk to one agent. It plans the work, opens the agents it needs and brings the result back to you.",
+          zh: "只跟一个 Agent 说话。它来安排计划、开出需要的 Agent，再把结果带回来给你。",
+        },
+        sections: agentLeadSections,
+        links: [
+          ["/agents", "Agents", "Agents"],
+          ["/docs/agent-orchestration", "Agent Orchestration", "Agent 编排"],
+          ["/docs/devices", "Devices and permissions", "设备与权限"],
+        ],
+      },
+      {
         slug: "agent-orchestration",
         group: "work",
         title: {
@@ -235,12 +254,13 @@ export const DOC_TOPICS: DocTopic[] = [
           zh: "Agent 编排",
         },
         description: {
-          en: "Run Claude Code, Codex and Antigravity on your computers from the Dashboard, several at once, each in its own Git worktree or in the folder itself.",
-          zh: "在 Dashboard 中把 Claude Code、Codex 和 Antigravity 运行在你的电脑上，可以同时运行多个，每个都在独立的 Git worktree 中，或直接在文件夹中工作。",
+          en: "Run your coding agents on your computers from the Dashboard, several at once, each in its own Git worktree or in the folder itself.",
+          zh: "在 Dashboard 中把你的编程 Agent 运行在你的电脑上，可以同时运行多个，每个都在独立的 Git worktree 中，或直接在文件夹中工作。",
         },
         sections: agentOrchestrationSections,
         links: [
-          ["/agent-orchestration", "Agent Orchestration", "Agent 编排"],
+          ["/agents", "Agents", "Agents"],
+          ["/docs/agent-lead", "Agent Lead", "Agent 管家"],
           ["/docs/devices", "Devices and permissions", "设备与权限"],
           ["/docs/usage-and-costs", "Usage and costs", "用量与费用"],
         ],

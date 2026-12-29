@@ -74,7 +74,7 @@ func (m *Manager) aiTurn() error {
 // aiPausedErr refuses an AI desktop call while the owner has paused the AI.
 func (m *Manager) aiPausedErr() error {
 	if m.AIPaused() {
-		return fail(ErrAIPaused, "the owner paused Remote Arc in Live Desktop. Wait until they resume it, then take a new desktop_snapshot. Do not try to work around the pause.")
+		return fail(ErrAIPaused, "the owner paused RemoteArc in Live Desktop. Wait until they resume it, then take a new desktop_snapshot. Do not try to work around the pause.")
 	}
 	return nil
 }

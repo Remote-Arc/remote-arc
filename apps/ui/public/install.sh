@@ -1,5 +1,5 @@
 #!/bin/sh
-# Remote Arc native installer. No Node.js, npm, Go compiler or sudo required.
+# RemoteArc native installer. No Node.js, npm, Go compiler or sudo required.
 # Inspect first: curl -fsSL https://remotearc.app/install.sh
 # Install:       curl -fsSL https://remotearc.app/install.sh | sh
 # A first install run from a terminal then starts the Agent to pair this computer
@@ -9,7 +9,7 @@
 remote_arc_install() (
   set -eu
   umask 077
-  fail() { printf 'Remote Arc: %s\n' "$*" >&2; exit 1; }
+  fail() { printf 'RemoteArc: %s\n' "$*" >&2; exit 1; }
   for tool in curl uname mktemp mkdir awk cat chmod mv rm rmdir; do
     command -v "$tool" >/dev/null 2>&1 || fail "Required tool missing: $tool"
   done
@@ -78,7 +78,7 @@ remote_arc_install() (
   fi
   asset="remotelink-v$version-$platform-$arch"
   tag="remotelink-v$version"
-  printf 'Downloading Remote Arc %s for %s/%s…\n' "$version" "$platform" "$arch"
+  printf 'Downloading RemoteArc %s for %s/%s…\n' "$version" "$platform" "$arch"
   download "$tag/$asset" "releases/download/$tag/$asset" "$work_dir/agent"
   download "$tag/SHA256SUMS" "releases/download/$tag/SHA256SUMS" "$work_dir/SHA256SUMS"
   expected=$(awk -v asset="$asset" '$2 == asset || $2 == "*" asset { count++; hash=$1 } END { if (count != 1 || length(hash) != 64 || hash ~ /[^0-9a-fA-F]/) exit 1; print tolower(hash) }' "$work_dir/SHA256SUMS") || fail "Release checksum missing or invalid."

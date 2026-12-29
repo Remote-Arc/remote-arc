@@ -169,6 +169,8 @@ try {
       ...coreTools,
       "background_agent_status",
       "set_background_agent",
+      // The page of a Mac's or Windows' settings that lets it start with the computer.
+      ...(process.platform === "linux" ? [] : ["open_startup_settings"]),
       "set_task_keep_awake",
       "goal_workspace",
       "agent_execution_log",
@@ -263,7 +265,7 @@ try {
   await expectTool(
     "list_directory",
     { path: root },
-    "Directory: ROOT\nDepth: 2\n\n[DIR] child\n[FILE] fixture.txt\n\n[Remote Arc omitted 1 protected or out-of-scope entry.]",
+    "Directory: ROOT\nDepth: 2\n\n[DIR] child\n[FILE] fixture.txt\n\n[RemoteArc omitted 1 protected or out-of-scope entry.]",
   );
   await expectTool(
     "browse_directories",

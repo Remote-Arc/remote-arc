@@ -64,14 +64,14 @@ func (c *Client) Request(ctx context.Context, origin, token, method, path string
 	}
 	resp, e := c.HTTP.Do(req)
 	if e != nil {
-		return 0, errors.New("Remote Arc request failed; check the origin and network connection.")
+		return 0, errors.New("RemoteArc request failed; check the origin and network connection.")
 	}
 	defer resp.Body.Close()
 	if token != "" && (resp.StatusCode == 401 || resp.StatusCode == 403) {
 		return resp.StatusCode, ErrRevoked
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return resp.StatusCode, fmt.Errorf("Remote Arc returned HTTP %d.", resp.StatusCode)
+		return resp.StatusCode, fmt.Errorf("RemoteArc returned HTTP %d.", resp.StatusCode)
 	}
 	if output != nil {
 		e = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(output)

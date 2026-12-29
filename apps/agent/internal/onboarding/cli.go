@@ -23,7 +23,7 @@ Usage: remotelink setup inspect [--agent codex|claude|all]
   --codex-binary <absolute-file>  Optional native Codex executable
   --skip-connector-check  With --global install/repair: register Codex MCP even
                  when Codex cannot list its ChatGPT connectors. Use only when
-                 Codex has no Remote Arc connector, to avoid duplicate tools.
+                 Codex has no RemoteArc connector, to avoid duplicate tools.
   --help, -h     Show this help
 
 Inspection only:
@@ -35,14 +35,14 @@ inspection needs no pairing or account and makes no configuration changes.
 
 Ordinary device startup attempts user-wide Codex/Claude MCP setup in the
 background. Missing clients, conflicts, timeouts and failures never gate pairing
-or device execution. Existing Remote Arc MCP/Connectors are kept. setup auto
+or device execution. Existing RemoteArc MCP/Connectors are kept. setup auto
 waits for that optional work only when explicitly requested for diagnostics.
-Global doctor/repair/uninstall operate on Remote Arc's owned registrations.
+Global doctor/repair/uninstall operate on RemoteArc's owned registrations.
 Restart an already-open client after a new registration.
 
 Project installation actions run Codex's local configuration API, preserve other settings,
 and register project read-only tools using this native Go binary. No manual MCP
-setup or extra Remote Arc approval is required. Doctor verifies the client tool
+setup or extra RemoteArc approval is required. Doctor verifies the client tool
 connection without starting a model turn. Existing Codex clients need restart.
 `
 

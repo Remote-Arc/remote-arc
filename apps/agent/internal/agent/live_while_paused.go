@@ -38,7 +38,7 @@ func NewWake(cfg config.Config, version string, log *journal.Journal) *Agent {
 // that is about to give way to the paused one starts nothing.
 func (a *Agent) takesWhilePaused(call protocol.Call) bool {
 	switch call.Tool {
-	case "set_device_runtime", "set_background_agent", "background_agent_status":
+	case "set_device_runtime", "set_background_agent", "background_agent_status", startupSettingsTool:
 		return true
 	case desktop.UnlockUse:
 		if !a.WakeOnly || !call.Policy.OwnerUnlock {

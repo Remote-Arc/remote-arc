@@ -35,7 +35,7 @@ func main() {
 		run = func() error { return beforelogin.Command(ctx, version) }
 	}
 	if e := run(); e != nil && !errors.Is(e, context.Canceled) {
-		fmt.Fprintln(os.Stderr, "Remote Arc: "+e.Error())
+		fmt.Fprintln(os.Stderr, "RemoteArc: "+e.Error())
 		os.Exit(1)
 	}
 }

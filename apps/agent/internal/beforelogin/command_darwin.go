@@ -36,7 +36,7 @@ func Command(ctx context.Context, version string) error {
 	}
 	uid := os.Getuid()
 	logf := func(message string) {
-		fmt.Fprintln(out, time.Now().Format(time.RFC3339)+" Remote Arc before login: "+message)
+		fmt.Fprintln(out, time.Now().Format(time.RFC3339)+" RemoteArc before login: "+message)
 	}
 	client := loginwindow.NewClient(uid)
 	refresher := &loginwindow.Refresher{

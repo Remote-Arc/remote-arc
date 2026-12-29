@@ -83,6 +83,52 @@ computer goes offline when the terminal closes. It is turned off in Devices.
    `--all` for every account. Live Desktop's side of this is in
    `docs/live-computer.md` ("The login window after a restart").
 
+## The system's own switch (2026-12-29)
+
+A Mac and Windows each keep a switch of their own for what starts with the
+computer: System Settings > General > Login Items ("Allow in the Background"),
+and the startup apps in Settings and Task Manager. With it off, Enable still
+writes its service and the Agent runs at once, but the system does not start
+it at the next sign-in. Such a computer used to say "Starts with this
+computer" and then stayed offline after a restart. Only a person can turn the
+switch on again, and the Agent never changes it for them.
+
+| System            | Where the Agent looks                                                             | Off               | On               | Not known                                     |
+| ----------------- | --------------------------------------------------------------------------------- | ----------------- | ---------------- | --------------------------------------------- |
+| macOS 13 or later | `SMAppService statusForLegacyURL:` for our LaunchAgent, in the process (`purego`) | 2, needs approval | 1, enabled       | 0 and 3, an exception, no answer in 5 seconds |
+| macOS before 13   | nowhere: it has no such switch                                                    |                   |                  | always                                        |
+| Windows           | `HKCU\...\Explorer\StartupApproved\Run`, the value named as our Run value         | first byte 3 or 7 | 2, 6 or no value | any other byte, or it cannot be read          |
+| Linux             | nowhere                                                                           |                   |                  | always                                        |
+
+- `remotelink --status` prints it as `startupOff`, and the terminal's log says
+  in words that the computer will not come back. The hello has `startupOff` only when it is known. "Not known" is
+  never shown as off or as on.
+- The answer is kept for 10 minutes while the switch is on, for 20 seconds
+  while it is off and for a minute while it is not known, and read again when
+  the background is turned on. A hello every 30 seconds asks the system
+  nothing in between, and nothing starts `osascript` or another program.
+- The owner's press in the Dashboard, the phone or the desktop app has the
+  computer open that page on its own screen
+  (`SMAppService openSystemSettingsLoginItems`, `ms-settings:startupapps`),
+  also while it is paused. The Relay's route is the owner's
+  (`devices/startup-settings.ts`); no AI is offered the tool or can name it.
+- For five minutes after that the Agent looks every 3 seconds, and says so at
+  once when the switch is on. Open pages then change by themselves.
+- Until then the background switch is shown as off, with "Connected now, but
+  won't come back after a restart" and the button beside it. Pressing the
+  switch opens the same page. A computer that did not say `startupOff: true`,
+  as every Agent up to 0.9.9, looks as it did before.
+
+Newer versions of macOS write a service that was turned off as `=> disabled`
+in `launchctl print-disabled`, where older ones wrote `=> true`. Status reads
+both: before, turning the background off there reported a failure although it
+had worked, and turning it on again skipped `launchctl enable`.
+
+Windows starts the Agent through `wscript.exe`, so its list may show
+"Microsoft (R) Windows Based Script Host" and not RemoteArc. The line beside
+the button says so. This was not checked on a real Windows computer yet, nor was
+the Mac's switch turned with this version.
+
 ## An update that cannot connect goes back
 
 A release is on trial on a computer until the Relay has answered it there once

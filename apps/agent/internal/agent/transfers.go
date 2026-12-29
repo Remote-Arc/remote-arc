@@ -61,7 +61,7 @@ func (r *relayTransfers) do(ctx context.Context, method, path string, body io.Re
 	req.Header.Set("Authorization", "Bearer "+cfg.DeviceToken)
 	resp, e := r.http.Do(req)
 	if e != nil {
-		return nil, errors.New("Remote Arc transfer request failed; check the network connection.")
+		return nil, errors.New("RemoteArc transfer request failed; check the network connection.")
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		defer resp.Body.Close()

@@ -63,9 +63,9 @@ func (a *Agent) desktopPower(ctx context.Context, offer systempower.Offer, actio
 	}
 	if !offered {
 		if kind == setUpAction {
-			return nil, errors.New(systempower.ErrUnsupported + ": this computer cannot be set up from Remote Arc to come back after a restart.")
+			return nil, errors.New(systempower.ErrUnsupported + ": this computer cannot be set up from RemoteArc to come back after a restart.")
 		}
-		return nil, errors.New(systempower.ErrUnsupported + ": this computer cannot " + kind + " from Remote Arc. Do it at the computer.")
+		return nil, errors.New(systempower.ErrUnsupported + ": this computer cannot " + kind + " from RemoteArc. Do it at the computer.")
 	}
 	if offer.NoPassword {
 		if prepare || args["handle"] != nil {
@@ -120,7 +120,7 @@ func (a *Agent) startPower(ctx context.Context, kind string, act func(context.Co
 func (a *Agent) setUpComeBack(ctx context.Context, password string) error {
 	setter, ok := powerControl.(systempower.SetUpper)
 	if !ok {
-		return errors.New(systempower.ErrUnsupported + ": this computer cannot be set up from Remote Arc to come back after a restart.")
+		return errors.New(systempower.ErrUnsupported + ": this computer cannot be set up from RemoteArc to come back after a restart.")
 	}
 	if err := setter.SetUp(ctx, password); err != nil {
 		return err

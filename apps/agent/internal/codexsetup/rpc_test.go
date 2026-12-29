@@ -301,8 +301,9 @@ func TestVersionAndSchemaQualification(t *testing.T) {
 	}
 	qualifyFixture := func(t *testing.T) (string, error) {
 		t.Helper()
-		// Each probe launches fresh processes that share only this case's deadline.
-		ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+		// This waits for two fresh processes to end by themselves, which takes a slow
+		// Windows machine many seconds. As in fixtureRPC, the limit only catches a hang.
+		ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 		defer cancel()
 		version, err := qualify(ctx, binary, t.TempDir())
 		if ctx.Err() != nil {

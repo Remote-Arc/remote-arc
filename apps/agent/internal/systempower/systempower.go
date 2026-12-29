@@ -232,9 +232,9 @@ type unsupported struct{}
 func (unsupported) Offer() Offer { return Offer{} }
 
 func (unsupported) Restart(context.Context, string) error {
-	return fail(ErrUnsupported, "this computer cannot restart from Remote Arc.")
+	return fail(ErrUnsupported, "this computer cannot restart from RemoteArc.")
 }
 
 func (unsupported) ShutDown(context.Context, string) error {
-	return fail(ErrUnsupported, "this computer cannot shut down from Remote Arc.")
+	return fail(ErrUnsupported, "this computer cannot shut down from RemoteArc.")
 }

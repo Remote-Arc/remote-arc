@@ -62,7 +62,7 @@ func (p *Processes) admit(background bool, backgroundLimit int) error {
 		}
 	}
 	if active, limit := p.activeCountLocked(), activeProcessLimit(); active >= limit {
-		return fmt.Errorf("Remote Arc already has the maximum number of managed background processes on this device. Running: %d; limit: %d. Finished tasks do not count. Set REMOTEARC_MAX_ACTIVE_PROCESSES to 1-256 to change the limit.", active, limit)
+		return fmt.Errorf("RemoteArc already has the maximum number of managed background processes on this device. Running: %d; limit: %d. Finished tasks do not count. Set REMOTEARC_MAX_ACTIVE_PROCESSES to 1-256 to change the limit.", active, limit)
 	}
 	p.starting++
 	if background {
@@ -175,7 +175,7 @@ func (m *managed) endAfter(deadline time.Duration) {
 	select {
 	case <-m.done:
 	case <-t.C:
-		m.err.Write([]byte("\nRemote Arc: authorized process time budget exhausted."))
+		m.err.Write([]byte("\nRemoteArc: authorized process time budget exhausted."))
 		m.kill()
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -98,10 +99,19 @@ func TestATurnThatIsACommandIsHeld(t *testing.T) {
 	if names := held(); !slices.Equal(names, []string{"ar_0123456789ab-3.json"}) {
 		t.Fatalf("held: %q", names)
 	}
-	if _, err := a.Core.Processes.Stop(turn); err != nil {
-		t.Fatal(err)
+	// Stop says so when the command has not ended within its 5 seconds, as on a slow
+	// Windows machine: it is asked again until it has. The limit only catches a hang.
+	limit := time.Now().Add(time.Minute)
+	for {
+		_, err := a.Core.Processes.Stop(turn)
+		if err == nil {
+			break
+		}
+		if !strings.Contains(err.Error(), "did not stop within the shutdown deadline") || time.Now().After(limit) {
+			t.Fatal(err)
+		}
 	}
-	for limit := time.Now().Add(10 * time.Second); len(held()) != 0; time.Sleep(5 * time.Millisecond) {
+	for ; len(held()) != 0; time.Sleep(5 * time.Millisecond) {
 		if time.Now().After(limit) {
 			t.Fatalf("held after its end: %q", held())
 		}

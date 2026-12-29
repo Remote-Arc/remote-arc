@@ -62,14 +62,14 @@ func (m *mac) appProgram() string {
 // setting (agent/desktop_power.go).
 func (m *mac) SetUp(ctx context.Context, password string) error {
 	if !m.Offer().SetUp {
-		return fail(ErrUnsupported, "this Mac cannot be set up from Remote Arc to come back after a restart.")
+		return fail(ErrUnsupported, "this Mac cannot be set up from RemoteArc to come back after a restart.")
 	}
 	return m.sudoFor(ctx, password, nil, setUpWait, false, m.appProgram(), "login-window", "install")
 }
 
 func (m *mac) Restart(ctx context.Context, password string) error {
 	if !m.Offer().Restart {
-		return fail(ErrUnsupported, "this Mac cannot restart from Remote Arc.")
+		return fail(ErrUnsupported, "this Mac cannot restart from RemoteArc.")
 	}
 	if m.facts().fileVault {
 		return m.sudo(ctx, password, plist(m.user, password), "/usr/bin/fdesetup", "authrestart", "-inputplist", "-delayminutes", "1")
@@ -79,7 +79,7 @@ func (m *mac) Restart(ctx context.Context, password string) error {
 
 func (m *mac) ShutDown(ctx context.Context, password string) error {
 	if !m.Offer().ShutDown {
-		return fail(ErrUnsupported, "this Mac cannot shut down from Remote Arc.")
+		return fail(ErrUnsupported, "this Mac cannot shut down from RemoteArc.")
 	}
 	return m.sudo(ctx, password, nil, "/sbin/shutdown", "-h", "+1")
 }

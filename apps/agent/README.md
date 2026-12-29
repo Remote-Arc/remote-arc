@@ -1,4 +1,4 @@
-# Remote Arc Go device runtime
+# RemoteArc Go device runtime
 
 This module implements the entire device runtime: native CLI, pairing and device
 authentication, Relay connection, local MCP, filesystem and process tools, Local

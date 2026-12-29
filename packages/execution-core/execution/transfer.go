@@ -121,7 +121,7 @@ func parseTransferArgs(args map[string]any) (transferArgs, error) {
 		return transferArgs{}, e
 	}
 	if !transferID.MatchString(id) {
-		return transferArgs{}, errors.New("transfer_id is not a Remote Arc transfer id.")
+		return transferArgs{}, errors.New("transfer_id is not a RemoteArc transfer id.")
 	}
 	size, ok := args["size"].(float64)
 	if !ok || size < 1 || size != float64(int64(size)) || int64(size) > MaxTransferBytes {
@@ -306,7 +306,7 @@ func (c *Core) download(ctx context.Context, id, part string, size int64, deadli
 			body.Close()
 			written += n
 			if written > size {
-				return "", resumed, errors.New("Remote Arc sent more bytes than the transfer's size.")
+				return "", resumed, errors.New("RemoteArc sent more bytes than the transfer's size.")
 			}
 			if n > 0 {
 				retry.progress()

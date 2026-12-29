@@ -92,7 +92,7 @@ func TestAPausedAgentRefusesEveryToolOfARunningOne(t *testing.T) {
 	a, screen := pausedAgent(t, "managed")
 	for _, tool := range tools {
 		switch tool {
-		case "set_device_runtime", "set_background_agent", "background_agent_status":
+		case "set_device_runtime", "set_background_agent", "background_agent_status", startupSettingsTool:
 			continue
 		}
 		for _, owner := range []bool{false, true} {
@@ -117,7 +117,11 @@ func TestAPausedAgentRefusesEveryToolOfARunningOne(t *testing.T) {
 	}
 
 	hello := a.hello(context.Background())
-	if got, want := hello["tools"].([]string), []string{"background_agent_status", "set_background_agent", "desktop_unlock", "set_device_runtime"}; !slices.Equal(got, want) {
+	want := []string{"background_agent_status", "set_background_agent", "desktop_unlock", "set_device_runtime"}
+	if a.startupSwitch() != nil { // a Mac or Windows, whose settings have one
+		want = append(want, startupSettingsTool)
+	}
+	if got := hello["tools"].([]string); !slices.Equal(got, want) {
 		t.Errorf("a paused Agent lists %v, not %v", got, want)
 	}
 	for _, capability := range hello["capabilities"].([]string) {

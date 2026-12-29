@@ -16,4 +16,4 @@ Feature files teach operation and verification. Source remains the implementatio
 
 AI Teams has a development implementation mapped below; full cross-run persistent goal continuation remains incomplete. See the [implementation and product/runtime design](../ai-teams-and-persistent-work.md) for the current boundary.
 
-- [AI Teams: direct chats, groups and scoped handoffs](ai-teams.md) — development implementation, not production deployed.
+- [Arc's friends: helpers called in a chat, and the teams saved before them](ai-teams.md)

@@ -23,7 +23,7 @@ type windowsPower struct {
 }
 
 // windowsNotice is what a person at the computer reads in Windows's notice.
-const windowsNotice = "Remote Arc: the owner asked from Live Desktop. Save your work."
+const windowsNotice = "RemoteArc: the owner asked from Live Desktop. Save your work."
 
 func (w *windowsPower) Offer() Offer {
 	f := w.facts()
@@ -38,14 +38,14 @@ func (w *windowsPower) Offer() Offer {
 
 func (w *windowsPower) Restart(ctx context.Context, _ string) error {
 	if !w.Offer().Restart {
-		return fail(ErrUnsupported, "this computer cannot restart from Remote Arc.")
+		return fail(ErrUnsupported, "this computer cannot restart from RemoteArc.")
 	}
 	return w.shutdown(ctx, "/r")
 }
 
 func (w *windowsPower) ShutDown(ctx context.Context, _ string) error {
 	if !w.Offer().ShutDown {
-		return fail(ErrUnsupported, "this computer cannot shut down from Remote Arc.")
+		return fail(ErrUnsupported, "this computer cannot shut down from RemoteArc.")
 	}
 	return w.shutdown(ctx, "/s")
 }

@@ -87,6 +87,22 @@ func (s *computerState) know(status service.Status) {
 	s.last.background, s.last.backgroundAt = status, time.Now()
 }
 
+// startsAgain records that the person turned on the system's own switch for the Agent
+// (startup.go), and has the connection say so now.
+func (s *computerState) startsAgain() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.last.backgroundAt.IsZero() {
+		return // the first hello with a sample says it
+	}
+	on := false
+	s.last.background.StartupOff, s.last.backgroundAt = &on, time.Now()
+	select {
+	case s.lateLocked() <- struct{}{}:
+	default:
+	}
+}
+
 func (s *computerState) collect(running chan struct{}, collect func() computerSample) {
 	began := time.Now()
 	sample := collect()

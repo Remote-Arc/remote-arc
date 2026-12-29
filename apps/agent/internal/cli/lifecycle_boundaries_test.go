@@ -253,7 +253,7 @@ func TestRevokedPairingIsRemovedBeforeAnyNewPairing(t *testing.T) {
 			if pairingAttempted.Load() != (run == "terminal") {
 				t.Fatal("only a person at a terminal is offered a fresh pairing after revocation")
 			}
-			if run == "unattended" && !strings.Contains(logs.String(), "Restart Remote Arc to pair it again") {
+			if run == "unattended" && !strings.Contains(logs.String(), "Restart RemoteArc to pair it again") {
 				t.Fatal("unattended revocation did not explain how to pair again", logs.String())
 			}
 		})

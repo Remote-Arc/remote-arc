@@ -33,7 +33,7 @@ import (
 // RetiredTSRuntime is the only answer to --ts. There is no fallback runtime.
 const RetiredTSRuntime = "The TypeScript runtime was retired. Remove --ts to run the Go Agent."
 
-const Help = `Remote Arc Go device agent
+const Help = `RemoteArc Go device agent
 Usage: remotelink [options]
   setup             Inspect/install/check/repair/remove local coding-agent tools
   takeover          Discover local Codex/Claude sessions for a project directory
@@ -194,7 +194,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 	}
 	if o.MCP {
 		if o.MCPWorkspace != "" {
-			fmt.Fprintln(errorOutput, "Remote Arc Local MCP uses read-only workspace file tools.")
+			fmt.Fprintln(errorOutput, "RemoteArc Local MCP uses read-only workspace file tools.")
 			return localmcp.RunWorkspaceWithIdentity(ctx, execution.New("safe"), version, o.MCPWorkspace, o.MCPWorkspaceID)
 		}
 		mode := os.Getenv("REMOTEARC_MODE")
@@ -213,7 +213,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 		if mode != "safe" && mode != "developer" && mode != "managed" && mode != "full" {
 			return errors.New("Invalid local MCP mode.")
 		}
-		fmt.Fprintln(errorOutput, "Remote Arc Local MCP started in "+mode+" mode using the Go execution core")
+		fmt.Fprintln(errorOutput, "RemoteArc Local MCP started in "+mode+" mode using the Go execution core")
 		return localmcp.Run(ctx, execution.New(mode), version)
 	}
 	out := &synchronizedWriter{Writer: output, colored: output == os.Stdout && isOutputTerminal() && os.Getenv("NO_COLOR") == ""}
@@ -305,7 +305,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 		defer stopClientSetup()
 	}
 	if log.Color && !o.Agent {
-		fmt.Fprintf(out, "\n\x1b[1mRemote Arc\x1b[0m  \x1b[2mv%s\x1b[0m\n\x1b[2mControlled remote access for AI\x1b[0m\n\x1b[36m●\x1b[0m  Native Go runtime  ·  Dashboard-managed permissions\n\n", version)
+		fmt.Fprintf(out, "\n\x1b[1mRemoteArc\x1b[0m  \x1b[2mv%s\x1b[0m\n\x1b[2mControlled remote access for AI\x1b[0m\n\x1b[36m●\x1b[0m  Native Go runtime  ·  Dashboard-managed permissions\n\n", version)
 	}
 	client := agent.NewClient()
 	ask := terminalAsk(input, out)
@@ -369,7 +369,7 @@ func Main(ctx context.Context, args []string, version string, input *os.File, ou
 			if unattended {
 				// Re-pairing here would show codes nobody approves. Staying
 				// up also keeps a restart-on-exit supervisor from looping.
-				log.Log("warn", "This computer's pairing was revoked in the Dashboard. Restart Remote Arc to pair it again.")
+				log.Log("warn", "This computer's pairing was revoked in the Dashboard. Restart RemoteArc to pair it again.")
 				<-ctx.Done()
 				return nil
 			}
@@ -550,14 +550,14 @@ func runOwned(parent context.Context, o Options, cfg config.Config, version stri
 			if err != nil {
 				detail = journal.Reason(err)
 			}
-			log.Log("info", "Background connection is unavailable here, so this computer goes offline when Remote Arc exits: "+detail)
+			log.Log("info", "Background connection is unavailable here, so this computer goes offline when RemoteArc exits: "+detail)
 		} else {
 			if err != nil {
 				log.Log("warn", "Could not enable recovery; foreground connection remains available: "+journal.Reason(err))
 			} else if defaulted {
-				log.Log("info", "Background connection is on by default, so this computer stays connected after Remote Arc exits. Turn it off in Dashboard → Devices or with --no-background.")
+				log.Log("info", "Background connection is on by default, so this computer stays connected after RemoteArc exits. Turn it off in Dashboard → Devices or with --no-background.")
 			}
-			if warning := status.LogoutWarning(); warning != "" {
+			for _, warning := range status.Warnings() {
 				log.Log("warn", warning)
 			}
 		}

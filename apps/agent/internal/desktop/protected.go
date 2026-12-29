@@ -224,7 +224,7 @@ func appBlockedError(app, what string) error {
 	if blockedApps[app] == KindSecurityPrompt {
 		return fail(ErrAppBlocked, KindSecurityPrompt+": "+securityPromptHelp(app))
 	}
-	return fail(ErrAppBlocked, app+" is protected ("+blockedApps[app]+"): Remote Arc never "+what+" password managers or system security prompts. Ask the user to do this step.")
+	return fail(ErrAppBlocked, app+" is protected ("+blockedApps[app]+"): RemoteArc never "+what+" password managers or system security prompts. Ask the user to do this step.")
 }
 
 // securityPrompt is the app of a system security prompt open on any display,

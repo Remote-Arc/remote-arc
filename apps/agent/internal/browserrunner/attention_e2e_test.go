@@ -203,8 +203,12 @@ func TestE2EWaitConditionsAndLiveView(t *testing.T) {
 	if r := waiting("upload_done", nil); r["state"] != "met" || r["waited_ms"].(float64) < 500 {
 		t.Fatal("processing was not awaited", r)
 	}
+	// Quiet is judged only after a scan that saw the whole page, so a browser
+	// that stands still for two seconds (Windows on GitHub) uses up a 3 s wait
+	// that takes 1.5 s here. What the step proves is that the wait reached a
+	// second of quiet, not how soon.
 	evaluate(`fetch('/ping')`)
-	if r := waiting("idle", nil); r["state"] != "met" || r["waited_ms"].(float64) < 1000 {
+	if r := waiting("idle", map[string]any{"timeout_ms": 10000}); r["state"] != "met" || r["waited_ms"].(float64) < 1000 {
 		t.Fatal(r)
 	}
 	h.fail("browser_runner_wait", map[string]any{"session_id": "conditions", "until": "text"}, "required")

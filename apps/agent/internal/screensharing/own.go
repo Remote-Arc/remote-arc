@@ -37,7 +37,7 @@ const (
 	// appleVersion is the protocol version only Apple's Screen Sharing speaks.
 	appleVersion = "RFB 003.889\n"
 	// clientName is how the Mac names this viewer.
-	clientName = "Remote Arc"
+	clientName = "RemoteArc"
 	// maxSide bounds a screen's width and height.
 	maxSide = 16384
 	// maxGreeting bounds the server's name, session offer and reply.

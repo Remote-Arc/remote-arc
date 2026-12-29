@@ -21,7 +21,7 @@
   },
   {
     "name": "browse_directories",
-    "description": "List child directories for the Remote Arc dashboard directory picker.",
+    "description": "List child directories for the RemoteArc dashboard directory picker.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -100,7 +100,7 @@
   },
   {
     "name": "send_file",
-    "description": "Upload a file into a Remote Arc file transfer in the background, in parts, and report its SHA-256 so the receiving computer can verify it. The Relay sends this.",
+    "description": "Upload a file into a RemoteArc file transfer in the background, in parts, and report its SHA-256 so the receiving computer can verify it. The Relay sends this.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -153,7 +153,7 @@
   },
   {
     "name": "write_file",
-    "description": "Write or append UTF-8 text. Remote Arc creates a local-only Undo snapshot first. When every line of the file ends in CRLF, content with only LF is written with CRLF and the result says line_endings: crlf; scripts starting with #! are written as sent. To change another file's line endings, use a command.",
+    "description": "Write or append UTF-8 text. RemoteArc creates a local-only Undo snapshot first. When every line of the file ends in CRLF, content with only LF is written with CRLF and the result says line_endings: crlf; scripts starting with #! are written as sent. To change another file's line endings, use a command.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -175,7 +175,7 @@
   },
   {
     "name": "receive_file",
-    "description": "Accept a Remote Arc file transfer: check the destination now, then download the staged file in the background, verify its size and SHA-256, and move it into place with a local-only Undo snapshot. The Relay sends this; it reports the outcome itself.",
+    "description": "Accept a RemoteArc file transfer: check the destination now, then download the staged file in the background, verify its size and SHA-256, and move it into place with a local-only Undo snapshot. The Relay sends this; it reports the outcome itself.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -232,7 +232,7 @@
   },
   {
     "name": "list_undo_actions",
-    "description": "List reversible Remote Arc file changes currently stored on this device.",
+    "description": "List reversible RemoteArc file changes currently stored on this device.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -248,7 +248,7 @@
   },
   {
     "name": "undo_change",
-    "description": "Restore one specific local Remote Arc undo snapshot by action id.",
+    "description": "Restore one specific local RemoteArc undo snapshot by action id.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -262,7 +262,7 @@
   },
   {
     "name": "undo_last_change",
-    "description": "Undo the newest reversible Remote Arc file edit stored only on this device.",
+    "description": "Undo the newest reversible RemoteArc file edit stored only on this device.",
     "inputSchema": {
       "type": "object",
       "properties": {},
@@ -325,7 +325,7 @@
   },
   {
     "name": "process_output",
-    "description": "Read captured stdout and stderr from a Remote Arc managed background process.",
+    "description": "Read captured stdout and stderr from a RemoteArc managed background process.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -339,7 +339,7 @@
   },
   {
     "name": "list_managed_processes",
-    "description": "List background processes started and managed by Remote Arc on this device.",
+    "description": "List background processes started and managed by RemoteArc on this device.",
     "inputSchema": {
       "type": "object",
       "properties": {},
@@ -348,7 +348,7 @@
   },
   {
     "name": "stop_process",
-    "description": "Stop a Remote Arc managed background process and its child process tree.",
+    "description": "Stop a RemoteArc managed background process and its child process tree.",
     "inputSchema": {
       "type": "object",
       "properties": {

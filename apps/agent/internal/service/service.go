@@ -23,6 +23,9 @@ import (
 const Label = "app.remotearc.agent"
 const Unit = "remotearc-agent.service"
 
+// startupName is the Agent's value in Windows' Run key and in what goes with it.
+const startupName = "Remote Arc Agent"
+
 type Runner func(context.Context, string, ...string) (string, error)
 type Controller struct {
 	Home, Platform, Executable, Version, UID string
@@ -37,6 +40,8 @@ type Controller struct {
 	FetchApp func(ctx context.Context, version string) (string, error)
 	// Windows answers Status on Windows; unused elsewhere.
 	Windows WindowsLookup
+	// Startup is the person's own switch for this Agent in the system's settings.
+	Startup *Startup
 }
 type Registration struct {
 	Engine  string `json:"engine"`
@@ -58,16 +63,10 @@ type Status struct {
 	Linger *bool `json:"linger,omitempty"`
 	// LingerCommand turns linger on. It is set while Linger is false.
 	LingerCommand string `json:"lingerCommand,omitempty"`
-	Detail        string `json:"detail,omitempty"`
-}
-
-// LogoutWarning explains, with the command to fix it, that recovery on this
-// device stops at logout, or is empty. The log has it, so the shell says who.
-func (s Status) LogoutWarning() string {
-	if s.Linger == nil || *s.Linger || s.LingerCommand == "" {
-		return ""
-	}
-	return "Background recovery stops when you log out, because systemd linger is off for this user. To keep it running after logout and start it at boot, run: sudo loginctl enable-linger $USER"
+	// StartupOff is whether the person has the Agent off in macOS' or Windows' own list of
+	// what starts with the computer (startup.go). Absent where that is not known.
+	StartupOff *bool  `json:"startupOff,omitempty"`
+	Detail     string `json:"detail,omitempty"`
 }
 
 func New(version string) *Controller {
@@ -77,6 +76,7 @@ func New(version string) *Controller {
 		uid, name = u.Uid, u.Username
 	}
 	c := &Controller{Home: config.Home(), Platform: runtime.GOOS, Executable: exe, Version: version, UID: uid, User: name, Run: RunCommand, Wait: time.Sleep, Windows: nativeWindowsLookup()}
+	c.Startup = nativeStartup(c.serviceFile())
 	if c.Platform == "darwin" {
 		fetcher := macapp.NewFetcher(c.Home)
 		c.FetchApp = func(ctx context.Context, version string) (string, error) {
@@ -101,44 +101,6 @@ func RunCommand(ctx context.Context, name string, args ...string) (string, error
 	}
 	return strings.TrimSpace(string(b)), nil
 }
-func (c *Controller) loginUser() string {
-	if c.User != "" {
-		return c.User
-	}
-	return c.UID
-}
-
-// linger reads systemd-logind's Linger flag for the user. Without it, logind
-// stops user@UID.service, and every user unit in it, when the user's last
-// session ends, and does not start it at boot.
-func (c *Controller) linger(ctx context.Context) *bool {
-	out, e := c.Run(ctx, "loginctl", "show-user", c.loginUser(), "--property=Linger", "--value")
-	if e != nil {
-		return nil
-	}
-	var on bool
-	switch strings.TrimSpace(out) {
-	case "yes":
-		on = true
-	case "no":
-		on = false
-	default:
-		return nil
-	}
-	return &on
-}
-
-// ensureLinger turns linger on when it is not already on. Root may always do
-// this, and the default polkit policy on most distributions lets users do it
-// for themselves. A refusal is not an install failure: Status then reports
-// Linger false with the command to run.
-func (c *Controller) ensureLinger(ctx context.Context) {
-	if on := c.linger(ctx); on != nil && *on {
-		return
-	}
-	_, _ = c.Run(ctx, "loginctl", "--no-ask-password", "enable-linger", c.loginUser())
-}
-
 func (c *Controller) dir() string    { return filepath.Join(c.Home, ".remotearc", "agent") }
 func (c *Controller) marker() string { return filepath.Join(c.dir(), "go-runtime.json") }
 
@@ -191,7 +153,7 @@ func linuxUnit(binary, logs string) (string, error) {
 	}
 	output := strings.ReplaceAll(filepath.Join(logs, "agent.log"), "%", "%%")
 	stderr := strings.ReplaceAll(filepath.Join(logs, "agent-error.log"), "%", "%%")
-	return "[Unit]\nDescription=Remote Arc Go device agent\n[Service]\nType=simple\nExecStart=" + unitQuote(binary) + " --agent\nRestart=on-failure\nRestartSec=5\nStandardOutput=append:" + output + "\nStandardError=append:" + stderr + "\n[Install]\nWantedBy=default.target\n", nil
+	return "[Unit]\nDescription=RemoteArc Go device agent\n[Service]\nType=simple\nExecStart=" + unitQuote(binary) + " --agent\nRestart=on-failure\nRestartSec=5\nStandardOutput=append:" + output + "\nStandardError=append:" + stderr + "\n[Install]\nWantedBy=default.target\n", nil
 }
 
 func (c *Controller) serviceFile() string {
@@ -200,6 +162,11 @@ func (c *Controller) serviceFile() string {
 	}
 	return filepath.Join(c.Home, ".config", "systemd", "user", Unit)
 }
+
+// launchdDisabled finds the Agent in `launchctl print-disabled`: "=> true" on an older
+// macOS, "=> disabled" on a newer one, where "=> enabled" is not off.
+var launchdDisabled = regexp.MustCompile(`"` + regexp.QuoteMeta(Label) + `" => (true|disabled)\b`)
+
 func (c *Controller) Status(ctx context.Context) Status {
 	s := Status{Supported: true, Service: "unsupported", Engine: "go"}
 	reg, e := c.read()
@@ -219,7 +186,7 @@ func (c *Controller) Status(ctx context.Context) Status {
 		b, e := os.ReadFile(c.serviceFile())
 		s.Enabled = e == nil && strings.Contains(string(b), xml(reg.Binary))
 		disabled, _ := c.Run(ctx, "launchctl", "print-disabled", "gui/"+c.UID)
-		if strings.Contains(disabled, `"`+Label+`" => true`) {
+		if launchdDisabled.MatchString(disabled) {
 			s.Enabled = false
 		}
 		out, e := c.Run(ctx, "launchctl", "print", "gui/"+c.UID+"/"+Label)
@@ -229,6 +196,7 @@ func (c *Controller) Status(ctx context.Context) Status {
 				s.Active = true
 			}
 		}
+		s.StartupOff = c.Startup.off()
 	case "linux":
 		s.Service = "systemd-user"
 		out, e := c.Run(ctx, "systemctl", "--user", "is-enabled", Unit)
@@ -256,6 +224,7 @@ func (c *Controller) Status(ctx context.Context) Status {
 			s.PID = c.Windows.FindProcess(reg.Binary, "--supervise")
 			s.WorkerPID = c.Windows.FindProcess(reg.Binary, "--agent")
 			s.Active = s.PID != nil
+			s.StartupOff = c.Startup.off()
 		}
 	default:
 		s.Supported = false
@@ -336,6 +305,7 @@ func (c *Controller) loadedMacJob(ctx context.Context) (loaded bool, active bool
 }
 
 func (c *Controller) Enable(ctx context.Context) (Status, error) {
+	c.Startup.forget()
 	current := c.Status(ctx)
 	if c.Foreign(ctx) {
 		return current, errors.New("A retired TypeScript background service is registered. Disable it with npx remotelink@0.6.5 --ts --no-background and stop its agent locally before selecting Go recovery.")
@@ -371,7 +341,7 @@ func (c *Controller) Enable(ctx context.Context) (Status, error) {
 			}
 		case "windows":
 			if e = c.writeWindowsStartupScript(reg.Binary); e == nil {
-				_, e = c.Run(ctx, "reg.exe", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Remote Arc Agent", "/t", "REG_SZ", "/d", c.windowsRunValue(), "/f")
+				_, e = c.Run(ctx, "reg.exe", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", startupName, "/t", "REG_SZ", "/d", c.windowsRunValue(), "/f")
 			}
 		}
 		return c.Status(ctx), e
@@ -435,12 +405,13 @@ func (c *Controller) Enable(ctx context.Context) (Status, error) {
 		// supervisor; the Go supervisor still owns the existing execution
 		// and supervisor leases.
 		if e = c.writeWindowsStartupScript(reg.Binary); e == nil {
-			e = run("reg.exe", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Remote Arc Agent", "/t", "REG_SZ", "/d", c.windowsRunValue(), "/f")
+			e = run("reg.exe", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", startupName, "/t", "REG_SZ", "/d", c.windowsRunValue(), "/f")
 		}
 		if e == nil {
 			e = run("wscript.exe", "//B", "//Nologo", c.windowsStartupScriptPath())
 		}
 	}
+	c.Startup.forget() // the system knows the new service only now
 	if e != nil {
 		return c.Status(ctx), e
 	}
@@ -468,7 +439,7 @@ func (c *Controller) Disable(ctx context.Context) error {
 	case "linux":
 		_, e = c.Run(ctx, "systemctl", "--user", "disable", Unit)
 	case "windows":
-		_, e = c.Run(ctx, "reg.exe", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "Remote Arc Agent", "/f")
+		_, e = c.Run(ctx, "reg.exe", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", startupName, "/f")
 	}
 	return e
 }

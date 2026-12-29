@@ -87,9 +87,9 @@ func openRefusal(app App) string {
 	for _, name := range append([]string{app.Name}, app.Aliases...) {
 		switch {
 		case protectedApp(name):
-			return app.Name + " is protected: Remote Arc never opens or types into password managers. Ask the user to do this step."
+			return app.Name + " is protected: RemoteArc never opens or types into password managers. Ask the user to do this step."
 		case remoteArcApps[appKey(name)]:
-			return app.Name + " is Remote Arc itself, which an AI never opens. Ask the user to do this step."
+			return app.Name + " is RemoteArc itself, which an AI never opens. Ask the user to do this step."
 		}
 	}
 	return ""
@@ -297,7 +297,7 @@ func (m *Manager) quitLocked(ctx context.Context, snap *snapshot, args map[strin
 	for _, w := range pick(windows) {
 		switch key := appKey(w.App); {
 		case systemApps[key] || remoteArcApps[key]:
-			refused = w.App + " is part of the system or Remote Arc and is never quit."
+			refused = w.App + " is part of the system or RemoteArc and is never quit."
 		case protectedApp(w.App):
 			refused = w.App + " is protected. Ask the user to do this step."
 		default:

@@ -1,6 +1,6 @@
-# Remote Arc
+# RemoteArc
 
-`remotelink` pairs your Windows, macOS or Linux computer with Remote Arc, so the AI you already use (ChatGPT, Claude, Codex, Cursor or any MCP client) can work on it: read and edit files, run commands, use a browser, see the screen and use the mouse and keyboard, with your permission.
+`remotelink` pairs your Windows, macOS or Linux computer with RemoteArc, so the AI you already use (ChatGPT, Claude, Codex, Cursor or any MCP client) can work on it: read and edit files, run commands, use a browser, see the screen and use the mouse and keyboard, with your permission.
 
 [Website](https://remotearc.app) · [User guide](https://remotearc.app/docs/start-here) · [Downloads](https://remotearc.app/downloads) · [GitHub](https://github.com/Remote-Arc/remote-arc)
 
@@ -37,7 +37,7 @@ npx remotearc@latest
 
 The first run:
 
-1. opens the Remote Arc pairing page in your browser;
+1. opens the RemoteArc pairing page in your browser;
 2. asks you to sign in and approve this computer;
 3. stores this computer's own credential in `~/.remotearc/config.json`;
 4. connects, and turns on the background connection by default, so the computer
@@ -45,7 +45,7 @@ The first run:
    or with `--no-background`; that choice is kept. `--foreground` never turns it on.
 
 No public IP, VPN, port forwarding or copied token is needed: the computer
-connects out to Remote Arc. Then [connect your AI client](#connect-your-ai-client).
+connects out to RemoteArc. Then [connect your AI client](#connect-your-ai-client).
 
 To install the command instead of using `npx`:
 
@@ -75,14 +75,14 @@ Published 2026-12-25
 - When your AI's command deletes documents, photos, videos or code, or anything in Desktop, Documents or Pictures, this computer now keeps those files for 7 days. Your AI can put them back when you ask. The files stay on your computer and are never uploaded.
 - When an important file cannot be kept, because it is too large or on another disk, the Agent deletes nothing at first and tells your AI which file it is. A routine that runs by itself is only stopped when it would delete more files than the Agent can look through, and it then says so.
 
-See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
+See the [full RemoteArc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->
 
 <!-- prettier-ignore-end -->
 
 ## Connect your AI client
 
-Add Remote Arc as a connector or MCP server in your AI client:
+Add RemoteArc as a connector or MCP server in your AI client:
 
 ```text
 https://mcp.remotearc.app/mcp
@@ -90,7 +90,7 @@ https://mcp.remotearc.app/mcp
 
 Sign-in uses OAuth, and you choose which computers and tools it may use in the
 [Dashboard](https://agent.remotearc.app). AI clients remember a connector's tool
-list: after a Remote Arc update adds tools, refresh or reconnect the connector.
+list: after a RemoteArc update adds tools, refresh or reconnect the connector.
 
 ## What your AI can do on this computer
 
@@ -120,7 +120,7 @@ use the mouse and keyboard:
   refused when a different window is now where it meant to click. A locked
   screen or a running screen saver is refused.
 - **Live Desktop** in the Dashboard and the phone app shows the screen live,
-  with Remote Arc's pointer in orange and yours in blue. **Pause AI** there
+  with RemoteArc's pointer in orange and yours in blue. **Pause AI** there
   stops it at its next step until you resume it.
 - **Password managers and system sign-in prompts** (Keychain Access,
   Passwords, 1Password, the Windows credential prompt and others) are masked in
@@ -190,8 +190,8 @@ switched-off computer is offline.
 ## Security
 
 - Each computer has its own credential, which you can revoke in the Dashboard.
-  Raw device credentials are not stored in Remote Arc's database.
-- The computer connects out to Remote Arc; nothing listens for incoming
+  Raw device credentials are not stored in RemoteArc's database.
+- The computer connects out to RemoteArc; nothing listens for incoming
   connections.
 - AI clients sign in with OAuth 2.1 and PKCE. Each one is listed separately and
   can be revoked without touching your computers or other clients.
@@ -203,8 +203,8 @@ your AI to use, and use Full access only on computers you control.
 
 ## Product and package name
 
-**Remote Arc** is the product. `remotelink` is this npm package and its command.
-The Agent is Remote Arc's own native program, with its own execution core for
+**RemoteArc** is the product. `remotelink` is this npm package and its command.
+The Agent is RemoteArc's own native program, with its own execution core for
 files, processes, Undo and the Safety Guard; MCP is only how AI clients reach it.
 
 ## Support

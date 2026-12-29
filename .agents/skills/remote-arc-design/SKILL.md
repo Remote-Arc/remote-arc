@@ -305,7 +305,8 @@ neighbouring page first.
   (`apps/ui/src/components/product-icon.tsx`: 24px grid, 1.7 stroke, round
   joins, `currentColor`, 18px by default). Draw a missing icon there in the
   same style instead of adding an icon library or emoji. Agents are
-  `agents`, Arc is `arc`, Credits are `credits` and skills are `book`. Never the
+  `agents`, Arc is `arc`, Arc's friends are `friends`, Credits are `credits` and
+  skills are `book`. Never the
   four-pointed star other AI products use; `pnpm star:check` finds one by its shape
   (`docs/design/icons/README.md`). The phone app names
   icons as Ionicons through `components/icon.tsx`, which draws each as its SF
@@ -324,6 +325,11 @@ neighbouring page first.
   for what most people do not need to see. A page that lays out its own
   `<details>` puts a `FoldArrow` at the end of the `<summary>`. No other arrow,
   plus or triangle.
+- **Arc's friends:** the helpers someone gives Arc are "friends" (伙伴), never agents,
+  teammates or employees, which other things here are called. English says "they" of one,
+  Chinese "ta". Each has a jelly that comes from its id, so it is the same one in every
+  app; blue, and wearing nothing, is Arc's own. No friend, example or picture of ours has
+  the name of an AI product people know, such as Dot (`docs/design/arc-friends/README.md`).
 - **Hints:** never `title=`. An icon's name is `data-hint` (`components/hints.tsx`,
   `docs/design/hints/README.md`; `IconButton` has it by itself), and it only
   repeats what is known without it, because a finger never sees it. Write a name,

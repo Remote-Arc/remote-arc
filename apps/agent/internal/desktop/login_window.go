@@ -145,7 +145,7 @@ func (m *Manager) CanSignIn() error {
 		return nil
 	}
 	if m.loginWindowHelper() == nil {
-		return fail(ErrUnsupported, "this computer cannot sign in from Remote Arc. Sign in at the computer.")
+		return fail(ErrUnsupported, "this computer cannot sign in from RemoteArc. Sign in at the computer.")
 	}
 	switch reason {
 	case LockLoginWindow:

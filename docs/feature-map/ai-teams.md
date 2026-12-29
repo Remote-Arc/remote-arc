@@ -1,25 +1,29 @@
-# AI Teams feature map
+# Arc's friends feature map
 
-Status: Beta release candidate.
+Friends are helpers that Arc hands work to: each has a name, a picture, one thing it is good at, instructions, a model and what it may use. The code and the API call them employees; people see "friends" (伙伴). Design: `docs/design/arc-friends/README.md`.
 
 ## Entry and user journey
 
-Open Tasks → AI teams, or /dashboard/agent/teams. The independent page has Conversations, Teams, Agents and Activity. Owned rooms have /dashboard/agent/teams?room=<id> links. A normal account session is required; model availability, current resource permissions and the account's shared Arc usage are checked independently.
+Arc's menu → Friends, `/dashboard/agent/teams`. A signed-in account is required; model availability, current resource permissions and the account's shared Arc usage are checked independently.
 
-1. Add an agent with a name, role, configured model, avatar, instructions and scoped Apps/computers/skills. Saving creates no inference.
-2. Create a permanent Team, or start an ad hoc group with at least two agents. No Task or overnight mode is required.
-3. Choose an agent/group in the searchable sidebar and ask a question or give an outcome. Auto starts one coordinator/member; Everyone intentionally addresses all members. Type @ and select an agent to add a stable-ID badge without inserting instructions into the message.
-4. Inspect actual agent replies, visible colleague handoffs and expandable tool inputs/observations. Failure/unknown states are not verified completion.
-5. Switch rooms with a draft or failed send. Text, mentions and logical retry identity survive within this page. Reloading clears unsent in-memory drafts; server messages remain durable.
-6. In ordinary Arc Chat ask to create an agent. Explicit creation requests create agents immediately with no resource access. Use Start conversation to open the saved room. Optional previews and legacy drafts can be edited or created directly; retries return the same agent, and cancelled/expired drafts cannot create profiles.
-7. Load earlier history. Speaker identity is the version at send time, even after a profile rename.
+1. Add a ready friend with one press, make one in the editor, or describe the help needed and Arc adds one. Saving starts no inference, and a new friend can use no app or computer.
+2. The card says what a friend did last, or does now, and opens that chat. "Work with them" starts a new chat that names them.
+3. In any Arc chat, type `@` and choose a friend. Arc hands them the work, and each answers in that chat under its own name and picture. Arc does not call a friend who was not named.
+4. Edit or remove a friend from its menu. Removing keeps the chats.
+5. In Arc Chat, ask for a new friend. A clear request adds them at once with no resource access; asking for a preview shows a card to add or edit.
+
+Teams saved before there were friends are folded away at the bottom of the page. They work as before and can be changed or removed; the page makes no new ones. `/dashboard/agent/teams?room=<id>` still shows an old team conversation, read only, and `/dashboard/connect/settings?section=teammates` goes to the page.
+
+The phone app has the same friends under Friends in its side menu (`apps/mobile/src/app/more/friends.tsx`, `more/friend/[id].tsx`). There a friend's picture, name, what it is good at and how it works can be changed; its model, apps, computers and skills are set on the Dashboard and are kept as they are.
 
 ## Hidden delegation
 
-Arc and agent chats can discover agents and delegate within authenticated authority. Cross-Team work requires the originating agent's explicit team allowance. Files, tools and skills cannot grant resources. Revoked authority narrows queued work. Child replies and failure states return once to the originating chat with a complete-record link; no additional summarization-model call or goal-completion certification is implied.
+Arc and friends hand work on only within authenticated authority. Cross-team work requires the originating friend's explicit team allowance. Files, tools and skills cannot grant resources. Revoked authority narrows queued work. Replies and failure states return once to the originating chat; no additional summarization-model call or goal-completion certification is implied.
+
+A report is one message. It says where in its text each friend speaks, and the apps show each part as that friend's own message (`packages/app-client/src/arc-friend-messages.ts`); an older app shows it whole.
 
 ## Verification and limits
 
-Automated tests exercise the real API and runtime with scripted models: ownership and request-origin checks, immutable profiles, Auto/explicit recipients, group creation, FIFO, peer handoffs, restart/idempotency, scope revocation, shared funded runs, hidden dispatch, return reports and 107-message pagination. Browser checks cover English/Chinese, light/dark and desktop/mobile, @ badges, group/DM switching, retry identity, draft retention and older history. No real emails, account writes, payments or paid-model calls are used.
+Automated tests exercise the real API and runtime with scripted models: ownership and request-origin checks, profiles and their versions, pictures, what a friend did last, peer handoffs, restart/idempotency, scope revocation, shared funded runs, hidden dispatch, reports and pagination. Browser checks cover English/Chinese, light/dark and desktop/mobile. No real emails, account writes, payments or paid-model calls are used.
 
-One active agent run per room; cross-room execution respects plan concurrency. Idle rooms do not infer. Routing is not guaranteed to understand every request. Cross-run goal continuation, chat-created teams, comprehensive usage/history filters and export remain incomplete. Optional task caps are not yet wired to every room run. This release is tested with scripted models and isolated browser fixtures, not live models.
+One active run per room; cross-room execution respects plan concurrency. Idle friends do not infer. This is tested with scripted models and isolated browser fixtures, not live models.

@@ -48,8 +48,8 @@ export const arcSections: DocSection[] = [
     },
     paragraphs: [
       {
-        en: "It runs on Auto, in chats only. What Arc does in routines, agents and teams, Slack and voice commands, and the messages it sends by itself, need Pro, Max or the trial.",
-        zh: "免费用量使用 Auto，只能用在对话里。Arc 在例程、Agent 和团队、Slack、语音指令里做的事，以及它主动发来的消息，需要 Pro、Max 或试用。",
+        en: "It runs on Auto, in chats only. Arc’s work in routines, with friends, in Slack and by voice command, and the messages it sends by itself, need Pro, Max or the trial.",
+        zh: "免费用量使用 Auto，只能用在对话里。Arc 在例程、伙伴、Slack、语音指令里做的事，以及它主动发来的消息，需要 Pro、Max 或试用。",
       },
     ],
   },
@@ -202,19 +202,23 @@ export const arcSections: DocSection[] = [
     },
   },
   {
-    heading: { en: "AI teams (Beta)", zh: "AI 团队（Beta）" },
+    heading: { en: "Arc’s friends", zh: "Arc 的伙伴" },
     text: {
-      en: "AI teams let you create several agents, each with a name, avatar, role, model and scoped access. Give Arc your goal in Chat: it hands out the work and brings the results back to that conversation.",
-      zh: "AI 团队可以创建多个 Agent，每个都有名字、头像、职责、模型和限定的访问范围。在 Chat 里把目标告诉 Arc，它来分配工作，再把结果带回这个对话。",
+      en: "Friends are Arc’s helpers. Each is good at one thing, such as proofreading, looking things up or making spreadsheets. In a chat, type @ and choose who should help. Each friend answers there under its own name and picture.",
+      zh: "伙伴是 Arc 的帮手，每个只擅长一件事，比如校对、查资料、做表格。在对话里打 @，选谁来帮忙。每个伙伴都用自己的名字和头像在这个对话里回答。",
     },
     paragraphs: [
       {
-        en: "You can also ask Arc in Chat to prepare an agent. Arc shows an editable profile card; nothing is created until you confirm, and creating a profile does not start any work.",
-        zh: "也可以在 Chat 里让 Arc 准备一个 Agent。Arc 会展示可编辑的资料卡，你确认前不会创建；创建资料也不会自动开始工作。",
+        en: "Add one on the Friends page: start with a ready one, make your own, or ask Arc for the help you need. You choose their name, picture and model, and how they should work.",
+        zh: "在「伙伴」页添加：可以用现成的，可以自己做一个，也可以告诉 Arc 你缺什么帮手。名字、头像、模型和做事的要求都由你定。",
       },
       {
-        en: "Agent messages and the handoffs they are allowed to make stay visible to you. Teams share your account’s Arc usage and plan limits; they do not need a separate budget, a deadline or overnight tasks.",
-        zh: "Agent 之间的消息和它们被允许的交接，你都能看到。团队共用账号的 Arc 用量和套餐限制，不需要单独的预算、截止时间或隔夜任务。",
+        en: "A new friend can use no apps or computers until you give them some. Friends share your account’s Arc usage and plan limits, and adding one uses nothing.",
+        zh: "新伙伴在你允许之前用不了任何应用和电脑。伙伴共用账号的 Arc 用量和套餐限制，添加伙伴本身不花用量。",
+      },
+      {
+        en: "Teams you saved earlier are at the bottom of the Friends page and work as before.",
+        zh: "以前保存的团队在「伙伴」页最下面，照常能用。",
       },
     ],
   },

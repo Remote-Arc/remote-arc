@@ -144,7 +144,7 @@ func (m *Manager) UnavailableCode() string {
 // sent by the Relay with every call.
 func (m *Manager) Call(ctx context.Context, tool string, args map[string]any, policy protocol.Policy) (any, error) {
 	if !policy.DesktopControlEnabled {
-		return nil, fail(ErrDisabled, "desktop control is turned off for this computer. The owner can turn it on in the Remote Arc Dashboard.")
+		return nil, fail(ErrDisabled, "desktop control is turned off for this computer. The owner can turn it on in the RemoteArc Dashboard.")
 	}
 	if err := m.ready(); err != nil {
 		return nil, err

@@ -29,6 +29,11 @@ type settlePlan struct {
 	noisyAfter time.Duration
 	// limit bounds the wait for outstanding requests.
 	limit time.Duration
+	// pastBusy: what was already changing before the step (a clock, a
+	// counter) does not keep the wait going. Only for steps that change the
+	// current view: a page can navigate late without showing it, and what
+	// keeps changing tells nothing of that.
+	pastBusy bool
 }
 
 var (
@@ -40,6 +45,8 @@ var (
 	// a click or key on something that does not navigate (radio, option,
 	// tab, menu, dropdown toggle): wait for what it opens to render.
 	settleToggle = settlePlan{navWindow: 200 * time.Millisecond, minWait: 150 * time.Millisecond, quiet: 100 * time.Millisecond, noisyAfter: time.Second, limit: 4 * time.Second}
+	// a choice, tab, menu or toggle (view_only).
+	settleView = settlePlan{navWindow: 200 * time.Millisecond, minWait: 150 * time.Millisecond, quiet: 100 * time.Millisecond, noisyAfter: time.Second, limit: 4 * time.Second, pastBusy: true}
 	// links, Next/Continue and declared navigations.
 	settleNav = settlePlan{expectNav: true, navWindow: navWindowLong, minWait: 400 * time.Millisecond, quiet: 150 * time.Millisecond, noisyAfter: navWindowLong, limit: 10 * time.Second}
 	// submits: same, with more time for a confirmation page to begin loading.
@@ -49,13 +56,15 @@ var (
 )
 
 // actPlan picks how long to wait after one act from what it can do.
-func actPlan(action, key, effect string, mayNavigate bool) settlePlan {
+func actPlan(action, key, effect string, mayNavigate, viewOnly bool) settlePlan {
 	activates := action == "click" || (action == "press" && (key == "Enter" || key == "Space"))
 	switch {
 	case effect == "submit":
 		return settleSubmit
 	case effect == "navigation", activates && mayNavigate:
 		return settleNav
+	case (action == "click" || action == "press") && viewOnly:
+		return settleView
 	case action == "click" || action == "press":
 		return settleToggle
 	default:
@@ -66,24 +75,52 @@ func actPlan(action, key, effect string, mayNavigate bool) settlePlan {
 // domState reports how long the DOM of a frame ("" for the page) has been
 // unchanged and how many changes it has seen.
 func (s *session) domState(ctx context.Context, frameID string) (idle time.Duration, changes int, ok bool) {
-	r, e := s.helperIn(ctx, frameID, "quiet", nil, true)
+	q, ok := s.quietState(ctx, frameID, false)
+	return q.idle, q.changes, ok
+}
+
+// domMark is domState for the moment before a step: from then on, what was
+// already changing is left out of outside (quiet.js).
+func (s *session) domMark(ctx context.Context, frameID string) (changes int) {
+	q, _ := s.quietState(ctx, frameID, true)
+	return q.changes
+}
+
+// quietView is what quiet.js says about a frame. outside is how long nothing
+// changed that was not already changing when the step began.
+type quietView struct {
+	idle, outside time.Duration
+	changes       int
+}
+
+func (s *session) quietState(ctx context.Context, frameID string, mark bool) (quietView, bool) {
+	var args map[string]any
+	if mark {
+		args = map[string]any{"mark": true}
+	}
+	r, e := s.helperIn(ctx, frameID, "quiet", args, true)
 	if e != nil {
-		return 0, 0, false
+		return quietView{}, false
 	}
 	var q struct {
 		Idle    float64 `json:"idle"`
+		Outside float64 `json:"outside"`
 		Changes int     `json:"changes"`
 		Content int     `json:"content"`
 	}
 	if json.Unmarshal(r.Result.Value, &q) != nil {
-		return 0, 0, false
+		return quietView{}, false
 	}
 	if frameID == "" {
 		s.ev.Lock()
 		s.activity.content = q.Content
 		s.ev.Unlock()
 	}
-	return time.Duration(q.Idle) * time.Millisecond, q.Changes, true
+	return quietView{
+		idle:    time.Duration(q.Idle) * time.Millisecond,
+		outside: time.Duration(q.Outside) * time.Millisecond,
+		changes: q.Changes,
+	}, true
 }
 
 // stepView tells one page of a form from the next: its field names and
@@ -184,7 +221,7 @@ func (s *session) settle(ctx context.Context, mark navMark, frameID string, domB
 		open, requested := s.pending(mark.at)
 		if elapsed >= p.minWait {
 			asked := time.Now()
-			idle, changes, ok := s.domState(ctx, frameID)
+			q, ok := s.quietState(ctx, frameID, false)
 			polls++
 			slowest = max(slowest, time.Since(asked))
 			if !ok {
@@ -193,8 +230,12 @@ func (s *session) settle(ctx context.Context, mark navMark, frameID string, domB
 				pause(ctx, 40*time.Millisecond)
 				continue
 			}
+			idle := q.idle
+			if p.pastBusy {
+				idle = q.outside
+			}
 			still := open == 0 && idle >= p.quiet
-			happened := routed || requested || changes != domBefore
+			happened := routed || requested || q.changes != domBefore
 			if still && (!p.expectNav || happened || elapsed >= p.navWindow) {
 				why = "still"
 				return false

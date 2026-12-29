@@ -225,7 +225,7 @@ func (p *codexProvider) verify(name, workspace string, binding json.RawMessage) 
 
 // SkipConnectorCheckHint is the manual way forward when Codex cannot list its
 // connectors (for example a Codex version change or a ChatGPT network block).
-const SkipConnectorCheckHint = "If Codex has no Remote Arc connector, run: npx remotearc setup install --global --agent codex --skip-connector-check"
+const SkipConnectorCheckHint = "If Codex has no RemoteArc connector, run: npx remotearc setup install --global --agent codex --skip-connector-check"
 
 // connectorFailure keeps the redacted reason class so users and support can
 // tell a Codex protocol rejection from a disconnect, without vendor text.
@@ -235,14 +235,14 @@ func connectorFailure(action string, err error) error {
 	if errors.As(err, &f) {
 		switch {
 		case f.RPCCode == -32600 || f.RPCCode == -32601 || f.RPCCode == -32602:
-			reason = fmt.Sprintf("this Codex version rejected the request (code %d); update Remote Arc or Codex", f.RPCCode)
+			reason = fmt.Sprintf("this Codex version rejected the request (code %d); update RemoteArc or Codex", f.RPCCode)
 		case f.RPCCode != 0:
 			reason = fmt.Sprintf("Codex could not reach its connector directory (code %d); this is often a temporary ChatGPT network or sign-in issue", f.RPCCode)
 		default:
 			reason = "Codex " + strings.TrimPrefix(f.Code, "client_")
 		}
 	}
-	return fail("connector_inspection_failed", fmt.Sprintf("Could not %s: %s. Registration was skipped to avoid a duplicate Remote Arc connector. %s.", action, reason, SkipConnectorCheckHint))
+	return fail("connector_inspection_failed", fmt.Sprintf("Could not %s: %s. Registration was skipped to avoid a duplicate RemoteArc connector. %s.", action, reason, SkipConnectorCheckHint))
 }
 
 func (p *codexProvider) remoteArcApp() (bool, error) {

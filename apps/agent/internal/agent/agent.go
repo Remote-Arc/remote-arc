@@ -70,6 +70,7 @@ type Agent struct {
 	codingAgents                // what is held of them, and what ended (coding_agents.go)
 	awake              *power.Manager
 	updating           atomic.Bool  // it is about to restart as a newer release
+	lookingAtStartup   atomic.Bool  // its owner is at the system's own switch (startup.go)
 	stuckCalls         atomic.Int32 // answered as unfinished and still going on (device_calls.go)
 	releasePrune       sync.Once    // one cleanup attempt after the first healthy service connection
 	performs           performFunc  // nil is perform; tests do a call's work themselves
@@ -166,9 +167,13 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 		}
 	}
 	capabilities = append(capabilities, a.desktopCapabilities()...)
+	names, capabilities = a.startupOffer(names, capabilities)
 	device := map[string]any{"id": cfg.DeviceID, "name": cfg.DeviceName, "platform": protocol.Platform(runtime.GOOS), "arch": Arch(), "hostname": hostname, "agentVersion": a.Version, "pid": os.Getpid(), "run": a.calls.id(), "backgroundProcess": a.BackgroundProcess, "executionPaused": a.WakeOnly || cfg.ExecutionPaused, "connectedAt": connectedAt, "connectionSequence": sequence, "capacity": a.fleetCapacity(computer.capacity, time.Since(computer.capacityAt)), "system": systemFacts(), "supervisorChecking": computer.backgroundAt.IsZero()}
 	if !computer.backgroundAt.IsZero() { // else not known yet, which is not the same as off
 		maps.Copy(device, map[string]any{"recoveryEnabled": cfg.BackgroundEnabled != nil && *cfg.BackgroundEnabled && status.Enabled && status.Active, "supervisorActive": status.Active, "supervisorPid": status.PID, "supervisorService": status.Service, "recoveryVersion": status.Version, "supervisorAgeSeconds": int(time.Since(computer.backgroundAt).Seconds())})
+	}
+	if status.StartupOff != nil { // the system's own switch, in its settings (startup.go)
+		device["startupOff"] = *status.StartupOff
 	}
 	if a.path.last != nil {
 		device["previousConnection"] = a.path.last.report()
@@ -272,13 +277,8 @@ func (a *Agent) perform(ctx context.Context, call protocol.Call, remaining time.
 		a.settings.Lock()
 		defer a.settings.Unlock()
 		return a.updateAgent(ctx, args)
-	case "background_agent_status":
-		s := a.Background.Status(ctx)
-		b, _ := json.Marshal(s)
-		m := map[string]any{}
-		json.Unmarshal(b, &m)
-		m["desired_enabled"] = a.cfg().BackgroundEnabled
-		return m, nil
+	case "background_agent_status", "set_background_agent", startupSettingsTool:
+		return a.backgroundCall(ctx, call, args)
 	case "agent_execution_log":
 		if a.Journal == nil {
 			return nil, errors.New("Execution journal is unavailable.")
@@ -321,12 +321,6 @@ func (a *Agent) perform(ctx context.Context, call protocol.Call, remaining time.
 			return nil, errors.New("Goal checkpoints require terminal mode.")
 		}
 		return a.workspace.Call(ctx, args, call.Policy)
-	case "set_background_agent":
-		enabled, ok := args["enabled"].(bool)
-		if !ok {
-			return nil, errors.New("enabled must be a boolean.")
-		}
-		return a.setBackground(ctx, enabled, !enabled && protocol.Bool(args, "stop_current"))
 	default:
 		if a.Core == nil {
 			return nil, errors.New("Execution core unavailable while paused.")

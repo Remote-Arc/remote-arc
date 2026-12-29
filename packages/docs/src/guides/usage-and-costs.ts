@@ -117,9 +117,9 @@ export const usageAndCostsSections: DocSection[] = [
     },
   },
   {
-    heading: { en: "Invite friends", zh: "邀请好友" },
+    heading: { en: "Invite people", zh: "邀请好友" },
     text: {
-      en: "Share your link from Settings → Invite friends. When a friend signs up through it, connects a computer and their AI uses it successfully once, you both get 5,000 extra AI calls.",
+      en: "Share your link from Settings → Invite people. When someone signs up through it, connects a computer and their AI uses it successfully once, you both get 5,000 extra AI calls.",
       zh: "在「设置 → 邀请好友」里分享你的链接。好友通过它注册、连上电脑，并让 AI 成功用它调用一次后，你们各得 5,000 次额外 AI 调用。",
     },
     list: {

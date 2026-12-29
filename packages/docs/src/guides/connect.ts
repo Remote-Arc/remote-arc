@@ -40,8 +40,8 @@ export const connectSections: DocSection[] = [
   {
     heading: copy("Use it in Claude Code", "在 Claude Code 里用"),
     text: copy(
-      "Run this in a terminal. It adds RemoteArc to Claude Code in every folder on that computer.",
-      "在终端里运行这条命令。这台电脑上，每个文件夹里的 Claude Code 都会有 RemoteArc。",
+      "Once a Mac or Linux computer is connected to RemoteArc, one press does it: Add to Claude Code, on Claude's card under AI connections. Or run this in a terminal. It adds RemoteArc to Claude Code in every folder on that computer.",
+      "Mac 或 Linux 电脑连上 RemoteArc 后，可以一键添加：在 AI 连接里的 Claude 卡片上，点“添加到 Claude Code”。也可以在终端里运行这条命令。这台电脑上，每个文件夹里的 Claude Code 都会有 RemoteArc。",
     ),
     command: { text: "claude mcp add --transport http --scope user remotearc " + MCP_ADDRESS },
     paragraphs: [

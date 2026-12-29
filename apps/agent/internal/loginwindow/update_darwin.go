@@ -25,7 +25,7 @@ func runningApp() (string, error) {
 	}
 	app := macapp.EnclosingApp(program)
 	if app == "" {
-		return "", errors.New("run it from the Remote Arc app's program, so the helper runs the signed app")
+		return "", errors.New("run it from the RemoteArc app's program, so the helper runs the signed app")
 	}
 	return app, nil
 }
@@ -37,7 +37,7 @@ func runningApp() (string, error) {
 // update. Probe builds check the signature too.
 func (macBackend) Update(ctx context.Context, app string) error {
 	if !filepath.IsAbs(app) || filepath.Ext(app) != ".app" {
-		return errors.New("give the full path of a Remote Arc app")
+		return errors.New("give the full path of a RemoteArc app")
 	}
 	if info, err := os.Lstat(app); err != nil || !info.IsDir() {
 		return errors.New("that is not an app folder")
@@ -62,7 +62,7 @@ func (macBackend) Update(ctx context.Context, app string) error {
 		}
 	}
 	if err := macapp.VerifySignature(ctx, staging); err != nil {
-		return fmt.Errorf("the app is not signed by Remote Arc: %v", err)
+		return fmt.Errorf("the app is not signed by RemoteArc: %v", err)
 	}
 	next, err := bundleVersion(ctx, staging)
 	if err != nil {

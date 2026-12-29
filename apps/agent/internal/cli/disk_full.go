@@ -52,6 +52,6 @@ func startControl(ctx context.Context, log *journal.Journal, version string, sta
 // diskFullWait tells the person, once per wait, why the Agent is not starting.
 func diskFullWait(log *journal.Journal) func(time.Duration) {
 	return func(delay time.Duration) {
-		log.Log("warn", fmt.Sprintf("The disk is full · Remote Arc will try again in %s. Free some space on this computer.", delay))
+		log.Log("warn", fmt.Sprintf("The disk is full · RemoteArc will try again in %s. Free some space on this computer.", delay))
 	}
 }

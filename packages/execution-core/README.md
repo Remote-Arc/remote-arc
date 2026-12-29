@@ -1,6 +1,6 @@
 # Execution Core
 
-This module is part of the **Remote Arc monorepo**. It is not independently published or licensed as a separate open-source project.
+This module is part of the **RemoteArc monorepo**. It is not independently published or licensed as a separate open-source project.
 
 It owns the Go device runtime's filesystem and process execution, policy/path enforcement, shared tool protocol, local Undo snapshots, and atomic writes. The Agent in `apps/agent` depends on it through a local Go module replacement.
 

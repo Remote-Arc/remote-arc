@@ -47,7 +47,7 @@ func (m *Manager) Lockable() bool {
 // screen it says how to ask the owner to unlock it.
 func (m *Manager) aiLockedError(reason string) error {
 	if reason == LockScreen && m.unlockSecret != nil && m.Unlockable() {
-		return fail(ErrLocked, "the screen is locked. Ask the owner for their password with request_secret use=unlock (they enter it on a Remote Arc page, never in chat), then call desktop_act action=unlock with that secret. Or ask them to unlock it at the computer or from Live Desktop.")
+		return fail(ErrLocked, "the screen is locked. Ask the owner for their password with request_secret use=unlock (they enter it on a RemoteArc page, never in chat), then call desktop_act action=unlock with that secret. Or ask them to unlock it at the computer or from Live Desktop.")
 	}
 	return lockedError(reason)
 }
@@ -69,7 +69,7 @@ func (m *Manager) unlockForAI(ctx context.Context, handle string) (any, error) {
 		return nil, fail(ErrInvalidRequest, "unlock needs secret: the handle from request_secret with use=unlock, once the owner has entered their password there. Never pass a password.")
 	}
 	if m.unlockSecret == nil || !m.Unlockable() {
-		return nil, fail(ErrUnsupported, "this computer cannot be unlocked from Remote Arc. Ask the owner to unlock it at the computer.")
+		return nil, fail(ErrUnsupported, "this computer cannot be unlocked from RemoteArc. Ask the owner to unlock it at the computer.")
 	}
 	// Taken first: whatever happens next, the password serves this one
 	// attempt and is gone from this computer.
@@ -119,7 +119,7 @@ func (m *Manager) lock(ctx context.Context, ai bool) (bool, error) {
 	}
 	locker, ok := m.p.(screenLocker)
 	if !ok {
-		return false, fail(ErrUnsupported, "this computer cannot be locked from Remote Arc. Lock it at the computer.")
+		return false, fail(ErrUnsupported, "this computer cannot be locked from RemoteArc. Lock it at the computer.")
 	}
 	if err := m.p.Ready(); err != nil {
 		return false, fail(ErrUnsupported, err.Error())

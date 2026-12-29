@@ -598,9 +598,8 @@
       label: label.toLowerCase().replace(/\s+/g, " ").trim(),
       fields: [...names].sort().slice(0, 50),
     };
-    // Whether a click here may load another page or step, which decides how
-    // long the Runner waits for one to begin. Controls that only change the
-    // current view (choices, options, tabs, menus, toggles) do not.
+    // Whether a click here may load another page or step (how long the Runner
+    // waits for one), or only changes the view: a choice, tab, menu, toggle.
     const link = el.closest && el.closest("a[href]");
     const href = link ? String(link.getAttribute("href") || "").trim() : "";
     const navLink = !!link && href !== "" && !/^(#|javascript:)/i.test(href);
@@ -677,6 +676,7 @@
     return {
       requires_submit: !auth && (formSubmits || danger),
       may_navigate: mayNavigate || formSubmits || danger,
+      view_only: toggles && !navLink && !formSubmits && !danger,
       kind,
       target,
       address,

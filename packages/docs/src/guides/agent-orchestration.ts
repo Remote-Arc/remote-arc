@@ -34,8 +34,8 @@ export const agentOrchestrationSections: DocSection[] = [
           zh: "查看 Claude Code 和 Codex 报告的 5 小时和 7 天用量，以及每次回复的 token 和费用。",
         },
         {
-          en: "Get a notification on Slack or a webhook when an agent replies, fails, or waits for your approval. Coding agents have their own switch in Settings, Notifications, apart from routine notices.",
-          zh: "Agent 回复、失败或等待你批准时，通过 Slack 或 Webhook 收到通知。编程 Agent 在设置的通知里有单独的开关，和例程通知分开。",
+          en: "Get a notification on your phone, on Slack or a webhook when an agent needs you, has finished, or is stuck, and not for every reply. Coding agents have their own switch in Settings, Notifications, apart from routine notices.",
+          zh: "Agent 等你决定、做完了或卡住了，手机、Slack 或 Webhook 会通知你，不是每回复一次就发一条。编程 Agent 在设置的通知里有单独的开关，和例程通知分开。",
         },
       ],
     },

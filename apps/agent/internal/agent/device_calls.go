@@ -93,7 +93,7 @@ func (d *deviceCalls) accept(call protocol.Call) {
 	}
 	refused := ""
 	if stuck := d.agent.stuckCalls.Load(); stuck >= maxStuckCalls {
-		refused = fmt.Sprintf("Too many concurrent device calls. %d earlier operations on this computer have not ended, so nothing was started. Restart Remote Arc on the computer if this goes on.", stuck)
+		refused = fmt.Sprintf("Too many concurrent device calls. %d earlier operations on this computer have not ended, so nothing was started. Restart RemoteArc on the computer if this goes on.", stuck)
 	} else if !book.place() {
 		refused = "Too many concurrent device calls."
 	}

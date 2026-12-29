@@ -8,6 +8,18 @@ All notable changes to Remote Arc are documented here.
 
 - Agents lists your leads, projects, groups and agents, and says first which of them wait for you. The lead you spoke with last opens at once, and one tap shows its team.
 - You can start a new agent without choosing a folder first: it works in a RemoteArc folder of its own. Any other folder is still one tap away.
+- The message box shows which AI and model your lead runs on. Choose another model there and the lead keeps it, from its next turn on.
+- Send your lead or an agent a photo without writing a word. In the conversation you see the photo itself, and a tap opens it.
+- A photo or file you send while your lead works waits in the conversation, goes out when it finishes its step, and can be taken back until then.
+
+### Phone app: Arc's friends
+
+- Friends, in the menu, are Arc's helpers. Each is good at one thing and has a face of its own. Add one with a tap, or change its name, face and how it works.
+- In a chat with Arc, type @ to call a friend. Each one answers under its own name and face.
+
+### Desktop app: Arc's friends
+
+- In a chat with Arc, type @ to call one of Arc's friends. Each one answers under its own name and picture.
 
 ### Phone app: settings in two steps
 
@@ -16,6 +28,10 @@ All notable changes to Remote Arc are documented here.
 ### Phone app: Arc in your colour
 
 - Choose Arc's colour, and on Pro and Max its skin. It looks the same on the web and on every phone you sign in on.
+
+### Agent: browser tasks wait less after each step
+
+- Browser tasks go on sooner after opening a tab, menu or option on a page where something keeps moving, and after moving to a new page.
 
 ### Desktop app: Arc's whole page, as on the Dashboard
 
@@ -46,9 +62,18 @@ All notable changes to Remote Arc are documented here.
 
 - Activity names who did each thing: your AI app, a coding agent such as Codex, or you. RemoteArc's own checks of a computer are one line, which opens to all of them.
 
+### Agent: it says RemoteArc
+
+- The Agent calls itself RemoteArc in its messages, in the terminal and its log, in what it tells your AI, and in Windows' Task Manager. The app on a Mac, its folders and the background service keep their names, so nothing has to be set up again.
+
 ### Agent: pausing a computer leaves Live Desktop to you
 
 - While a computer is paused, AI can do nothing on it, and you can still watch it, use its mouse and keyboard, and lock or unlock it in Live Desktop. Restarting and shutting it down from there wait until you resume it.
+
+### Agent: see when a computer won't come back after a restart
+
+- If RemoteArc is turned off in a Mac's Login Items, or in Windows' startup apps, the Dashboard and the apps now say that the computer is connected but won't come back after a restart. One button opens the right settings on that computer.
+- Turning off "Stay connected in the background" on a newer Mac no longer says that it failed when it worked.
 
 ### Agent: the log keeps to what the documents say
 

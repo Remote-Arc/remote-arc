@@ -15,6 +15,7 @@ import (
 type control struct {
 	RequiresSubmit bool            `json:"requires_submit"`
 	MayNavigate    bool            `json:"may_navigate"`
+	ViewOnly       bool            `json:"view_only"`
 	Kind           string          `json:"kind"`
 	Target         json.RawMessage `json:"target"`
 	// Address is where a link goes, or "" for one that acts on this page.

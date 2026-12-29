@@ -99,7 +99,7 @@ func listDirectory(target string, depth int, p protocol.Policy) (string, error) 
 		if protected == 1 {
 			suffix = "y"
 		}
-		text += fmt.Sprintf("\n\n[Remote Arc omitted %d protected or out-of-scope entr%s.]", protected, suffix)
+		text += fmt.Sprintf("\n\n[RemoteArc omitted %d protected or out-of-scope entr%s.]", protected, suffix)
 	}
 	if unreadable > 0 {
 		text += fmt.Sprintf("\n[%d subfolder(s) could not be read and were skipped.]", unreadable)

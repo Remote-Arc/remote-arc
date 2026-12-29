@@ -125,7 +125,7 @@ func (m *Manager) Set(id string, seconds int) (map[string]any, error) {
 			args = []string{"-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-Command", script}
 		} else if m.Platform == "linux" {
 			command = "systemd-inhibit"
-			args = []string{"--what=sleep", "--mode=block", "--who=Remote Arc", "--why=An authorized task is active", "sleep", "210"}
+			args = []string{"--what=sleep", "--mode=block", "--who=RemoteArc", "--why=An authorized task is active", "sleep", "210"}
 		}
 		h, e := m.Launch(command, args)
 		if e != nil {

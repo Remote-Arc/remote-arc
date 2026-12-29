@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -119,7 +120,13 @@ func TestNativeForegroundCLIHardCapAndLocalControl(t *testing.T) {
 		// read-only list_agent_sessions metadata tool and send_file, which
 		// only reads a file to copy it to the owner's other computer, and
 		// list_deleted_files, without the requests that put back or empty.
-		if len(hello["tools"].([]any)) != 16 {
+		// A Mac or Windows also offers its own startup settings page, which
+		// only the owner's press opens and only a person can change there.
+		want := 16
+		if runtime.GOOS != "linux" {
+			want++
+		}
+		if len(hello["tools"].([]any)) != want {
 			t.Fatal("native CLI did not apply the safe cap")
 		}
 	case <-time.After(15 * time.Second):

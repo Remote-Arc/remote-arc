@@ -294,7 +294,7 @@ func chooseAccount(names []string) error {
 		return err
 	}
 	if !ax.trusted() {
-		return errors.New("macOS has not allowed Remote Arc to use Accessibility at the login window")
+		return errors.New("macOS has not allowed RemoteArc to use Accessibility at the login window")
 	}
 	apps, err := loginWindowApps()
 	if err != nil {
@@ -357,7 +357,7 @@ func enterPassword(password string) error {
 		return err
 	}
 	if !ax.trusted() {
-		return errors.New("macOS has not allowed Remote Arc to use Accessibility at the login window")
+		return errors.New("macOS has not allowed RemoteArc to use Accessibility at the login window")
 	}
 	apps, err := loginWindowApps()
 	if err != nil {

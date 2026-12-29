@@ -55,8 +55,8 @@ var (
 const inspectURL = "chrome://inspect/#remote-debugging"
 
 var (
-	errYourChromeOff     = errors.New(`YOUR_CHROME_NOT_ENABLED: the user's Chrome is not open to Remote Arc yet. Remote Arc opened ` + inspectURL + ` in Chrome on this computer. Ask the user to tick "Allow remote debugging for this browser instance" there (once; Chrome 144 or later), then call browser_runner_start again. Without it, use browser=runner: a separate Runner window that keeps its own sign-ins.`)
-	errYourChromeWaiting = errors.New("YOUR_CHROME_WAITING: Chrome on this computer is asking the user to allow Remote Arc to connect. Ask the user to click Allow in Chrome, then call browser_runner_start again with the same task_id. The request stays open for 3 minutes; after that Chrome asks again.")
+	errYourChromeOff     = errors.New(`YOUR_CHROME_NOT_ENABLED: the user's Chrome is not open to RemoteArc yet. RemoteArc opened ` + inspectURL + ` in Chrome on this computer. Ask the user to tick "Allow remote debugging for this browser instance" there (once; Chrome 144 or later), then call browser_runner_start again. Without it, use browser=runner: a separate Runner window that keeps its own sign-ins.`)
+	errYourChromeWaiting = errors.New("YOUR_CHROME_WAITING: Chrome on this computer is asking the user to allow RemoteArc to connect. Ask the user to click Allow in Chrome, then call browser_runner_start again with the same task_id. The request stays open for 3 minutes; after that Chrome asks again.")
 )
 
 type yourRoute struct {
@@ -266,7 +266,7 @@ func (u *yourChrome) connect(ctx context.Context) (*cdpConn, error) {
 	if err == nil {
 		err = errBrowserGone
 	}
-	return nil, fmt.Errorf("YOUR_CHROME_DENIED: Chrome did not let Remote Arc connect (%v). The user may have declined, or not answered within 3 minutes. Ask the user to click Allow when Chrome asks, then call browser_runner_start again.", err)
+	return nil, fmt.Errorf("YOUR_CHROME_DENIED: Chrome did not let RemoteArc connect (%v). The user may have declined, or not answered within 3 minutes. Ask the user to click Allow when Chrome asks, then call browser_runner_start again.", err)
 }
 
 func (u *yourChrome) dial(ctx context.Context, url string, done chan struct{}) {

@@ -323,7 +323,7 @@ func TestE2ELateCheckStopsTheSubmit(t *testing.T) {
 		{"/framed", "puzzle&after=2500", "captcha"},
 	} {
 		t.Run(strings.Trim(c.page+" "+c.check, "/ "), func(t *testing.T) {
-			p, out := submitUntilCheckIsInTime(t, c.page+"?check="+c.check)
+			p, out := submitUntilCheckIsInTime(t, c.page+"?check="+c.check, c.kind)
 			if out["session_state"] != StateNeedsUser || out["next_action"] != "browser_runner_wait until=user_done" || effectStatus(out) != EffectUnverified {
 				t.Fatalf("the check was missed: %v", out)
 			}
@@ -336,9 +336,17 @@ func TestE2ELateCheckStopsTheSubmit(t *testing.T) {
 
 // submitUntilCheckIsInTime submits the form of a page. When the check is missed
 // although the page showed it well before the step ended, that is the answer.
-// When the step had nothing to see, because the page was late with its check
-// (by seconds, on one of GitHub's Macs), it is done again, three times at most.
-func submitUntilCheckIsInTime(t *testing.T, page string) (p *pagesTask, out map[string]any) {
+// It is done again, three times at most, when the computer was too slow for
+// the step to see the check:
+//   - the page was late with its check (by seconds, on one of GitHub's Macs);
+//   - or the browser stood still so long that, after the step's whole time, no
+//     look at the end saw the whole page, and the step handed the look-out on
+//     (keepLooking). The check
+//     must then reach the person in that time, once and of its kind, or it was
+//     missed after all.
+//
+// A step that saw the whole page and did not know the check is never done again.
+func submitUntilCheckIsInTime(t *testing.T, page, kind string) (p *pagesTask, out map[string]any) {
 	t.Helper()
 	for try := 1; ; try++ {
 		p = newPagesTask(t)
@@ -357,10 +365,41 @@ func submitUntilCheckIsInTime(t *testing.T, page string) (p *pagesTask, out map[
 		if seen.Shown > 0 {
 			t.Logf("the page showed its check %d ms after the submit", seen.Shown-seen.Sent)
 		}
+		// Only a step that used all of its time can have been held up; one that
+		// left early took the page's answer for the end of it.
+		if until, handedOn := lookOutHandedOn(p); handedOn && took >= lookFor {
+			told := waitForNotice(p, until.Add(CallBudget+time.Second))
+			if len(told) != 1 || told[0].Kind != kind {
+				t.Fatalf("the step handed the look-out on and the person was told %+v, not once of a %s", told, kind)
+			}
+			t.Logf("the browser stood still past the step: the check reached the person %v after the step", time.Since(time.UnixMilli(ended)).Round(time.Millisecond))
+			if try == 3 {
+				t.Fatalf("the browser stood still past the step three times in a row")
+			}
+			continue
+		}
 		inTime := seen.Shown > 0 && ended-seen.Shown > 2*lookEvery.Milliseconds()
 		if inTime || try == 3 {
 			return p, out
 		}
+	}
+}
+
+// lookOutHandedOn says whether the last step ended without a whole look at the
+// page and left keepLooking to go on, and until when.
+func lookOutHandedOn(p *pagesTask) (time.Time, bool) {
+	p.s.mu.Lock()
+	defer p.s.mu.Unlock()
+	return p.s.late.until, !p.s.late.until.IsZero()
+}
+
+// waitForNotice waits until the person has been told something, or the deadline.
+func waitForNotice(p *pagesTask, deadline time.Time) []Attention {
+	for {
+		if told := p.m.PendingAttention(); len(told) > 0 || time.Now().After(deadline) {
+			return told
+		}
+		time.Sleep(50 * time.Millisecond)
 	}
 }
 

@@ -81,7 +81,7 @@ func (m *Manager) CanUnlock() error {
 
 func (m *Manager) unlockReady() error {
 	if !m.Unlockable() {
-		return fail(ErrUnsupported, "this computer cannot be unlocked from Remote Arc. Unlock it at the computer.")
+		return fail(ErrUnsupported, "this computer cannot be unlocked from RemoteArc. Unlock it at the computer.")
 	}
 	if err := m.p.Ready(); err != nil {
 		return fail(ErrUnsupported, err.Error())

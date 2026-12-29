@@ -87,7 +87,7 @@ func (f *Fetcher) Fetch(ctx context.Context, version string) (string, string, er
 		return "", "", errors.New("no signature check is configured")
 	}
 	if err := f.Verify(ctx, EnclosingApp(program)); err != nil {
-		return "", "", fmt.Errorf("the Agent app is not signed by Remote Arc: %v", err)
+		return "", "", fmt.Errorf("the Agent app is not signed by RemoteArc: %v", err)
 	}
 	if got, err := f.Probe(ctx, program); err != nil || got != version {
 		return "", "", fmt.Errorf("the Agent app did not report v%s", version)

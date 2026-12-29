@@ -76,7 +76,7 @@ func (g goingBack) inService() bool {
 func (g goingBack) start(ctx context.Context, leave func()) bool {
 	before, err := g.usable(ctx)
 	if err == nil {
-		g.log.Log("warn", fmt.Sprintf("Remote Arc can be reached from this computer, but Agent v%s cannot connect to it. Going back to v%s.", g.version, before.Version))
+		g.log.Log("warn", fmt.Sprintf("RemoteArc can be reached from this computer, but Agent v%s cannot connect to it. Going back to v%s.", g.version, before.Version))
 		if g.bg.Platform == "linux" {
 			if err = g.putBack(ctx, before); err == nil {
 				leave()

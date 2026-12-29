@@ -114,11 +114,11 @@ func Run(ctx context.Context, request Request) (result Result, err error) {
 	if request.RemoteArcBinary == "" {
 		request.RemoteArcBinary, err = os.Executable()
 		if err != nil {
-			return result, fail("binary_unavailable", "Could not resolve the running Remote Arc binary.")
+			return result, fail("binary_unavailable", "Could not resolve the running RemoteArc binary.")
 		}
 	}
 	if !filepath.IsAbs(request.RemoteArcBinary) {
-		return result, fail("binary_unavailable", "Remote Arc requires its absolute native binary path.")
+		return result, fail("binary_unavailable", "RemoteArc requires its absolute native binary path.")
 	}
 	identity, idErr := workspaceidentity.Read(root)
 	if !request.Global && (request.Action == "install" || request.Action == "repair") {
@@ -244,7 +244,7 @@ func (t transaction) run(action string, result *Result) error {
 	}
 	owned := r != nil && (sameJSON(before.Entry, r.Desired) || (r.Stage != "installed" && sameJSON(before.Entry, r.PendingFrom)))
 	if !emptyJSON(before.Entry) && !owned {
-		return fail("config_drift", "This registration is not owned or was edited outside Remote Arc; preserve it and inspect the conflict.")
+		return fail("config_drift", "This registration is not owned or was edited outside RemoteArc; preserve it and inspect the conflict.")
 	}
 	if action == "uninstall" {
 		if !emptyJSON(before.Entry) {

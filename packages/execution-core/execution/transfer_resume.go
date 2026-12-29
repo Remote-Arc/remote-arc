@@ -165,7 +165,7 @@ type TransferStatusError struct {
 }
 
 func (e *TransferStatusError) Error() string {
-	return fmt.Sprintf("Remote Arc returned HTTP %d for the transfer: %s", e.Status, e.Message)
+	return fmt.Sprintf("RemoteArc returned HTTP %d for the transfer: %s", e.Status, e.Message)
 }
 
 // localWriteError is a failure to write the partial file on this computer,

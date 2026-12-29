@@ -25,7 +25,7 @@ func Server(core *execution.Core, version string) *mcp.Server {
 func server(core *execution.Core, version string, policy protocol.Policy, scope *workspaceScope) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "remotearc-local-mcp", Version: version}, nil)
 	mcp.AddTool(s, &mcp.Tool{Name: "remote_arc_status", Description: "Show the local permission mode and native execution backend.", InputSchema: map[string]any{"type": "object", "properties": map[string]any{}}, Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}}, func(ctx context.Context, req *mcp.CallToolRequest, input map[string]any) (*mcp.CallToolResult, any, error) {
-		status := map[string]any{"name": "remotearc-local-mcp", "version": version, "mode": core.Mode, "backend": "Remote Arc native execution core", "engine": "go", "desktop_commander": false}
+		status := map[string]any{"name": "remotearc-local-mcp", "version": version, "mode": core.Mode, "backend": "RemoteArc native execution core", "engine": "go", "desktop_commander": false}
 		if scope != nil {
 			status["workspace"] = scope.path
 			status["scope"] = "workspace-read-only"

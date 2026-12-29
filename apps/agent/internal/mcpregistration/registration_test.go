@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -88,9 +89,21 @@ func TestPinnedBinarySurvivesOriginalRemovalAndConcurrentClients(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			path, err := PinBinary(context.Background(), binary)
+			// Eight clients take turns, and one that waited 5 seconds for its own is told
+			// that the cache is busy (on Windows also that it is unavailable, where the
+			// lock was just being deleted). It asks again until its turn has come; the
+			// limit only catches a hang.
+			var path string
+			var err error
+			for started := time.Now(); ; {
+				path, err = PinBinary(context.Background(), binary)
+				waits := err != nil && (err.Error() == "native_cache_busy" || runtime.GOOS == "windows" && err.Error() == "native_cache_unavailable")
+				if !waits || time.Since(started) > time.Minute {
+					break
+				}
+			}
 			if err != nil {
-				t.Error(err)
+				t.Errorf("a client got no copy: %v", err)
 			}
 			paths <- path
 		}()
@@ -111,7 +124,7 @@ func TestPinnedBinarySurvivesOriginalRemovalAndConcurrentClients(t *testing.T) {
 		t.Fatal(err)
 	}
 	if b, err := os.ReadFile(pinned); err != nil || string(b) != "synthetic native contents" {
-		t.Fatal(err)
+		t.Fatalf("the shared copy reads %q: %v", b, err)
 	}
 	if err := os.WriteFile(pinned, []byte("modified by another process"), 0700); err != nil {
 		t.Fatal(err)

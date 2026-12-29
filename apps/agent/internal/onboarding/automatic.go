@@ -53,7 +53,7 @@ func globalSetupWith(ctx context.Context, client Client, action, version string,
 		r.Status, r.ToolsVerified, r.Hint = result.Status, result.ToolsVerified, result.Hint
 		r.ConnectionVerified = result.ToolsVerified
 		if err != nil && r.Hint == "" {
-			r.Hint = "Could not inspect or configure this client; Remote Arc continues normally."
+			r.Hint = "Could not inspect or configure this client; RemoteArc continues normally."
 		}
 	} else {
 		cwd, _ := os.Getwd()
@@ -81,7 +81,7 @@ func AutomaticSkippingConnectorCheck(ctx context.Context, agent, action, version
 func automatic(ctx context.Context, agent, action, version string, inspect func(context.Context, string, string) (Inspection, error), setup func(context.Context, Client, string, string) AutomaticResult) []AutomaticResult {
 	inspection, err := inspect(ctx, agent, version)
 	if err != nil {
-		return []AutomaticResult{{Agent: agent, Status: "setup_skipped", Hint: "Client inspection unavailable; Remote Arc continues normally."}}
+		return []AutomaticResult{{Agent: agent, Status: "setup_skipped", Hint: "Client inspection unavailable; RemoteArc continues normally."}}
 	}
 	results := make(chan AutomaticResult, len(inspection.Clients))
 	pending := map[string]bool{}
@@ -89,7 +89,7 @@ func automatic(ctx context.Context, agent, action, version string, inspect func(
 		client := client
 		pending[client.Agent] = true
 		go func() {
-			r := AutomaticResult{Agent: client.Agent, Status: "setup_skipped", Hint: "Client setup was unavailable; Remote Arc continues normally."}
+			r := AutomaticResult{Agent: client.Agent, Status: "setup_skipped", Hint: "Client setup was unavailable; RemoteArc continues normally."}
 			defer func() { _ = recover(); results <- r }()
 			r = setup(ctx, client, action, version)
 		}()
@@ -103,7 +103,7 @@ func automatic(ctx context.Context, agent, action, version string, inspect func(
 		case <-ctx.Done():
 			for _, client := range inspection.Clients {
 				if pending[client.Agent] {
-					out = append(out, AutomaticResult{Agent: client.Agent, Status: "setup_skipped", Hint: "Automatic setup timed out or stopped; Remote Arc continues normally."})
+					out = append(out, AutomaticResult{Agent: client.Agent, Status: "setup_skipped", Hint: "Automatic setup timed out or stopped; RemoteArc continues normally."})
 				}
 			}
 			return out
@@ -128,7 +128,7 @@ func startAutomaticOn(parent context.Context, version string, notify func(string
 		defer cancel()
 		defer func() {
 			if recover() != nil && parent.Err() == nil {
-				notify("info", "Automatic client setup skipped; Remote Arc continues normally.")
+				notify("info", "Automatic client setup skipped; RemoteArc continues normally.")
 			}
 		}()
 		for _, result := range run(ctx, "all", "install", version) {
@@ -143,9 +143,9 @@ func startAutomaticOn(parent context.Context, version string, notify func(string
 			}
 			switch result.Status {
 			case "installed":
-				notify("info", label+": Remote Arc MCP registered. Restart an already-open client to use it.")
+				notify("info", label+": RemoteArc MCP registered. Restart an already-open client to use it.")
 			case "already_registered", "connector_present":
-				notify("info", label+": existing Remote Arc MCP/Connector kept; no duplicate added.")
+				notify("info", label+": existing RemoteArc MCP/Connector kept; no duplicate added.")
 			case "not_found":
 				if wsl {
 					// WSL and Windows keep separate client installs and configs.
@@ -154,7 +154,7 @@ func startAutomaticOn(parent context.Context, version string, notify func(string
 					notify("info", label+": no supported executable found; automatic MCP setup skipped.")
 				}
 			default:
-				notify("info", fmt.Sprintf("%s: automatic MCP setup skipped (%s). Remote Arc continues normally.", label, result.Hint))
+				notify("info", fmt.Sprintf("%s: automatic MCP setup skipped (%s). RemoteArc continues normally.", label, result.Hint))
 			}
 		}
 	}()

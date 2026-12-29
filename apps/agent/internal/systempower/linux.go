@@ -36,14 +36,14 @@ func (l *linuxPower) Offer() Offer {
 
 func (l *linuxPower) Restart(ctx context.Context, password string) error {
 	if !l.Offer().Restart {
-		return fail(ErrUnsupported, "this computer cannot restart from Remote Arc.")
+		return fail(ErrUnsupported, "this computer cannot restart from RemoteArc.")
 	}
 	return l.sudo(ctx, password, nil, l.facts().shutdown, "-r", "+1")
 }
 
 func (l *linuxPower) ShutDown(ctx context.Context, password string) error {
 	if !l.Offer().ShutDown {
-		return fail(ErrUnsupported, "this computer cannot shut down from Remote Arc.")
+		return fail(ErrUnsupported, "this computer cannot shut down from RemoteArc.")
 	}
 	return l.sudo(ctx, password, nil, l.facts().shutdown, "-h", "+1")
 }

@@ -149,7 +149,7 @@ func TestBeforeLoginRefreshWaitsAndBacksOff(t *testing.T) {
 	if r.Check(ctx) || r.Check(ctx) || len(asked) != 2 || len(logs) != 0 {
 		t.Fatalf("while the helper is not running: asked %v, logs %v", asked, logs)
 	}
-	answer = &Error{Code: ErrUpdateFailed, Message: "the app is not signed by Remote Arc"}
+	answer = &Error{Code: ErrUpdateFailed, Message: "the app is not signed by RemoteArc"}
 	if r.Check(ctx) || r.Check(ctx) || len(asked) != 3 || len(logs) != 1 {
 		t.Fatalf("after a refusal: asked %v, logs %v", asked, logs)
 	}

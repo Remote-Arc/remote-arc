@@ -265,7 +265,7 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		}
 		if selected == nil {
 			if name == "undo_last_change" {
-				e = errors.New("No reversible in-scope Remote Arc file change is available.")
+				e = errors.New("No reversible in-scope RemoteArc file change is available.")
 			} else {
 				e = errors.New("Undo action not found or expired on this device.")
 			}
@@ -442,7 +442,7 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		}
 		result = data
 	default:
-		e = fmt.Errorf("Unknown Remote Arc tool: %s", name)
+		e = fmt.Errorf("Unknown RemoteArc tool: %s", name)
 	}
 	if e != nil {
 		return protocol.Result{}, e

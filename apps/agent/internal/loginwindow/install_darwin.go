@@ -47,7 +47,7 @@ func install(ctx context.Context, out io.Writer) error {
 	}
 	if !allowUnsigned {
 		if err := macapp.VerifySignature(ctx, app); err != nil {
-			return fmt.Errorf("the Remote Arc app is not signed by Remote Arc: %v", err)
+			return fmt.Errorf("the RemoteArc app is not signed by RemoteArc: %v", err)
 		}
 	}
 	for _, dir := range []string{filepath.Dir(Home), Home, filepath.Dir(LogPath)} {

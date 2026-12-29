@@ -37,7 +37,7 @@ func TestFetchRefusesAnAppThatFailsTheSignatureCheck(t *testing.T) {
 		return errors.New("code object is not signed at all")
 	}
 	_, _, err := f.Fetch(context.Background(), "1.3.0")
-	if err == nil || !strings.Contains(err.Error(), "not signed by Remote Arc") {
+	if err == nil || !strings.Contains(err.Error(), "not signed by RemoteArc") {
 		t.Fatalf("an unsigned app was accepted: %v", err)
 	}
 	if want := filepath.Join(f.Home, ".remotearc", "agent", "downloads", "1.3.0", Bundle); checked != want {

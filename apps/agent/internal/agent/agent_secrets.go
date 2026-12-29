@@ -45,7 +45,7 @@ func (a *Agent) callSecret(tool string, args map[string]any) (any, error) {
 	switch {
 	case use == desktop.UnlockUse:
 		if !a.desktopUnlockReady() {
-			return nil, errors.New("DESKTOP_UNSUPPORTED: this computer cannot be unlocked from Remote Arc. Ask the owner to unlock it at the computer.")
+			return nil, errors.New("DESKTOP_UNSUPPORTED: this computer cannot be unlocked from RemoteArc. Ask the owner to unlock it at the computer.")
 		}
 	case use != "":
 		return nil, errors.New("SECRET_UNSUPPORTED: this Agent does not know the secret use " + use + ".")
@@ -101,7 +101,7 @@ func (a *Agent) takeUnlockSecret(handle string) (string, error) {
 		return "", errors.New("DESKTOP_INVALID_REQUEST: secret must be a handle from request_secret with use=unlock, never a password.")
 	}
 	if !a.desktopUnlockReady() {
-		return "", errors.New("DESKTOP_UNSUPPORTED: this computer cannot be unlocked from Remote Arc. Ask the owner to unlock it at the computer.")
+		return "", errors.New("DESKTOP_UNSUPPORTED: this computer cannot be unlocked from RemoteArc. Ask the owner to unlock it at the computer.")
 	}
 	return a.Core.Secrets.TakeFor(handle, desktop.UnlockUse)
 }

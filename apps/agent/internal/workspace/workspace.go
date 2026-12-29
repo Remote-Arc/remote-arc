@@ -45,7 +45,7 @@ func git(ctx context.Context, dir string, args ...string) (string, error) {
 	base := []string{"-c", "core.hooksPath=", "-c", "commit.gpgSign=false", "-C", dir}
 	cmd := exec.CommandContext(ctx, "git", append(base, args...)...)
 	hide(cmd)
-	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0", "GIT_AUTHOR_NAME=Remote Arc", "GIT_AUTHOR_EMAIL=task@remotearc.local", "GIT_COMMITTER_NAME=Remote Arc", "GIT_COMMITTER_EMAIL=task@remotearc.local")
+	cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0", "GIT_AUTHOR_NAME=RemoteArc", "GIT_AUTHOR_EMAIL=task@remotearc.local", "GIT_COMMITTER_NAME=RemoteArc", "GIT_COMMITTER_EMAIL=task@remotearc.local")
 	b, e := cmd.CombinedOutput()
 	if e != nil {
 		return "", fmt.Errorf("goal workspace git: %s", strings.TrimSpace(string(b)))
@@ -181,7 +181,7 @@ func (m *Manager) Call(ctx context.Context, args map[string]any, p protocol.Poli
 			if e != nil {
 				return nil, e
 			}
-			commit, e := git(ctx, s.Path, "commit-tree", tree, "-p", head, "-m", "Remote Arc accepted task checkpoint "+id)
+			commit, e := git(ctx, s.Path, "commit-tree", tree, "-p", head, "-m", "RemoteArc accepted task checkpoint "+id)
 			if e != nil {
 				return nil, e
 			}

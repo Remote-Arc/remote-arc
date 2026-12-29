@@ -302,7 +302,7 @@ func (m *Manager) stepLocked(ctx context.Context, snap *snapshot, args map[strin
 	case moved:
 		return nil, fail(ErrScreenChanged, fmt.Sprintf("the person moved the pointer while you were acting, so the action stopped after %d of %d steps. Take a new desktop_snapshot before you continue.", sent, len(steps)))
 	}
-	return nil, fail(ErrAIPaused, fmt.Sprintf("the owner paused Remote Arc in Live Desktop, so the action stopped after %d of %d steps. Wait until they resume it, then take a new desktop_snapshot.", sent, len(steps)))
+	return nil, fail(ErrAIPaused, fmt.Sprintf("the owner paused RemoteArc in Live Desktop, so the action stopped after %d of %d steps. Wait until they resume it, then take a new desktop_snapshot.", sent, len(steps)))
 }
 
 // personRecent reports whether the person used the computer in the last
@@ -359,7 +359,7 @@ func (m *Manager) waitLocked(ctx context.Context, d time.Duration) error {
 			return nil
 		case <-poll.C:
 			if m.AIPaused() {
-				return fail(ErrAIPaused, "the owner paused Remote Arc in Live Desktop. Wait until they resume it, then take a new desktop_snapshot.")
+				return fail(ErrAIPaused, "the owner paused RemoteArc in Live Desktop. Wait until they resume it, then take a new desktop_snapshot.")
 			}
 		}
 	}

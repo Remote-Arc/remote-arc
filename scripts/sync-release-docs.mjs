@@ -71,7 +71,7 @@ const releaseBlock = [
   "",
   ...latest.changes.slice(0, 6).map((change) => "- " + change),
   "",
-  "See the [full Remote Arc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).",
+  "See the [full RemoteArc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).",
   end,
 ].join("\n");
 

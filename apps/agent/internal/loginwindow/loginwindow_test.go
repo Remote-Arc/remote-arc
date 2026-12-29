@@ -303,7 +303,7 @@ func TestHelperUpdatesOnlyForTheOwnerAndThenStops(t *testing.T) {
 	if err := client.Update(ctx, ""); code(err) != ErrBadRequest {
 		t.Fatalf("update without an app: %v", err)
 	}
-	mac.updateErr = errors.New("the app is not signed by Remote Arc")
+	mac.updateErr = errors.New("the app is not signed by RemoteArc")
 	if err := client.Update(ctx, "/tmp/Evil.app"); code(err) != ErrUpdateFailed {
 		t.Fatalf("refused update: %v", err)
 	}

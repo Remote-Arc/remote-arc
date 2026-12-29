@@ -9,7 +9,7 @@ async function main() {
 }
 main().catch((error: unknown) => {
   process.stderr.write(
-    "Remote Arc: " + (error instanceof Error ? error.message : String(error)) + "\n",
+    "RemoteArc: " + (error instanceof Error ? error.message : String(error)) + "\n",
   );
   process.exitCode = 1;
 });

@@ -144,7 +144,7 @@ func (p *windowsPlatform) Quit(windows []Window) error {
 	return p.w.do(func() error {
 		for _, w := range windows {
 			if ok, _, err := procPostMessageW.Call(w.Handle, wmClose, 0, 0); ok == 0 {
-				return fmt.Errorf("Windows did not let Remote Arc close %q (it may run as administrator): %v", w.Title, err)
+				return fmt.Errorf("Windows did not let RemoteArc close %q (it may run as administrator): %v", w.Title, err)
 			}
 		}
 		return nil

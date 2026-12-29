@@ -2,6 +2,7 @@ package desktopvideo
 
 import (
 	"context"
+	"encoding/binary"
 	"slices"
 	"testing"
 	"time"
@@ -36,18 +37,21 @@ func TestPublisherStampsFramesWhenTheyAreSent(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer receiver.Close()
-	stamps := make(chan uint32, 64)
+	// Each frame carries its number in its last two bytes, so a stamp is
+	// matched to the frame it came with, however late it arrives.
+	type stamp struct {
+		n  uint16
+		ts uint32
+	}
+	stamps := make(chan stamp, 4096)
 	receiver.OnTrack(func(track *webrtc.TrackRemote, _ *webrtc.RTPReceiver) {
-		var last uint32
-		first := true
 		for {
 			packet, _, err := track.ReadRTP()
 			if err != nil {
 				return
 			}
-			if first || packet.Timestamp != last {
-				first, last = false, packet.Timestamp
-				stamps <- packet.Timestamp
+			if n := len(packet.Payload); n >= 2 {
+				stamps <- stamp{binary.BigEndian.Uint16(packet.Payload[n-2:]), packet.Timestamp}
 			}
 		}
 	})
@@ -55,49 +59,60 @@ func TestPublisherStampsFramesWhenTheyAreSent(t *testing.T) {
 	if ready := next(); ready.Action != "ready" {
 		t.Fatalf("ready after the answer: %+v", ready)
 	}
-	frame := Frame{Data: []byte{0x10, 0x02, 0x00, 0x9d, 0x01, 0x2a, 1, 2, 3, 4}, Key: true}
-	// Frames until the receiver has the track, then a still screen, then a
-	// click's burst of frames.
-	var sentAt []time.Time
-	var got []uint32
-	for len(got) == 0 {
-		sentAt = append(sentAt, time.Now())
-		if err := p.Write(frame); err != nil {
+	sentAt := map[uint16]time.Time{}
+	got := map[uint16]uint32{}
+	var n uint16
+	write := func() {
+		t.Helper()
+		n++
+		data := []byte{0x10, 0x02, 0x00, 0x9d, 0x01, 0x2a, 1, 2, 0, 0}
+		binary.BigEndian.PutUint16(data[len(data)-2:], n)
+		sentAt[n] = time.Now()
+		if err := p.Write(Frame{Data: data, Key: true}); err != nil {
 			t.Fatal(err)
 		}
+	}
+	take := func(s stamp) {
+		if _, seen := got[s.n]; !seen {
+			got[s.n] = s.ts
+		}
+	}
+	// Frames until the receiver has the track, then a still screen, then a
+	// click's burst of frames.
+	for len(got) == 0 {
+		write()
 		select {
 		case s := <-stamps:
-			got = append(got, s)
+			take(s)
 		case <-time.After(30 * time.Millisecond):
 		case <-ctx.Done():
 			t.Fatal("no video arrived", ctx.Err())
 		}
 	}
-	// Later frames are compared from the last one written so far.
-	sentAt = sentAt[len(sentAt)-1:]
-	for len(stamps) > 0 {
-		got = []uint32{<-stamps}
-	}
+	// Later frames are compared from the last one written so far, which has
+	// been sent after one that arrived.
+	from := n
 	for _, gap := range []time.Duration{900 * time.Millisecond, 30 * time.Millisecond, 30 * time.Millisecond, 30 * time.Millisecond} {
 		time.Sleep(gap)
-		sentAt = append(sentAt, time.Now())
-		if err := p.Write(frame); err != nil {
-			t.Fatal(err)
-		}
+		write()
 	}
-	for len(got) < len(sentAt) {
+	for i := from; i <= n; {
+		if _, ok := got[i]; ok {
+			i++
+			continue
+		}
 		select {
 		case s := <-stamps:
-			got = append(got, s)
+			take(s)
 		case <-ctx.Done():
-			t.Fatalf("%d of %d frames arrived", len(got), len(sentAt))
+			t.Fatalf("frame %d of %d to %d never arrived", i, from, n)
 		}
 	}
-	for i := 1; i < len(sentAt); i++ {
+	for i := from + 1; i <= n; i++ {
 		sent := sentAt[i].Sub(sentAt[i-1])
 		stamped := time.Duration(got[i]-got[i-1]) * time.Second / 90000
 		if diff := stamped - sent; diff > 15*time.Millisecond || diff < -15*time.Millisecond {
-			t.Errorf("frame %d was sent %v after the one before, but stamped %v after it", i, sent.Round(time.Millisecond), stamped.Round(time.Millisecond))
+			t.Errorf("frame %d was sent %v after the one before, but stamped %v after it", i-from, sent.Round(time.Millisecond), stamped.Round(time.Millisecond))
 		}
 	}
 }

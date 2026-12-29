@@ -180,7 +180,7 @@ func (m *Manager) fillSecret(ctx context.Context, s *session, args map[string]an
 		}
 		value = username
 	}
-	_, domBefore, _ := s.domState(ctx, frameID)
+	domBefore := s.domMark(ctx, frameID)
 	mark := s.mark()
 	out, dispatched, err := s.act(ctx, actRequest{SnapshotID: snap, Ref: ref, Action: "fill", Value: value, HasValue: true, Effect: "none", SecretPart: part})
 	value, password = "", ""

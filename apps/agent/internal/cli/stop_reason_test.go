@@ -59,7 +59,7 @@ func TestLocalStopIsRecordedAsTheStopReason(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if !strings.Contains(string(events), "Go agent stopped: stop requested by Remote Arc on this computer") {
+	if !strings.Contains(string(events), "Go agent stopped: stop requested by RemoteArc on this computer") {
 		t.Fatalf("stop reason missing from the log:\n%s", events)
 	}
 }

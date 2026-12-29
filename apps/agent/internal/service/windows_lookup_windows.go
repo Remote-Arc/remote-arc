@@ -21,7 +21,7 @@ func startupEntry() string {
 		return ""
 	}
 	defer key.Close()
-	value, _, _ := key.GetStringValue("Remote Arc Agent")
+	value, _, _ := key.GetStringValue(startupName)
 	return value
 }
 

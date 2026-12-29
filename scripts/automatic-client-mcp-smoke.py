@@ -12,6 +12,7 @@ import json
 import os
 import pathlib
 import queue
+import re
 import shutil
 import struct
 import subprocess
@@ -130,18 +131,22 @@ def ordinary_start(binary, env, fixture, should_skip=False, launcher=None):
             # list_deleted_files, without the requests that put back or empty
             # (the native CLI test counts the same 16). Accept exactly those
             # generations; writes/process execution stay absent.
-            actual_safe = set(hello["tools"])
+            # A Mac or Windows may also offer its own startup settings page: only
+            # the owner's press opens it and only a person can change it there.
+            actual_safe = set(hello["tools"]) - (set() if sys.platform == "linux" else {"open_startup_settings"})
             assert actual_safe in (expected_safe, expected_safe | {"list_agent_sessions"},
                                    expected_safe | {"list_agent_sessions", "send_file"},
                                    expected_safe | {"list_agent_sessions", "send_file", "list_deleted_files"}), sorted(actual_safe)
-            assert len(actual_safe) == len(hello["tools"]), "duplicate advertised tools"
+            assert len(set(hello["tools"])) == len(hello["tools"]), "duplicate advertised tools"
             kind, _, reply = relay.messages.get(timeout=5)
             assert kind == "read" and not reply.get("error") and "synthetic-file-ok" in json.dumps(reply)
             deadline = time.monotonic() + 35
             while time.monotonic() < deadline:
                 text = log.read_text(encoding="utf-8", errors="replace")
-                notice = "automatic MCP setup skipped" if should_skip else "Remote Arc MCP registered"
-                if text.count(notice) >= 2:
+                # Published Agents up to 0.9.9 write the name as two words, and
+                # the qualification runs one of them as well.
+                notice = "automatic MCP setup skipped" if should_skip else "Remote ?Arc MCP registered"
+                if len(re.findall(notice, text)) >= 2:
                     break
                 assert process.poll() is None, "optional client setup stopped the core agent"
                 time.sleep(0.05)

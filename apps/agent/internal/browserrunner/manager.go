@@ -428,7 +428,7 @@ func (m *Manager) list() map[string]any {
 			"ready":     YourChromeReady(),
 			"connected": m.your != nil && m.your.connected(),
 		},
-		"note": "sessions lists tasks open in this Agent run; profiles lists the browser profiles on this computer with the tasks and sites used in each. A profile keeps its sign-ins: pass the same profile to browser_runner_start (for example the person's name) to continue signed in, even from a new conversation. Any task listed can be reopened with browser_runner_start and its task_id. saved_logins are sign-ins kept on this computer (names, sites, masked usernames; never passwords): fill them with action=fill_secret. your_chrome.ready means the user's own Chrome is open to Remote Arc (browser=your_chrome works without setup); connected means Remote Arc is attached to it now.",
+		"note": "sessions lists tasks open in this Agent run; profiles lists the browser profiles on this computer with the tasks and sites used in each. A profile keeps its sign-ins: pass the same profile to browser_runner_start (for example the person's name) to continue signed in, even from a new conversation. Any task listed can be reopened with browser_runner_start and its task_id. saved_logins are sign-ins kept on this computer (names, sites, masked usernames; never passwords): fill them with action=fill_secret. your_chrome.ready means the user's own Chrome is open to RemoteArc (browser=your_chrome works without setup); connected means RemoteArc is attached to it now.",
 	}
 }
 
@@ -662,7 +662,7 @@ func (m *Manager) start(ctx context.Context, args map[string]any, p protocol.Pol
 	}
 	if s.cp.Browser == browserYourChrome {
 		out["browser"] = browserYourChrome
-		out["note"] = "This task runs in its own window of the user's Chrome, signed in as the user is. Chrome shows that it is being controlled while Remote Arc is connected. Closing the task closes only its window's tab."
+		out["note"] = "This task runs in its own window of the user's Chrome, signed in as the user is. Chrome shows that it is being controlled while RemoteArc is connected. Closing the task closes only its window's tab."
 	} else {
 		out["browser"] = browserRunner
 	}
@@ -703,8 +703,7 @@ func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map
 	// target identifies what a submit acts on (form, control, fields), so
 	// one action is never sent twice under different idempotency keys.
 	target, targetLabel := "", ""
-	mayNavigate := false
-	kind := ""
+	mayNavigate, kind, viewOnly := false, "", false
 	if (req.Action == "click" || req.Action == "press") && req.Ref != "" {
 		frameID, e := s.refFrame(req.Ref)
 		if e != nil {
@@ -714,7 +713,7 @@ func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map
 		if e != nil {
 			return nil, e
 		}
-		mayNavigate, kind = found.MayNavigate, found.Kind
+		mayNavigate, kind, viewOnly = found.MayNavigate, found.Kind, found.ViewOnly
 		if req.Action == "click" && found.RequiresSubmit && effect != "submit" {
 			return nil, errors.New("SUBMIT_EFFECT_REQUIRED: this control may submit data. Use effect=submit and a stable idempotency_key; navigation/none cannot bypass the submit ledger.")
 		}
@@ -780,13 +779,13 @@ func (m *Manager) act(ctx context.Context, s *session, args map[string]any) (map
 		defer func() { s.ev.Lock(); s.submitting = false; s.ev.Unlock() }()
 	}
 	frameID, _ := s.refFrame(req.Ref)
-	_, domBefore, _ := s.domState(ctx, frameID)
+	domBefore := s.domMark(ctx, frameID)
 	mark := s.mark()
 	tracePhase(ctx, "dom_before")
 	out, dispatched, err := s.act(ctx, req)
 	navigated := false
 	if dispatched && s.live() {
-		navigated = s.settle(ctx, mark, frameID, domBefore, actPlan(req.Action, req.Key, effect, mayNavigate))
+		navigated = s.settle(ctx, mark, frameID, domBefore, actPlan(req.Action, req.Key, effect, mayNavigate, viewOnly))
 		// An action inside an embedded form changes that frame, not the page.
 		if frameID != "" && !navigated && effect != "none" {
 			s.settleFrame(ctx, frameID)
@@ -938,7 +937,7 @@ func (m *Manager) fillForm(ctx context.Context, s *session, args map[string]any)
 			break
 		}
 		frameID, _ := s.refFrame(step.Ref)
-		_, domBefore, _ := s.domState(ctx, frameID)
+		domBefore := s.domMark(ctx, frameID)
 		mark := s.mark()
 		out, dispatched, err := s.act(ctx, step)
 		rc := Receipt{Tool: "browser_runner_act", Action: step.Action, URL: safeURL(s.currentHref()), Outcome: "ok"}
@@ -973,7 +972,7 @@ func (m *Manager) fillForm(ctx context.Context, s *session, args map[string]any)
 	}
 	navigated := false
 	if s.live() {
-		_, domBefore, _ := s.domState(ctx, "")
+		domBefore := s.domMark(ctx, "")
 		navigated = s.settle(ctx, before, "", domBefore, settleField)
 		s.ev.Lock()
 		navigated = navigated || s.epoch != before.epoch
@@ -1014,7 +1013,7 @@ func (m *Manager) upload(ctx context.Context, s *session, args map[string]any, p
 	}
 	p = protocol.Normalize(p)
 	if len(p.WorkspaceRoots) == 0 && p.TaskWorkspaceRoot == "" {
-		return nil, errors.New("browser_runner uploads only from a Trusted Location. Ask the user to add the folder that holds the document on this device in Remote Arc.")
+		return nil, errors.New("browser_runner uploads only from a Trusted Location. Ask the user to add the folder that holds the document on this device in RemoteArc.")
 	}
 	raw := protocol.OptionalString(args, "path")
 	if raw == "" {
@@ -1026,7 +1025,7 @@ func (m *Manager) upload(ctx context.Context, s *session, args map[string]any, p
 	}
 	ref := protocol.OptionalString(args, "ref")
 	frameID, _ := s.refFrame(ref)
-	_, domBefore, _ := s.domState(ctx, frameID)
+	domBefore := s.domMark(ctx, frameID)
 	before := s.mark()
 	out, e := s.upload(ctx, snap, ref, original)
 	if e == nil && s.live() {

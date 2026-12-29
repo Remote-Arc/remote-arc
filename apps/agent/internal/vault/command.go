@@ -11,7 +11,7 @@ import (
 )
 
 // Usage is the help for `remotelink vault`.
-const Usage = `Remote Arc vault: sign-ins Browser Runner fills on this computer
+const Usage = `RemoteArc vault: sign-ins Browser Runner fills on this computer
 Usage:
   remotelink vault add <name> --site <url> [--site <url>...] [--username <user>]
       Save a sign-in. The password is asked for and not shown. It is filled

@@ -55,7 +55,7 @@ func load() (map[string]Entry, error) {
 	}
 	var m map[string]Entry
 	if e := json.Unmarshal(b, &m); e != nil {
-		return nil, errors.New("the Remote Arc vault file is unreadable")
+		return nil, errors.New("the RemoteArc vault file is unreadable")
 	}
 	if m == nil {
 		m = map[string]Entry{}

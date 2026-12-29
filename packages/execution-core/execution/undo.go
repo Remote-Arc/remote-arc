@@ -307,7 +307,7 @@ func restoreUndoSnapshot(s snapshot) (map[string]any, error) {
 	}
 	h, e := hashFile(m.Target)
 	if e != nil || h != m.Hash {
-		return nil, errors.New("The target file changed again after the Remote Arc edit. Automatic undo was refused to avoid overwriting newer work.")
+		return nil, errors.New("The target file changed again after the RemoteArc edit. Automatic undo was refused to avoid overwriting newer work.")
 	}
 	if m.Existed {
 		b, e := os.ReadFile(filepath.Join(s.Dir, "content.bin"))

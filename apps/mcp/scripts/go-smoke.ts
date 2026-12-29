@@ -66,7 +66,7 @@ try {
       assert.equal(reported.engine, "go");
       assert.equal(reported.name, "remotearc-local-mcp");
       assert.equal(reported.mode, mode);
-      assert.equal(reported.backend, "Remote Arc native execution core");
+      assert.equal(reported.backend, "RemoteArc native execution core");
       assert.equal(reported.desktop_commander, false);
       const file = path.join(home, mode + ".txt");
       await fs.writeFile(file, "original");

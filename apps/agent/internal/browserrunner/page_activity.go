@@ -190,7 +190,8 @@ func (s *session) quiet(ctx context.Context, mark navMark) bool {
 	}
 	busy := s.loading || s.activity.busy(mark.at, time.Now(), still, frames)
 	s.ev.Unlock()
-	// Asked while busy too: a new document's changes count from the first time.
+	// Asked while busy too. The quiet watcher starts with each document, so
+	// a new page is still only once it has not changed since it loaded.
 	idle, _, ok := s.domState(ctx, "")
 	return !busy && ok && idle >= still
 }

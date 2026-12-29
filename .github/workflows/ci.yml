@@ -160,7 +160,7 @@ jobs:
           retention-days: 3
 
   # A pull request that changes nothing these tests read skips them: they would
-  # hold one of the few Macs for about 25 minutes on every push. The export says
+  # hold one of the few Macs for over half an hour on every push. The export says
   # so in the commit's last line, from the pull request's own list of files
   # (scripts/ci-scope.mjs in the private repository). Anything else runs them:
   # `master`, a run by hand and a commit without that line.
@@ -168,8 +168,9 @@ jobs:
     if: >-
       ${{ !startsWith(github.ref, 'refs/heads/sync/') ||
       !contains(github.event.head_commit.message, fromJSON('"\nAgent-Tests: not needed"')) }}
-    # The Mac took 19 minutes before it also ran the way back.
-    timeout-minutes: 35
+    # The Mac took 32 and 34 minutes on 28 December 2026; one run had passed
+    # every test when 35 minutes stopped it in its last two steps.
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:

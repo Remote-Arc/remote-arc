@@ -169,13 +169,13 @@ func (a *Agent) desktopCall(ctx context.Context, tool string, args map[string]an
 		return a.Desktop.Call(ctx, tool, args, policy)
 	}
 	if !policy.OwnerUnlock {
-		return nil, errors.New("DESKTOP_UNLOCK_OWNER_ONLY: only the computer's owner can unlock it, from Live Desktop in the Remote Arc Dashboard.")
+		return nil, errors.New("DESKTOP_UNLOCK_OWNER_ONLY: only the computer's owner can unlock it, from Live Desktop in the RemoteArc Dashboard.")
 	}
 	if action, _ := args["action"].(string); isPowerAction(action) {
 		return a.desktopPower(ctx, a.powerOffer(), action, args)
 	}
 	if !a.desktopUnlockReady() {
-		return nil, errors.New("DESKTOP_UNSUPPORTED: this computer cannot be unlocked from Remote Arc. Unlock it at the computer.")
+		return nil, errors.New("DESKTOP_UNSUPPORTED: this computer cannot be unlocked from RemoteArc. Unlock it at the computer.")
 	}
 	if action, _ := args["action"].(string); action == "lock" {
 		wasLocked, err := a.Desktop.Lock(ctx)

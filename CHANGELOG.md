@@ -69,6 +69,10 @@ All notable changes to Remote Arc are documented here.
 - The Windows installer, its shortcuts, Installed apps and the app's window and tray now say RemoteArc, with our own icon and pictures. Updating replaces the old shortcuts and keeps your sign-in and settings.
 - If Windows doesn't let you install into the folder you chose, the installer tells you on that page and offers the default folder, instead of stopping at the first file.
 
+### Desktop app and Agent: called RemoteArc on your computer
+
+- Finder, the Dock, the menu bar and System Settings on a Mac, and Task Manager on Windows, now say RemoteArc for the app and the Agent, as the Agent does in a terminal and in its log.
+
 ### Desktop app: update in one click
 
 - When a new version is out, press Update now: the app downloads it, checks it and reopens on its own, while what runs on your computer keeps running. If you are in the middle of something, it waits for you to reopen it, and you can still download the installer yourself.

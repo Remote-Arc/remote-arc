@@ -36,7 +36,7 @@ var stableRelease = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 
 // Fetcher gets the signed Agent app of a release, so an Agent installed as a
 // bare binary (Homebrew, npm, the curl installer) can run its background
-// service from Remote Arc.app, which macOS names and draws as Remote Arc.
+// service from Remote Arc.app, which macOS names and draws as RemoteArc.
 type Fetcher struct {
 	HTTP *http.Client
 	Home string

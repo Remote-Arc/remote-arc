@@ -234,6 +234,13 @@ pub fn run() {
     if remote_arc_app_update::hands_over(install::current_bundle) {
         return;
     }
+    let mut context = tauri::generate_context!();
+    // The name in "About RemoteArc". It comes from `productName`, which stays
+    // the name of the app's file (docs/desktop-app.md, "The name macOS and
+    // Windows show"). Linux finds the app's own files by it.
+    if cfg!(target_os = "macos") {
+        context.package_info_mut().name = "RemoteArc".into();
+    }
     tauri::Builder::default()
         // First, so that a second launch hands over at once. On Windows and
         // Linux the sign-in callback starts the app again with the URL as an
@@ -363,6 +370,6 @@ pub fn run() {
             update::update_went_back,
             quit
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("RemoteArc failed to start");
 }

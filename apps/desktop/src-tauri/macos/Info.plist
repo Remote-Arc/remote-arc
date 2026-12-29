@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the Info.plist Tauri writes (tauri.conf.json: bundle.macOS).
+     The names in that one stay "Remote Arc", the name of the app's file, or
+     macOS does not use the RemoteArc in the .lproj folders beside this file.
+     docs/desktop-app.md, "The name macOS and Windows show", says why. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>LSHasLocalizedDisplayName</key>
+  <true/>
+</dict>
+</plist>

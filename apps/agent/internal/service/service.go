@@ -234,7 +234,7 @@ func (c *Controller) Status(ctx context.Context) Status {
 }
 
 // preferApp points a bare macOS Agent at the signed Agent app of its version,
-// when one is published, so the service runs as Remote Arc.
+// when one is published, so the service runs as RemoteArc.
 func (c *Controller) preferApp(ctx context.Context) {
 	if c.Platform != "darwin" || c.FetchApp == nil || macapp.EnclosingApp(c.Executable) != "" {
 		return
@@ -261,7 +261,7 @@ func (c *Controller) installBinary() (Registration, error) {
 	}
 	if c.Platform == "darwin" && macapp.EnclosingApp(source) != "" {
 		// A signed Agent app (from the desktop app or a macOS update) is kept
-		// whole, so launchd runs it as Remote Arc rather than as a bare binary.
+		// whole, so launchd runs it as RemoteArc rather than as a bare binary.
 		if binary, e = macapp.Install(filepath.Dir(binary), source); e != nil {
 			return Registration{}, e
 		}
@@ -370,7 +370,7 @@ func (c *Controller) Enable(ctx context.Context) (Status, error) {
 			}
 		}
 		// Login Items in System Settings shows the job under the app it is
-		// associated with, so the Agent app lists it as Remote Arc.
+		// associated with, so the Agent app lists it as RemoteArc.
 		associated := ""
 		if macapp.EnclosingApp(reg.Binary) != "" {
 			associated = `<key>AssociatedBundleIdentifiers</key><array><string>` + Label + `</string></array>`

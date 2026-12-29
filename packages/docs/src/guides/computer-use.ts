@@ -48,8 +48,8 @@ export const computerUseSections: DocSection[] = [
           zh: "在 Windows 10（1607 或更高版本）、Windows 11、Mac，或登录在 X11（Xorg）会话下的 Linux 电脑上，把 RemoteArc Agent 更新到最新版本。暂不支持 Wayland 会话。",
         },
         {
-          en: "On a Mac, the first time the AI looks at the screen macOS asks to allow the Agent. In System Settings, Privacy & Security, turn on Remote Arc under Screen & System Audio Recording and under Accessibility; Agents before 0.8.1 appear there as remotelink. Until both are on, the AI is told which one is missing.",
-          zh: "在 Mac 上，AI 第一次查看屏幕时，macOS 会请求允许 Agent。在“系统设置”>“隐私与安全性”中，在“屏幕与系统录音”和“辅助功能”下打开 Remote Arc（0.8.1 之前的 Agent 显示为 remotelink）。两项都打开之前，AI 会收到缺少哪一项的提示。",
+          en: "On a Mac, the first time the AI looks at the screen macOS asks to allow the Agent. In System Settings, Privacy & Security, turn on RemoteArc under Screen & System Audio Recording and under Accessibility; an older Agent appears there as Remote Arc or remotelink. Until both are on, the AI is told which one is missing.",
+          zh: "在 Mac 上，AI 第一次查看屏幕时，macOS 会请求允许 Agent。在“系统设置”>“隐私与安全性”中，在“屏幕与系统录音”和“辅助功能”下打开 RemoteArc（旧版 Agent 显示为 Remote Arc 或 remotelink）。两项都打开之前，AI 会收到缺少哪一项的提示。",
         },
         {
           en: "In the Dashboard, open Devices, choose the computer and turn on Desktop control. The Edit files and Full access presets also turn it on, and Read only turns it off, until you have set it yourself. After that, a preset leaves it as you set it.",

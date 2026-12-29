@@ -16,7 +16,7 @@ import (
 // Bundle is the folder name of the macOS app the Agent runs from. macOS
 // names and draws a process by its app bundle in System Settings (Screen
 // Recording, Accessibility, Login Items), so an Agent run from this signed
-// bundle shows as Remote Arc with its icon instead of a bare "remotelink".
+// bundle shows as RemoteArc with its icon instead of a bare "remotelink".
 // The bundle identifier is BundleID, which also names the launchd job.
 const Bundle = "Remote Arc.app"
 

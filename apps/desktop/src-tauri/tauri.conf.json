@@ -30,7 +30,12 @@
     "targets": "all",
     "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
     "macOS": {
-      "minimumSystemVersion": "13.0"
+      "minimumSystemVersion": "13.0",
+      "infoPlist": "macos/Info.plist",
+      "files": {
+        "Resources/en.lproj": "macos/en.lproj",
+        "Resources/zh-Hans.lproj": "macos/zh-Hans.lproj"
+      }
     },
     "windows": {
       "nsis": {

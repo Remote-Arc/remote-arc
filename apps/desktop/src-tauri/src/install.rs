@@ -32,7 +32,8 @@ fn volume_of(path: &Path) -> Option<PathBuf> {
 
 /// The mounted disk image this app came from: the volume it runs from, or,
 /// for a translocated copy, a volume holding the same app beside an
-/// Applications link, as the Remote Arc disk image does.
+/// Applications link, as our disk image does. Its name does not matter: it was
+/// Remote Arc up to 0.9.9 and is RemoteArc now.
 fn disk_image_volume(bundle: &Path) -> Option<PathBuf> {
     if let Some(volume) = volume_of(bundle) {
         return Some(volume);
@@ -154,8 +155,8 @@ mod tests {
     #[test]
     fn finds_the_volume_of_a_path_under_volumes() {
         assert_eq!(
-            volume_of(Path::new("/Volumes/Remote Arc/Remote Arc.app")),
-            Some(PathBuf::from("/Volumes/Remote Arc"))
+            volume_of(Path::new("/Volumes/RemoteArc/Remote Arc.app")),
+            Some(PathBuf::from("/Volumes/RemoteArc"))
         );
         assert_eq!(volume_of(Path::new("/Applications/Remote Arc.app")), None);
         assert_eq!(volume_of(Path::new("/Volumes")), None);

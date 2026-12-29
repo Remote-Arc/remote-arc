@@ -48,7 +48,7 @@ pub fn parse_pairing_line(line: &str) -> Option<PairingCode> {
 
 /// The Agent bundled with the app. A macOS release carries it as its own
 /// signed app, Contents/Library/Helpers/Remote Arc.app, so macOS names it
-/// Remote Arc with the app's icon when it asks for permissions; a development
+/// RemoteArc with the app's icon when it asks for permissions; a development
 /// build and Windows keep it beside the app's executable.
 pub fn bundled_agent() -> Option<PathBuf> {
     let executable = std::env::current_exe().ok()?;

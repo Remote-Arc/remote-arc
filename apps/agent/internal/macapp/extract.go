@@ -14,7 +14,7 @@ import (
 )
 
 // A macOS Agent that runs from its signed app (Bundle) updates to
-// the signed app of the new release, so macOS keeps naming it Remote Arc and
+// the signed app of the new release, so macOS keeps naming it RemoteArc and
 // keeps its permissions. publish-desktop-macos.yml publishes that app as a zip
 // with its checksum in macos-agent.json, beside the release's other files.
 const (

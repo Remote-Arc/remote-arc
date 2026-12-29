@@ -101,8 +101,9 @@ the old black-gold and navy themes.
 - **Name.** Write **RemoteArc** as one word everywhere: titles, metadata,
   store listings, the wordmark, interface text, docs and the copyright line.
   Keep "Remote Arc" only where text names what another program shows today
-  (the Mac app in System Settings and the disk image, the Slack bot) until that
-  app is renamed, and in past release notes. Products are named Remote MCP,
+  (the Slack bot) until that app is renamed, for the desktop app's file and
+  folder (`docs/desktop-app.md`, "The name macOS and Windows show"), and in
+  past release notes. Products are named Remote MCP,
   Agent Orchestration, Arc, Live Desktop and RemoteArc Browser.
 - **Sky** (`#0284c7` on light, `#38bdf8` / `#7dd3fc` on dark) is the brand
   colour. Use it for links, focus, selection and small highlights, not for big

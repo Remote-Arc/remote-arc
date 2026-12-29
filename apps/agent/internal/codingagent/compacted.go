@@ -15,7 +15,8 @@ import (
 // be one more reply to the person about nothing. Where it comes too late, the
 // Relay hears AGENT_TURN_OVER and tells the agent with its next turn.
 //
-// Codex takes it as a message that joins its turn. Claude Code asks for it: its
+// Codex takes it as a message that joins its turn, and so do those of the programs that
+// speak ACP that have a way for one (acp.go). Claude Code asks for it: its
 // SessionStart hook, matched on "compact", waits for this Agent's answer
 // (checked with 2.1.83 to 2.1.358).
 

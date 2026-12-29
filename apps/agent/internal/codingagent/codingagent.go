@@ -75,6 +75,8 @@ type session struct {
 	gone     chan struct{}   // closed once its process has ended
 	letGo    func()          // its process no longer ends with this Agent
 	opening  bool            // the Relay does not know it yet, so it hears nothing of it
+	within   time.Duration   // how long it may take to open, where it is not openWithin
+	secrets  []string        // keys that must not come back in what it prints as errors
 }
 
 func (s *session) next() int { return s.base + len(s.lines) }
@@ -86,6 +88,7 @@ type Manager struct {
 	starting int // places taken by sessions that are being opened (room.go)
 	opens    int // how many were opened
 	events   chan Event
+	looks    chan struct{}            // programs that are only looked at (acp_look.go)
 	pace     time.Duration            // between two pushes of a session (pace.go)
 	follows  atomic.Pointer[Followed] // runs that a page shows now (draft.go)
 	// Command makes the process for an agent; tests replace it.
@@ -96,7 +99,7 @@ type Manager struct {
 }
 
 func New() *Manager {
-	m := &Manager{sessions: map[string]*session{}, events: make(chan Event, eventsBuffer), pace: pushEvery, Command: exec.Command, Now: time.Now, Hold: heldByNobody}
+	m := &Manager{sessions: map[string]*session{}, looks: make(chan struct{}, acpLooks), events: make(chan Event, eventsBuffer), pace: pushEvery, Command: exec.Command, Now: time.Now, Hold: heldByNobody}
 	go m.janitor()
 	return m
 }
@@ -138,6 +141,9 @@ func (m *Manager) Call(tool string, args map[string]any, p protocol.Policy) (any
 }
 
 func (m *Manager) start(args map[string]any, p protocol.Policy) (any, error) {
+	if args["look"] == true {
+		return m.acpLook(args, p)
+	}
 	tag, prompt, model := str(args, "tag"), str(args, "prompt"), str(args, "model")
 	if !runTag.MatchString(tag) {
 		return nil, errors.New("agent_session_start needs a run tag")
@@ -163,8 +169,10 @@ func (m *Manager) start(args map[string]any, p protocol.Policy) (any, error) {
 		agent, err = m.claudeStart(args, id)
 	case "codex":
 		agent, err = m.codexStart(args, cwd)
+	case "acp":
+		agent, err = m.acpStart(args, cwd, p)
 	default:
-		return nil, fmt.Errorf("agent_session_start runs Claude Code and Codex, not %q", name)
+		return nil, fmt.Errorf("agent_session_start runs Claude Code, Codex and agents that speak ACP, not %q", name)
 	}
 	if err != nil {
 		return nil, err
@@ -176,19 +184,10 @@ func (m *Manager) start(args map[string]any, p protocol.Policy) (any, error) {
 		agent.servers.remove()
 		return nil, err
 	}
-	stdin, stdout, stderr, err := agent.launch()
-	if err != nil {
-		place(nil)
-		agent.servers.remove()
+	s := &session{id: id, tag: tag, keep: args["keep_open"] == true}
+	if err = m.run(s, agent, place); err != nil {
 		return nil, err
 	}
-	s := &session{id: id, tag: tag, servers: agent.servers, cmd: agent.cmd, stdin: stdin, lastActive: m.Now(), gone: make(chan struct{}), keep: args["keep_open"] == true}
-	s.speaker, s.opening = agent.speaker(&s.activity), true
-	place(s)
-	s.readers.Add(2)
-	go func() { defer s.readers.Done(); m.readOut(s, stdout) }()
-	go func() { defer s.readers.Done(); m.readErr(s, stderr) }()
-	go m.wait(s)
 	if err = m.write(s, s.speaker.opening()...); err == nil {
 		_, err = m.say(s, first)
 	}
@@ -196,43 +195,6 @@ func (m *Manager) start(args map[string]any, p protocol.Policy) (any, error) {
 		return nil, err
 	}
 	return map[string]any{"session": s.id, "pid": agent.cmd.Process.Pid}, nil
-}
-
-// opened waits until the agent has its conversation. One that cannot is ended,
-// and the Relay hears it from this call alone: it then runs the turn as a
-// process of its own, as before there were sessions. unsaid is why it could not
-// even be spoken to: mostly it has ended by then, and its last words say why.
-func (m *Manager) opened(s *session, opened <-chan error, unsaid error) (err error) {
-	wait := openWithin
-	if unsaid != nil {
-		opened, wait = nil, endsWithin
-	}
-	if opened != nil || unsaid != nil {
-		select {
-		case err = <-opened:
-		case <-s.gone:
-			s.mu.Lock()
-			err = fmt.Errorf("it ended with %d. %s", s.exitCode, s.stderr)
-			s.mu.Unlock()
-		case <-time.After(wait):
-			if err = unsaid; err == nil {
-				err = errors.New("it did not answer")
-			}
-		}
-	}
-	if err != nil {
-		m.mu.Lock()
-		delete(m.sessions, s.id)
-		m.mu.Unlock()
-		terminateTree(s.cmd)
-		return fmt.Errorf("AGENT_SESSION_UNAVAILABLE: this agent cannot hold a session open here: %w", err)
-	}
-	s.mu.Lock()
-	s.opening = false
-	told := s.told
-	s.mu.Unlock()
-	m.flush(s, told)
-	return nil
 }
 
 func (m *Manager) get(args map[string]any) (*session, error) {
@@ -274,7 +236,7 @@ func (m *Manager) input(args map[string]any) (any, error) {
 		if state, err = m.say(s, in); in.id != "" {
 			out["message_id"], out["state"] = in.id, state
 		}
-	case str(args, "request_id") != "":
+	case str(args, "request_id") != "" || args["call"] != nil:
 		err = m.tell(s, func() ([]any, error) { return s.speaker.answer(args) })
 	case args["interrupt"] == true:
 		err = m.tell(s, func() ([]any, error) { return s.speaker.interrupt(), nil })
@@ -387,7 +349,7 @@ func (m *Manager) readErr(s *session, errOut io.Reader) {
 		n, err := errOut.Read(buf)
 		if n > 0 {
 			s.mu.Lock()
-			s.stderr += string(buf[:n])
+			s.stderr = s.withoutSecrets(s.stderr + string(buf[:n]))
 			if len(s.stderr) > stderrKeep {
 				s.stderr = s.stderr[len(s.stderr)-stderrKeep:]
 			}

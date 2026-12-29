@@ -40,6 +40,14 @@ func quicker(t *testing.T, limit time.Duration) {
 	patience, scriptLimit = limit, limit
 }
 
+// quickerScripts shortens only how long a script may take: a way that works
+// keeps its usual time, however slow the computer.
+func quickerScripts(t *testing.T, limit time.Duration) {
+	usual := scriptLimit
+	t.Cleanup(func() { scriptLimit = usual })
+	scriptLimit = limit
+}
+
 func TestTheProxyInTheSettingsIsUsed(t *testing.T) {
 	w := newWorld(t)
 	w.setting.Proxy = proxy
@@ -325,7 +333,10 @@ func TestAnExceptionInTheSettingsGoesStraight(t *testing.T) {
 }
 
 func TestWhenNothingWorksTheProxyStaysFirst(t *testing.T) {
-	quicker(t, 100*time.Millisecond)
+	// The slow proxy below takes half as long again as a way may: too slow
+	// without more time, and with twice the time, room to spare on a slow
+	// computer for the rest of the connection.
+	quicker(t, time.Second)
 	w := newWorld(t)
 	w.setting.Proxy = proxy
 	w.behind[service] = w.names[service] // only a proxy gets out of here
@@ -339,7 +350,7 @@ func TestWhenNothingWorksTheProxyStaysFirst(t *testing.T) {
 	}
 	// A proxy that is only slow gets more time once nothing has worked.
 	w.serve(proxy, func(conn net.Conn, target string) {
-		time.Sleep(150 * time.Millisecond)
+		time.Sleep(patience * 3 / 2)
 		w.passesOn(conn, target)
 	})
 	for range 2 {
@@ -354,9 +365,11 @@ func TestWhenNothingWorksTheProxyStaysFirst(t *testing.T) {
 // for a way that says nothing would then only make the Agent late for the calls
 // that the Relay holds.
 func TestOnlyASlowNetworkGetsMoreTime(t *testing.T) {
-	quicker(t, 50*time.Millisecond)
+	// Long enough that a way refused at once is never taken for one that
+	// ran out of time on a slow computer.
+	quicker(t, 250*time.Millisecond)
 	longer := longest
-	longest = 50 * time.Millisecond
+	longest = 250 * time.Millisecond
 	t.Cleanup(func() { longest = longer })
 	for name, fails := range map[string]func(w *world, r *Router) error{
 		"the main connection": func(w *world, r *Router) error { _, err := w.line(r); return err },
@@ -412,7 +425,9 @@ func TestThisComputerIsNeverBehindAProxy(t *testing.T) {
 }
 
 func TestAScriptSaysWhichProxy(t *testing.T) {
-	quicker(t, 200*time.Millisecond)
+	// Only a script that never answers needs a short limit. A proxy given
+	// 200 ms was left for the way straight out on a slow Windows.
+	quickerScripts(t, 200*time.Millisecond)
 	const script = "http://company.test/proxy.pac"
 	for _, c := range []struct {
 		name, manual string

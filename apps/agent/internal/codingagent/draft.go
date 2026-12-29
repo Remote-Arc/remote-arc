@@ -57,6 +57,7 @@ type draft struct {
 	open     bool    // it is being written
 	begun    bool    // with the line just heard
 	after    int     // how many lines came before
+	lines    int     // how many lines there are, but for those of the line just heard
 	full     bool    // too long to go on with
 	printed  bool    // the line just heard has it whole
 	sent     int     // how much of text went out
@@ -103,7 +104,7 @@ func (d *draft) kept(lines int) {
 	if d.begun {
 		d.after = lines
 	}
-	d.begun, d.printed = false, false
+	d.begun, d.printed, d.lines = false, false, lines
 }
 
 // follow hears whether a page shows the run, and what it thinks. One that begins to

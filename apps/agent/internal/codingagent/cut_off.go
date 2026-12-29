@@ -58,6 +58,9 @@ func (m *Manager) wait(s *session) {
 	}
 	s.mu.Lock()
 	s.told = true
+	if c, ok := s.speaker.(*acp); ok {
+		s.keepLocked(c.lines.left(nil)...)
+	}
 	s.keepLocked(s.untakenLocked()...)
 	s.mu.Unlock()
 	m.flush(s, true)

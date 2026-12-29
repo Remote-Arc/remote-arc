@@ -78,8 +78,10 @@ func codexAppFolders(local string) []string {
 // findAgent returns the program to start for a coding agent. Unfound, it
 // returns the name itself, and starting it reports that the agent is not
 // installed.
-func findAgent(name string) string {
-	for _, folder := range searchFolders() {
+func findAgent(name string) string { return findIn(searchFolders(), name) }
+
+func findIn(folders []string, name string) string {
+	for _, folder := range folders {
 		if !filepath.IsAbs(folder) {
 			continue // never a program from the folder it is started in
 		}
@@ -92,7 +94,13 @@ func findAgent(name string) string {
 
 // agentCommand is a coding agent's command, with the folders it was looked for in on its PATH.
 func (m *Manager) agentCommand(name string, args ...string) *exec.Cmd {
-	cmd := m.Command(findAgent(name), args...)
-	cmd.Env = withEnv(cmd, "PATH", strings.Join(searchFolders(), string(os.PathListSeparator)))
+	return m.agentCommandIn(nil, name, args...)
+}
+
+// agentCommandIn looks in more folders, before those.
+func (m *Manager) agentCommandIn(more []string, name string, args ...string) *exec.Cmd {
+	folders := append(more, searchFolders()...)
+	cmd := m.Command(findIn(folders, name), args...)
+	cmd.Env = withEnv(cmd, "PATH", strings.Join(folders, string(os.PathListSeparator)))
 	return cmd
 }

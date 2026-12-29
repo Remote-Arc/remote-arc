@@ -154,7 +154,7 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 			capabilities = append(capabilities, "one_time_secret_v1", "remembered_secret_v1")
 		}
 		if a.agentSessionsReady() {
-			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability, codingagent.ServersCapability, codingagent.KeepCapability, codingagent.MessagesCapability, codingagent.CodexCapability, codingagent.DraftsCapability)
+			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability, codingagent.ServersCapability, codingagent.KeepCapability, codingagent.MessagesCapability, codingagent.CodexCapability, codingagent.ACPCapability, codingagent.DraftsCapability)
 		}
 		if a.remoteUpdateReady() {
 			capabilities = append(capabilities, "agent_update_v1")

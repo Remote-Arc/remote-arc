@@ -4,18 +4,37 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Phone app: a new first page
+
+- Before you sign in, the first page shows what RemoteArc does. Continue with Apple, Google or email from there, and that one opens at once.
+
+### Phone app: a clearer start
+
+- Before your first computer, Overview is one short page: send its download link from there, and the computer appears by itself once it is signed in. You can ask Arc right away, without a computer.
+- Pages with nothing on them yet say what they are for and what to do next, and a page that cannot load says whether it is your connection or us.
+
 ### Phone app: your leads and agents on one page
 
 - Agents lists your leads, projects, groups and agents, and says first which of them wait for you. The lead you spoke with last opens at once, and one tap shows its team.
 - You can start a new agent without choosing a folder first: it works in a RemoteArc folder of its own. Any other folder is still one tap away.
 - The message box shows which AI and model your lead runs on. Choose another model there and the lead keeps it, from its next turn on.
 - Send your lead or an agent a photo without writing a word. In the conversation you see the photo itself, and a tap opens it.
+- Choose which AI leads a new conversation. More AIs than Claude Code, Codex and Antigravity can be there; the app lists what your account offers.
+- On a computer without an AI, the app shows which you can add and installs and signs one in from your phone.
 - A photo or file you send while your lead works waits in the conversation, goes out when it finishes its step, and can be taken back until then.
 
 ### Phone app: Arc's friends
 
 - Friends, in the menu, are Arc's helpers. Each is good at one thing and has a face of its own. Add one with a tap, or change its name, face and how it works.
 - In a chat with Arc, type @ to call a friend. Each one answers under its own name and face.
+
+### Desktop and phone apps: Arc remembers by itself
+
+- Arc remembers what the names you use mean, what you are working on and how you like things done. A line under its answer says what it remembered, updated or forgot, and Undo takes it back.
+
+### Desktop and phone apps: what Arc remembers
+
+- Memory, in Settings, shows everything Arc remembers about you. Add, change or remove something there, forget everything, or turn memory off.
 
 ### Desktop app: Arc's friends
 

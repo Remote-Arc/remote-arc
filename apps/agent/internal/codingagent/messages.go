@@ -47,10 +47,11 @@ type incoming struct {
 	turn     int
 	echo     bool // its receipt says the words again
 	aside    bool // what it forgot as it shortened the conversation (compacted.go)
+	later    bool // it waits for the end of the turn, also where it could join it (acp_talk.go)
 }
 
 func incomingMessage(args map[string]any, words string) (in incoming, err error) {
-	in = incoming{id: str(args, "message_id"), text: str(args, words), echo: args["echo"] == true, aside: args["after_compaction"] == true}
+	in = incoming{id: str(args, "message_id"), text: str(args, words), echo: args["echo"] == true, aside: args["after_compaction"] == true, later: args["after_turn"] == true}
 	if in.id != "" && !uuid.MatchString(in.id) {
 		return in, errors.New("message_id must be a UUID in lower case")
 	}
@@ -74,6 +75,7 @@ type sentMessage struct {
 	taken    bool // and reads it
 	aside    bool // belongs to the turn at work: never begins one
 	kept     bool // is in the conversation, but perhaps not looked at yet
+	later    bool // begins a turn, and joins none
 }
 
 // receipt is a line of this Agent's own among those the session prints: its
@@ -161,7 +163,7 @@ func (m *Manager) say(s *session, in incoming) (state string, err error) {
 	} else if in.turn > 0 && (in.turn < a.turn || a.over) {
 		return "", errTurnOver
 	}
-	sent = &sentMessage{id: in.id, followed: in.id != "", text: in.text, echo: in.echo}
+	sent = &sentMessage{id: in.id, followed: in.id != "", text: in.text, echo: in.echo, later: in.later}
 	if !sent.followed {
 		sent.id = newMessageID()
 	}

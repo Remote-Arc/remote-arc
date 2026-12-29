@@ -14,7 +14,7 @@ import (
 func TestAgentSessionsFollowTerminalMode(t *testing.T) {
 	a := secretAgent(t, "managed")
 	hello := a.hello(context.Background())
-	capabilities := []string{"agent_session_v1", "agent_session_account_v1", "agent_session_servers_v1", "agent_session_keep_v1", "agent_session_messages_v1", "agent_session_codex_v1", "agent_session_drafts_v1"}
+	capabilities := []string{"agent_session_v1", "agent_session_account_v1", "agent_session_servers_v1", "agent_session_keep_v1", "agent_session_messages_v1", "agent_session_codex_v1", "agent_session_acp_v1", "agent_session_drafts_v1"}
 	if !slices.Contains(hello["tools"].([]string), "agent_session_start") {
 		t.Fatal("a terminal-mode Agent advertises its sessions")
 	}

@@ -65,7 +65,12 @@ func loopback(host string) bool {
 type offeredServer struct {
 	name, address, token string
 	allow                []string
+	// as is what a program that speaks ACP is told it is called. It reads servers of the
+	// person's and the project's too, and one of those with our name would pass for ours.
+	as string
 }
+
+var serverAs = regexp.MustCompile(`^` + agentsServerName + `_[0-9a-f]{8}$`)
 
 func (o offeredServer) headers() map[string]string {
 	return map[string]string{"Authorization": "Bearer " + o.token}
@@ -78,7 +83,7 @@ func offeredServers(args map[string]any) (out []offeredServer, err error) {
 		if !ok {
 			return nil, errors.New("agent_session_start needs the desktop server's https address and its token")
 		}
-		out = append(out, offeredServer{desktopServerName, address, token, []string{desktopLook}})
+		out = append(out, offeredServer{name: desktopServerName, address: address, token: token, allow: []string{desktopLook}, as: desktopServerName})
 	}
 	offers, ok := args["servers"].([]any)
 	if _, present := args["servers"]; present && !ok {
@@ -100,7 +105,13 @@ func offeredServers(args map[string]any) (out []offeredServer, err error) {
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, offeredServer{agentsServerName, address, token, allow})
+		as := agentsServerName
+		if asked, there := offer["as"]; there {
+			if as, _ = asked.(string); !serverAs.MatchString(as) {
+				return nil, errors.New("the server's other name is " + agentsServerName + "_ and 8 hex digits")
+			}
+		}
+		out = append(out, offeredServer{agentsServerName, address, token, allow, as})
 	}
 	return out, nil
 }

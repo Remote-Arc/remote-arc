@@ -22,6 +22,51 @@
     },
     {
       "platform": "darwin",
+      "agent": "opencode",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.opencode/bin:$PATH\"; export PATH; curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path"
+    },
+    {
+      "platform": "darwin",
+      "agent": "grok",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.grok/bin:$PATH\"; export PATH; curl -fsSL https://x.ai/cli/unified/install.sh | bash"
+    },
+    {
+      "platform": "darwin",
+      "agent": "muse",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; curl -fsSL https://dev.meta.ai/install.sh | bash"
+    },
+    {
+      "platform": "darwin",
+      "agent": "opencode-check",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.opencode/bin:$PATH\"; export PATH; echo @gitbin; command -v git; echo @git; git rev-parse --show-toplevel 2>/dev/null; echo @head; git rev-parse --verify --quiet HEAD 2>/dev/null; echo @incommit; git cat-file -e HEAD:./ 2>/dev/null && echo yes; echo @branch; git rev-parse --abbrev-ref HEAD 2>/dev/null; echo @bin; command -v opencode; echo @version; opencode --version 2>/dev/null; echo @end"
+    },
+    {
+      "platform": "darwin",
+      "agent": "opencode-sign-in",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.opencode/bin:$PATH\"; export PATH; opencode auth login"
+    },
+    {
+      "platform": "darwin",
+      "agent": "grok-check",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.grok/bin:$PATH\"; export PATH; echo @gitbin; command -v git; echo @git; git rev-parse --show-toplevel 2>/dev/null; echo @head; git rev-parse --verify --quiet HEAD 2>/dev/null; echo @incommit; git cat-file -e HEAD:./ 2>/dev/null && echo yes; echo @branch; git rev-parse --abbrev-ref HEAD 2>/dev/null; echo @bin; command -v grok; echo @version; grok --version 2>/dev/null; echo @end"
+    },
+    {
+      "platform": "darwin",
+      "agent": "grok-sign-in",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.grok/bin:$PATH\"; export PATH; grok login --device-auth"
+    },
+    {
+      "platform": "darwin",
+      "agent": "muse-check",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; echo @gitbin; command -v git; echo @git; git rev-parse --show-toplevel 2>/dev/null; echo @head; git rev-parse --verify --quiet HEAD 2>/dev/null; echo @incommit; git cat-file -e HEAD:./ 2>/dev/null && echo yes; echo @branch; git rev-parse --abbrev-ref HEAD 2>/dev/null; echo @bin; command -v muse; echo @version; muse --version 2>/dev/null; echo @end"
+    },
+    {
+      "platform": "darwin",
+      "agent": "muse-sign-in",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; muse login"
+    },
+    {
+      "platform": "darwin",
       "agent": "git-look",
       "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; p=$(pwd -P); h=$(cd \"$HOME\" 2>/dev/null && pwd -P); for d in / /Users /home /root \"$h\" \"$h/Desktop\" \"$h/Documents\" \"$h/Downloads\" \"$h/Pictures\" \"$h/Movies\" \"$h/Music\" \"$h/Videos\"; do if [ \"$p\" = \"$d\" ]; then echo @own; exit 0; fi; done; if [ \"$(dirname \"$p\")\" = /Volumes ]; then echo @own; exit 0; fi; if git rev-parse --verify -q HEAD >/dev/null 2>&1; then echo @done; exit 0; fi; find . \\( -name .git -o -name node_modules -o -name .venv -o -name venv -o -name __pycache__ \\) -prune -o -type f -ls 2>/dev/null | awk '{n++; s+=$7; if(n>5000||s>500000000){big=1; exit}} END{print big?\"@big\":\"@ok\"}'"
     },
@@ -57,6 +102,51 @@
     },
     {
       "platform": "linux",
+      "agent": "opencode",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.opencode/bin:$PATH\"; export PATH; curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path"
+    },
+    {
+      "platform": "linux",
+      "agent": "grok",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.grok/bin:$PATH\"; export PATH; curl -fsSL https://x.ai/cli/unified/install.sh | bash"
+    },
+    {
+      "platform": "linux",
+      "agent": "muse",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; curl -fsSL https://dev.meta.ai/install.sh | bash"
+    },
+    {
+      "platform": "linux",
+      "agent": "opencode-check",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.opencode/bin:$PATH\"; export PATH; echo @gitbin; command -v git; echo @git; git rev-parse --show-toplevel 2>/dev/null; echo @head; git rev-parse --verify --quiet HEAD 2>/dev/null; echo @incommit; git cat-file -e HEAD:./ 2>/dev/null && echo yes; echo @branch; git rev-parse --abbrev-ref HEAD 2>/dev/null; echo @bin; command -v opencode; echo @version; opencode --version 2>/dev/null; echo @end"
+    },
+    {
+      "platform": "linux",
+      "agent": "opencode-sign-in",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.opencode/bin:$PATH\"; export PATH; opencode auth login"
+    },
+    {
+      "platform": "linux",
+      "agent": "grok-check",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.grok/bin:$PATH\"; export PATH; echo @gitbin; command -v git; echo @git; git rev-parse --show-toplevel 2>/dev/null; echo @head; git rev-parse --verify --quiet HEAD 2>/dev/null; echo @incommit; git cat-file -e HEAD:./ 2>/dev/null && echo yes; echo @branch; git rev-parse --abbrev-ref HEAD 2>/dev/null; echo @bin; command -v grok; echo @version; grok --version 2>/dev/null; echo @end"
+    },
+    {
+      "platform": "linux",
+      "agent": "grok-sign-in",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; PATH=\"$HOME/.grok/bin:$PATH\"; export PATH; grok login --device-auth"
+    },
+    {
+      "platform": "linux",
+      "agent": "muse-check",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; echo @gitbin; command -v git; echo @git; git rev-parse --show-toplevel 2>/dev/null; echo @head; git rev-parse --verify --quiet HEAD 2>/dev/null; echo @incommit; git cat-file -e HEAD:./ 2>/dev/null && echo yes; echo @branch; git rev-parse --abbrev-ref HEAD 2>/dev/null; echo @bin; command -v muse; echo @version; muse --version 2>/dev/null; echo @end"
+    },
+    {
+      "platform": "linux",
+      "agent": "muse-sign-in",
+      "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; muse login"
+    },
+    {
+      "platform": "linux",
       "agent": "git-look",
       "command": "for d in \"$HOME\"/.nvm/versions/node/*/bin; do [ -d \"$d\" ] && PATH=\"$d:$PATH\"; done; PATH=\"$HOME/.local/bin:$HOME/.claude/local:$HOME/.npm-global/bin:$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$HOME/.remote-arc/node/bin:$PATH\"; export PATH; p=$(pwd -P); h=$(cd \"$HOME\" 2>/dev/null && pwd -P); for d in / /Users /home /root \"$h\" \"$h/Desktop\" \"$h/Documents\" \"$h/Downloads\" \"$h/Pictures\" \"$h/Movies\" \"$h/Music\" \"$h/Videos\"; do if [ \"$p\" = \"$d\" ]; then echo @own; exit 0; fi; done; if [ \"$(dirname \"$p\")\" = /Volumes ]; then echo @own; exit 0; fi; if git rev-parse --verify -q HEAD >/dev/null 2>&1; then echo @done; exit 0; fi; find . \\( -name .git -o -name node_modules -o -name .venv -o -name venv -o -name __pycache__ \\) -prune -o -type f -ls 2>/dev/null | awk '{n++; s+=$7; if(n>5000||s>500000000){big=1; exit}} END{print big?\"@big\":\"@ok\"}'"
     },
@@ -89,6 +179,51 @@
       "platform": "win32",
       "agent": "antigravity",
       "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & (set \"PSModulePath=\" & powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://antigravity.google/cli/install.ps1 | iex\")"
+    },
+    {
+      "platform": "win32",
+      "agent": "opencode",
+      "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & set \"PATH=%USERPROFILE%\\.opencode\\bin;%PATH%\" && (where node >nul 2>nul || (set \"PSModulePath=\" & powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand JABFAHIAcgBvAHIAQQBjAHQAaQBvAG4AUAByAGUAZgBlAHIAZQBuAGMAZQAgAD0AIAAnAFMAdABvAHAAJwA7ACAAJABQAHIAbwBnAHIAZQBzAHMAUAByAGUAZgBlAHIAZQBuAGMAZQAgAD0AIAAnAFMAaQBsAGUAbgB0AGwAeQBDAG8AbgB0AGkAbgB1AGUAJwA7ACAAJABiAGEAcwBlACAAPQAgACcAaAB0AHQAcABzADoALwAvAG4AbwBkAGUAagBzAC4AbwByAGcALwBkAGkAcwB0AC8AbABhAHQAZQBzAHQALQB2ADIAMgAuAHgAJwA7ACAAJABhAHIAYwBoACAAPQAgAGkAZgAgACgAJABlAG4AdgA6AFAAUgBPAEMARQBTAFMATwBSAF8AQQBSAEMASABJAFQARQBDAFQAVQBSAEUAIAAtAGUAcQAgACcAQQBSAE0ANgA0ACcAKQAgAHsAIAAnAGEAcgBtADYANAAnACAAfQAgAGUAbABzAGUAIAB7ACAAJwB4ADYANAAnACAAfQA7ACAAJABsAGkAbgBlACAAPQAgACgAKABJAG4AdgBvAGsAZQAtAFcAZQBiAFIAZQBxAHUAZQBzAHQAIAAtAFUAcwBlAEIAYQBzAGkAYwBQAGEAcgBzAGkAbgBnACAAIgAkAGIAYQBzAGUALwBTAEgAQQBTAFUATQBTADIANQA2AC4AdAB4AHQAIgApAC4AQwBvAG4AdABlAG4AdAAgAC0AcwBwAGwAaQB0ACAAIgBgAG4AIgAgAHwAIABXAGgAZQByAGUALQBPAGIAagBlAGMAdAAgAHsAIAAkAF8AIAAtAG0AYQB0AGMAaAAgACIAbgBvAGQAZQAtAHYAWwAwAC0AOQAuAF0AKwAtAHcAaQBuAC0AJABhAHIAYwBoAFwALgB6AGkAcAAkACIAIAB9ACAAfAAgAFMAZQBsAGUAYwB0AC0ATwBiAGoAZQBjAHQAIAAtAEYAaQByAHMAdAAgADEAKQAuAFQAcgBpAG0AKAApADsAIAAkAGgAYQBzAGgALAAgACQAZgBpAGwAZQAgAD0AIAAkAGwAaQBuAGUAIAAtAHMAcABsAGkAdAAgACcAXABzACsAJwA7ACAAaQBmACAAKABUAGUAcwB0AC0AUABhAHQAaAAgACIAJABlAG4AdgA6AEwATwBDAEEATABBAFAAUABEAEEAVABBAFwAUgBlAG0AbwB0AGUAQQByAGMAXABuAG8AZABlAC0AZABvAHcAbgBsAG8AYQBkACIAKQAgAHsAIABSAGUAbQBvAHYAZQAtAEkAdABlAG0AIAAiACQAZQBuAHYAOgBMAE8AQwBBAEwAQQBQAFAARABBAFQAQQBcAFIAZQBtAG8AdABlAEEAcgBjAFwAbgBvAGQAZQAtAGQAbwB3AG4AbABvAGEAZAAiACAALQBSAGUAYwB1AHIAcwBlACAALQBGAG8AcgBjAGUAIAB9ADsAIABOAGUAdwAtAEkAdABlAG0AIAAtAEkAdABlAG0AVAB5AHAAZQAgAEQAaQByAGUAYwB0AG8AcgB5ACAAIgAkAGUAbgB2ADoATABPAEMAQQBMAEEAUABQAEQAQQBUAEEAXABSAGUAbQBvAHQAZQBBAHIAYwBcAG4AbwBkAGUALQBkAG8AdwBuAGwAbwBhAGQAIgAgAC0ARgBvAHIAYwBlACAAfAAgAE8AdQB0AC0ATgB1AGwAbAA7ACAAJAB6AGkAcAAgAD0AIABKAG8AaQBuAC0AUABhAHQAaAAgACIAJABlAG4AdgA6AEwATwBDAEEATABBAFAAUABEAEEAVABBAFwAUgBlAG0AbwB0AGUAQQByAGMAXABuAG8AZABlAC0AZABvAHcAbgBsAG8AYQBkACIAIAAkAGYAaQBsAGUAOwAgAEkAbgB2AG8AawBlAC0AVwBlAGIAUgBlAHEAdQBlAHMAdAAgAC0AVQBzAGUAQgBhAHMAaQBjAFAAYQByAHMAaQBuAGcAIAAiACQAYgBhAHMAZQAvACQAZgBpAGwAZQAiACAALQBPAHUAdABGAGkAbABlACAAJAB6AGkAcAA7ACAAaQBmACAAKAAoAEcAZQB0AC0ARgBpAGwAZQBIAGEAcwBoACAAJAB6AGkAcAAgAC0AQQBsAGcAbwByAGkAdABoAG0AIABTAEgAQQAyADUANgApAC4ASABhAHMAaAAuAFQAbwBMAG8AdwBlAHIAKAApACAALQBuAGUAIAAkAGgAYQBzAGgAKQAgAHsAIAB0AGgAcgBvAHcAIAAnAFQAaABlACAATgBvAGQAZQAuAGoAcwAgAGQAbwB3AG4AbABvAGEAZAAgAGQAaQBkACAAbgBvAHQAIABtAGEAdABjAGgAIABpAHQAcwAgAGMAaABlAGMAawBzAHUAbQAuACcAIAB9ADsAIABFAHgAcABhAG4AZAAtAEEAcgBjAGgAaQB2AGUAIAAkAHoAaQBwACAAIgAkAGUAbgB2ADoATABPAEMAQQBMAEEAUABQAEQAQQBUAEEAXABSAGUAbQBvAHQAZQBBAHIAYwBcAG4AbwBkAGUALQBkAG8AdwBuAGwAbwBhAGQAIgA7ACAAaQBmACAAKABUAGUAcwB0AC0AUABhAHQAaAAgACIAJABlAG4AdgA6AEwATwBDAEEATABBAFAAUABEAEEAVABBAFwAUgBlAG0AbwB0AGUAQQByAGMAXABuAG8AZABlACIAKQAgAHsAIABSAGUAbQBvAHYAZQAtAEkAdABlAG0AIAAiACQAZQBuAHYAOgBMAE8AQwBBAEwAQQBQAFAARABBAFQAQQBcAFIAZQBtAG8AdABlAEEAcgBjAFwAbgBvAGQAZQAiACAALQBSAGUAYwB1AHIAcwBlACAALQBGAG8AcgBjAGUAIAB9ADsAIABNAG8AdgBlAC0ASQB0AGUAbQAgACgASgBvAGkAbgAtAFAAYQB0AGgAIAAiACQAZQBuAHYAOgBMAE8AQwBBAEwAQQBQAFAARABBAFQAQQBcAFIAZQBtAG8AdABlAEEAcgBjAFwAbgBvAGQAZQAtAGQAbwB3AG4AbABvAGEAZAAiACAAKAAkAGYAaQBsAGUAIAAtAHIAZQBwAGwAYQBjAGUAIAAnAFwALgB6AGkAcAAkACcALAAgACcAJwApACkAIAAiACQAZQBuAHYAOgBMAE8AQwBBAEwAQQBQAFAARABBAFQAQQBcAFIAZQBtAG8AdABlAEEAcgBjAFwAbgBvAGQAZQAiADsAIABSAGUAbQBvAHYAZQAtAEkAdABlAG0AIAAiACQAZQBuAHYAOgBMAE8AQwBBAEwAQQBQAFAARABBAFQAQQBcAFIAZQBtAG8AdABlAEEAcgBjAFwAbgBvAGQAZQAtAGQAbwB3AG4AbABvAGEAZAAiACAALQBSAGUAYwB1AHIAcwBlACAALQBGAG8AcgBjAGUAOwAgACYAIAAiACQAZQBuAHYAOgBMAE8AQwBBAEwAQQBQAFAARABBAFQAQQBcAFIAZQBtAG8AdABlAEEAcgBjAFwAbgBvAGQAZQBcAG4AbwBkAGUALgBlAHgAZQAiACAALQAtAHYAZQByAHMAaQBvAG4A)) && npm install -g @opencode/cli"
+    },
+    {
+      "platform": "win32",
+      "agent": "grok",
+      "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & set \"PATH=%USERPROFILE%\\.grok\\bin;%PATH%\" && (set \"PSModulePath=\" & powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://x.ai/cli/unified/install.ps1 | iex\")"
+    },
+    {
+      "platform": "win32",
+      "agent": "muse",
+      "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & set \"PATH=%USERPROFILE%\\AppData\\Local\\Programs\\muse;%PATH%\" && (set \"PSModulePath=\" & powershell -NoProfile -ExecutionPolicy Bypass -Command \"irm https://dev.meta.ai/install.ps1 | iex\")"
+    },
+    {
+      "platform": "win32",
+      "agent": "opencode-check",
+      "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & set \"PATH=%USERPROFILE%\\.opencode\\bin;%PATH%\" && echo @gitbin & where git 2>nul & echo @git & git rev-parse --show-toplevel 2>nul & echo @head & git rev-parse --verify --quiet HEAD 2>nul & echo @incommit & git cat-file -e HEAD:./ 2>nul && echo yes & echo @branch & git rev-parse --abbrev-ref HEAD 2>nul & echo @bin & where opencode 2>nul & echo @version & opencode --version 2>nul & echo @end"
+    },
+    {
+      "platform": "win32",
+      "agent": "opencode-sign-in",
+      "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & set \"PATH=%USERPROFILE%\\.opencode\\bin;%PATH%\" && opencode auth login"
+    },
+    {
+      "platform": "win32",
+      "agent": "grok-check",
+      "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & set \"PATH=%USERPROFILE%\\.grok\\bin;%PATH%\" && echo @gitbin & where git 2>nul & echo @git & git rev-parse --show-toplevel 2>nul & echo @head & git rev-parse --verify --quiet HEAD 2>nul & echo @incommit & git cat-file -e HEAD:./ 2>nul && echo yes & echo @branch & git rev-parse --abbrev-ref HEAD 2>nul & echo @bin & where grok 2>nul & echo @version & grok --version 2>nul & echo @end"
+    },
+    {
+      "platform": "win32",
+      "agent": "grok-sign-in",
+      "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & set \"PATH=%USERPROFILE%\\.grok\\bin;%PATH%\" && grok login --device-auth"
+    },
+    {
+      "platform": "win32",
+      "agent": "muse-check",
+      "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & set \"PATH=%USERPROFILE%\\AppData\\Local\\Programs\\muse;%PATH%\" && echo @gitbin & where git 2>nul & echo @git & git rev-parse --show-toplevel 2>nul & echo @head & git rev-parse --verify --quiet HEAD 2>nul & echo @incommit & git cat-file -e HEAD:./ 2>nul && echo yes & echo @branch & git rev-parse --abbrev-ref HEAD 2>nul & echo @bin & where muse 2>nul & echo @version & muse --version 2>nul & echo @end"
+    },
+    {
+      "platform": "win32",
+      "agent": "muse-sign-in",
+      "command": "set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%\" && (for /f \"delims=\" %i in ('dir /b /ad /od \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\" 2^>nul') do @if exist \"%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\\codex.exe\" set \"PATH=%USERPROFILE%\\.local\\bin;%LOCALAPPDATA%\\agy\\bin;%APPDATA%\\npm;%LOCALAPPDATA%\\Programs\\nodejs;%LOCALAPPDATA%\\RemoteArc\\node;%PATH%;%LOCALAPPDATA%\\OpenAI\\Codex\\bin\\%i\") & set \"PATH=%USERPROFILE%\\AppData\\Local\\Programs\\muse;%PATH%\" && muse login"
     },
     {
       "platform": "win32",

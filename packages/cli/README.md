@@ -64,16 +64,16 @@ download), see [Downloads](https://remotearc.app/downloads).
 <!-- latest-release:start -->
 ## Latest release
 
-**remotearc 0.9.9 — Desktop app: questions send when you answer the last one**
+**remotearc 2.0.0 — Agent: one AI leads the rest**
 
-Published 2026-12-25
+Published 2026-12-30
 
-- When Arc or your coding agent asks you a few questions, each answer moves you on to the next one you haven't answered, and answering the last one sends them all. There is no step to check them first. Choosing several options, or writing your own answer, still needs Next or Send. If the answers can't be sent, they stay on the card with Send again.
-- When your AI asks to run a command in a folder that is not one of this computer's trusted folders, you can read the whole command in Security on the Dashboard or in the desktop app, then allow it once or trust that folder. Parts that look like secrets stay hidden there, and a command that can't be shown in full can only be denied. In the desktop app, requests waiting for your approval and routines that need you now look as they do on the Dashboard, without the yellow edge.
-- When an update runs on your computer but cannot connect to RemoteArc although the network is fine, the version before it comes back by itself after about three minutes, with your pairing and settings. A computer that is offline, asleep or behind a sign-in page keeps the update and connects with it later.
-- On Windows, the Agent starts again by itself after an update when it is cut off. Before, that part could stay away until you signed in again.
-- When your AI's command deletes documents, photos, videos or code, or anything in Desktop, Documents or Pictures, this computer now keeps those files for 7 days. Your AI can put them back when you ask. The files stay on your computer and are never uploaded.
-- When an important file cannot be kept, because it is too large or on another disk, the Agent deletes nothing at first and tells your AI which file it is. A routine that runs by itself is only stopped when it would delete more files than the Agent can look through, and it then says so.
+- On the Agents page you can talk to one agent, the lead, and it runs the others. It opens more Claude Code, Codex and Antigravity agents, tells each one what to do, and brings the results back to you.
+- The lead shows you its plan before it starts, which you can turn off, and merges the way you tell it to. When the plan of one AI runs out, another AI you have signed in to takes over the work.
+- You see how much of each AI's plan is used, of its 5 hours and of its week.
+- With many leads, you can put them in a column on the left, grouped by folder, and find one with Ctrl K (⌘K on a Mac).
+- Claude Code needs this version of the Agent to lead. Codex can lead with 0.9.9 too.
+- Besides Claude Code, Codex and Antigravity, your agents can be Grok Build, OpenCode and Muse Code. They run on your own computer. OpenCode works without an account; the others use yours.
 
 See the [full RemoteArc release history](https://remotearc.app/releases) or the [GitHub changelog](https://github.com/Remote-Arc/remote-arc/blob/master/CHANGELOG.md).
 <!-- latest-release:end -->

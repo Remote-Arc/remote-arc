@@ -22,6 +22,9 @@ All notable changes to Remote Arc are documented here.
 - Choose which AI leads a new conversation. More AIs than Claude Code, Codex and Antigravity can be there; the app lists what your account offers.
 - On a computer without an AI, the app shows which you can add and installs and signs one in from your phone.
 - A photo or file you send while your lead works waits in the conversation, goes out when it finishes its step, and can be taken back until then.
+- Pin, rename, archive or delete any lead or agent from its menu.
+- You see how much of each AI's plan is used, of its 5 hours and of its week.
+- Settings > Agents > Import a session brings in a Claude Code or Codex session from your computer, or a Claude Code cloud session, and you carry on with it on your phone. Nothing comes in by itself.
 
 ### Phone app: Arc's friends
 
@@ -70,14 +73,22 @@ All notable changes to Remote Arc are documented here.
 
 - When Arc or your coding agent asks you a few questions, each answer moves you on to the next one you haven't answered, and answering the last one sends them all. There is no step to check them first. Choosing several options, or writing your own answer, still needs Next or Send. If the answers can't be sent, they stay on the card with Send again.
 
-## 2.0.0 - Unreleased
+## 2.0.0 - 2026-12-30
 
 ### Agent: one AI leads the rest
 
 - On the Agents page you can talk to one agent, the lead, and it runs the others. It opens more Claude Code, Codex and Antigravity agents, tells each one what to do, and brings the results back to you.
-- The lead shows you its plan before it starts, and merges a pull request when you say. When the plan of one AI runs out, another AI you have signed in to takes over the work.
+- The lead shows you its plan before it starts, which you can turn off, and merges the way you tell it to. When the plan of one AI runs out, another AI you have signed in to takes over the work.
+- You see how much of each AI's plan is used, of its 5 hours and of its week.
+- With many leads, you can put them in a column on the left, grouped by folder, and find one with Ctrl K (⌘K on a Mac).
 - Claude Code needs this version of the Agent to lead. Codex can lead with 0.9.9 too.
 - Besides Claude Code, Codex and Antigravity, your agents can be Grok Build, OpenCode and Muse Code. They run on your own computer. OpenCode works without an account; the others use yours.
+- Agents run commands, so the computer they work on needs full access. Where it has less, one press in Agents turns it on.
+
+### Agent: carry on with sessions you already have
+
+- Bring in a Claude Code or Codex session that you started on your computer, and carry on with it as an agent or as a lead. Nothing comes in by itself.
+- Connect a Claude Code cloud session and carry on with it here. You see what it says while it works, and answer its questions on the same page. It needs RemoteArc's plugin in your Claude account, and a computer signed in to that account to send your messages.
 
 ### Agent: see when a computer won't come back after a restart
 
@@ -112,6 +123,11 @@ All notable changes to Remote Arc are documented here.
 - When Claude Code or Codex shortens a long conversation to fit, your agent gets its rules and notes back at once, before it goes on.
 - A command that runs quietly for hours, or a question that waits for your answer, no longer ends with its agent being closed after two hours.
 - When the RemoteArc Agent stops without warning, the Claude Code, Codex and Antigravity agents it had started stop with it. They no longer work on with nobody to see it.
+
+### Desktop app: settings in two steps
+
+- Settings lists its groups, as on the phone. Open one to change what is in it: on a wide window it opens beside the list, on a small one in its place.
+- Under Computers you can see whether this computer starts RemoteArc again after a restart, and open the system's own setting for it when it does not.
 
 ### Desktop app: Arc's whole page, as on the Dashboard
 

@@ -1,5 +1,47 @@
 [
   {
+    "version": "2.0.0",
+    "date": "2026-12-30",
+    "headings": [
+      "Agent: one AI leads the rest",
+      "Agent: carry on with sessions you already have",
+      "Agent: see when a computer won't come back after a restart",
+      "Agent: it says RemoteArc",
+      "Agent: browser tasks",
+      "Agent: write to Claude Code and Codex while they work",
+      "Agent: the first words sooner",
+      "Agent: see what your agents are thinking",
+      "Agent: long work keeps what you told your agents",
+      "Desktop app: settings in two steps",
+      "Desktop app: Arc's whole page, as on the Dashboard",
+      "Desktop app: Arc's friends",
+      "Desktop app: Arc remembers by itself",
+      "Desktop app: one Browser switch",
+      "Desktop app: choose a folder for Arc from the chat",
+      "Desktop app: the Windows installer says RemoteArc, and says when it cannot use a folder",
+      "Desktop app and Agent: called RemoteArc on your computer",
+      "Desktop app: update in one click",
+      "Desktop app: who did it",
+      "Desktop app: a file Arc sends from your computer",
+      "Agent: pausing a computer leaves Live Desktop to you",
+      "Agent: the log keeps to what the documents say",
+      "Agent: room for one more Claude Code agent",
+      "Agent: sooner news from Codex and Antigravity",
+      "Desktop app: long answers from Arc",
+      "Desktop app: long web addresses stay inside Arc's question",
+      "Desktop app: Desktop control says who may use the screen",
+      "Agent: your pause of the AI on a busy computer",
+      "Agent: checks that come up just after a submit",
+      "Agent: the proxy in Windows' settings",
+      "Desktop app: the command card shows letters from another alphabet",
+      "Desktop app: what your routines found today",
+      "Desktop app: connect an App from the chat",
+      "Desktop app: a way to your agents",
+      "Desktop app: Arc reads PowerPoint files",
+      "Desktop app: a computer that was never connected"
+    ]
+  },
+  {
     "version": "0.9.9",
     "date": "2026-12-25",
     "headings": [
@@ -31,28 +73,6 @@
       "Desktop app: find your time zone in the list",
       "Desktop app: it says which system it is for",
       "Desktop app: where to find Live Desktop and Agent Orchestration"
-    ]
-  },
-  {
-    "version": "0.9.8",
-    "date": "2026-12-23",
-    "headings": [
-      "Desktop app: closing it no longer takes your computer offline",
-      "Desktop app: the Windows app catches up",
-      "Desktop app: an update also updates the Agent",
-      "Desktop app: see what stops when you pause all AI",
-      "Desktop app: it says when this computer does not answer",
-      "Desktop app: Activity says what happened",
-      "Agent: a call always gets an answer",
-      "Agent: large results arrive on a slow connection",
-      "Agent: browser tasks start on a busy computer",
-      "Agent: browser tasks go on as soon as the page is ready",
-      "Agent: a button that changed is read again before it is pressed",
-      "Agent: links in charts and icons work in browser tasks",
-      "Agent: your AI can edit files with Windows line endings",
-      "Agent: a wrong path is put right in one try",
-      "Agent: your AI knows when a Mac may be waiting for you",
-      "Agent: Safety Guard stops fewer everyday cleanups"
     ]
   }
 ]

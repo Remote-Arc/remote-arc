@@ -1,0 +1,11 @@
+[package]
+name = "remote-arc-agent-process"
+version = "0.1.0"
+description = "How Remote Arc desktop starts the Agent it carries: on a Mac, as a program that has its own permissions"
+edition = "2021"
+publish = false
+
+[dependencies]
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"

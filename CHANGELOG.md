@@ -4,6 +4,14 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Desktop app: a Mac's screen permissions count again
+
+- On a Mac, the screen and control permissions you gave the Agent also count when the desktop app starts it, so Live Desktop works right after you install or update the app. If you gave them, or access to folders such as Documents, to the app instead, macOS asks you once more.
+
+### Phone app: find a lead or an agent
+
+- Search the Agents list on your phone, and see all your leads grouped by folder.
+
 ### Phone app: a new first page
 
 - Before you sign in, the first page shows what RemoteArc does. Continue with Apple, Google or email from there, and that one opens at once.

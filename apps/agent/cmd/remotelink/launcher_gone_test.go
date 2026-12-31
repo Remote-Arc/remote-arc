@@ -89,6 +89,31 @@ func eventually(t *testing.T, what string, ended <-chan error, ok func() bool) {
 	}
 }
 
+// On a Mac the desktop app says so when it could not start the Agent under the
+// Agent's own permissions, and only the log tells later which ones counted.
+func TestAgentLogsThatItRunsUnderTheAppsPermissions(t *testing.T) {
+	relay := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer relay.Close()
+	for _, why := range []string{"", "not found"} {
+		t.Setenv("REMOTEARC_APP_PERMISSIONS", why)
+		home := t.TempDir()
+		_, output, _ := startAgent(t, home, relay.URL, map[string]any{
+			"deviceId": "device", "deviceToken": "token", "deviceName": "Mac", "origin": relay.URL,
+			"mode": "managed", "backgroundEnabled": false,
+		})
+		readUntil(output, "Relay unavailable")
+		log, err := os.ReadFile(filepath.Join(home, ".remotearc", "logs", "events.log"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if said := strings.Contains(string(log), "under its own macOS permissions (not found)"); said != (why != "") {
+			t.Fatalf("with %q the log has:\n%s", why, log)
+		}
+	}
+}
+
 // The desktop app reads the Agent's output through a pipe, which breaks when
 // the app quits. The Agent goes on working and keeps its log.
 func TestAgentOutlivesTheAppThatStartedIt(t *testing.T) {

@@ -2925,6 +2925,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "remote-arc-agent-process"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "remote-arc-app-update"
 version = "0.1.0"
 dependencies = [
@@ -2942,6 +2949,7 @@ name = "remote-arc-desktop"
 version = "2.0.0"
 dependencies = [
  "remote-arc-agent-log",
+ "remote-arc-agent-process",
  "remote-arc-app-update",
  "remote-arc-token-vault",
  "remote-arc-window-size",

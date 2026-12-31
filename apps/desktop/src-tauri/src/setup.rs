@@ -3,11 +3,13 @@
 //! with REMOTEARC_PAIRING_JSON=1, so instead of opening a browser the Agent
 //! prints its pairing code as one JSON line; the signed-in app approves that
 //! code with the Dashboard API, and the Agent finishes pairing on its own.
+//! An update of the app starts its new Agent here too (use-agent-upgrade.ts).
 
+use remote_arc_agent_process::AgentProcess;
 use serde::{Deserialize, Serialize};
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::Command;
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -113,7 +115,7 @@ fn delete_old_agents_in(dir: &Path) {
 
 #[derive(Default)]
 pub struct AgentSetup {
-    child: Mutex<Option<Child>>,
+    child: Mutex<Option<AgentProcess>>,
     pairing: Arc<Mutex<Option<PairingCode>>>,
 }
 
@@ -124,24 +126,25 @@ impl AgentSetup {
     pub fn launch(&self) -> Result<(), String> {
         let mut child = self.child.lock().map_err(|_| "SETUP_BUSY")?;
         if let Some(running) = child.as_mut() {
-            if running.try_wait().map_err(|e| e.to_string())?.is_none() {
+            if !running.has_ended().map_err(|e| e.to_string())? {
                 return Ok(());
             }
         }
-        let path = bundled_agent().ok_or("AGENT_NOT_BUNDLED")?;
+        *child = Some(self.start(bundled_agent().ok_or("AGENT_NOT_BUNDLED")?)?);
+        Ok(())
+    }
+
+    /// Starts the Agent at `path` and keeps the pairing code it prints.
+    fn start(&self, path: PathBuf) -> Result<AgentProcess, String> {
         *self.pairing.lock().map_err(|_| "SETUP_BUSY")? = None;
         let mut command = Command::new(path);
-        command
-            .env("REMOTEARC_PAIRING_JSON", "1")
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null());
+        command.env("REMOTEARC_PAIRING_JSON", "1");
         without_window(&mut command);
-        let mut started = command.spawn().map_err(|e| e.to_string())?;
-        let stdout = started.stdout.take().ok_or("NO_OUTPUT")?;
+        let (started, output) =
+            remote_arc_agent_process::start(command).map_err(|e| e.to_string())?;
         let pairing = Arc::clone(&self.pairing);
         std::thread::spawn(move || {
-            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+            for line in BufReader::new(output).lines().map_while(Result::ok) {
                 if let Some(code) = parse_pairing_line(&line) {
                     if let Ok(mut slot) = pairing.lock() {
                         *slot = Some(code);
@@ -149,17 +152,15 @@ impl AgentSetup {
                 }
             }
         });
-        *child = Some(started);
-        Ok(())
+        Ok(started)
     }
 
     /// Stops the Agent this app started, if it is still running: before the
     /// app moves, so nothing keeps running from the disk image.
     pub fn stop_started(&self) {
         if let Ok(mut child) = self.child.lock() {
-            if let Some(mut running) = child.take() {
-                let _ = running.kill();
-                let _ = running.wait();
+            if let Some(running) = child.take() {
+                running.stop();
             }
         }
     }
@@ -202,6 +203,47 @@ mod tests {
             parse_pairing_line(r#"{"remotearc_pairing":{"user_code":"","expires_in":600}}"#),
             None
         );
+    }
+
+    /// Moving the app to Applications stops the Agent it started; the app opened
+    /// from there starts another.
+    #[cfg(unix)]
+    #[test]
+    fn reads_the_code_of_the_agent_it_started_and_stops_it() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("ra-started-agent-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let agent = dir.join("remotelink");
+        // Its number stands in for the code, so that the test can look for it.
+        let script = r#"#!/bin/sh
+[ "$REMOTEARC_PAIRING_JSON" = 1 ] || exit 1
+echo "{\"remotearc_pairing\":{\"user_code\":\"$$\",\"expires_in\":600}}"
+exec sleep 600
+"#;
+        std::fs::write(&agent, script).unwrap();
+        std::fs::set_permissions(&agent, PermissionsExt::from_mode(0o755)).unwrap();
+        let runs = |pid: &str| {
+            let mut ask = Command::new("/bin/sh");
+            ask.args(["-c", &format!("kill -0 {pid} 2>/dev/null")]);
+            ask.status().unwrap().success()
+        };
+
+        let setup = AgentSetup::default();
+        *setup.child.lock().unwrap() = Some(setup.start(agent).unwrap());
+        let began = std::time::Instant::now();
+        let code = loop {
+            if let Some(code) = setup.pairing() {
+                break code.user_code;
+            }
+            assert!(began.elapsed().as_secs() < 30, "no pairing code");
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        };
+        assert!(runs(&code));
+        setup.stop_started();
+        assert!(!runs(&code), "it went on after it was stopped");
+        assert!(setup.child.lock().unwrap().is_none());
+        setup.stop_started(); // Nothing is left to stop.
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

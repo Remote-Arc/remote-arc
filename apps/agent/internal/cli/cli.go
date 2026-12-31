@@ -509,10 +509,9 @@ func runOwned(parent context.Context, o Options, cfg config.Config, version stri
 		log.Log("info", "Paused device wake channel ready. Execution tools are not loaded; Live Desktop is, for its owner only.")
 	} else {
 		a = agent.New(cfg, version, o.Agent, log)
-		log.Log("info", "Go device runtime "+version+" · local mode "+a.Core.Mode)
-		log.Log("info", fmt.Sprintf("File writes: %s · Undo: %s · device state: durable", config.FileDurability(), config.UndoDurability()))
-		log.Log("info", fmt.Sprintf("Local tools ready: %d execution tools and 5 device tools.", len(a.Core.ListTools())))
+		logRuntime(log, version, a.Core)
 	}
+	logAppPermissions(log)
 	a.Stop = func() { cancelCause(stopreason.RemoteRequest) }
 	a.Client = client
 	a.Trial, a.Returned = back.trial, trial.Returned(back.dir, version)

@@ -100,7 +100,7 @@ func (p *macPlatform) Start() error {
 		missing = append(missing, "Accessibility")
 	}
 	if len(missing) > 0 {
-		return fmt.Errorf("macOS has not allowed the RemoteArc Agent to use %s. Ask the user to open System Settings, Privacy & Security, turn on RemoteArc under each (an older Agent appears as Remote Arc or remotelink), then try again", joinAnd(missing))
+		return fmt.Errorf("macOS has not allowed the RemoteArc Agent to use %s. Ask the user to open System Settings, Privacy & Security, turn on RemoteArc under each (if it is listed twice, turn on both; an older Agent appears as Remote Arc or remotelink), then try again", joinAnd(missing))
 	}
 	p.checked = time.Now()
 	return nil

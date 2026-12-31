@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "token-vault", "agent-log", "app-update", "window-size"]
+members = [".", "token-vault", "agent-log", "agent-process", "app-update", "window-size"]
 
 [package]
 name = "remote-arc-desktop"
@@ -31,6 +31,8 @@ tauri-plugin-single-instance = { version = "=2.5.4", features = ["deep-link"] }
 remote-arc-token-vault = { path = "token-vault" }
 # The Agent's log, for the This computer page.
 remote-arc-agent-log = { path = "agent-log" }
+# Starts the Agent the app carries.
+remote-arc-agent-process = { path = "agent-process" }
 # The app's own update.
 remote-arc-app-update = { path = "app-update" }
 remote-arc-window-size = { path = "window-size" }

@@ -58,13 +58,14 @@ func (s *session) emitAttention(kind string) {
 	}
 	// Each session has one episode; drop superseded notifications before sending.
 	for key, previous := range s.m.attentionEvents {
-		if previous.SessionID == event.SessionID && (previous.EventID != event.EventID || kind == "resolved") {
+		if previous.Type == event.Type && previous.SessionID == event.SessionID && (previous.EventID != event.EventID || kind == "resolved") {
 			delete(s.m.attentionEvents, key)
 		}
 	}
 	s.m.attentionEvents[event.EventID+":"+kind] = event
 }
 func (s *session) clearAttention() {
+	s.voidSignIns(true)
 	if s.cp.AttentionID != "" {
 		s.emitAttention("resolved")
 	}
@@ -81,6 +82,7 @@ func (s *session) updateAttention(ctx context.Context, blockers []any) {
 		s.clearAttention()
 		return
 	}
+	s.voidSignIns(false)
 	kind := "sign_in"
 	kinds := []string{}
 	for _, raw := range blockers {

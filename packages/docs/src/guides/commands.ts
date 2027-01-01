@@ -32,8 +32,8 @@ export const commandsSections: DocSection[] = [
           "关掉对话，它会继续运行。电脑关机，它就结束了。",
         ),
         copy(
-          "See or stop it yourself: **Devices**, the computer, **About**, **Programs AI started**.",
-          "自己查看或停掉：“设备”、这台电脑、“关于”、“AI 启动的程序”。",
+          "See or stop it yourself: **Devices**, the computer, **Background**, **Programs AI started**.",
+          "自己查看或停掉：“设备”、这台电脑、“后台”、“AI 启动的程序”。",
         ),
         copy(
           "On Free one can run at a time, over all your computers. [Pro and Max](/pricing) have no such limit.",

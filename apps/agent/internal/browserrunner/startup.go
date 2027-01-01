@@ -112,7 +112,7 @@ func (s *session) connectPage(ctx context.Context, proc *browserProcess, limit t
 		}
 		var conn *cdpConn
 		if s.startupStep("dialCDP", func() (err error) {
-			conn, err = dialCDP(ctx, ws, s.onEvent)
+			conn, err = dialCDP(ctx, ws, s.pageEvent)
 			return err
 		}) == nil {
 			return conn, nil

@@ -23,7 +23,7 @@ In short:
 | Destination                                                 | What for                                      | When                             |
 | ----------------------------------------------------------- | --------------------------------------------- | -------------------------------- |
 | `mcp.remotearc.app` (HTTPS and WebSocket)                   | Pairing, presence, tool calls, file transfers | While the Agent runs             |
-| Realtime video service, through `stun.cloudflare.com`       | Live Desktop and Browser Runner video         | Only while you watch a live view |
+| Realtime video service, through `stun.cloudflare.com`       | Live Desktop video                            | Only while you watch a live view |
 | `remotearc.app` and GitHub `Remote-Arc/remote-arc` releases | Downloading an Agent update and its checksums | Only when an update is started   |
 
 The address of the cloud service is in `packages/execution-core/config/config.go`.

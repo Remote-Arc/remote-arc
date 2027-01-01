@@ -131,8 +131,8 @@ export const commonProblems: DocSection[] = [
           "等正在运行的那条结束，或让 AI 停掉它。",
         ),
         copy(
-          "Or stop it yourself: **Devices**, the computer, **About**, **Programs AI started**.",
-          "也可以自己停掉：“设备”、这台电脑、“关于”、“AI 启动的程序”。",
+          "Or stop it yourself: **Devices**, the computer, **Background**, **Programs AI started**.",
+          "也可以自己停掉：“设备”、这台电脑、“后台”、“AI 启动的程序”。",
         ),
         copy(
           "A command that takes less than two minutes needs no background. Ask your AI to run it directly.",
@@ -181,8 +181,8 @@ export const fixAProblemSections: DocSection[] = [
           "在 AI 的连接器设置里断开 RemoteArc，重新连接，并同意它请求的权限。你的电脑和设置都不会变。",
         ),
         copy(
-          "Claude may say that RemoteArc is set up as not requiring sign-in. A connector that was added without a sign-in keeps failing. Open Plugins → RemoteArc, choose …, then Remove and Delete, and add it again with [the guide for Claude](/install/claude).",
-          "Claude 可能会说 RemoteArc 被设成了不需要登录。没有登录就添加的连接器会一直用不了。打开 Plugins → RemoteArc，点「…」，选 Remove，再选 Delete，然后按[Claude 指南](/install/claude)重新添加。",
+          "Claude may say that RemoteArc is set up as not requiring sign-in. A connector that was added without a sign-in keeps failing. Open Plugins → RemoteArc, choose …, then Remove and Delete, and add it again with [the guide for Claude](/docs/claude).",
+          "Claude 可能会说 RemoteArc 被设成了不需要登录。没有登录就添加的连接器会一直用不了。打开 Plugins → RemoteArc，点「…」，选 Remove，再选 Delete，然后按[Claude 指南](/docs/claude)重新添加。",
         ),
       ],
     },

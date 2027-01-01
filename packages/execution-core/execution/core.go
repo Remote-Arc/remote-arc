@@ -1,6 +1,7 @@
 package execution
 
 import (
+	"cmp"
 	"context"
 	"embed"
 	"encoding/json"
@@ -9,6 +10,7 @@ import (
 	"os"
 	"regexp"
 	"slices"
+	"sync/atomic"
 
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/kept"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/policy"
@@ -111,6 +113,7 @@ type Core struct {
 	// mutation is a one-slot semaphore that serializes file changes and Undo.
 	// A channel, unlike sync.Mutex, lets a queued call give up at its deadline.
 	mutation chan struct{}
+	changing atomic.Pointer[fileChange]
 	// Transfers reaches the Relay's file transfer API; nil hides receive_file and send_file.
 	Transfers TransferClient
 	jobs      transferJobs
@@ -382,6 +385,7 @@ func (c *Core) call(ctx context.Context, name string, args map[string]any, p pro
 		}
 		defer release()
 		var target, note string
+		c.changes(cmp.Or(protocol.OptionalString(args, "file_path"), protocol.OptionalString(args, "path")))
 		if name == "edit_block" {
 			target, err = rawPath("file_path", true)
 		} else {

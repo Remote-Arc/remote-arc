@@ -17,6 +17,8 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/config"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
 )
 
 // stuckBackground answers a background_agent_status call only once released,
@@ -166,6 +168,34 @@ func TestACallThatNeverEndsIsAnsweredInTime(t *testing.T) {
 	relay.call(t, "next", "get_file_info", 45*time.Second)
 	if got := relay.answer(t, "next", 10*time.Second); got != "" {
 		t.Fatalf("a call after a stuck one: %q", got)
+	}
+}
+
+// A Mac holds a file up until a person answers its window. The AI hears so, and
+// only for a call the Mac may have asked about.
+func TestAFileCallThatAMacMayHoldUpSaysSo(t *testing.T) {
+	a, release := stuckAgent(t)
+	defer release()
+	stuck := a.Background.(*stuckBackground).released
+	a.performs = func(context.Context, protocol.Call, time.Duration) (any, error) { <-stuck; return nil, nil }
+	defer func(was func(string, map[string]any) bool) { mayWaitForMac = was }(mayWaitForMac)
+	mayWaitForMac = func(tool string, args map[string]any) bool {
+		return tool == "read_file" && args["path"] == "/Users/alex/Documents/budget.md"
+	}
+	relay := &callingRelay{}
+	relay.serve(t, a)
+	for path, want := range map[string]string{
+		"/Users/alex/Documents/budget.md":  errCallUnfinished.Error() + " " + execution.MacPromptMayWait,
+		"/Users/alex/Projects/app/main.go": errCallUnfinished.Error(),
+	} {
+		relay.send(t, map[string]any{"type": "call", "id": path, "tool": "read_file", "arguments": map[string]any{"path": path},
+			"expires_at": time.Now().Add(2 * time.Second).UTC().Format(time.RFC3339Nano)})
+		if got := relay.answer(t, path, 4*time.Second); got != want {
+			t.Errorf("%s: answered %q, want %q", path, got, want)
+		}
+	}
+	if got := failureClass(errCallAtMacPrompt); got != failureClass(errCallUnfinished) {
+		t.Errorf("the log says %q", got)
 	}
 }
 

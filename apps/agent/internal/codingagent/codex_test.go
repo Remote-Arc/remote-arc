@@ -433,3 +433,14 @@ func TestAFailedCodexTurnIsNotSentAgain(t *testing.T) {
 		t.Fatal("the session still counts as at work")
 	}
 }
+
+// How full the context is goes with the turn's usage, from Codex's own report
+// (testdata/codex-0.180.0-subagent.jsonl); one without a window says nothing of it.
+func TestCodexSaysHowFullItsContextIs(t *testing.T) {
+	c := newCodexTalk(t, "0.180.0", nil).open()
+	c.say(firstID, "hello")
+	c.hears(codexBegins("t1"), codexRepeats("u1", `"`+firstID+`"`, "hello"))
+	usage := `{"method":"thread/tokenUsage/updated","params":{"#","tokenUsage":{"total":{"totalTokens":10440,"inputTokens":9900,"cachedInputTokens":0,"cacheWriteInputTokens":0,"outputTokens":540,"reasoningOutputTokens":360},"last":{"totalTokens":4380,"inputTokens":4200,"cachedInputTokens":0,"cacheWriteInputTokens":0,"outputTokens":180,"reasoningOutputTokens":120},"modelContextWindow":258400}}}`
+	c.told(c.hears(usage, codexEnds("t1", "completed", "")),
+		`{"type":"turn.completed","usage":{"context_tokens":4380,"context_window":258400,"input_tokens":9900,"cached_input_tokens":0,"output_tokens":540,"reasoning_output_tokens":360}}`)
+}

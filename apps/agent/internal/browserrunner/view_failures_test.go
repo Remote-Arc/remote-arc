@@ -68,29 +68,25 @@ func TestLiveViewFailuresAndOversizedFramesCannotLeakPageHistory(t *testing.T) {
 	}
 }
 
-func TestFreshVideoSuppressesJPEGFallbackAndUsesBoundedCapture(t *testing.T) {
+func TestScreencastIsBoundedAndDisconnectEndsTheView(t *testing.T) {
 	s, calls := protocolSession(t, func(message cdpMessage) (any, error) { return map[string]any{}, nil })
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	s.video = &videoStream{ctx: ctx, cancel: cancel, last: time.Now()}
+	s.m.sessions[s.cp.SessionID] = s
 	s.viewUntil = time.Now().Add(time.Minute)
 	s.serviceView(context.Background())
-	if s.viewCaptureCancel != nil {
-		t.Fatal("fresh video unnecessarily captured old JPEG")
-	}
 	message := <-calls
 	var params map[string]any
 	if err := json.Unmarshal(message.Params, &params); err != nil {
 		t.Fatal(err)
 	}
-	if message.Method != "Page.startScreencast" || params["maxHeight"] != float64(720) || params["everyNthFrame"] != float64(1) {
-		t.Fatal("unbounded video capture", params)
+	if message.Method != "Page.startScreencast" || params["maxWidth"] != float64(1280) || params["everyNthFrame"] != float64(2) {
+		t.Fatal("unbounded screencast", message.Method, params)
 	}
 	s.m.StopViews()
-	select {
-	case <-ctx.Done():
-	default:
-		t.Fatal("disconnect retained video capture")
+	s.ev.Lock()
+	ended := s.viewUntil.IsZero() && s.viewCaptureCancel == nil
+	s.ev.Unlock()
+	if !ended {
+		t.Fatal("disconnect kept the view")
 	}
 }
 

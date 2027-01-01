@@ -78,9 +78,9 @@
         "BROWSER_AUTH_REQUIRED: complete this CAPTCHA in the task browser yourself, then resume the same task.",
       );
     if (kind === "code" && a.allow_codes) return;
-    // A password from the user's vault, filled by the Agent itself; the
-    // caller never sees it.
-    if (kind === "password" && a.secret_part === "password") return;
+    // A password or code the Agent fills itself (the vault, a sign-in
+    // card); the caller never sees it.
+    if ((kind === "password" || kind === "code") && a.secret_part === kind) return;
     if (kind === "code")
       throw new Error(
         "BROWSER_AUTH_REQUIRED: enter the verification code in the task browser yourself, then resume the same task.",
@@ -325,9 +325,8 @@
   const scanBlockers = () => {
     const blockers = [],
       attention = [];
-    // Only an open challenge stops the task. Hidden, parked or invisible
-    // CAPTCHA assets stay mounted after the user solves one and say nothing
-    // about whether anything is left to do.
+    // Only an open challenge stops the task: hidden, parked or invisible CAPTCHA
+    // assets stay mounted after one is solved and say nothing of what is left.
     const captcha = captchaParts();
     const shownBy = (part) => [
       ...new Set(captcha.filter((c) => c.part === part && c.shown).map((c) => c.vendor)),
@@ -428,8 +427,8 @@
   }
 
   if (op === "install") {
-    // Keep navigation inside the one scoped tab: popups and target=_blank
-    // would otherwise escape request interception.
+    // Keep navigation inside the one scoped tab; where the Runner follows new windows (a.windows),
+    // a sign-in window (window.open with features) opens, unless noopener/noreferrer hides it.
     if (!window.__remotearcGuard) {
       window.__remotearcGuard = true;
       document.addEventListener(
@@ -441,7 +440,9 @@
         true,
       );
       const open = window.open;
-      window.open = function (url) {
+      window.open = function (url, name, features) {
+        if (a.windows && features && !/(^|[\s,])no(opener|referrer)\s*(=|,|$)/i.test(features))
+          return open.apply(window, arguments);
         if (url) location.assign(String(url));
         return null;
       };
@@ -767,7 +768,7 @@
     if (a.action === "fill") refuseSecret(el);
     // A saved password goes only into a password field, never a field whose
     // value a snapshot would show.
-    if (a.secret_part === "password" && secretKind(el) !== "password")
+    if (["password", "code"].includes(a.secret_part) && secretKind(el) !== a.secret_part)
       throw new Error(
         "WRONG_FIELD: " +
           describe(el) +

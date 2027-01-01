@@ -98,8 +98,8 @@ export const installAppSections: DocSection[] = [
     list: {
       items: [
         {
-          en: "**Chrome and Edge on a computer:** in the Dashboard, open **Settings**, then **Profile**, and choose **Install** beside **Web version**.",
-          zh: "电脑上的 Chrome 和 Edge：在 Dashboard 里打开“设置”，再点“个人资料”，在“网页版”旁边点“安装”。",
+          en: "**Chrome and Edge on a computer:** in the Dashboard, open **Settings**, then **Account**, and choose **Install** beside **Web version**.",
+          zh: "电脑上的 Chrome 和 Edge：在 Dashboard 里打开“设置”，再点“账号”，在“网页版”旁边点“安装”。",
         },
         {
           en: "**Safari on a Mac:** choose **File**, then **Add to Dock**.",

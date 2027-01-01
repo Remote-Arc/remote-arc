@@ -110,20 +110,22 @@ type codex struct {
 	open   map[string]any
 	opened chan error
 
-	thread   string
-	turn     string       // the turn at work
-	first    *sentMessage // began the turn that is about to start or at work
-	calls    int
-	sent     map[int]*sentMessage // by request, until Codex answers it
-	steers   bool                 // a message can join a turn
-	refuse   string               // this turn takes no message
-	names    bool                 // it repeats a message with its id
-	repeated string               // the last one it repeated, by its own id
-	usage    map[string]any
-	asks     map[string]codexAsk
-	items    map[string]map[string]any // what this turn does, by id
-	since    map[string]time.Time      // when it began what Codex gives no time of
-	subs     map[string]*codexSubagent // by their conversation (codex_subagents.go)
+	thread    string
+	turn      string       // the turn at work
+	first     *sentMessage // began the turn that is about to start or at work
+	calls     int
+	sent      map[int]*sentMessage // by request, until Codex answers it
+	steers    bool                 // a message can join a turn
+	refuse    string               // this turn takes no message
+	command   string               // the turn is that command's of Codex's own (codex_commands.go)
+	noCompact bool                 // Codex cannot compact when asked
+	names     bool                 // it repeats a message with its id
+	repeated  string               // the last one it repeated, by its own id
+	usage     map[string]any
+	asks      map[string]codexAsk
+	items     map[string]map[string]any // what this turn does, by id
+	since     map[string]time.Time      // when it began what Codex gives no time of
+	subs      map[string]*codexSubagent // by their conversation (codex_subagents.go)
 }
 
 type codexLine struct {
@@ -137,6 +139,7 @@ type codexLine struct {
 		} `json:"thread"`
 	} `json:"result"`
 	Error *struct {
+		Code    int    `json:"code"`
 		Message string `json:"message"`
 	} `json:"error"`
 }
@@ -161,6 +164,10 @@ type codexParams struct {
 			Output    int `json:"outputTokens"`
 			Reasoning int `json:"reasoningOutputTokens"`
 		} `json:"total"`
+		Last struct {
+			Total int `json:"totalTokens"`
+		} `json:"last"`
+		Window *int `json:"modelContextWindow"`
 	} `json:"tokenUsage"`
 	Plan []struct {
 		Step   string `json:"step"`
@@ -183,9 +190,12 @@ func (c *codex) opening() []any {
 	return []any{c.call("initialize", map[string]any{"clientInfo": map[string]any{"name": "remote_arc", "title": "RemoteArc", "version": "1"}})}
 }
 
-func (c *codex) takes(*sentMessage) bool {
+func (c *codex) takes(sent *sentMessage) bool {
 	if c.thread == "" || (c.first != nil && c.turn == "") {
 		return false // it opens, or a turn is about to begin
+	}
+	if c.turn != "" && (c.command != "" || sent.command != "") {
+		return false // a command's turn takes no message, and a command waits for its own
 	}
 	return c.turn == "" || (c.steers && c.refuse != c.turn)
 }
@@ -194,7 +204,10 @@ func (c *codex) message(sent *sentMessage) any {
 	params := map[string]any{"threadId": c.thread, "clientUserMessageId": sent.id,
 		"input": []any{map[string]any{"type": "text", "text": sent.text, "text_elements": []any{}}}}
 	method := "turn/start"
-	if c.turn != "" {
+	if sent.command != "" && c.turn == "" {
+		method, params = codexCommand(c.thread, sent)
+		c.command, c.first, c.a.idle = sent.command, sent, false
+	} else if c.turn != "" {
 		method, params["expectedTurnId"] = "turn/steer", c.turn
 	} else {
 		c.first, c.a.idle = sent, false
@@ -234,6 +247,7 @@ func (c *codex) answered(event codexLine) (lines []string, back []any) {
 			c.ready(errors.New(event.Error.Message))
 		} else if id == codexInitialize {
 			c.steers = !codexNoSteer.MatchString(event.Result.UserAgent)
+			c.noCompact = codexNoCompact.MatchString(event.Result.UserAgent)
 			return nil, []any{map[string]any{"method": "initialized"}, c.call(c.method, c.open)}
 		} else {
 			c.thread, c.a.idle, c.a.turned = event.Result.Thread.ID, true, true
@@ -247,7 +261,11 @@ func (c *codex) answered(event codexLine) (lines []string, back []any) {
 		}
 		if sent == c.first { // no turn began
 			c.a.take(sent, turnNext)
-			lines = append(c.a.told(), codexFailed(event.Error.Message))
+			why := event.Error.Message
+			if c.command != "" && (c.command == "compact" && c.noCompact || unknownMethod(event.Error.Code, why)) {
+				why = codexTooOld
+			}
+			lines = append(c.a.told(), codexFailed(why))
 			c.over()
 			c.a.replied()
 			break
@@ -281,6 +299,9 @@ func (c *codex) happened(event codexLine) (lines []string, back []any) {
 	case "turn/started":
 		c.turn, c.a.inTurn, c.a.idle, c.a.turned = p.Turn.ID, true, false, true
 		c.takeKept(turnNext) // completed began it for them
+		if c.command != "" {
+			c.a.take(c.first, turnNext) // Codex repeats no command
+		}
 		return c.a.told(), nil
 	case "item/started", "item/completed":
 		return c.item(p.Item, event.Method == "item/completed"), nil
@@ -295,6 +316,10 @@ func (c *codex) happened(event codexLine) (lines []string, back []any) {
 	case "thread/tokenUsage/updated":
 		t := p.TokenUsage.Total
 		c.usage = map[string]any{"input_tokens": t.Input, "cached_input_tokens": t.Cached, "output_tokens": t.Output, "reasoning_output_tokens": t.Reasoning}
+		// How full the context is: what the last request held, out of the model's window.
+		if w := p.TokenUsage.Window; w != nil && *w > 0 && p.TokenUsage.Last.Total > 0 {
+			c.usage["context_tokens"], c.usage["context_window"] = p.TokenUsage.Last.Total, *w
+		}
 	case "serverRequest/resolved":
 		return c.withdrawn(string(p.RequestID)), nil
 	case "turn/completed":
@@ -305,7 +330,8 @@ func (c *codex) happened(event codexLine) (lines []string, back []any) {
 
 func (c *codex) completed(p codexParams) (lines []string, back []any) {
 	// What began the turn never goes in again, unless the turn was stopped before
-	// it was read: it could fail again without end.
+	// it was read: it could fail again without end. A command was taken as its
+	// turn began, and is not run again: a review costs the plan.
 	if p.Turn.Status != "interrupted" {
 		c.a.take(c.first, turnNext)
 	}
@@ -357,7 +383,7 @@ func (c *codex) again(sent *sentMessage) {
 
 // over is the end of a turn: what waits may go in now.
 func (c *codex) over() {
-	c.turn, c.first, c.refuse = "", nil, ""
+	c.turn, c.first, c.refuse, c.command = "", nil, "", ""
 	c.sent, c.items = map[int]*sentMessage{}, map[string]map[string]any{}
 	c.a.inTurn, c.a.idle, c.a.turned = false, true, true
 }

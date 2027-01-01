@@ -37,8 +37,9 @@ Remote Link. Existing project-only MCP definitions retain that scope.
 recovery workers do not recursively run this setup. Starting a normal interactive
 Agent again retries previously skipped clients.
 
-A person can also add the full cloud RemoteArc to Claude Code or Codex with one press
-in the Dashboard. That takes this local entry out again.
+A person can also add the full cloud RemoteArc to Claude Code, Codex or OpenCode with one
+press in the Dashboard ([how](connect-computer-ais.md)). In Claude Code and Codex that takes
+this local entry out again.
 
 ## Diagnostics and removal
 

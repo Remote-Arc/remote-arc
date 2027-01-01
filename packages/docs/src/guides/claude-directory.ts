@@ -157,7 +157,7 @@ export const claudeDirectoryTopic: DocTopic = {
     },
   ],
   links: [
-    ["/install/claude", "Set up Claude", "设置 Claude"],
+    ["/docs/claude", "Set up Claude", "设置 Claude"],
     ["/docs/devices", "Devices and permissions", "设备与权限"],
     ["/docs/apps", "App connections", "应用连接"],
     ["/security-model", "Security model", "安全模型"],

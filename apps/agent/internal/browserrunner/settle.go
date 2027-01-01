@@ -202,6 +202,12 @@ func (s *session) settle(ctx context.Context, mark navMark, frameID string, domB
 			why = "document"
 			return s.waitSettled(ctx, mark, p.navWindow)
 		}
+		// The step opened a window (a sign-in): the next call works in it,
+		// so there is no navigation of this page left to wait for.
+		if s.windowsSettled() != mark.windows {
+			why = "window"
+			return false
+		}
 		if loadStarted && !routed {
 			if s.waitSettled(ctx, mark, p.navWindow) {
 				why = "document"
@@ -226,6 +232,12 @@ func (s *session) settle(ctx context.Context, mark navMark, frameID string, domB
 			slowest = max(slowest, time.Since(asked))
 			if !ok {
 				unreadable++
+				// The window the step was in has closed, or the page has
+				// stayed unreadable for the whole wait.
+				if s.windowClosed() || elapsed >= p.limit {
+					why = "unreadable"
+					return false
+				}
 				// The document went away under us: a navigation is starting.
 				pause(ctx, 40*time.Millisecond)
 				continue

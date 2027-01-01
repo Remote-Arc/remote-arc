@@ -126,7 +126,12 @@ func TestKeyboardAndCoveredClicksNeverDuplicateSubmit(t *testing.T) {
 				if message.Method == "Browser.getWindowForTarget" {
 					return map[string]any{"windowId": 1, "bounds": windowBounds{WindowState: "minimized"}}, nil
 				}
-				switch helperOperation(message) {
+				op := helperOperation(message)
+				// Only the direct click counts as the person's, as the mouse's does.
+				if gesture := strings.Contains(string(message.Params), `"userGesture":true`); gesture != (op == "jsclick") {
+					t.Errorf("%s: sent as a person's gesture: %v", op, gesture)
+				}
+				switch op {
 				case "locate":
 					return evaluated(map[string]any{"reachable": effect != "covered", "label": "fixture"}), nil
 				case "click_seen":

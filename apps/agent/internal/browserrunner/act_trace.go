@@ -2,6 +2,7 @@ package browserrunner
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -78,5 +79,15 @@ func (s *session) tracedJSClick(ctx context.Context, frameID string, ref map[str
 	} else {
 		tracePhase(ctx, "jsclick_covered")
 	}
+	if s.closedOn(e) {
+		return nil
+	}
 	return e
+}
+
+// closedOn reports whether e is the answer to a click or key on which the
+// window the task is in closed, as a sign-in window does on its last button:
+// the input reached it. The next call returns to the page that opened it.
+func (s *session) closedOn(e error) bool {
+	return (errors.Is(e, errClosing) || errors.Is(e, errClosed)) && s.windowClosed()
 }

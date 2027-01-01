@@ -54,14 +54,13 @@ type Manager struct {
 	userPresent       func() bool
 	attentionEvents   map[string]Attention
 	frames            chan ViewFrame
-	videoSignals      chan VideoSignal
 	reaper            sync.Once
 	stop              chan struct{}
 	your              *yourChrome // the shared connection to the user's own Chrome, when a task uses it
 }
 
 func New() *Manager {
-	return &Manager{sessions: map[string]*session{}, findBrowser: FindBrowser, launchBrowser: launchBrowser, launchWait: 8 * time.Second, now: time.Now, userPresent: desktopUserPresent, IdleTimeout: 20 * time.Minute, UserActionTimeout: 2 * time.Hour, attentionEvents: map[string]Attention{}, frames: make(chan ViewFrame, 2), videoSignals: make(chan VideoSignal, 16), stop: make(chan struct{})}
+	return &Manager{sessions: map[string]*session{}, findBrowser: FindBrowser, launchBrowser: launchBrowser, launchWait: 8 * time.Second, now: time.Now, userPresent: desktopUserPresent, IdleTimeout: 20 * time.Minute, UserActionTimeout: 2 * time.Hour, attentionEvents: map[string]Attention{}, frames: make(chan ViewFrame, 2), stop: make(chan struct{})}
 }
 
 // Available reports whether this device can run the browser_runner at all.
@@ -279,7 +278,7 @@ func (m *Manager) Call(ctx context.Context, tool string, args map[string]any, p 
 		}
 		return nil, e
 	}
-	s.keepHidden(ctx)
+	s.follow(ctx)
 	blockedBefore := len(s.cp.Blocked)
 	var out map[string]any
 	hidAgain := false

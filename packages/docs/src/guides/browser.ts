@@ -51,8 +51,8 @@ export const browserSections: DocSection[] = [
   {
     heading: { en: "Sign-in, verification codes and CAPTCHAs", zh: "登录、验证码与 CAPTCHA" },
     text: {
-      en: "RemoteArc does not automate authentication. Sign-in, verification codes, CAPTCHAs and payment details are always completed by you; saved approvals cannot turn this on.",
-      zh: "RemoteArc 不会自动完成身份验证。登录、验证码、CAPTCHA 和支付信息始终由你本人完成，任何已保存的批准都无法开启自动处理。",
+      en: "Signing in, verification codes, CAPTCHAs and payment details are yours to do, never the AI’s. Where a site asks for an account and a password, you can answer on a sign-in card: in Waiting for you on the Security page, in the phone app, in the desktop app, or in the conversation of a task Arc started.",
+      zh: "登录、验证码、CAPTCHA 和支付信息由你本人完成，不由 AI 完成。网站要账号和密码时，可以在登录卡上填：在「安全」页的「等你处理」、手机 App、电脑 App，或者 Arc 自己开的任务的对话里。",
     },
     list: {
       ordered: true,
@@ -72,6 +72,10 @@ export const browserSections: DocSection[] = [
       ],
     },
     paragraphs: [
+      {
+        en: "On the sign-in card, check the address first. What you type is encrypted for that computer and typed into that site’s own form there; RemoteArc and your AI never see it. If the site sends a code, the same card asks for it. Turn on Remember to keep the password on that computer: each later sign-in asks you first, unless you choose Always allow this site, which you can undo on the Security page. A site that needs a passkey, a Google or Apple account, or a CAPTCHA cannot be signed in to from the card: finish in the task’s window on the computer, or continue in your own Chrome where the card offers it. The card needs Agent 2.0.1 or newer on that computer; before that, sign in in the task’s window.",
+        zh: "在登录卡上先核对网址。你填的内容只为那台电脑加密，由它填进这个网站自己的登录表单，RemoteArc 和 AI 都看不到。网站发来验证码时，同一张卡会接着问。打开「记住」，密码就留在那台电脑上：以后每次登录都先问你，除非你选「始终允许这个网站」，可以随时在「安全」页撤销。要用 passkey、Google 或 Apple 账号，或者要做 CAPTCHA 的网站，登录卡办不了：到电脑上的任务窗口里完成，或者在卡上有这个选择时，换到你自己的 Chrome 继续。登录卡需要那台电脑上的 Agent 是 2.0.1 或更新的版本；更早的版本请在任务窗口里登录。",
+      },
       {
         en: "While you are watching in the Dashboard, an owner-only live view shows the task’s page. It is view-only and does not accept remote input. A computer without a display cannot provide this local handoff.",
         zh: "你在 Dashboard 查看时，有一个仅所有者可见的实时画面展示任务页面。它只能看，不能远程输入。没有显示器环境的电脑无法提供这种本机交接。",

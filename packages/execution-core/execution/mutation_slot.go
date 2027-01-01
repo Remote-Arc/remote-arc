@@ -18,7 +18,7 @@ const mutationReplyMargin = 5 * time.Second
 
 // acquireMutation waits for the mutation slot until ctx ends or, when ctx has a
 // deadline, until mutationReplyMargin before it. A call that cannot start in
-// time returns ErrDeviceBusy and never runs later.
+// time returns ErrDeviceBusy, on a Mac perhaps with a reason, and never runs later.
 func (c *Core) acquireMutation(ctx context.Context) (func(), error) {
 	wait := ctx
 	if deadline, ok := ctx.Deadline(); ok {
@@ -32,8 +32,9 @@ func (c *Core) acquireMutation(ctx context.Context) (func(), error) {
 	select {
 	case c.mutation <- struct{}{}:
 	case <-wait.Done():
-		return nil, ErrDeviceBusy
+		return nil, c.busy()
 	}
+	c.changing.Store(nil) // until this one says which file it changes
 	release := func() { <-c.mutation }
 	// select picks at random when both cases are ready, so check again
 	// before touching any file.

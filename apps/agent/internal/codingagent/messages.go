@@ -45,13 +45,14 @@ const (
 type incoming struct {
 	id, text string
 	turn     int
-	echo     bool // its receipt says the words again
-	aside    bool // what it forgot as it shortened the conversation (compacted.go)
-	later    bool // it waits for the end of the turn, also where it could join it (acp_talk.go)
+	echo     bool   // its receipt says the words again
+	aside    bool   // what it forgot as it shortened the conversation (compacted.go)
+	later    bool   // it waits for the end of the turn, also where it could join it (acp_talk.go)
+	command  string // the Relay says it is the AI's own command (codex_commands.go)
 }
 
 func incomingMessage(args map[string]any, words string) (in incoming, err error) {
-	in = incoming{id: str(args, "message_id"), text: str(args, words), echo: args["echo"] == true, aside: args["after_compaction"] == true, later: args["after_turn"] == true}
+	in = incoming{id: str(args, "message_id"), text: str(args, words), echo: args["echo"] == true, aside: args["after_compaction"] == true, later: args["after_turn"] == true, command: str(args, "command")}
 	if in.id != "" && !uuid.MatchString(in.id) {
 		return in, errors.New("message_id must be a UUID in lower case")
 	}
@@ -59,6 +60,9 @@ func incomingMessage(args map[string]any, words string) (in incoming, err error)
 		if in.turn = int(turn); float64(in.turn) != turn || turn < 1 || in.id == "" {
 			return in, errors.New("turn must be a count from 1, and needs a message_id")
 		}
+	}
+	if in.command != "" && !codexCommands[in.command] {
+		return in, errors.New("command must be compact or review")
 	}
 	if in.aside && in.turn == 0 {
 		return in, errors.New("after_compaction needs the turn it is for")
@@ -76,6 +80,7 @@ type sentMessage struct {
 	aside    bool // belongs to the turn at work: never begins one
 	kept     bool // is in the conversation, but perhaps not looked at yet
 	later    bool // begins a turn, and joins none
+	command  string
 }
 
 // receipt is a line of this Agent's own among those the session prints: its
@@ -163,7 +168,7 @@ func (m *Manager) say(s *session, in incoming) (state string, err error) {
 	} else if in.turn > 0 && (in.turn < a.turn || a.over) {
 		return "", errTurnOver
 	}
-	sent = &sentMessage{id: in.id, followed: in.id != "", text: in.text, echo: in.echo, later: in.later}
+	sent = &sentMessage{id: in.id, followed: in.id != "", text: in.text, echo: in.echo, later: in.later, command: in.command}
 	if !sent.followed {
 		sent.id = newMessageID()
 	}

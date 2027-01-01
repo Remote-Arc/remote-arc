@@ -246,7 +246,6 @@ func TestSuccessfulControlRefreshesHelloAndRevokedHeartbeatStopsConnection(t *te
 		t.Fatal(err)
 	}
 	t.Setenv("REMOTEARC_BROWSER_PATH", exe)
-	t.Setenv("REMOTEARC_RUNNER_VIDEO", "1")
 	var hellos atomic.Int32
 	refreshed := make(chan struct{})
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)

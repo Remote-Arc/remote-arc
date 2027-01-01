@@ -18,6 +18,7 @@ import { arcSections } from "./guides/arc.js";
 import { usageAndCostsSections } from "./guides/usage-and-costs.js";
 import { missionAndValuesSections } from "./guides/mission-and-values.js";
 import { claudeDirectoryTopic } from "./guides/claude-directory.js";
+import { CLIENT_GUIDES, type InstallGuide } from "./client-guides.js";
 import { platformDocTopics } from "./platform-docs.js";
 import { REFERENCE_TOPICS } from "./reference-docs.js";
 export type DocCopy = { en: string; zh: string };
@@ -27,8 +28,8 @@ export const DOC_SYSTEMS = ["macos", "windows", "linux"] as const;
 export type DocSystem = (typeof DOC_SYSTEMS)[number];
 /**
  * One heading of a documentation article. `says` stands under it, then `text`, the
- * opening paragraph; a
- * `command` and a `prompt` follow it, then the `table`, the `list` (numbered when
+ * opening paragraph; the
+ * `downloads`, a `command` and a `prompt` follow it, then the `table`, the `list` (numbered when
  * `ordered`) and any further `paragraphs`, which may lead to one more command, `after`.
  * `note` renders last as a short callout for limits or caveats.
  *
@@ -37,6 +38,8 @@ export type DocSystem = (typeof DOC_SYSTEMS)[number];
 export type DocSection = {
   heading: DocCopy;
   text: DocCopy;
+  /** The desktop app's buttons, for a Mac and for Windows. */
+  downloads?: true;
   /** The same command everywhere, or one for each system. */
   command?: DocCommand | Record<DocSystem, DocCommand>;
   /** Something to ask the AI, with a button that copies it. */
@@ -56,6 +59,8 @@ export type DocTopic = {
   slug: string;
   group: "start" | "work" | "understand" | "reference";
   reference?: { en: string; zh?: string };
+  /** The install page that has this guide's steps (client-guides.ts). */
+  client?: InstallGuide;
   listed?: boolean;
   title: DocCopy;
   description: DocCopy;
@@ -413,6 +418,7 @@ export const DOC_TOPICS: DocTopic[] = [
       },
     ]),
   ),
+  ...CLIENT_GUIDES,
   ...REFERENCE_TOPICS,
 ];
 /**

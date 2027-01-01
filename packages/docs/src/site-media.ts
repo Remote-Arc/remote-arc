@@ -40,11 +40,12 @@ export const PROMO_FILM: SiteVideo = {
 
 /**
  * Two short story films, side by side on /use-cases/video-creation (its list is FILMS in
- * own-films.tsx). "The Last Domino" opens /demo and stands on /about; "The Chair" is further
- * down on /demo. "The Last Domino" is computer generated
- * throughout. So are the room and the chair in "The Chair", where the hands on the phone, the
- * hammock and the sunset are licensed stock footage and the voice is synthetic. Every screen
- * is simulated. One edition per language, with the subtitles in the picture.
+ * own-films.tsx). The one with the dominoes opens /demo and closes /about, and no page gives it a
+ * name: its files and the code still have its first one, The Last Domino. "The Chair" is further
+ * down on /demo. The first is computer generated throughout. So are the room and the chair in "The
+ * Chair", where the hands on the phone, the hammock and the sunset are licensed stock footage and
+ * the voice is synthetic. Every screen is simulated. One edition per language, with the subtitles
+ * in the picture.
  */
 export const CHAIR_FILMS: SiteVideo[] = [
   {

@@ -30,7 +30,7 @@ func newWriter(t *testing.T, m *Manager, s *session) *writer {
 }
 
 func newClaudeWriter(t *testing.T) *writer {
-	s := &session{}
+	s := &session{stdin: &written{}}
 	s.speaker = &claudeCode{a: &s.activity, id: "as_1"}
 	return newWriter(t, New(), s)
 }

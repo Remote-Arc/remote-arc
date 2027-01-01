@@ -22,11 +22,17 @@ type cdpConn struct {
 	next    atomic.Int64
 	write   sync.Mutex
 	mu      sync.Mutex
-	pending map[int64]chan cdpReply
+	pending map[int64]pendingCall
 	onEvent func(session, method string, params json.RawMessage)
 	closed  chan struct{}
 	once    sync.Once
 	err     error
+}
+
+// pendingCall waits for the reply to one command, sent to session.
+type pendingCall struct {
+	session string
+	reply   chan cdpReply
 }
 
 type cdpReply struct {
@@ -47,6 +53,17 @@ type cdpMessage struct {
 }
 
 var errBrowserGone = errors.New("browser_runner lost its browser connection; the session checkpoint was kept.")
+
+// What a command to one page or frame gets when that has closed: errClosing if
+// it closed while the command was with it, which Chrome may never answer, and
+// errClosed if it had closed before, so nothing reached it.
+var (
+	errClosing = errors.New("the page or frame closed during this step.")
+	errClosed  = errors.New("the page or frame had already closed.")
+)
+
+// sessionNotFound is Chrome's code for a command to a session it has let go.
+const sessionNotFound = -32001
 
 // cdpClient is what a task uses to drive its page: a connection to the page
 // target itself (a Runner window), or a page session on the shared
@@ -90,7 +107,7 @@ func dialCDPWait(ctx context.Context, url string, onEvent func(string, string, j
 		return nil, err
 	}
 	ws.SetReadLimit(64 << 20)
-	c := &cdpConn{ws: ws, pending: map[int64]chan cdpReply{}, onEvent: onEvent, closed: make(chan struct{})}
+	c := &cdpConn{ws: ws, pending: map[int64]pendingCall{}, onEvent: onEvent, closed: make(chan struct{})}
 	go c.readLoop()
 	return c, nil
 }
@@ -104,20 +121,45 @@ func (c *cdpConn) readLoop() {
 		}
 		if m.ID != 0 {
 			c.mu.Lock()
-			ch := c.pending[m.ID]
+			call, waiting := c.pending[m.ID]
 			delete(c.pending, m.ID)
 			c.mu.Unlock()
-			if ch != nil {
+			if waiting {
 				r := cdpReply{Result: m.Result}
 				if m.Error != nil {
 					r.Err = fmt.Errorf("browser protocol error %d: %s", m.Error.Code, m.Error.Message)
+					if m.Error.Code == sessionNotFound && call.session != "" {
+						r.Err = errClosed
+					}
 				}
-				ch <- r
+				call.reply <- r
 			}
 			continue
 		}
 		if m.Method != "" && c.onEvent != nil {
 			c.onEvent(m.SessionID, m.Method, m.Params)
+		}
+		if m.Method == "Target.detachedFromTarget" {
+			// After the event, so whoever waited finds the page gone.
+			c.endSession(m.Params)
+		}
+	}
+}
+
+// endSession answers the commands still with a page or frame that has closed.
+func (c *cdpConn) endSession(raw json.RawMessage) {
+	var d struct {
+		SessionID string `json:"sessionId"`
+	}
+	if json.Unmarshal(raw, &d) != nil || d.SessionID == "" {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for id, call := range c.pending {
+		if call.session == d.SessionID {
+			call.reply <- cdpReply{Err: errClosing}
+			delete(c.pending, id)
 		}
 	}
 }
@@ -126,8 +168,8 @@ func (c *cdpConn) shutdown(err error) {
 	c.once.Do(func() {
 		c.mu.Lock()
 		c.err = err
-		for id, ch := range c.pending {
-			ch <- cdpReply{Err: err}
+		for id, call := range c.pending {
+			call.reply <- cdpReply{Err: err}
 			delete(c.pending, id)
 		}
 		c.mu.Unlock()
@@ -163,7 +205,7 @@ func (c *cdpConn) CallIn(ctx context.Context, session, method string, params any
 		c.mu.Unlock()
 		return err
 	}
-	c.pending[id] = ch
+	c.pending[id] = pendingCall{session, ch}
 	c.mu.Unlock()
 	raw, err := json.Marshal(params)
 	if err != nil {

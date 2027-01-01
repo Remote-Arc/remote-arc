@@ -4,9 +4,10 @@
 // changes. The Agent and the desktop apps keep their own versions, with notes,
 // in CHANGELOG.md.
 //
-// Raise the second number once for each production release, in the last pull
-// request that goes into it. A change to the product raises nothing by itself.
-export const CLOUD_VERSION = "2.0";
+// Raise it once for each production release, in the last pull request that goes
+// into it: the third number for a smaller one, such as 2.0.1, and the second for
+// a new version. A change to the product raises nothing by itself.
+export const CLOUD_VERSION = "2.0.1";
 
 /** The day /releases last changed for it, for the sitemap only: never shown. */
-export const CLOUD_VERSION_DAY = "2026-12-28";
+export const CLOUD_VERSION_DAY = "2027-01-02";

@@ -10,6 +10,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/browserrunner"
 	"slices"
 	"strings"
 	"testing"
@@ -162,6 +163,37 @@ func TestUnlockSecretsAreReserved(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := a.Core.Secrets.Take(reserved); err == nil || !strings.HasPrefix(err.Error(), "SECRET_RESERVED") {
+		t.Fatalf("got %v", err)
+	}
+}
+
+// A sign-in card's value is kept for its task's form alone: no card opens
+// for a task that is not here, a command cannot read one, and an ordinary
+// secret never reaches a sign-in form.
+func TestSignInSecretsAreReserved(t *testing.T) {
+	a := secretAgent(t, "managed")
+	const handle = "sec_kkkkkkkkkkkkkkkkkkkkkkkk"
+	card := map[string]any{"handle": handle, "use": browserrunner.SignInUse, "session_id": "nobody", "site": "https://mail.example.com", "part": "password"}
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: card}); err == nil || !strings.HasPrefix(err.Error(), "SIGN_IN_UNAVAILABLE") {
+		t.Fatalf("got %v", err)
+	}
+	if !slices.Contains(a.hello(context.Background())["capabilities"].([]string), "browser_sign_in_card_v1") {
+		t.Fatal("the Agent does not say it fills sign-in cards")
+	}
+	if _, err := a.Core.Secrets.PrepareFor(handle, browserrunner.SignInUse); err != nil {
+		t.Fatalf("a refused card left its handle prepared: %v", err)
+	}
+	if _, err := a.Core.Secrets.Take(handle); err == nil || !strings.HasPrefix(err.Error(), "SECRET_RESERVED") {
+		t.Fatalf("a command read a sign-in: %v", err)
+	}
+	const ordinary = "sec_llllllllllllllllllllllll"
+	if _, err := a.dispatch(context.Background(), protocol.Call{Tool: "secret_prepare", Arguments: map[string]any{"handle": ordinary}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Browser.SignIn(context.Background(), ordinary, `{"username":"a","password":"b"}`); err == nil || !strings.HasPrefix(err.Error(), "SECRET_NOT_FOUND") {
+		t.Fatalf("an ordinary secret reached a sign-in form: %v", err)
+	}
+	if _, err := a.Core.Secrets.TakeFor(ordinary, browserrunner.SignInUse); err == nil || !strings.HasPrefix(err.Error(), "SECRET_RESERVED") {
 		t.Fatalf("got %v", err)
 	}
 }

@@ -26,10 +26,6 @@ type ViewFrame struct {
 // ViewHeartbeat is an internal authenticated Dashboard control, never an AI tool.
 // It does not operate the page, show a window, or start a stopped browser.
 func (m *Manager) ViewHeartbeat(id string, watching bool) {
-	m.ViewHeartbeatMode(id, watching, true)
-}
-
-func (m *Manager) ViewHeartbeatMode(id string, watching, jpeg bool) {
 	if !idPattern.MatchString(id) {
 		return
 	}
@@ -40,17 +36,27 @@ func (m *Manager) ViewHeartbeatMode(id string, watching, jpeg bool) {
 		return
 	}
 	s.ev.Lock()
-	s.viewJPEG = jpeg
 	if watching {
 		s.viewUntil = time.Now().Add(30 * time.Second)
 	} else {
 		s.viewUntil = time.Time{}
-		s.stopVideoLocked()
 		s.cancelViewCapture()
 	}
 	s.ev.Unlock()
 }
 func (m *Manager) Frames() <-chan ViewFrame { return m.frames }
+
+// StopViews ends every task's screen view, as when the Relay connection ends.
+func (m *Manager) StopViews() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, s := range m.sessions {
+		s.ev.Lock()
+		s.viewUntil = time.Time{}
+		s.cancelViewCapture()
+		s.ev.Unlock()
+	}
+}
 func (m *Manager) serviceViews() {
 	m.mu.Lock()
 	list := []*session{}
@@ -73,10 +79,6 @@ func (s *session) serviceView(ctx context.Context) {
 	defer cancel()
 	s.ev.Lock()
 	wanted, active := time.Now().Before(s.viewUntil), s.viewActive
-	if !wanted {
-		s.stopVideoLocked()
-		active = s.viewActive
-	}
 	s.ev.Unlock()
 	if !wanted && !active {
 		return
@@ -84,19 +86,22 @@ func (s *session) serviceView(ctx context.Context) {
 	if !s.live() {
 		return
 	}
+	if wanted {
+		// No step is running (serviceViews holds the session's lock), so the
+		// view may move to a window the page opened, or back, as the task
+		// would at its next call.
+		s.followWindow(ctx)
+		s.ev.Lock()
+		active = s.viewActive
+		s.ev.Unlock()
+	}
 	if wanted && !active {
 		s.ev.Lock()
 		s.viewConn = s.conn
 		s.viewActive = true
 		s.viewStarted = time.Now()
 		s.ev.Unlock()
-		s.ev.Lock()
-		video := s.video != nil
-		s.ev.Unlock()
 		params := map[string]any{"format": "jpeg", "quality": 50, "maxWidth": 1280, "everyNthFrame": 2}
-		if video {
-			params["maxHeight"], params["everyNthFrame"] = 720, 1
-		}
 		if err := s.conn.Call(ctx, "Page.startScreencast", params, nil); err != nil {
 			s.ev.Lock()
 			s.viewActive = false
@@ -116,9 +121,6 @@ func (s *session) serviceView(ctx context.Context) {
 	// memory-only/rate/size limits and only runs for an active viewer.
 	s.ev.Lock()
 	needFrame := s.viewActive && time.Now().Before(s.viewUntil) && s.viewCaptureCancel == nil && (s.lastViewFrame.Before(s.viewStarted) || time.Since(s.lastViewFrame) >= 2*time.Second)
-	if s.video != nil && time.Since(s.video.last) < 2*time.Second {
-		needFrame = false
-	}
 	if needFrame {
 		// Native screenshot callbacks can take longer than the control tick on a
 		// minimized Mac. Keep a single request alive without holding the session
@@ -149,7 +151,6 @@ func (s *session) onViewFrame(raw json.RawMessage) {
 	lease := time.Now().Before(s.viewUntil)
 	wanted := s.viewActive && lease
 	if !lease {
-		s.stopVideoLocked()
 		s.viewActive = false
 		s.cancelViewCapture()
 	}
@@ -159,8 +160,6 @@ func (s *session) onViewFrame(raw json.RawMessage) {
 	}
 	conn.Fire("Page.screencastFrameAck", map[string]any{"sessionId": event.SessionID})
 	if !wanted {
-		// Frames queued by the previous JPEG screencast can arrive while a
-		// video start restarts capture. They must not cancel the new publisher.
 		if !lease {
 			conn.Fire("Page.stopScreencast", nil)
 		}
@@ -187,8 +186,7 @@ func (s *session) stopOversizedView(raw json.RawMessage) {
 
 func (s *session) forwardViewFrame(data string) {
 	s.ev.Lock()
-	s.offerVideoFrame(data)
-	send := s.viewActive && (s.video == nil || s.viewJPEG) && time.Now().Before(s.viewUntil) && time.Since(s.lastViewFrame) >= 500*time.Millisecond && len(data) > 0 && len(data) <= (maxFrameBytes/3)*4
+	send := s.viewActive && time.Now().Before(s.viewUntil) && time.Since(s.lastViewFrame) >= 500*time.Millisecond && len(data) > 0 && len(data) <= (maxFrameBytes/3)*4
 	if send {
 		s.lastViewFrame = time.Now()
 		s.viewError = ""
@@ -242,7 +240,6 @@ func (s *session) initialViewFrame(ctx context.Context, cancel context.CancelFun
 		s.viewError = "initial frame: " + err.Error()
 	}
 	if current && err == nil && time.Since(s.lastViewFrame) >= 500*time.Millisecond {
-		s.offerVideoFrame(frame.Data)
 		s.lastViewFrame = time.Now()
 		s.viewError = ""
 		select {

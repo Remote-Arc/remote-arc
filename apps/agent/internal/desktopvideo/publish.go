@@ -259,7 +259,7 @@ func (p *Publisher) run() {
 }
 
 // trackCodec is the track's format: VP8, or H.264 Constrained Baseline, as
-// the Browser Runner's video and every browser takes.
+// every browser takes.
 func trackCodec() webrtc.RTPCodecCapability {
 	if videoCodec == webrtc.MimeTypeVP8 {
 		return webrtc.RTPCodecCapability{MimeType: webrtc.MimeTypeVP8, ClockRate: 90000}

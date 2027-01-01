@@ -338,6 +338,7 @@ func (c *Core) commitTransfer(ctx context.Context, part, target string, overwrit
 		return nil, e
 	}
 	defer release()
+	c.changes(target)
 	// The path may have changed while the bytes were downloading (a new file,
 	// or a folder swapped for a link elsewhere), so check it again.
 	checked, e := policy.Enforce(target, p, true)

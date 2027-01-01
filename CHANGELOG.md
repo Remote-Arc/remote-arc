@@ -4,6 +4,65 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Phone app and desktop app: shortcuts of your own in Arc
+
+- The buttons of a new Arc chat are your own list now, the same one as on the Dashboard. Make a shortcut, edit it, put them in order, or remove one. A press sends its words, or puts them in the message box first if you choose that.
+
+### Phone app and desktop app: choose when Arc asks you first
+
+- Settings has a choice of when Arc asks before it acts: every time, when needed, or Automatic, which no longer asks about commands that only look or about edits to ordinary files in your trusted folders. You stay on when needed until you change it. The choice is one for your account, so it is the same on the Dashboard.
+
+### Agents and your lead: how full the conversation is
+
+- Under the message box, a small bar shows how much of its AI's memory for the conversation is used, on the Dashboard and in the phone app. Press it to see what fills it and how soon Claude Code compresses it by itself, or to compress it now where the AI can. Claude Code and Codex show it from this version of the Agent on.
+
+### Desktop app: the same words as the Dashboard and the phone
+
+- In Chinese, Settings and its messages now call your RemoteArc account 账号 and say 再试一次 to try again, as the Dashboard and the phone app do.
+
+### Desktop app: buttons that ask first work again
+
+- Stop the Agent, Pause all AI, stopping a process, Undo, emptying the deleted files RemoteArc keeps, removing a trusted folder and moving a computer to Full access did nothing when you pressed them. Each now asks you first in the app's own window, and does it once you agree. Undo names the file it changes.
+
+### Desktop app: your routines and skills, in the app
+
+- Routines is in the app's menu, under Arc: the same page as on the Dashboard, with nothing to open in your browser. Links to a routine in Arc's answers open there too.
+- Skills is below it: what you have installed, the library and importing one. Try in chat opens the app's own Arc with that skill chosen.
+
+### Agent: commands in your conversations with agents
+
+- Type / in a conversation with an agent or your lead to see the commands its AI has, such as /compact and /review, and RemoteArc's own /usage and /model, which use none of your plan. Codex runs its /compact and /review from this version of the Agent on.
+
+### Agent: sign in for a browser task from wherever you are
+
+- When a browser task stops at a website's sign-in page, you can now answer on a sign-in card in the phone app, the desktop app or the Dashboard, instead of going to the computer. It shows the site's address, whose task it is and on which computer, and asks for the account and password, or for the code the site sent. Your computer types them into that site's own sign-in form and the task goes on; your AI never sees them.
+- Choose Remember to keep the password on that computer. Each later sign-in asks you first, and you can always allow a site, which you can undo on the Security page.
+- For a site that needs a passkey, a Google or Apple account or a check that you're human, the card says so and shows how to go on: on that computer, or in your own Chrome.
+
+### Desktop app: a notice when a browser task waits for you to sign in
+
+- The sign-in card is at the top of what waits for you, and a notice says once that a task is waiting.
+
+### Phone app: a new look for the pages where you give a password or key
+
+- The box to fill comes first, with what it is for above it and who asks, on which computer and until when below it. The sign-in card for a browser task looks the same.
+
+### Agent: sign in through a pop-up window
+
+- Browser tasks can now sign in on sites that open a pop-up window for it: the task works in the window and returns to the page when it closes. The window keeps to the sites the task named.
+
+### Phone app: commands in your conversations with agents
+
+- Type / in a conversation with an agent or your lead to see the commands it can run, and /usage for how much of the plan is left.
+
+### Phone app: choose a computer's version
+
+- On a computer's page, Switch version updates it to the newer LTS or the latest release, this once. Pages that say a computer needs an update open that page.
+
+### Phone app: a Claude Code cloud session, where you choose a computer
+
+- When you start an agent with Claude, the list of computers ends with your Claude Code cloud sessions.
+
 ### Desktop app: a Mac's screen permissions count again
 
 - On a Mac, the screen and control permissions you gave the Agent also count when the desktop app starts it, so Live Desktop works right after you install or update the app. If you gave them, or access to folders such as Documents, to the app instead, macOS asks you once more.
@@ -11,6 +70,10 @@ All notable changes to Remote Arc are documented here.
 ### Phone app: find a lead or an agent
 
 - Search the Agents list on your phone, and see all your leads grouped by folder.
+
+### Agent: when a Mac waits for you
+
+- When a file in a folder such as Documents takes too long on a Mac, your AI now says that macOS may be waiting for your permission, and asks you to look at the Mac's screen.
 
 ### Phone app: a new first page
 
@@ -59,6 +122,10 @@ All notable changes to Remote Arc are documented here.
 
 - With no computer linked, Arc's empty page offers what it can do from the phone alone.
 - When Arc reads web pages for you, each site it visited is one line with how many pages it read, and the sites are under its answer to open. When it asks before opening a page, it names the whole address.
+
+### Phone app: a computer's AI connections, by product
+
+- On a computer's page, several connections of one AI are one line that says how many there are and how many are off. Press it to turn each one on or off.
 
 ### Phone app: one Browser switch
 

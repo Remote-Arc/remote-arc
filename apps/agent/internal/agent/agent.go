@@ -154,16 +154,13 @@ func (a *Agent) helloWith(computer computerSample) map[string]any {
 			capabilities = append(capabilities, "one_time_secret_v1", "remembered_secret_v1")
 		}
 		if a.agentSessionsReady() {
-			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability, codingagent.ServersCapability, codingagent.KeepCapability, codingagent.MessagesCapability, codingagent.CodexCapability, codingagent.ACPCapability, codingagent.DraftsCapability, codingagent.CloudCapability)
+			capabilities = append(capabilities, "agent_session_v1", codingagent.AccountCapability, codingagent.ServersCapability, codingagent.KeepCapability, codingagent.MessagesCapability, codingagent.CodexCapability, codingagent.CodexCommandsCapability, codingagent.ACPCapability, codingagent.DraftsCapability, codingagent.CloudCapability)
 		}
 		if a.remoteUpdateReady() {
 			capabilities = append(capabilities, "agent_update_v1")
 		}
 		if a.browserRunnerReady() {
-			capabilities = append(capabilities, "browser_runner_v1", "runner_view_v1", "browser_auth_policy_v1", "runner_state_v1")
-			if a.Browser.VideoAvailable() {
-				capabilities = append(capabilities, "runner_video_v1")
-			}
+			capabilities = append(capabilities, "browser_runner_v1", "runner_view_v1", "browser_auth_policy_v1", "runner_state_v1", "browser_sign_in_card_v1")
 		}
 	}
 	capabilities = append(capabilities, a.desktopCapabilities()...)
@@ -420,10 +417,8 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 	conn.SetPongHandler(pongs(conn, peer, writer.pace))
 	sessionEvents := a.Sessions.Events()
 	var frames <-chan browserrunner.ViewFrame
-	var videoSignals <-chan browserrunner.VideoSignal
 	if a.Browser != nil {
 		frames = a.Browser.Frames()
-		videoSignals = a.Browser.VideoSignals()
 	}
 	a.forwardDesktop(ctx, send, cancel)
 	a.forwardProcessEnds(ctx, sequence, send, cancel)
@@ -451,10 +446,6 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 				return
 			case frame := <-frames:
 				if send(frame) != nil {
-					cancel()
-				}
-			case signal := <-videoSignals:
-				if send(signal) != nil {
 					cancel()
 				}
 			case event := <-sessionEvents:
@@ -544,7 +535,7 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 		var control relayControl
 		if json.Unmarshal(data, &control) == nil && control.Type == "runner_view" {
 			if a.Browser != nil && (control.Action == "watch" || control.Action == "stop") {
-				a.Browser.ViewHeartbeatMode(control.SessionID, control.Action == "watch", control.JPEG == nil || *control.JPEG)
+				a.Browser.ViewHeartbeat(control.SessionID, control.Action == "watch")
 			}
 			continue
 		}
@@ -575,13 +566,6 @@ func (a *Agent) session(parent context.Context, writer *relayWriter, peer *peerS
 			continue
 		}
 		if a.relaySignal(control) {
-			continue
-		}
-		var video browserrunner.VideoSignal
-		if json.Unmarshal(data, &video) == nil && video.Type == "runner_video" {
-			if a.Browser != nil && a.browserRunnerReady() && a.identityValid() && !a.cfg().ExecutionPaused {
-				a.Browser.VideoControl(video)
-			}
 			continue
 		}
 		var call protocol.Call

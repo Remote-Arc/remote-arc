@@ -47,6 +47,14 @@ func (c *codex) item(item map[string]any, over bool) []string {
 			lines = append(lines, compactedLine)
 		}
 		return lines
+	case "exitedReviewMode": // what /review found
+		if review := strings.TrimSpace(str(item, "review")); over && review != "" {
+			c.a.draft.printed = true
+			lines = append(lines, codexItem(true, map[string]any{"id": id, "type": "agent_message", "text": review}))
+		}
+		return lines
+	case "enteredReviewMode":
+		return lines
 	case "subAgentActivity", "collabAgentToolCall":
 		return append(lines, c.subagents(item, over, "")...)
 	case "commandExecution":

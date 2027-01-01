@@ -38,6 +38,10 @@ func saveLoginsAllowed() bool {
 	return true
 }
 
+// cardSendTime is how long after a sign-in card fills a form what the form
+// sends is the card's.
+const cardSendTime = 2 * time.Minute
+
 var unsafeName = regexp.MustCompile(`[^A-Za-z0-9_.@-]+`)
 
 // loginName names a saved sign-in after the profile and the site, for
@@ -70,6 +74,11 @@ func (s *session) loginSent(payload string) {
 	}
 	now := time.Now()
 	s.ev.Lock()
+	if !s.cardSentAt.IsZero() && now.Sub(s.cardSentAt) < cardSendTime {
+		// A sign-in card sent it: not saved to the vault.
+		s.ev.Unlock()
+		return
+	}
 	if p.Password == "" {
 		if p.Username != "" {
 			s.identifiers = map[string]identifier{"last": {username: p.Username, at: now}}

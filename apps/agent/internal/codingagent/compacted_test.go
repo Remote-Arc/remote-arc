@@ -34,6 +34,9 @@ func (l *lineTalk) again(turn int, id, text string) (any, error) {
 func (l *lineTalk) writes() (sent [][2]string) {
 	in := l.s.stdin.(*written)
 	for _, line := range strings.Split(strings.TrimSpace(in.String()), "\n") {
+		if strings.Contains(line, `"get_context_usage"`) {
+			continue // asked after each turn, on its own (claude_context.go)
+		}
 		var value struct {
 			Response struct {
 				ID       string `json:"request_id"`

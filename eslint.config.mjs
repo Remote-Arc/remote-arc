@@ -36,7 +36,8 @@ const bareLazy = {
 // Arc's chat is built into the desktop app too, with these modules swapped
 // for the app's own (apps/desktop/vite.config.ts): a request, a change to the
 // address or a page left any other way would skip them there.
-const arcOwnWay = [
+/** A request from a page the desktop app builds goes through arcFetch. */
+const arcFetchOnly = [
   {
     selector: 'CallExpression[callee.name="fetch"]',
     message: "Use arcFetch from lib/arc-fetch.ts.",
@@ -46,6 +47,10 @@ const arcOwnWay = [
       'CallExpression[callee.property.name="fetch"][callee.object.name=/^(window|globalThis|self)$/]',
     message: "Use arcFetch from lib/arc-fetch.ts.",
   },
+];
+
+const arcOwnWay = [
+  ...arcFetchOnly,
   {
     selector: 'MemberExpression[object.name="history"][property.name=/^(pushState|replaceState)$/]',
     message: "Use writeAddress from lib/arc-address.ts.",
@@ -171,6 +176,17 @@ export default defineConfig(
     files: ["apps/ui/src/features/arc/**/*.{ts,tsx}", "apps/ui/src/hooks/arc/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-syntax": ["error", idleButton, bareLazy, ...browserControls, ...arcOwnWay],
+    },
+  },
+  {
+    // The Routines page is built into the desktop app too (apps/desktop/src/features/dashboard-pages),
+    // where a request goes with the app's token. Its address works in the app's window as it is.
+    files: [
+      "apps/ui/src/features/routines/**/*.{ts,tsx}",
+      "apps/ui/src/hooks/routines/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-syntax": ["error", idleButton, bareLazy, ...browserControls, ...arcFetchOnly],
     },
   },
   {

@@ -351,7 +351,7 @@ func TestAHeldMessageGoesInWhenTheTurnIsOver(t *testing.T) {
 				t.Fatalf("told during the turn: %s", in)
 			}
 			m.readOut(s, strings.NewReader(c.after+"\n"))
-			if !strings.Contains(in.String(), `"content":"blue"`) || strings.Count(in.String(), "\n") != 1 {
+			if !strings.Contains(in.String(), `"content":"blue"`) || strings.Count(in.String(), `"type":"user"`) != 1 {
 				t.Fatalf("after the turn it was told %q", in)
 			}
 			r := &reader{t: t, lines: s.lines}

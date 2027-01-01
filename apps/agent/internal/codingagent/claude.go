@@ -97,6 +97,13 @@ func claudeRequest(id string, request map[string]any) map[string]any {
 }
 
 func (c *claudeCode) hear(line string) ([]string, []any) {
+	// Its answer about its context is for the Relay in its own words, and no part of a turn.
+	if own, told := contextAnswer(line); own {
+		if told == "" {
+			return c.a.told(), nil
+		}
+		return append(c.a.told(), told), nil
+	}
 	if c.writes(line) || countsThinking(line) {
 		return nil, nil
 	}
@@ -105,6 +112,9 @@ func (c *claudeCode) hear(line string) ([]string, []any) {
 	lines = append(c.a.told(), lines...)
 	if !own {
 		lines = append(lines, withoutCopies(line))
+	}
+	if endsTurnOrCompaction(line) {
+		back = append(back, askContext())
 	}
 	return lines, back
 }

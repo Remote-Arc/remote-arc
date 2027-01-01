@@ -1,11 +1,14 @@
 package agent
 
 import (
+	"context"
 	"crypto/ecdh"
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"time"
 
+	"github.com/yaohuangguan/remote-arc/apps/agent/internal/browserrunner"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/desktop"
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/vault"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
@@ -47,6 +50,10 @@ func (a *Agent) callSecret(tool string, args map[string]any) (any, error) {
 		if !a.desktopUnlockReady() {
 			return nil, errors.New("DESKTOP_UNSUPPORTED: this computer cannot be unlocked from RemoteArc. Ask the owner to unlock it at the computer.")
 		}
+	case use == browserrunner.SignInUse:
+		if a.Browser == nil {
+			return nil, errors.New("SIGN_IN_UNAVAILABLE: browser tasks are not on for this computer.")
+		}
 	case use != "":
 		return nil, errors.New("SECRET_UNSUPPORTED: this Agent does not know the secret use " + use + ".")
 	case !a.secretsReady():
@@ -66,11 +73,31 @@ func (a *Agent) callSecret(tool string, args map[string]any) (any, error) {
 				return nil, e
 			}
 		}
+		// A sign-in card's value goes only into its task's form on its site.
+		account := false
+		if use == browserrunner.SignInUse {
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			var e error
+			account, e = a.Browser.PrepareSignIn(ctx, handle, protocol.OptionalString(args, "session_id"), protocol.OptionalString(args, "site"), protocol.OptionalString(args, "part"))
+			cancel()
+			if e != nil {
+				return nil, e
+			}
+		}
 		key, e := a.Core.Secrets.PrepareFor(handle, use)
 		if e != nil {
+			browserrunner.DropSignIn(handle)
 			return nil, e
 		}
 		out := map[string]any{"handle": handle, "public_key": key}
+		if use == browserrunner.SignInUse {
+			// Whether the card asks for the account as well as the password,
+			// and who the site belongs to.
+			out["account"] = account
+			if owner := browserrunner.SiteOwner(protocol.OptionalString(args, "site")); owner != "" {
+				out["owner"] = owner
+			}
+		}
 		// What a value the user chooses to remember is sealed to. Without
 		// it (a locked Keychain, no login session) they type it each time.
 		if long, e := secretKey(); e == nil {
@@ -91,7 +118,20 @@ func (a *Agent) callSecret(tool string, args map[string]any) (any, error) {
 			return nil, e
 		}
 	}
+	if use == browserrunner.SignInUse {
+		go a.signIn(a.Browser, handle)
+	}
 	return map[string]any{"handle": handle, "delivered": true}, nil
+}
+
+// signIn hands a sign-in card's value to its task, which types it into the
+// site's form and tells the Relay how the sign-in went.
+func (a *Agent) signIn(browser *browserrunner.Manager, handle string) {
+	value, _ := a.Core.Secrets.TakeFor(handle, browserrunner.SignInUse)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	_ = browser.SignIn(ctx, handle, value)
+	value = ""
 }
 
 // takeUnlockSecret hands out, once, the password the owner entered for an

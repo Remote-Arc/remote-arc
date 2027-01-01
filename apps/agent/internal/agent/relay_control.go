@@ -7,7 +7,6 @@ type relayControl struct {
 	ID        string `json:"id"`
 	SessionID string `json:"session_id"`
 	Action    string `json:"action"`
-	JPEG      *bool  `json:"jpeg"`
 	Now       int64  `json:"now"`
 	// In a clock message: the Relay can hand calls over to a later connection,
 	// and which ones it still waits for (device_calls.go).

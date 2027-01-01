@@ -15,20 +15,20 @@ export const connectSections: DocSection[] = [
     list: {
       items: [
         copy(
-          "[ChatGPT](/install/chatgpt): install the published RemoteArc plugin.",
-          "[ChatGPT](/install/chatgpt)：安装已经上架的 RemoteArc 插件。",
+          "[ChatGPT](/docs/chatgpt): install the published RemoteArc plugin.",
+          "[ChatGPT](/docs/chatgpt)：安装已经上架的 RemoteArc 插件。",
         ),
         copy(
-          "[Claude](/install/claude): add RemoteArc as a custom connector. The address is filled in for you.",
-          "[Claude](/install/claude)：把 RemoteArc 添加为自定义连接器，地址已经替你填好。",
+          "[Claude](/docs/claude): add RemoteArc as a custom connector. The address is filled in for you.",
+          "[Claude](/docs/claude)：把 RemoteArc 添加为自定义连接器，地址已经替你填好。",
         ),
         copy(
-          "[Grok Build](/install/cursor), [Antigravity](/install/antigravity) and [Codex](/docs/codex): add it as an MCP server.",
-          "[Grok Build](/install/cursor)、[Antigravity](/install/antigravity) 和 [Codex](/docs/codex)：添加为 MCP 服务器。",
+          "[Grok Build](/docs/cursor), [Antigravity](/docs/antigravity) and [Codex](/docs/codex): add it as an MCP server.",
+          "[Grok Build](/docs/cursor)、[Antigravity](/docs/antigravity) 和 [Codex](/docs/codex)：添加为 MCP 服务器。",
         ),
         copy(
-          "[Gemini](/install/gemini): add it as a custom connector. Whether Gemini offers this depends on your Google account.",
-          "[Gemini](/install/gemini)：添加为自定义连接器。Gemini 有没有这一项，取决于你的 Google 账号。",
+          "[Gemini](/docs/gemini): add it as a custom connector. Whether Gemini offers this depends on your Google account.",
+          "[Gemini](/docs/gemini)：添加为自定义连接器。Gemini 有没有这一项，取决于你的 Google 账号。",
         ),
         copy(
           "[An AI that runs in the cloud](/docs/cloud-sessions), such as Claude Code on the web.",
@@ -40,8 +40,8 @@ export const connectSections: DocSection[] = [
   {
     heading: copy("Use it in Claude Code", "在 Claude Code 里用"),
     text: copy(
-      "Once a Mac or Linux computer is connected to RemoteArc, one press does it: Add to Claude Code, on Claude's card under AI connections. Or run this in a terminal. It adds RemoteArc to Claude Code in every folder on that computer.",
-      "Mac 或 Linux 电脑连上 RemoteArc 后，可以一键添加：在 AI 连接里的 Claude 卡片上，点“添加到 Claude Code”。也可以在终端里运行这条命令。这台电脑上，每个文件夹里的 Claude Code 都会有 RemoteArc。",
+      "Once a Mac or Linux computer is connected to RemoteArc, one press does it: in AI connections open Claude Code, then press Add beside that computer. Where Claude Code is not on it yet, the same row installs it and signs you in first. Or run this in a terminal. It adds RemoteArc to Claude Code in every folder on that computer.",
+      "Mac 或 Linux 电脑连上 RemoteArc 后，可以一键添加：在 AI 连接里打开 Claude Code，再点那台电脑旁边的“添加”。那台电脑上还没有 Claude Code 时，同一行会先帮你安装并登录。也可以在终端里运行这条命令。这台电脑上，每个文件夹里的 Claude Code 都会有 RemoteArc。",
     ),
     command: { text: "claude mcp add --transport http --scope user remotearc " + MCP_ADDRESS },
     paragraphs: [

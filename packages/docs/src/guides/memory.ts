@@ -48,8 +48,8 @@ export const memorySections: DocSection[] = [
   {
     heading: { en: "See, edit and delete", zh: "查看、修改与删除" },
     text: {
-      en: "Settings → Arc Agent → Memory lists everything. In the desktop app it is Settings → Memory, and in the phone app Settings → Arc → Memory. You can add, edit or remove a note, open the chat it came from, forget everything, or turn memory off.",
-      zh: "设置 → Arc Agent → 记忆里有全部内容。电脑 App 在设置 → 记忆，手机 App 在设置 → Arc → 记忆。你可以添加、修改或删除一条，打开它来自的对话，全部忘掉，或关闭记忆。",
+      en: "Settings → Arc → Memory lists everything. In the desktop app it is the memory group in Settings → Arc, and in the phone app Settings → Arc → Memory. You can add, edit or remove a note, open the chat it came from, forget everything, or turn memory off.",
+      zh: "设置 → Arc → 记忆里有全部内容。电脑 App 在设置 → Arc 的记忆一组，手机 App 在设置 → Arc → 记忆。你可以添加、修改或删除一条，打开它来自的对话，全部忘掉，或关闭记忆。",
     },
     paragraphs: [
       {

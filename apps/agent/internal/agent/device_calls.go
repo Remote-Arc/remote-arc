@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/yaohuangguan/remote-arc/packages/execution-core/execution"
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/protocol"
 )
 
@@ -39,7 +40,12 @@ const lastWord = time.Second
 var (
 	errCallExpired    = errors.New("DEVICE_CALL_EXPIRED: the Relay deadline passed before dispatch; no operation was started")
 	errCallUnfinished = errors.New("device call timed out: the computer started the operation and it has not finished. It may still finish later, so its result is unknown. Check its effects before you repeat it.")
+	// The same, for a file call that a Mac may hold up until a person answers.
+	errCallAtMacPrompt = fmt.Errorf("%w "+execution.MacPromptMayWait, errCallUnfinished)
 )
+
+// mayWaitForMac is execution.MayWaitForMac. Tests ask as a Mac would.
+var mayWaitForMac = execution.MayWaitForMac
 
 // deviceCalls is one connection's side of the calls (callBook has them all). A
 // call the system never lets finish, such as a read from a drive that is gone,
@@ -294,6 +300,9 @@ func (d *deviceCalls) run(ctx context.Context, call protocol.Call) callOutcome {
 	}()
 	if decided.CompareAndSwap(false, true) {
 		return callOutcome{err: errCallExpired}
+	}
+	if mayWaitForMac(call.Tool, call.Arguments) {
+		return callOutcome{err: errCallAtMacPrompt}
 	}
 	return callOutcome{err: errCallUnfinished}
 }

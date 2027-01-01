@@ -31,8 +31,8 @@ export const codexSections: DocSection[] = [
   {
     heading: { en: "Add it from the CLI", zh: "用 CLI 添加" },
     text: {
-      en: "Once a Mac or Linux computer is connected to RemoteArc, one press does it: Add to Codex, on ChatGPT's card under AI connections. Or add the server and sign in with two commands in a terminal:",
-      zh: "Mac 或 Linux 电脑连上 RemoteArc 后，可以一键添加：在 AI 连接里的 ChatGPT 卡片上，点“添加到 Codex”。也可以在终端中用两条命令添加服务并登录：",
+      en: "Once a Mac or Linux computer is connected to RemoteArc, one press does it: in AI connections open Codex, then press Add beside that computer. Where Codex is not on it yet, the same row installs it and signs you in first. Or add the server and sign in with two commands in a terminal:",
+      zh: "Mac 或 Linux 电脑连上 RemoteArc 后，可以一键添加：在 AI 连接里打开 Codex，再点那台电脑旁边的“添加”。那台电脑上还没有 Codex 时，同一行会先帮你安装并登录。也可以在终端中用两条命令添加服务并登录：",
     },
     list: {
       ordered: true,

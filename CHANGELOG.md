@@ -71,6 +71,10 @@ All notable changes to Remote Arc are documented here.
 
 - Search the Agents list on your phone, and see all your leads grouped by folder.
 
+### Desktop app: RemoteArc in Codex, Claude Code and OpenCode
+
+- If Codex, Claude Code or OpenCode is on this computer without RemoteArc, the page of this computer says so, with the account it is signed in to where it tells. Press Add, allow it once in the browser that opens, and the next session there has RemoteArc.
+
 ### Agent: when a Mac waits for you
 
 - When a file in a folder such as Documents takes too long on a Mac, your AI now says that macOS may be waiting for your permission, and asks you to look at the Mac's screen.

@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Dashboard and phone app: an offline computer on an old Agent says so
+
+- A computer that is offline and last connected on an Agent older than 0.9.9 now says its Agent is out of date, names that version, and shows the command to run on it to update. A computer on 0.9.9 or newer, one whose version is not known, and one somebody shared with you say nothing new.
+
 ### Phone app: an offline computer's words leave when it comes back
 
 - A screen that says a computer is offline now notices when it comes back and updates by itself, so there is no need to leave the page or pull to refresh.

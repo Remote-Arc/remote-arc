@@ -36,7 +36,7 @@ export async function runTask(task, { jobs = taskJobs(), extraArgs = [], pnpmEnt
     const argv = resolveCommand(commands[index], pnpmEntry);
     return index === total - 1 ? [...argv, ...extraArgs] : argv;
   };
-  const { keepGoing = false } = task.together;
+  const keepGoing = task.keepGoing || task.together.keepGoing;
   const alone = new Set(task.together.alone);
   const queue = commands.map((_, index) => index).filter((index) => !alone.has(index));
   const failed = new Map();

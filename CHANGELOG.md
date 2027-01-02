@@ -4,6 +4,14 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Phone app: Muse and OpenCode show their own logos
+
+- On the home screen, in AI connections and in Permissions, a Muse or OpenCode connection now shows that product's logo instead of a generic plug.
+
+### Phone app: team cards and the merge button keep their words whole
+
+- On a lead's team card, what an agent is doing now shows up to four lines instead of stopping after two, ending with an ellipsis when it is longer. On an agent's changes, the merge button stays on one line, with a long branch name cut short instead of folding the button onto two lines.
+
 ### Phone app: an offline computer's words leave when it comes back
 
 - A screen that says a computer is offline now notices when it comes back and updates by itself, so there is no need to leave the page or pull to refresh.

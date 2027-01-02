@@ -71,6 +71,16 @@ one WebSocket open to the service and sends a `hello` when it connects, every
   a computer for work.
 - **A machine hash** (next section).
 
+A computer counts as online as soon as its connection opens, a moment before
+its first `hello` says what it can do. A tool call that arrives in that gap
+waits for the first `hello` — up to five seconds, woken by the `hello` itself,
+not by polling — and is then checked against what the `hello` said (paused,
+the tools it offers) exactly as a later call is. If no `hello` comes in time,
+the call is refused unsent with a plain "just connected, try again in a few
+seconds"; it is never answered as though the computer lacked the tool or ran
+an old Agent. A connection that closes while a call waits ends the wait at
+once, and the call is answered as for a computer that is offline.
+
 ### Machine hash
 
 `machineid/`. The Agent reads the operating system's machine identifier

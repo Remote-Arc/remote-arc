@@ -15,6 +15,7 @@ import { appsSections } from "./guides/apps.js";
 import { tasksSections } from "./guides/tasks.js";
 import { skillsSections } from "./guides/skills.js";
 import { arcSections } from "./guides/arc.js";
+import { arcWebTopic } from "./guides/arc-web.js";
 import { usageAndCostsSections } from "./guides/usage-and-costs.js";
 import { missionAndValuesSections } from "./guides/mission-and-values.js";
 import { claudeDirectoryTopic } from "./guides/claude-directory.js";
@@ -312,10 +313,12 @@ export const DOC_TOPICS: DocTopic[] = [
         sections: arcSections,
         links: [
           ["/arc", "Explore Arc", "了解 Arc"],
+          ["/docs/arc-web", "How Arc uses the web", "Arc 怎么上网"],
           ["/docs/slack", "Use Arc in Slack", "在 Slack 中使用 Arc"],
           ["/roadmap", "Product roadmap", "产品路线图"],
         ],
       },
+      arcWebTopic,
       {
         slug: "usage-and-costs",
         group: "understand",

@@ -16,7 +16,7 @@ Use this skill when a user installs Remote Arc, asks how to begin, or cannot fin
 
 ## First-time computer pairing
 
-Use the current client context. Do not assume ChatGPT: users may be in Claude, Codex, Cursor or another compatible MCP client. Use the general guide below when the client is unknown. Only offer https://remotearc.app/install/chatgpt as a client-specific guide when the user is actually using ChatGPT; do not send users of other clients to install the ChatGPT Plugin.
+Use the current client context. Do not assume ChatGPT: users may be in Claude, Codex, Grok Build or another compatible MCP client. Use the general guide below when the client is unknown. Only offer https://remotearc.app/install/chatgpt as a client-specific guide when the user is actually using ChatGPT; do not send users of other clients to install the ChatGPT Plugin.
 
 Keep the first reply short and use the user's language. When they need to install the Agent, give the download link directly rather than requiring a documentation visit first.
 

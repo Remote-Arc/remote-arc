@@ -4,6 +4,14 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Phone app and Dashboard: reading back in a chat stays where you put it
+
+- Scroll up a little in a conversation while a reply is still coming in, and it no longer jumps back to the newest message. It follows again once you are back at the end, send a message, or tap the arrow.
+
+### Dashboard and phone app: an offline computer on an old Agent says so
+
+- A computer that is offline and last connected on an Agent older than 0.9.9 now says its Agent is out of date, names that version, and shows the command to run on it to update. A computer on 0.9.9 or newer, one whose version is not known, and one somebody shared with you say nothing new.
+
 ### Phone app: Muse and OpenCode show their own logos
 
 - On the home screen, in AI connections and in Permissions, a Muse or OpenCode connection now shows that product's logo instead of a generic plug.
@@ -12,9 +20,14 @@ All notable changes to Remote Arc are documented here.
 
 - On a lead's team card, what an agent is doing now shows up to four lines instead of stopping after two, ending with an ellipsis when it is longer. On an agent's changes, the merge button stays on one line, with a long branch name cut short instead of folding the button onto two lines.
 
+### Phone app: signing out forgets an unfinished install
+
+- If you sign out while an AI is still being installed on a computer, that half-done step is forgotten, so signing in with another account does not show the previous account's install still going.
+
 ### Phone app: an offline computer's words leave when it comes back
 
 - A screen that says a computer is offline now notices when it comes back and updates by itself, so there is no need to leave the page or pull to refresh.
+- Live Desktop waits for an offline computer too: the picture comes by itself once the computer is back, without Try again.
 
 ### Phone app: the … menu stays put while Live Desktop connects
 
@@ -86,6 +99,10 @@ All notable changes to Remote Arc are documented here.
 ### Phone app: find a lead or an agent
 
 - Search the Agents list on your phone, and see all your leads grouped by folder.
+
+### Desktop app: RemoteArc in Codex, Claude Code and OpenCode
+
+- If Codex, Claude Code or OpenCode is on this computer without RemoteArc, the page of this computer says so, with the account it is signed in to where it tells. Press Add, allow it once in the browser that opens, and the next session there has RemoteArc.
 
 ### Agent: when a Mac waits for you
 

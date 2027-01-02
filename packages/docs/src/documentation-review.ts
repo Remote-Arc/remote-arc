@@ -118,6 +118,7 @@ const browser: DocTopic = {
   links: [
     ["/docs/tools?group=browser-runner", "Runner tool contracts", "Runner 工具定义"],
     ["/docs/mcp#browser-runner", "Runner setup", "配置 Runner"],
+    ["/docs/arc-web", "How Arc uses the web", "Arc 怎么上网"],
     ["/chrome-extension", "Browser extension", "浏览器扩展"],
     ["/releases", "Agent releases", "Agent 版本发布"],
   ],

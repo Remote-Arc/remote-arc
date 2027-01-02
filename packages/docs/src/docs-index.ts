@@ -68,6 +68,7 @@ export const DOCS_INDEX: DocsGroup[] = [
     title: copy("Arc", "Arc"),
     entries: [
       guide("arc", copy("Work with Arc", "使用 Arc")),
+      guide("arc-web", copy("Arc on the web", "Arc 上网")),
       guide("apps", copy("Apps", "应用")),
       guide("tasks", copy("Tasks and routines", "任务与例程")),
       guide("skills", copy("Skills", "技能")),

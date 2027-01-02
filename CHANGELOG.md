@@ -12,6 +12,10 @@ All notable changes to Remote Arc are documented here.
 
 - On a lead's team card, what an agent is doing now shows up to four lines instead of stopping after two, ending with an ellipsis when it is longer. On an agent's changes, the merge button stays on one line, with a long branch name cut short instead of folding the button onto two lines.
 
+### Phone app: signing out forgets an unfinished install
+
+- If you sign out while an AI is still being installed on a computer, that half-done step is forgotten, so signing in with another account does not show the previous account's install still going.
+
 ### Phone app: an offline computer's words leave when it comes back
 
 - A screen that says a computer is offline now notices when it comes back and updates by itself, so there is no need to leave the page or pull to refresh.

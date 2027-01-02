@@ -105,9 +105,7 @@ pnpm test:automations
 
 `test:device` requires a C compiler for Go's race detector: GCC on Windows and
 the normal platform compiler on Linux/macOS. `REMOTEARC_TEST_CC` can point at an
-isolated compiler. A few of the Core's tests only read text, a great deal of it, and run
-without the detector (`raceFreeCoreTests` in `scripts/task-manifest.mjs`): it finds
-nothing there and makes them many times slower. Git is required for worktree tests. Fixtures use isolated
+isolated compiler. Git is required for worktree tests. Fixtures use isolated
 homes and loopback servers; service installation commands are mocked.
 
 CI runs the Go tests, race detector, Agent integration tests and native process recovery

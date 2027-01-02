@@ -114,9 +114,6 @@ func demoMode() (bool, time.Duration) {
 // runner has stood still for nearly all of it.
 const openingTime = 2 * time.Minute
 
-// testTime is how long the calls of one test may take in all.
-const testTime = 3 * time.Minute
-
 func (h *harness) call(tool string, args map[string]any) map[string]any {
 	h.t.Helper()
 	if headed, pause := demoMode(); headed {
@@ -198,21 +195,13 @@ func newHarness(t *testing.T) (*harness, *fakeATS, string, string) {
 	t.Cleanup(srv.Close)
 	docs := filepath.Join(home, "docs")
 	_ = os.MkdirAll(docs, 0700)
-	ctx, cancel := context.WithTimeout(context.Background(), testTime)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	t.Cleanup(cancel)
 	m := New()
 	// Presence is a test input; do not move the real user's mouse or keyboard.
 	m.userPresent = func() bool { return true }
 	t.Cleanup(m.Close)
 	return &harness{t: t, m: m, ctx: ctx, policy: protocol.Policy{WorkspaceRoots: []string{docs}}}, ats, srv.URL, outside.URL
-}
-
-// one is h for one of many cases, as a test of its own with all of testTime: on a slow
-// computer the last of them would otherwise run out of what the others took.
-func (h *harness) one(t *testing.T) *harness {
-	ctx, cancel := context.WithTimeout(context.Background(), testTime)
-	t.Cleanup(cancel)
-	return &harness{t: t, m: h.m, ctx: ctx, policy: h.policy}
 }
 
 // letGo removes what a closed browser leaves. On Windows its helper processes

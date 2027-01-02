@@ -10,4 +10,4 @@
 export const CLOUD_VERSION = "2.0.2";
 
 /** The day /releases last changed for it, for the sitemap only: never shown. */
-export const CLOUD_VERSION_DAY = "2027-01-03";
+export const CLOUD_VERSION_DAY = "2027-01-02";

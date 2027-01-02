@@ -269,15 +269,6 @@ export function planGoTestParts(files, listed) {
   return parts.sort((a, b) => b.size - a.size || a.file.localeCompare(b.file));
 }
 
-/** The Core's tests that test-device.mjs runs without the race detector: they only read
- * text, a great deal of it, in one goroutine. */
-export const raceFreeCoreTests = [
-  "TestDeleteGuardAnswersDamagedCommands",
-  "TestDeleteGuardReadsLongCommandsInTime",
-  "TestPlainShellTextReadsTheSameTwice",
-  "FuzzDeleteGuard",
-];
-
 /** What went wrong in one part's go test -v output, or "" when each of its
  * tests passed or was skipped exactly once and nothing else ran. */
 export function goTestPartProblem(output, tests, status) {

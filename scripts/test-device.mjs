@@ -8,7 +8,6 @@ import {
   goTestFiles,
   goTestWorkers,
   planGoTestParts,
-  raceFreeCoreTests,
   runGoTestParts,
   runTogether,
   startCommand,
@@ -72,12 +71,6 @@ run("go", ["vet", "./..."], { cwd: directory });
 // The Agent's, the longer, prints as it goes, so a job stopped at its time limit
 // still shows how far it got; the Core's is printed whole when it ends, so the
 // two never mix. All run to the end and every failure is told.
-//
-// Four of the Core's tests have the delete guard read many thousands of commands
-// (raceFreeCoreTests in task-manifest.mjs). All of that is one goroutine reading text,
-// with nothing in it for the race detector to find, and the detector makes it 18 times
-// slower. They took most of the 10 minutes that Go gives a package, so they run without
-// it, every command of them, and every other test runs with it.
 //
 // browserrunner's tests take most of the Agent's time, nearly all of it waiting
 // on a browser, and they run one after another in one process. Its test binary
@@ -155,21 +148,13 @@ function startBrowserRunnerParts() {
     },
   };
 }
-const raceFree = "^(" + raceFreeCoreTests.join("|") + ")$";
 await runTogether([
   {
     name: "Go Core tests",
     command: "go",
     quiet: true,
-    args: ["test", "-race", "-count=1", "-skip", raceFree, "./..."],
+    args: ["test", "-race", "-count=1", "./..."],
     options: { cwd: coreDirectory, env: { ...process.env, CGO_ENABLED: "1" } },
-  },
-  {
-    name: "Go Core tests without the race detector",
-    command: "go",
-    quiet: true,
-    args: ["test", "-count=1", "-run", raceFree, "./..."],
-    options: { cwd: coreDirectory },
   },
   {
     name: "Go Agent tests",

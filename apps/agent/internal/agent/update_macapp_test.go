@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"testing"
-	"testing/synctest"
+	"time"
 )
 
 type zipEntry struct {
@@ -57,41 +57,43 @@ func TestMacAppUpdateInstallsTheNewReleasesSignedApp(t *testing.T) {
 	server := newReleaseServer(t, "1.3.0", archive)
 	// The app's checksum is published on its own; the bare binary's is not used.
 	server.checksums = map[string]string{"remotelink-v1.3.0-darwin-universal.app.zip": digest(archive)}
-	synctest.Test(t, func(t *testing.T) {
-		u, installs, _ := testUpdater(t, server)
-		u.HTTP = server.withoutANetwork()
-		u.Platform, u.Arch, u.App = "darwin", "arm64", true
-		u.VerifyApp = signedByRemoteArc
-		u.ManifestURL = server.URL + "/unused/v%s/go-binaries.json"
-		u.AppManifestURL = server.URL + "/releases/v%s/go-binaries.json"
-		handed := make(chan string, 1)
-		u.Restart = func(path string) { handed <- path }
-		if _, err := u.Update(context.Background(), "1.3.0"); err != nil {
-			t.Fatal(err)
+	u, installs, _ := testUpdater(t, server)
+	u.Platform, u.Arch, u.App = "darwin", "arm64", true
+	u.VerifyApp = signedByRemoteArc
+	u.ManifestURL = server.URL + "/unused/v%s/go-binaries.json"
+	u.AppManifestURL = server.URL + "/releases/v%s/go-binaries.json"
+	handed := make(chan string, 1)
+	u.Restart = func(path string) { handed <- path }
+	if _, err := u.Update(context.Background(), "1.3.0"); err != nil {
+		t.Fatal(err)
+	}
+	downloads := filepath.Join(u.Home, ".remotearc", "agent", "downloads", "1.3.0")
+	want := filepath.Join(downloads, "Remote Arc.app", "Contents", "MacOS", "remotelink")
+	if len(*installs) != 1 || (*installs)[0] != (installCall{want, "1.3.0"}) {
+		t.Fatalf("install calls %v, want the program inside the unpacked app", *installs)
+	}
+	for name, body := range map[string]string{
+		"Contents/MacOS/remotelink":             "agent 1.3.0",
+		"Contents/Info.plist":                   "<plist/>",
+		"Contents/_CodeSignature/CodeResources": "seal",
+	} {
+		b, err := os.ReadFile(filepath.Join(downloads, "Remote Arc.app", filepath.FromSlash(name)))
+		if err != nil || string(b) != body {
+			t.Fatalf("%s: %q %v", name, b, err)
 		}
-		downloads := filepath.Join(u.Home, ".remotearc", "agent", "downloads", "1.3.0")
-		want := filepath.Join(downloads, "Remote Arc.app", "Contents", "MacOS", "remotelink")
-		if len(*installs) != 1 || (*installs)[0] != (installCall{want, "1.3.0"}) {
-			t.Fatalf("install calls %v, want the program inside the unpacked app", *installs)
-		}
-		for name, body := range map[string]string{
-			"Contents/MacOS/remotelink":             "agent 1.3.0",
-			"Contents/Info.plist":                   "<plist/>",
-			"Contents/_CodeSignature/CodeResources": "seal",
-		} {
-			b, err := os.ReadFile(filepath.Join(downloads, "Remote Arc.app", filepath.FromSlash(name)))
-			if err != nil || string(b) != body {
-				t.Fatalf("%s: %q %v", name, b, err)
-			}
-		}
-		// Windows has no execute bits; the macOS and Linux runs check the mode.
-		if info, _ := os.Stat(want); runtime.GOOS != "windows" && info.Mode().Perm() != 0o755 {
-			t.Fatalf("program mode %v", info.Mode().Perm())
-		}
-		if got := afterTheReply(t, handed); got != want {
+	}
+	// Windows has no execute bits; the macOS and Linux runs check the mode.
+	if info, _ := os.Stat(want); runtime.GOOS != "windows" && info.Mode().Perm() != 0o755 {
+		t.Fatalf("program mode %v", info.Mode().Perm())
+	}
+	select {
+	case got := <-handed:
+		if got != want {
 			t.Fatalf("handed over %q, want %q", got, want)
 		}
-	})
+	case <-time.After(3 * time.Second):
+		t.Fatal("the unpacked app is handed over after the reply")
+	}
 }
 
 func TestMacAppUpdateRefusesARelease(t *testing.T) {

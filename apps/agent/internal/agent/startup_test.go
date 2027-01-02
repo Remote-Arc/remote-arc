@@ -6,7 +6,6 @@ import (
 	"slices"
 	"sync/atomic"
 	"testing"
-	"testing/synctest"
 	"time"
 
 	"github.com/yaohuangguan/remote-arc/apps/agent/internal/service"
@@ -42,19 +41,15 @@ func TestAHelloSaysWhetherTheSystemLetsItStart(t *testing.T) {
 	a, _ := ownerDesktopAgent(t)
 	background := &loginItem{}
 	a.Background = background
-	// A hello waits no longer than computerStateWait for what the system says. Here that
-	// time passes only when nothing is under way.
-	synctest.Test(t, func(t *testing.T) {
-		if got := startupOffOf(a.hello(context.Background())); got != nil {
-			t.Errorf("not known: %v", got)
+	if got := startupOffOf(a.hello(context.Background())); got != nil {
+		t.Errorf("not known: %v", got)
+	}
+	for _, off := range []bool{true, false} {
+		background.turned(off)
+		if got := startupOffOf(a.hello(context.Background())); got != off {
+			t.Errorf("off is %v: %v", off, got)
 		}
-		for _, off := range []bool{true, false} {
-			background.turned(off)
-			if got := startupOffOf(a.hello(context.Background())); got != off {
-				t.Errorf("off is %v: %v", off, got)
-			}
-		}
-	})
+	}
 }
 
 func TestOnlyASystemWithSuchAPageOffersIt(t *testing.T) {

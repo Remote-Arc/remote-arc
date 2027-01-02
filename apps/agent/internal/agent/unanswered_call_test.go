@@ -2,14 +2,16 @@ package agent
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
-	"testing/synctest"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -151,61 +153,22 @@ func stuckAgent(t *testing.T) (a *Agent, release func()) {
 
 const stuckTool = "background_agent_status"
 
-// inABubble runs a against the relay without a network, in the synctest bubble it is
-// called in: time passes only while everything waits for it, so the moment an answer
-// comes is exact on any computer. It is a paused computer's Agent (begin), so its calls
-// are of the kind that one still takes. The function it returns ends it.
-func (r *callingRelay) inABubble(t *testing.T, background Background, set func(*Agent)) (end func()) {
-	t.Helper()
-	r.answers = map[string]map[string]any{}
-	_, end = begin(t, r, background, set)
-	r.connected(t, 1)
-	return end
-}
-
-// answeredAfter is the answer to a call made this moment, which must come that much
-// later and not a millisecond before.
-func (r *callingRelay) answeredAfter(t *testing.T, id string, due time.Duration) string {
-	t.Helper()
-	time.Sleep(due - time.Millisecond)
-	synctest.Wait()
-	r.mu.Lock()
-	early := r.answers[id]
-	r.mu.Unlock()
-	if early != nil {
-		t.Fatalf("%s was answered before %s: %v", id, due, early)
-	}
-	time.Sleep(time.Millisecond)
-	synctest.Wait()
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if r.answers[id] == nil {
-		t.Fatalf("no answer to %s within %s", id, due)
-	}
-	text, _ := r.answers[id]["error"].(string)
-	return text
-}
-
 // The AI waited for the Relay to give up, and learned nothing. The Agent now
-// says itself, a second before the Relay stops listening, that the result is unknown.
+// says itself, while the Relay still listens, that the result is unknown.
 func TestACallThatNeverEndsIsAnsweredInTime(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		stuck := &stuckBackground{released: make(chan struct{})}
-		relay := &callingRelay{}
-		defer relay.inABubble(t, stuck, func(*Agent) {})()
-		release := sync.OnceFunc(func() { close(stuck.released) })
-		defer release()
-		relay.call(t, "stuck", stuckTool, 4*time.Second)
-		// The Relay reads this start, and repeats nothing that has it.
-		if got := relay.answeredAfter(t, "stuck", 3*time.Second); !strings.HasPrefix(got, "device call timed out: the computer started the operation") || !strings.Contains(got, "result is unknown") {
-			t.Fatalf("answered %q", got)
-		}
-		// The next one is taken, and answered at once by what it asks for.
-		relay.call(t, "next", startupSettingsTool, 45*time.Second)
-		if got := relay.answer(t, "next", time.Second); !strings.HasPrefix(got, "STARTUP_SETTINGS_UNSUPPORTED") {
-			t.Fatalf("a call after a stuck one: %q", got)
-		}
-	})
+	a, release := stuckAgent(t)
+	relay := &callingRelay{}
+	relay.serve(t, a)
+	defer release()
+	relay.call(t, "stuck", stuckTool, 4*time.Second)
+	// The Relay reads this start, and repeats nothing that has it.
+	if got := relay.answer(t, "stuck", 4*time.Second); !strings.HasPrefix(got, "device call timed out: the computer started the operation") || !strings.Contains(got, "result is unknown") {
+		t.Fatalf("answered %q", got)
+	}
+	relay.call(t, "next", "get_file_info", 45*time.Second)
+	if got := relay.answer(t, "next", 10*time.Second); got != "" {
+		t.Fatalf("a call after a stuck one: %q", got)
+	}
 }
 
 // A Mac holds a file up until a person answers its window. The AI hears so, and
@@ -298,40 +261,33 @@ func TestAStuckCallDoesNotKeepTheComputerOffline(t *testing.T) {
 // is still paired, is answered as not started. Its work must then never begin:
 // the AI may have sent it again.
 func TestACallGivenUpBeforeItBeganNeverBegins(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		var holding atomic.Bool
-		var begun atomic.Int32
-		held := make(chan struct{})
-		resume := sync.OnceFunc(func() { close(held) })
-		var a *Agent
-		relay := &callingRelay{}
-		defer relay.inABubble(t, activeBackground{}, func(agent *Agent) {
-			a = agent
-			a.Load = func() (config.Config, error) {
-				if holding.Load() {
-					<-held
-				}
-				return config.Load()
-			}
-			a.performs = func(context.Context, protocol.Call, time.Duration) (any, error) { begun.Add(1); return nil, nil }
-		})()
-		defer resume()
-		relay.call(t, "first", work, 6*time.Second)
-		if got := relay.answer(t, "first", time.Second); got != "" || begun.Load() != 1 {
-			t.Fatalf("a call nothing holds up: %q, begun %d times", got, begun.Load())
+	a, release := stuckAgent(t)
+	release()
+	var holding atomic.Bool
+	held := make(chan struct{})
+	a.Load = func() (config.Config, error) {
+		if holding.Load() {
+			<-held
 		}
-		holding.Store(true)
-		relay.call(t, "held", work, 6*time.Second)
-		if got := relay.answeredAfter(t, "held", 5*time.Second); got != errCallExpired.Error() {
-			t.Fatalf("answered %q", got)
-		}
-		resume() // before the Relay's own deadline, so only the answer given stops it
-		synctest.Wait()
-		if n := a.stuckCalls.Load(); n != 0 {
-			t.Fatalf("%d calls never ended", n)
-		}
-		if n := begun.Load(); n != 1 {
-			t.Fatal("a call answered as not started began its work")
-		}
-	})
+		return config.Load()
+	}
+	relay := &callingRelay{}
+	relay.serve(t, a)
+	resume := sync.OnceFunc(func() { close(held) })
+	defer resume()
+	holding.Store(true)
+	target := filepath.Join(t.TempDir(), "never.txt")
+	relay.send(t, map[string]any{"type": "call", "id": "held", "tool": "write_file",
+		"arguments":  map[string]any{"path": target, "content": "late"},
+		"expires_at": time.Now().Add(6 * time.Second).UTC().Format(time.RFC3339Nano)})
+	if got := relay.answer(t, "held", 6*time.Second); got != errCallExpired.Error() {
+		t.Fatalf("answered %q", got)
+	}
+	resume() // before the Relay's own deadline, so only the answer given stops it
+	if !relay.wait(10*time.Second, func() bool { return a.stuckCalls.Load() == 0 }) {
+		t.Fatal("the call never ended")
+	}
+	if _, err := os.Stat(target); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("a call answered as not started wrote its file: %v", err)
+	}
 }

@@ -7,6 +7,7 @@ All notable changes to Remote Arc are documented here.
 ### Phone app: an offline computer's words leave when it comes back
 
 - A screen that says a computer is offline now notices when it comes back and updates by itself, so there is no need to leave the page or pull to refresh.
+- Live Desktop waits for an offline computer too: the picture comes by itself once the computer is back, without Try again.
 
 ### Phone app: the … menu stays put while Live Desktop connects
 

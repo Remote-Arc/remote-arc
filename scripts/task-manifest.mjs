@@ -23,31 +23,11 @@ export function loadTask(root, scope, name) {
   const relative = path.relative(root, cwd);
   if (relative.startsWith("..") || path.isAbsolute(relative))
     throw Error("Task cwd leaves repository");
-  const keepGoing = keepGoingTask(manifest, name);
   const together = manifest.together?.[name];
-  if (!together) return keepGoing ? { cwd, commands, keepGoing: true } : { cwd, commands };
+  if (!together) return { cwd, commands };
   const alone = aloneCommands(commands, together, scope + " " + name);
   // `keepGoing`: a failure does not stop the commands that have not started yet.
-  return {
-    cwd,
-    commands,
-    ...(keepGoing ? { keepGoing: true } : {}),
-    together: together.keepGoing ? { alone, keepGoing: true } : { alone },
-  };
-}
-
-/** Whether this list runs every command and lists the failures together at the
- * end, however many run at a time. The manifest's `keepGoing` names such lists
- * (the phone preview checks: one red check should not hide the rest); a list
- * that may also run together can say so in its `together` entry instead. */
-function keepGoingTask(manifest, name) {
-  const lists = manifest.keepGoing ?? [];
-  if (!Array.isArray(lists) || lists.some((each) => typeof each !== "string"))
-    throw Error("Invalid keepGoing: name the lists that keep going");
-  for (const each of lists)
-    if (!manifest.tasks?.[each])
-      throw Error(`keepGoing names ${each}, which is not a task list here`);
-  return lists.includes(name);
+  return { cwd, commands, together: together.keepGoing ? { alone, keepGoing: true } : { alone } };
 }
 
 /** Where a list may run several commands at a time (`together` in its manifest), the
@@ -114,29 +94,15 @@ export function executeTask(
   task,
   { extraArgs = [], stdio = "inherit", pnpmEntry, env = process.env } = {},
 ) {
-  const keepGoing = task.keepGoing || task.together?.keepGoing;
-  const failed = [];
   for (const [index, command] of task.commands.entries()) {
     const planned = resolveCommand(command, pnpmEntry);
     if (index === task.commands.length - 1) planned.push(...extraArgs);
     console.log(`\n[${index + 1}/${task.commands.length}] ${command.join(" ")}`);
     const result = spawnSync(planned[0], planned.slice(1), { cwd: task.cwd, stdio, env });
     if (result.error) throw result.error;
-    const code = result.status ?? (result.signal === "SIGINT" ? 130 : 1);
-    if (code) {
-      if (!keepGoing) return code;
-      failed.push([index, code]);
-    }
+    if (result.status !== 0) return result.status ?? (result.signal === "SIGINT" ? 130 : 1);
   }
-  if (!failed.length) return 0;
-  console.log(
-    `\nDid not pass:\n${failed
-      .map(
-        ([index]) => `  [${index + 1}/${task.commands.length}] ${task.commands[index].join(" ")}`,
-      )
-      .join("\n")}`,
-  );
-  return failed[0][1];
+  return 0;
 }
 
 /** Writes to standard output without going through process.stdout. Where the

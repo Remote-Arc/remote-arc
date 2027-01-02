@@ -18,7 +18,6 @@ import { arcSections } from "./guides/arc.js";
 import { usageAndCostsSections } from "./guides/usage-and-costs.js";
 import { missionAndValuesSections } from "./guides/mission-and-values.js";
 import { claudeDirectoryTopic } from "./guides/claude-directory.js";
-import { twoStepSignInTopic } from "./guides/two-step-sign-in.js";
 import { CLIENT_GUIDES, type InstallGuide } from "./client-guides.js";
 import { platformDocTopics } from "./platform-docs.js";
 import { REFERENCE_TOPICS } from "./reference-docs.js";
@@ -369,12 +368,8 @@ export const DOC_TOPICS: DocTopic[] = [
           zh: "清楚谁能连上你的电脑、哪些内容会经过我们，随时可以关上门。",
         },
         sections: securitySections,
-        links: [
-          ["/docs/two-step-sign-in", "Two-step sign-in", "两步登录"],
-          ["/security-model", "Security model", "安全模型"],
-        ],
+        links: [["/security-model", "Security model", "安全模型"]],
       },
-      twoStepSignInTopic,
       {
         slug: "architecture",
         group: "understand",

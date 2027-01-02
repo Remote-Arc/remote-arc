@@ -83,7 +83,6 @@ export const DOCS_INDEX: DocsGroup[] = [
       guide("payments"),
       guide("trust"),
       guide("security"),
-      guide("two-step-sign-in"),
     ],
   },
   {

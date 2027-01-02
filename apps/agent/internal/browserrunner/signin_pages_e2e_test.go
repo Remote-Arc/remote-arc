@@ -68,7 +68,8 @@ var signInPages = []struct {
 }
 
 // A browser task on each page: the card opens where it should, asks for the
-// account only where the page does, and the site receives what was entered.
+// account only where the page does, and the site receives what was entered. Each
+// page is a test of its own, so a red run names it and the others still run.
 func TestE2ESignInCardOnCommonPages(t *testing.T) {
 	h, _, _, _ := newHarness(t)
 	vaultForTest(t)
@@ -94,47 +95,41 @@ func TestE2ESignInCardOnCommonPages(t *testing.T) {
 		return srv.URL
 	}
 	for i, p := range signInPages {
-		task := fmt.Sprintf("page-%d", i)
-		site := serve(p.path, p.body)
-		part := signInPassword
-		if strings.Contains(p.path, "code") {
-			part = signInCode
-		}
-		h.call("browser_runner_start", map[string]any{"task_id": task, "allowed_origins": []any{site}, "start_url": site + p.path})
-		closeTask := func() {
-			h.call("browser_runner_close", map[string]any{"session_id": task, "force": true, "reason": "test page done"})
-		}
-		if out := h.call("browser_runner_snapshot", map[string]any{"session_id": task}); out["session_state"] != StateNeedsUser {
-			t.Errorf("%s: the task did not stop for the sign-in: %v", p.path, out["session_state"])
-			closeTask()
-			continue
-		}
-		handle := fmt.Sprintf("sec_%024d", i)
-		account, e := h.m.PrepareSignIn(h.ctx, handle, task, site, part)
-		t.Logf("%-20s card=%v account=%v %v", p.path, e == nil, account, e)
-		if (e == nil) != p.fills {
-			t.Errorf("%s: card opened %v, want %v (%v)", p.path, e == nil, p.fills, e)
-			closeTask()
-			continue
-		}
-		if !p.fills {
-			closeTask()
-			continue
-		}
-		if account != p.account {
-			t.Errorf("%s: asks for the account %v, want %v", p.path, account, p.account)
-		}
-		value := `{"username":"riley@example.test","password":"right-pass"}`
-		if !p.account {
-			value = `{"password":"right-pass"}`
-		}
-		_ = h.m.SignIn(h.ctx, handle, value)
-		mu.Lock()
-		got := seen[p.path]
-		mu.Unlock()
-		if got != "riley@example.test:right-pass" || signInResults(h.m)[handle] != SignInDone {
-			t.Errorf("%s: site received %q, result %q", p.path, got, signInResults(h.m)[handle])
-		}
-		closeTask()
+		t.Run(strings.TrimPrefix(p.path, "/"), func(t *testing.T) {
+			h, task := h.one(t), fmt.Sprintf("page-%d", i)
+			site := serve(p.path, p.body)
+			part := signInPassword
+			if strings.Contains(p.path, "code") {
+				part = signInCode
+			}
+			h.call("browser_runner_start", map[string]any{"task_id": task, "allowed_origins": []any{site}, "start_url": site + p.path})
+			defer h.call("browser_runner_close", map[string]any{"session_id": task, "force": true, "reason": "test page done"})
+			if out := h.call("browser_runner_snapshot", map[string]any{"session_id": task}); out["session_state"] != StateNeedsUser {
+				t.Fatalf("the task did not stop for the sign-in: %v", out["session_state"])
+			}
+			handle := fmt.Sprintf("sec_%024d", i)
+			account, e := h.m.PrepareSignIn(h.ctx, handle, task, site, part)
+			t.Logf("card=%v account=%v %v", e == nil, account, e)
+			if (e == nil) != p.fills {
+				t.Fatalf("card opened %v, want %v (%v)", e == nil, p.fills, e)
+			}
+			if !p.fills {
+				return
+			}
+			if account != p.account {
+				t.Errorf("asks for the account %v, want %v", account, p.account)
+			}
+			value := `{"username":"riley@example.test","password":"right-pass"}`
+			if !p.account {
+				value = `{"password":"right-pass"}`
+			}
+			_ = h.m.SignIn(h.ctx, handle, value)
+			mu.Lock()
+			got := seen[p.path]
+			mu.Unlock()
+			if got != "riley@example.test:right-pass" || signInResults(h.m)[handle] != SignInDone {
+				t.Errorf("site received %q, result %q", got, signInResults(h.m)[handle])
+			}
+		})
 	}
 }

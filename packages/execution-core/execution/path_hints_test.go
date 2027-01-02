@@ -9,7 +9,9 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/yaohuangguan/remote-arc/packages/execution-core/policy"
@@ -248,51 +250,68 @@ func missingError(path string) error {
 // A slow folder, such as a network drive or a cloud-only one, costs the call
 // no more than the budget, and gets no hint.
 func TestSlowFolderGivesNoHintInTime(t *testing.T) {
-	dir := tempDir(t)
-	target := filepath.Join(dir, "a.txt")
-	h := testHinter(t, protocol.Policy{})
-	h.budget = 50 * time.Millisecond
-	release := make(chan struct{})
-	h.stat = func(string) (fs.FileInfo, error) { <-release; return nil, fs.ErrNotExist }
-	core := &Core{Mode: "full"}
-	start := time.Now()
-	err := core.hintPath("read_file", map[string]any{"path": target}, protocol.Policy{}, missingError(target), h)
-	if took := time.Since(start); took > 500*time.Millisecond {
-		t.Fatalf("waited %v for a hint", took)
-	}
-	if strings.Contains(err.Error(), "\n\n") {
-		t.Fatalf("a late hint was used: %q", err.Error())
-	}
-	// While that one is stuck, others go without a hint and do not wait.
-	h2 := newHinter(protocol.Policy{}, runtime.GOOS)
-	start = time.Now()
-	err = core.hintPath("read_file", map[string]any{"path": target}, protocol.Policy{}, missingError(target), h2)
-	if time.Since(start) > 20*time.Millisecond || strings.Contains(err.Error(), "\n\n") {
-		t.Fatalf("a second hint waited behind a stuck one: %q", err.Error())
-	}
-	close(release)
-	deadline := time.Now().Add(2 * time.Second)
-	for len(hintSlot) > 0 && time.Now().Before(deadline) {
-		time.Sleep(5 * time.Millisecond)
-	}
-	if len(hintSlot) > 0 {
-		t.Fatal("the slot stayed taken after the stuck work returned")
-	}
+	synctest.Test(t, func(t *testing.T) { // time passes only while everything here waits for it
+		dir := tempDir(t)
+		target := filepath.Join(dir, "a.txt")
+		h := testHinter(t, protocol.Policy{})
+		h.budget = 50 * time.Millisecond
+		release := make(chan struct{})
+		free := sync.OnceFunc(func() { close(release) })
+		// A wait for the slot passes time only when the slot is of this bubble.
+		slot := hintSlot
+		hintSlot = make(chan struct{}, 1)
+		defer func() { free(); synctest.Wait(); hintSlot = slot }()
+		h.stat = func(string) (fs.FileInfo, error) { <-release; return nil, fs.ErrNotExist }
+		core := &Core{Mode: "full"}
+		start := time.Now()
+		err := core.hintPath("read_file", map[string]any{"path": target}, protocol.Policy{}, missingError(target), h)
+		if took := time.Since(start); took != h.budget {
+			t.Fatalf("waited %v for a hint, want %v", took, h.budget)
+		}
+		if strings.Contains(err.Error(), "\n\n") {
+			t.Fatalf("a late hint was used: %q", err.Error())
+		}
+		// While that one is stuck, others go without a hint and do not wait.
+		h2 := newHinter(protocol.Policy{}, runtime.GOOS)
+		start = time.Now()
+		err = core.hintPath("read_file", map[string]any{"path": target}, protocol.Policy{}, missingError(target), h2)
+		if took := time.Since(start); took > 0 || strings.Contains(err.Error(), "\n\n") {
+			t.Fatalf("a second hint waited %v behind a stuck one: %q", took, err.Error())
+		}
+		free()
+		synctest.Wait()
+		if len(hintSlot) > 0 {
+			t.Fatal("the slot stayed taken after the stuck work returned")
+		}
+	})
 }
 
 func TestBigFolderIsSearchedOnlySoFar(t *testing.T) {
 	dir := tempDir(t)
-	for i := range 6000 {
+	for i := range hintMaxEntries + 2000 {
 		touch(t, filepath.Join(dir, fmt.Sprintf("file-%05d.log", i)))
 	}
-	start := time.Now()
-	err := callError(t, "read_file", map[string]any{"path": filepath.Join(dir, "file-0001.log")}, protocol.Policy{})
-	if took := time.Since(start); took > time.Second {
-		t.Fatalf("hint took %v", took)
+	target := filepath.Join(dir, "file-0001.log")
+	h := testHinter(t, protocol.Policy{})
+	read, checked := 0, 0
+	readDir, enforce := h.readDir, h.enforce
+	h.readDir = func(dir string, n int) ([]fs.DirEntry, error) {
+		entries, err := readDir(dir, n)
+		read += len(entries)
+		return entries, err
 	}
+	h.enforce = func(path string, p protocol.Policy, workspace bool) (string, error) {
+		checked++
+		return enforce(path, p, workspace)
+	}
+	core := &Core{Mode: "full"}
+	err := core.hintPath("read_file", map[string]any{"path": target}, protocol.Policy{}, missingError(target), h)
 	_, hint, _ := strings.Cut(err.Error(), "\n\n")
 	if n := strings.Count(hint, "[FILE]"); n == 0 || n > hintMaxNames {
 		t.Fatalf("names: %q", hint)
+	}
+	if read != hintMaxEntries || checked > hintMaxLevels+hintMaxChecks {
+		t.Fatalf("read %d names and checked %d against the policy", read, checked)
 	}
 }
 

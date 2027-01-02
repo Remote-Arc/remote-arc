@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -70,6 +71,36 @@ func newReleaseServer(t *testing.T, version string, binary []byte) *releaseServe
 	return s
 }
 
+// answersHere answers a request without a network, whose sockets would hold the
+// time of a synctest bubble still.
+type answersHere struct{ http.Handler }
+
+func (h answersHere) RoundTrip(r *http.Request) (*http.Response, error) {
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	return w.Result(), nil
+}
+
+func (s *releaseServer) withoutANetwork() *http.Client {
+	return &http.Client{Transport: answersHere{s.Config.Handler}}
+}
+
+// afterTheReply is what an update that has just replied gives its restart. Call it in
+// a synctest bubble. The reply needs its moment to leave before the Agent ends.
+func afterTheReply[T any](t *testing.T, restarts <-chan T) (given T) {
+	t.Helper()
+	replied := time.Now()
+	select {
+	case given = <-restarts:
+	case <-time.After(time.Minute):
+		t.Fatal("no restart after the reply")
+	}
+	if waited := time.Since(replied); waited != 750*time.Millisecond {
+		t.Fatalf("the restart comes %v after the reply, want 750ms", waited)
+	}
+	return given
+}
+
 type installCall struct{ binary, version string }
 
 func testUpdater(t *testing.T, server *releaseServer) (*Updater, *[]installCall, chan struct{}) {
@@ -103,31 +134,30 @@ func testUpdater(t *testing.T, server *releaseServer) (*Updater, *[]installCall,
 func TestUpdateInstallsAVerifiedNewerReleaseThenRestarts(t *testing.T) {
 	binary := []byte("agent 1.3.0")
 	server := newReleaseServer(t, "1.3.0", binary)
-	u, installs, restarted := testUpdater(t, server)
-	result, err := u.Update(context.Background(), "1.3.0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if result["accepted"] != true || result["version"] != "1.3.0" || result["from"] != "1.2.3" {
-		t.Fatalf("unexpected result %v", result)
-	}
-	want := filepath.Join(u.Home, ".remotearc", "agent", "downloads", "1.3.0", "remotelink-v1.3.0-linux-amd64")
-	if len(*installs) != 1 || (*installs)[0] != (installCall{want, "1.3.0"}) {
-		t.Fatalf("install calls %v", *installs)
-	}
-	if b, _ := os.ReadFile(want); string(b) != string(binary) {
-		t.Fatal("the verified binary is written where the launcher keeps downloads")
-	}
-	// Windows has no Unix permission bits (it always reports rw-rw-rw-); the
-	// owner-only mode matters where remote updates run.
-	if info, _ := os.Stat(want); runtime.GOOS != "windows" && info.Mode().Perm() != 0o700 {
-		t.Fatalf("binary mode %v", info.Mode().Perm())
-	}
-	select {
-	case <-restarted:
-	case <-time.After(3 * time.Second):
-		t.Fatal("the worker restarts after replying")
-	}
+	synctest.Test(t, func(t *testing.T) {
+		u, installs, restarted := testUpdater(t, server)
+		u.HTTP = server.withoutANetwork()
+		result, err := u.Update(context.Background(), "1.3.0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if result["accepted"] != true || result["version"] != "1.3.0" || result["from"] != "1.2.3" {
+			t.Fatalf("unexpected result %v", result)
+		}
+		want := filepath.Join(u.Home, ".remotearc", "agent", "downloads", "1.3.0", "remotelink-v1.3.0-linux-amd64")
+		if len(*installs) != 1 || (*installs)[0] != (installCall{want, "1.3.0"}) {
+			t.Fatalf("install calls %v", *installs)
+		}
+		if b, _ := os.ReadFile(want); string(b) != string(binary) {
+			t.Fatal("the verified binary is written where the launcher keeps downloads")
+		}
+		// Windows has no Unix permission bits (it always reports rw-rw-rw-); the
+		// owner-only mode matters where remote updates run.
+		if info, _ := os.Stat(want); runtime.GOOS != "windows" && info.Mode().Perm() != 0o700 {
+			t.Fatalf("binary mode %v", info.Mode().Perm())
+		}
+		afterTheReply(t, restarted)
+	})
 }
 
 func TestUpdateRefusesBeforeTouchingAnything(t *testing.T) {
@@ -328,25 +358,23 @@ func TestWindowsUpdateHandsTheVerifiedBinaryToTheHandoff(t *testing.T) {
 	binary := []byte("agent 1.3.0")
 	server := newReleaseServer(t, "1.3.0", binary)
 	server.checksums = map[string]string{"remotelink-v1.3.0-windows-amd64.exe": digest(binary)}
-	u, installs, _ := testUpdater(t, server)
-	u.Platform = "windows"
-	handed := make(chan string, 1)
-	u.Restart = func(path string) { handed <- path }
-	if _, err := u.Update(context.Background(), "1.3.0"); err != nil {
-		t.Fatal(err)
-	}
-	want := filepath.Join(u.Home, ".remotearc", "agent", "downloads", "1.3.0", "remotelink-v1.3.0-windows-amd64.exe")
-	if len(*installs) != 1 || (*installs)[0].binary != want {
-		t.Fatalf("install calls %v", *installs)
-	}
-	select {
-	case got := <-handed:
-		if got != want {
+	synctest.Test(t, func(t *testing.T) {
+		u, installs, _ := testUpdater(t, server)
+		u.HTTP = server.withoutANetwork()
+		u.Platform = "windows"
+		handed := make(chan string, 1)
+		u.Restart = func(path string) { handed <- path }
+		if _, err := u.Update(context.Background(), "1.3.0"); err != nil {
+			t.Fatal(err)
+		}
+		want := filepath.Join(u.Home, ".remotearc", "agent", "downloads", "1.3.0", "remotelink-v1.3.0-windows-amd64.exe")
+		if len(*installs) != 1 || (*installs)[0].binary != want {
+			t.Fatalf("install calls %v", *installs)
+		}
+		if got := afterTheReply(t, handed); got != want {
 			t.Fatalf("handed over %q, want %q", got, want)
 		}
-	case <-time.After(3 * time.Second):
-		t.Fatal("the verified binary is handed over after the reply")
-	}
+	})
 }
 
 func TestDesktopUpdaterStartsTheNewAgentDetachedForAnUpdateHandoff(t *testing.T) {

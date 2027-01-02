@@ -20,6 +20,9 @@ func TestProcessHelper(t *testing.T) {
 	case "wait":
 		fmt.Print("ready\n")
 		time.Sleep(20 * time.Second)
+	case "minute": // says so when nothing stopped it
+		time.Sleep(time.Minute)
+		fmt.Print("minute over")
 	case "pid":
 		fmt.Println(os.Getpid())
 		time.Sleep(20 * time.Second)
@@ -67,10 +70,9 @@ func TestProcessRunTimeoutCancellationAndOutputLimit(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 	defer cancel()
-	start := time.Now()
-	_, e = p.Run(ctx, helper(t, "wait"), "", 120000)
-	if e != nil || time.Since(start) > 6*time.Second {
-		t.Fatal("cancellation did not stop command", e)
+	r, e = p.Run(ctx, helper(t, "minute"), "", 120000)
+	if code, _ := r["exit_code"].(*int); e != nil || code != nil && *code == 0 || strings.Contains(r["stdout"].(string), "minute over") {
+		t.Fatalf("cancellation did not stop command: %v %v", r, e)
 	}
 	if len(p.List()) != 0 {
 		t.Fatal("synchronous processes leaked")

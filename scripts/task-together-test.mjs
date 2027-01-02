@@ -34,6 +34,18 @@ const note = (name, ms = 0, exit = 0) => [
   `const fs = require("node:fs"), at = (event) => fs.appendFileSync("log.jsonl", JSON.stringify({ name: ${JSON.stringify(name)}, event, at: Date.now(), args: process.argv.slice(1) }) + "\\n");  at("start"); console.log("output of ${name}"); setTimeout(() => { at("end"); process.exit(${exit}); }, ${ms});`,
 ];
 
+/** A command that ends only once `count` of `names` have started, however
+ * busy the machine is: it notes its start, then waits to see the others in
+ * log.jsonl instead of guessing from a fixed delay, and stays a further
+ * 300ms so a fourth starting late is still counted running. One line, as
+ * the output
+ * checks read the command back. */
+const noteTogether = (name, names, count) => [
+  "node",
+  "-e",
+  `const fs = require("node:fs"), at = (event) => fs.appendFileSync("log.jsonl", JSON.stringify({ name: ${JSON.stringify(name)}, event, at: Date.now(), args: process.argv.slice(1) }) + "\\n"); at("start"); console.log("output of ${name}"); const names = ${JSON.stringify(names)}, until = Date.now() + 30000; let seenAt = 0; const wait = () => { let started = 0; try { started = fs.readFileSync("log.jsonl", "utf8").trim().split("\\n").map((line) => JSON.parse(line)).filter((e) => e.event === "start" && names.includes(e.name)).length; } catch {} if (started >= ${count} && !seenAt) seenAt = Date.now(); if ((seenAt && Date.now() - seenAt >= 300) || Date.now() > until) { at("end"); process.exit(0); } setTimeout(wait, 10); }; wait();`,
+];
+
 function folder(body) {
   const cwd = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "ra-task-together-")));
   try {
@@ -109,7 +121,13 @@ test("one at a time, a list runs as it always did, even where it may run togethe
 
 test("together, each runs once, no more than the limit at a time, and those alone after, one by one", () =>
   folder((cwd, log) => {
-    const commands = ["a", "b", "c", "d", "e", "f"].map((name) => note(name, 300));
+    // The ones together wait until three of them are really running, so a
+    // busy machine starting them slowly cannot end the first before the
+    // third starts, then stay 300ms more so a fourth would be caught.
+    // Those alone just take their time.
+    const commands = ["a", "b", "c", "d", "e", "f"].map((name) =>
+      ["b", "e"].includes(name) ? note(name, 300) : noteTogether(name, ["a", "c", "d", "f"], 3),
+    );
     const task = { cwd, commands, together: { alone: [1, 4] } };
     const { code, output } = run(task, { jobs: 3, extraArgs: ["last"] });
     assert.equal(code, 0, output);

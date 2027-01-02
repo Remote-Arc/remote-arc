@@ -4,6 +4,10 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Phone app and Dashboard: reading back in a chat stays where you put it
+
+- Scroll up a little in a conversation while a reply is still coming in, and it no longer jumps back to the newest message. It follows again once you are back at the end, send a message, or tap the arrow.
+
 ### Phone app: an offline computer's words leave when it comes back
 
 - A screen that says a computer is offline now notices when it comes back and updates by itself, so there is no need to leave the page or pull to refresh.

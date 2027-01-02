@@ -7,7 +7,7 @@
 // Raise it once for each production release, in the last pull request that goes
 // into it: the third number for a smaller one, such as 2.0.1, and the second for
 // a new version. A change to the product raises nothing by itself.
-export const CLOUD_VERSION = "2.0.1";
+export const CLOUD_VERSION = "2.0.2";
 
 /** The day /releases last changed for it, for the sitemap only: never shown. */
 export const CLOUD_VERSION_DAY = "2027-01-02";

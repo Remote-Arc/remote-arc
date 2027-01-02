@@ -64,7 +64,11 @@ the old black-gold and navy themes.
   (`email-layout.ts`; `docs/design/emails/` has their rules): the mark is a transparent image, redrawn by `pnpm --filter
   @remotearc/ui email-art`, and the name is bold text, because mail clients do
   not load the wordmark face and turn text, but not images, over in dark mode.
-  The phone app sets the name in the system font too. Never redraw,
+  The phone app sets the name in the system font too. The pictures that a shared
+  link shows (`scripts/social-preview.mjs`, `scripts/social-pages.mjs`) take the
+  whole `Brand` from the page they picture: its rules hold only inside its own
+  element, so its contents alone lose the mark's size and the name's face
+  (`tests/site/social-card.spec.ts`). Never redraw,
   recolour, outline, crop or animate the mark, and never
   set the name in another face anywhere else. The one place the mark moves is the loading
   animation, `ArcLoading` (`components/arc-loading.tsx`, and its copy in the

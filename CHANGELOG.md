@@ -4,6 +4,14 @@ All notable changes to Remote Arc are documented here.
 
 ## Unreleased
 
+### Phone app: an offline computer's words leave when it comes back
+
+- A screen that says a computer is offline now notices when it comes back and updates by itself, so there is no need to leave the page or pull to refresh.
+
+### Phone app: the … menu stays put while Live Desktop connects
+
+- While Live Desktop is connecting, the … menu at the top is already where it will be once the picture arrives, with the divider and a faded Hide controls beside it, so it no longer jumps sideways when the picture comes. Where the picture will not come by itself, only the round … menu shows, as before.
+
 ### Phone app and desktop app: shortcuts of your own in Arc
 
 - The buttons of a new Arc chat are your own list now, the same one as on the Dashboard. Make a shortcut, edit it, put them in order, or remove one. A press sends its words, or puts them in the message box first if you choose that.
@@ -91,7 +99,7 @@ All notable changes to Remote Arc are documented here.
 - The message box shows which AI and model your lead runs on. Choose another model there and the lead keeps it, from its next turn on.
 - Send your lead or an agent a photo without writing a word. In the conversation you see the photo itself, and a tap opens it.
 - Choose which AI leads a new conversation. More AIs than Claude Code, Codex and Antigravity can be there; the app lists what your account offers.
-- On a computer without an AI, the app shows which you can add and installs and signs one in from your phone.
+- On a computer without an AI, the app shows which you can add and installs and signs one in from your phone. You can also go to another of your computers from there, without installing anything, and an install goes on meanwhile.
 - A photo or file you send while your lead works waits in the conversation, goes out when it finishes its step, and can be taken back until then.
 - Pin, rename, archive or delete any lead or agent from its menu.
 - You see how much of each AI's plan is used, of its 5 hours and of its week.
